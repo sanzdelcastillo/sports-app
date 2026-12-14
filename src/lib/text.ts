@@ -6,6 +6,6 @@ export function foldText(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{Mn}/gu, '')
     .replace(/[øæåßđłıœþð]/g, (ch) => PLAIN[ch] ?? ch)
 }
