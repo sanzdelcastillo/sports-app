@@ -9,7 +9,7 @@ import { ALERT_LEAD_MINUTES } from '../native/alerts'
 import { isNative } from '../native/platform'
 import { useAppState } from '../stores/AppState'
 
-const APP_VERSION = '1.2.0'
+const APP_VERSION = '1.3.0'
 /** Where tester feedback goes. Change to your address before sharing the app. */
 const FEEDBACK_EMAIL = 'feedback@pitchside.app'
 
@@ -126,7 +126,7 @@ export function Settings() {
       <label className="card option-row">
         <span>
           <strong>Club crests and player photos</strong>
-          <span className="option-sub">Off shows text badges only.</span>
+          <span className="option-sub">Off shows text badges only, and news without pictures.</span>
         </span>
         <button type="button" className={`toggle${showCrests ? ' on' : ''}`} aria-pressed={showCrests} onClick={toggleShowCrests}>
           {showCrests ? 'On' : 'Off'}

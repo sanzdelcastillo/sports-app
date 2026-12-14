@@ -1,8 +1,10 @@
 /* Pitchside → football headlines (Vercel serverless function).
-   Fetches a small allowlist of public football RSS feeds server-side, returns headline + link + source + time.
-   Never article text. Cached at the edge for 15 minutes so a thousand phones cost one fetch.
+   Fetches a small allowlist of public football RSS feeds server-side, returns headline + link + source + time,
+   plus the address of the picture the feed attaches to each story. Never article text, and never the picture
+   itself: phones load it straight from the publisher's own servers.
+   Cached at the edge for 15 minutes so a thousand phones cost one fetch.
    Licensing note: publishers' RSS terms generally cover personal use; a paid app should hold a news
-   license or use a licensed news API before launch. */
+   license or use a licensed news API before launch. That goes for the pictures as much as the headlines. */
 
 const FEEDS = [
   { source: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
@@ -28,6 +30,43 @@ function tag(block, name) {
   return m ? decode(m[1]) : ''
 }
 
+function attrs(tagText) {
+  const out = {}
+  for (const m of tagText.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)) out[m[1].toLowerCase()] = decode(m[2])
+  return out
+}
+
+const IMAGE_FILE = /\.(jpe?g|png|webp|gif)(\?|$)/i
+
+/** The picture a feed attaches to a story: media:thumbnail (BBC), media:content, or an image enclosure (Sky). https only. */
+export function pictureOf(block) {
+  const found = []
+  for (const m of block.matchAll(/<(media:thumbnail|media:content|enclosure)\b[^>]*>/gi)) {
+    const a = attrs(m[0])
+    const isImage = m[1].toLowerCase() === 'media:thumbnail' || /^image\//i.test(a.type ?? '') || a.medium === 'image' || IMAGE_FILE.test(a.url ?? '')
+    if (isImage && a.url) found.push(a.url)
+  }
+  return found.find((u) => u.length <= 600 && /^https:\/\/[^\s"'<>]+$/.test(u)) ?? null
+}
+
+/**
+ * Phone-sized versions of a publisher's picture: a small one for list rows and a wide one for the top story.
+ * BBC feeds point at a 240px file (sometimes a heavy PNG) and Sky at a 1920px one. Both picture servers accept
+ * other sizes in the address, and the BBC's also serves the lighter WebP format when ".webp" is added.
+ * Anything else is passed through unchanged.
+ */
+export function sizedPictures(url) {
+  if (!url) return { image: null, imageLarge: null }
+  const webp = (u) => (/\.webp$/i.test(u) ? u : `${u}.webp`)
+  let m = url.match(/^(https:\/\/ichef\.bbci\.co\.uk\/ace\/standard\/)\d+(\/[^?#]+)$/)
+  if (m) return { image: webp(`${m[1]}320${m[2]}`), imageLarge: webp(`${m[1]}800${m[2]}`) }
+  m = url.match(/^(https:\/\/ichef\.bbci\.co\.uk\/images\/ic\/)\d+x(?:\d+|n)(\/[^?#]+)$/)
+  if (m) return { image: webp(`${m[1]}320xn${m[2]}`), imageLarge: webp(`${m[1]}800xn${m[2]}`) }
+  m = url.match(/^(https:\/\/e\d*\.365dm\.com\/\d+\/\d+\/)\d+x\d+(\/.+)$/)
+  if (m) return { image: `${m[1]}384x216${m[2]}`, imageLarge: `${m[1]}768x432${m[2]}` }
+  return { image: url, imageLarge: url }
+}
+
 /** Parse an RSS 2.0 document into plain headline records. Exported for the validation script. */
 export function parseRss(xml, source) {
   const items = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) ?? []
@@ -42,6 +81,7 @@ export function parseRss(xml, source) {
         link,
         source,
         publishedAt: Number.isNaN(ts) ? null : new Date(ts).toISOString(),
+        ...sizedPictures(pictureOf(block)),
       }
     })
     .filter((it) => it.title && /^https?:\/\//.test(it.link))

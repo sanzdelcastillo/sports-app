@@ -1,38 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AppHeader } from '../components/AppHeader'
-import { openExternal } from '../native/external'
+import { HeadlineRow } from '../components/HeadlineRow'
 import { fetchHeadlines, followKeywords, isForYou, type Headline } from '../services/news'
 import { useAppState } from '../stores/AppState'
-
-function ago(iso: string | null): string {
-  if (!iso) return ''
-  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000))
-  if (mins < 60) return `${mins}m`
-  const h = Math.round(mins / 60)
-  if (h < 24) return `${h}h`
-  return `${Math.round(h / 24)}d`
-}
-
-function HeadlineRow({ h }: { h: Headline }) {
-  return (
-    <a
-      className="headline"
-      href={h.link}
-      target="_blank"
-      rel="noreferrer"
-      onClick={(e) => {
-        e.preventDefault()
-        void openExternal(h.link)
-      }}
-    >
-      <span className="headline-title">{h.title}</span>
-      <span className="headline-meta mono-label">
-        {h.source}
-        {h.publishedAt ? ` · ${ago(h.publishedAt)}` : ''}
-      </span>
-    </a>
-  )
-}
 
 export function News() {
   const { follows, players } = useAppState()
@@ -79,12 +49,12 @@ export function News() {
         </p>
       ) : null}
       <div className="headlines">
-        {shown.map((h) => (
-          <HeadlineRow key={h.link} h={h} />
+        {shown.map((h, i) => (
+          <HeadlineRow key={h.link} h={h} lead={i === 0} />
         ))}
       </div>
       {items ? (
-        <p className="source-note">Headlines from BBC Sport and Sky Sports; tapping opens the source. Pitchside shows titles only.</p>
+        <p className="source-note">Headlines and pictures from BBC Sport and Sky Sports. Tapping opens the story on their site.</p>
       ) : null}
     </div>
   )

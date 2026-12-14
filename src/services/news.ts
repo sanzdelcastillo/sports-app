@@ -10,19 +10,27 @@ export interface Headline {
   link: string
   source: string
   publishedAt: string | null
+  /** The publisher's picture for the story, sized for a list row. Loaded from the publisher, never stored by us. */
+  image?: string | null
+  /** The same picture, wide enough for the top story. */
+  imageLarge?: string | null
 }
 
 interface NewsPayload {
   items: Headline[]
   fetchedAt: string
+  /** Shape of the saved copy: 2 = headlines carry pictures. An older copy is fetched again straight away. */
+  v?: number
 }
+
+const SHAPE = 2
 
 const KEY = 'sfp.news.v1'
 const TTL_MS = 15 * 60 * 1000
 
 export async function fetchHeadlines(force = false): Promise<NewsPayload> {
   const cached = readJson<NewsPayload | null>(KEY, null)
-  if (!force && cached && Date.now() - new Date(cached.fetchedAt).getTime() < TTL_MS) return cached
+  if (!force && cached && cached.v === SHAPE && Date.now() - new Date(cached.fetchedAt).getTime() < TTL_MS) return cached
   const res = await fetch(`${API_ORIGIN}/api/news`)
   if (!res.ok) {
     if (cached) return cached
@@ -37,7 +45,7 @@ export async function fetchHeadlines(force = false): Promise<NewsPayload> {
     seen.add(key)
     return true
   })
-  const data = { ...raw, items }
+  const data = { ...raw, items, v: SHAPE }
   writeJson(KEY, data)
   return data
 }

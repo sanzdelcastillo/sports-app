@@ -39,6 +39,7 @@ Working order. Each item moves to "Done" with the date when it ships.
 - [ ] Spanish-language UI
 
 ## Done
+- 2026-12-13 — News with pictures: each story shows the publisher's own picture (big on the top story, small beside the rest), on News and on player pages; pictures follow the "Club crests and player photos" switch
 - 2026-12-13 — Where to watch, rebuilt: the channel or app listed for each game (USA Network vs Peacock vs NBC, ESPN Deportes, CBS Sports Network…) once the broadcaster names it; every app that carries a game is shown; TV packages (YouTube TV, Hulu + Live TV, Fubo, Sling, DIRECTV, cable) count for the channels they carry; honest "not set yet" label before the listing is out; FOX One, ViX, HBO Max, Fanatiz, OneFootball, Tubi added
 - 2026-12-13 — Dark mode (Settings → Appearance: Match phone / Light / Dark)
 - 2026-12-13 — Repairs after the December data outage: error replies from the data source are never stored; the data key only answers Pitchside's own site and apps; newly promoted clubs show in league lists on first run; empty team sheets read "Not announced yet"; news de-duplicated and matches names with accents; club search shows the country

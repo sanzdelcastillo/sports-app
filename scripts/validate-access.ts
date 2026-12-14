@@ -21,7 +21,7 @@ import { getLeague, leagueIdFromFollow } from '../src/data/leagues'
 import { leagueForEntry, searchLeagues } from '../src/services/leagues'
 import { followKeywords, isForYou } from '../src/services/news'
 // @ts-expect-error plain JS function module
-import { parseRss } from '../api/news.js'
+import { parseRss, sizedPictures } from '../api/news.js'
 import { getTeam } from '../src/data/teams'
 import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameShareText } from '../src/lib/shareGame'
@@ -141,6 +141,23 @@ expect(!/\b1\s*[–-]\s*0\b/.test(text), 'share text never includes a score')
 const plain = buildWeekText([ucl, onUsa], ['youtube-tv'], { includeAccess: false })
 expect(!plain.includes('(not in your apps)') && !plain.includes('YouTube TV'), 'includeAccess=false drops personal notes and the sender\'s TV package')
 expect(buildWeekText([epl], ['peacock'], { includeAccess: true }).includes('Peacock or USA Network (channel not set yet)'), 'share text is honest about a game with no listing yet')
+
+console.log('News pictures')
+const feedXml = `<rss><channel>
+<item><title><![CDATA[One]]></title><link>https://example.com/a?x=1&amp;y=2</link><pubDate>Sun, 13 Dec 2026 23:23:53 GMT</pubDate><media:thumbnail width="240" height="135" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/33a7/live/abc.jpg"/></item>
+<item><title>Two</title><link>https://example.com/b</link><enclosure type="image/jpg" url="https://e2.365dm.com/26/12/1920x1080/skysports-x_1.jpg?2026" length="1" /></item>
+<item><title>Three</title><link>https://example.com/c</link><enclosure type="audio/mpeg" url="https://example.com/pod.mp3" /></item>
+<item><title>Four</title><link>https://example.com/d</link><media:thumbnail url="http://insecure.example.com/p.jpg"/></item>
+<item><title>Five</title><link>https://example.com/e</link><media:content medium="image" url="https://cdn.example.com/photo?id=5&amp;w=600"/></item>
+</channel></rss>`
+const stories = parseRss(feedXml, 'Test')
+expect(stories.length === 5 && stories[0].link === 'https://example.com/a?x=1&y=2', 'headlines still parse, links still decode')
+expect(stories[0].image === 'https://ichef.bbci.co.uk/ace/standard/320/cpsprodpb/33a7/live/abc.jpg.webp' && stories[0].imageLarge === 'https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/33a7/live/abc.jpg.webp', 'a BBC picture comes in a row size and a top-story size, in the lighter format')
+expect(sizedPictures('https://ichef.bbci.co.uk/images/ic/480xn/p0pqm949.png').image === 'https://ichef.bbci.co.uk/images/ic/320xn/p0pqm949.png.webp', "the BBC's other picture address is resized the same way")
+expect(stories[1].image === 'https://e2.365dm.com/26/12/384x216/skysports-x_1.jpg?2026' && stories[1].imageLarge === 'https://e2.365dm.com/26/12/768x432/skysports-x_1.jpg?2026', 'a Sky picture is shrunk from its 1920px original')
+expect(stories[2].image === null && stories[2].imageLarge === null, 'a podcast attachment is not a picture')
+expect(stories[3].image === null, 'a picture on an insecure (http) address is left out')
+expect(stories[4].image === 'https://cdn.example.com/photo?id=5&w=600' && stories[4].imageLarge === stories[4].image, 'a picture from an unknown server passes through unchanged')
 
 console.log('Names with accents')
 expect(isForYou({ title: 'Odegaard double leads Arsenal to victory', link: 'x', source: 'x', publishedAt: null }, playerKeywords('M. Ødegaard')), 'a headline spelled "Odegaard" finds the player stored as "Ødegaard"')

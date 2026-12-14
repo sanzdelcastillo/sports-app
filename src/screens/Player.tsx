@@ -3,22 +3,14 @@ import { Link, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { EmptyState } from '../components/EmptyState'
 import { GameRow } from '../components/GameCard'
+import { HeadlineRow } from '../components/HeadlineRow'
 import { PlayerFace } from '../components/PlayerFace'
 import { teamByProviderId } from '../data/teams'
 import { foldText } from '../lib/text'
-import { openExternal } from '../native/external'
 import { fetchHeadlines, isForYou, type Headline } from '../services/news'
 import { fetchCareer, fetchCareerTotals, fetchPlayerInjuries, fetchPlayerSeason, fetchWikiCareer, totals, type Career, type CareerTotals, type PlayerInjury, type PlayerSeason, type WikiCareer } from '../services/players'
 import { seasonGuess } from '../services/apiFootball'
 import { useAppState } from '../stores/AppState'
-
-function ago(iso: string | null): string {
-  if (!iso) return ''
-  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000))
-  if (mins < 60) return `${mins}m`
-  const h = Math.round(mins / 60)
-  return h < 24 ? `${h}h` : `${Math.round(h / 24)}d`
-}
 
 /** Keywords that identify one player in a headline: the full name, and the surname when it's distinctive. */
 export function playerKeywords(name: string, fullName?: string): string[] {
@@ -351,23 +343,7 @@ export function Player() {
         {news && about.length === 0 ? <p className="disclaimer">No recent headlines mention {player?.name ?? 'this player'}.</p> : null}
         <div className="headlines">
           {about.map((h) => (
-            <a
-              key={h.link}
-              className="headline"
-              href={h.link}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => {
-                e.preventDefault()
-                void openExternal(h.link)
-              }}
-            >
-              <span className="headline-title">{h.title}</span>
-              <span className="headline-meta mono-label">
-                {h.source}
-                {h.publishedAt ? ` · ${ago(h.publishedAt)}` : ''}
-              </span>
-            </a>
+            <HeadlineRow key={h.link} h={h} />
           ))}
         </div>
       </section>
