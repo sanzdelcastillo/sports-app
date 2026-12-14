@@ -274,7 +274,9 @@ export function LineupsPanel({ fixture }: { fixture: Fixture }) {
 
   if (load.state === 'loading') return <p className="disclaimer">Checking for lineups…</p>
   if (load.state === 'error' && load.busy) return <Busy retry={retry} />
-  if (load.state === 'error' || !load.data) {
+  // The source sometimes answers early with two empty team sheets; that is "not announced", not "0 of 11".
+  const empty = load.state === 'ready' && load.data ? load.data.home.starters.length === 0 && load.data.away.starters.length === 0 : false
+  if (load.state === 'error' || !load.data || empty) {
     return (
       <p className="disclaimer">
         {fixture.status === 'scheduled'

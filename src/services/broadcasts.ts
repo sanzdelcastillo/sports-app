@@ -1,0 +1,293 @@
+/**
+ * Per-game U.S. TV and streaming listings.
+ * The competition map in data/watch.ts says where a league usually lives; this says where one game actually is
+ * (USA Network or Peacock? ESPN Deportes too?). Listings come through /api/broadcasts, are kept on the device,
+ * and are matched to our fixtures by league, kickoff and club names. A game with no match simply has no listing.
+ */
+import { getTeam } from '../data/teams'
+import { broadcastFromListing } from '../data/watch'
+import type { Fixture, FixtureBroadcast, LeagueId } from '../domain/types'
+import { readJson, writeJson } from '../lib/storage'
+import { API_ORIGIN } from './apiFootball'
+
+/** Our competitions → the listings feed's league codes. Leagues not here use the competition map only. */
+const SLUGS: Partial<Record<LeagueId, string>> = {
+  epl: 'eng.1',
+  laliga: 'esp.1',
+  seriea: 'ita.1',
+  bundesliga: 'ger.1',
+  ligue1: 'fra.1',
+  mls: 'usa.1',
+  eredivisie: 'ned.1',
+  primeira: 'por.1',
+  ucl: 'uefa.champions',
+  uel: 'uefa.europa',
+  uecl: 'uefa.europa.conf',
+  uefasupercup: 'uefa.super_cup',
+  eflcup: 'eng.league_cup',
+  facup: 'eng.fa',
+  communityshield: 'eng.charity',
+  copadelrey: 'esp.copa_del_rey',
+  supercopa: 'esp.super_cup',
+  coppaitalia: 'ita.coppa_italia',
+  supercoppa: 'ita.super_cup',
+  dfbpokal: 'ger.dfb_pokal',
+  leaguescup: 'concacaf.leagues.cup',
+  usopencup: 'usa.open',
+  ligamx: 'mex.1',
+  brasileirao: 'bra.1',
+  argprimera: 'arg.1',
+  spfl: 'sco.1',
+  superlig: 'tur.1',
+  saudipro: 'ksa.1',
+  worldcup: 'fifa.world',
+  euros: 'uefa.euro',
+  copaamerica: 'conmebol.america',
+  goldcup: 'concacaf.gold',
+  uefanations: 'uefa.nations',
+  concacafnations: 'concacaf.nations.league',
+  clubworldcup: 'fifa.cwc',
+  libertadores: 'conmebol.libertadores',
+  concacafcc: 'concacaf.champions',
+  wcqconcacaf: 'fifa.worldq.concacaf',
+  wcqconmebol: 'fifa.worldq.conmebol',
+  wcquefa: 'fifa.worldq.uefa',
+}
+
+export function listingSlug(fixture: Pick<Fixture, 'leagueId' | 'leagueName'>): string | null {
+  const known = SLUGS[fixture.leagueId]
+  if (known) return known
+  const name = fixture.leagueName.toLowerCase()
+  if (/women/.test(name)) return null
+  if (/^friendlies clubs|^club friendl/.test(name)) return 'club.friendly'
+  if (/^friendl/.test(name)) return 'fifa.friendly'
+  return null
+}
+
+const ET_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
+
+/** The feed files games under the U.S. Eastern calendar day. */
+export function easternDay(iso: string): string {
+  return ET_DAY.format(new Date(iso)).replace(/-/g, '')
+}
+
+export interface ListingEvent {
+  date: string
+  home: string
+  homeShort?: string
+  away: string
+  awayShort?: string
+  names: string[]
+}
+
+/* ---------- name matching ---------- */
+
+const NOISE = new Set(['fc', 'cf', 'afc', 'sc', 'ac', 'as', 'cd', 'ud', 'sd', 'rc', 'rcd', 'ca', 'club', 'de', 'la', 'el', 'the', 'and', 'of', 'fk', 'sk', 'bk', 'if', 'sv', 'vfl', 'vfb', 'tsg', 'ssc', 'us', 'calcio'])
+const ALIAS: Record<string, string> = {
+  man: 'manchester',
+  utd: 'united',
+  spurs: 'tottenham',
+  wolves: 'wolverhampton',
+  internazionale: 'inter',
+  munchen: 'munich',
+  koln: 'cologne',
+  psg: 'paris',
+  st: 'saint',
+  lafc: 'los',
+  nycfc: 'york',
+  usa: 'united',
+}
+
+/** Club name → comparable words: no accents, punctuation, or filler like "FC". */
+export function nameWords(name: string): string[] {
+  return name
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(' ')
+    .filter((w) => w && !NOISE.has(w) && !/^\d+$/.test(w))
+    .map((w) => ALIAS[w] ?? w)
+}
+
+/** 0–1: share of the shorter name's words found in the other. */
+export function nameScore(a: string, b: string): number {
+  const wa = nameWords(a)
+  const wb = nameWords(b)
+  if (!wa.length || !wb.length) return 0
+  const set = new Set(wb)
+  const hits = wa.filter((w) => set.has(w)).length
+  return hits / Math.min(wa.length, wb.length)
+}
+
+const CLOSE_MS = 20 * 60 * 1000
+
+/**
+ * Pair our fixtures with the feed's events for one league-day.
+ * Kickoff must agree within 20 minutes; then the best club-name match wins. A lone fixture and a lone event
+ * at the same kickoff are paired even when the names share no words (the feed spells some clubs its own way).
+ */
+export function matchListings(fixtures: Fixture[], events: ListingEvent[]): Map<string, ListingEvent> {
+  const out = new Map<string, ListingEvent>()
+  const takenEvents = new Set<number>()
+  const teamName = (id: string) => getTeam(id)?.name ?? id
+  const pairs: { fixture: Fixture; index: number; score: number }[] = []
+  for (const fixture of fixtures) {
+    const kick = new Date(fixture.kickoffUtc).getTime()
+    events.forEach((ev, index) => {
+      if (Math.abs(new Date(ev.date).getTime() - kick) > CLOSE_MS) return
+      const best = (ours: string, theirs: string, short?: string) => Math.max(nameScore(ours, theirs), short ? nameScore(ours, short) : 0)
+      const home = best(teamName(fixture.homeTeamId), ev.home, ev.homeShort)
+      const away = best(teamName(fixture.awayTeamId), ev.away, ev.awayShort)
+      // Both clubs must look right; one good name and one stranger is not a match.
+      pairs.push({ fixture, index, score: home >= 0.5 && away >= 0.5 ? home + away : 0 })
+    })
+  }
+  pairs.sort((a, b) => b.score - a.score)
+  for (const p of pairs) {
+    if (p.score < 1.5 || out.has(p.fixture.id) || takenEvents.has(p.index)) continue
+    out.set(p.fixture.id, events[p.index])
+    takenEvents.add(p.index)
+  }
+  // Leftovers: one unmatched fixture and one unmatched event sharing a kickoff slot.
+  for (const fixture of fixtures) {
+    if (out.has(fixture.id)) continue
+    const kick = new Date(fixture.kickoffUtc).getTime()
+    const near = (t: string) => Math.abs(new Date(t).getTime() - kick) <= CLOSE_MS
+    const freeEvents = events.map((ev, index) => ({ ev, index })).filter((x) => !takenEvents.has(x.index) && near(x.ev.date))
+    const freeFixtures = fixtures.filter((f) => !out.has(f.id) && near(f.kickoffUtc))
+    if (freeEvents.length === 1 && freeFixtures.length === 1) {
+      out.set(fixture.id, freeEvents[0].ev)
+      takenEvents.add(freeEvents[0].index)
+    }
+  }
+  return out
+}
+
+export function broadcastsFromNames(names: string[]): FixtureBroadcast[] {
+  const out: FixtureBroadcast[] = []
+  for (const n of names) {
+    const b = broadcastFromListing(n)
+    if (!b) continue
+    if (out.some((x) => x.id === b.id && x.name === b.name)) continue
+    out.push(b)
+  }
+  return out
+}
+
+/* ---------- device cache + fetch ---------- */
+
+const CACHE_KEY = 'sfp.tv.v1'
+const FRESH_MS = 20 * 60 * 1000
+const KEEP_MS = 10 * 24 * 60 * 60 * 1000
+
+interface DayEntry {
+  at: string
+  events: ListingEvent[]
+}
+type Cache = Record<string, DayEntry>
+
+function readCache(): Cache {
+  return readJson<Cache>(CACHE_KEY, {})
+}
+
+function writeCache(cache: Cache): void {
+  const cutoff = Date.now() - KEEP_MS
+  const kept: Cache = {}
+  for (const [k, v] of Object.entries(cache)) if (new Date(v.at).getTime() >= cutoff) kept[k] = v
+  writeJson(CACHE_KEY, kept)
+}
+
+const inflight = new Map<string, Promise<ListingEvent[] | null>>()
+
+async function fetchDay(slug: string, day: string): Promise<ListingEvent[] | null> {
+  const key = `${slug}|${day}`
+  const running = inflight.get(key)
+  if (running) return running
+  const job = (async () => {
+    try {
+      const res = await fetch(`${API_ORIGIN}/api/broadcasts?league=${encodeURIComponent(slug)}&date=${day}`, { headers: { accept: 'application/json' } })
+      if (!res.ok) return null
+      const data = (await res.json()) as { events?: ListingEvent[] }
+      return Array.isArray(data.events) ? data.events : null
+    } catch {
+      return null
+    } finally {
+      inflight.delete(key)
+    }
+  })()
+  inflight.set(key, job)
+  return job
+}
+
+function groupByDay(fixtures: Fixture[]): Map<string, { slug: string; day: string; fixtures: Fixture[] }> {
+  const groups = new Map<string, { slug: string; day: string; fixtures: Fixture[] }>()
+  for (const fixture of fixtures) {
+    if (fixture.status === 'postponed') continue
+    const slug = listingSlug(fixture)
+    if (!slug) continue
+    const day = easternDay(fixture.kickoffUtc)
+    const key = `${slug}|${day}`
+    const g = groups.get(key) ?? { slug, day, fixtures: [] }
+    g.fixtures.push(fixture)
+    groups.set(key, g)
+  }
+  return groups
+}
+
+function resolve(groups: ReturnType<typeof groupByDay>, cache: Cache): Record<string, FixtureBroadcast[]> {
+  const out: Record<string, FixtureBroadcast[]> = {}
+  for (const [key, g] of groups) {
+    const entry = cache[key]
+    if (!entry) continue
+    for (const [fixtureId, ev] of matchListings(g.fixtures, entry.events)) {
+      const list = broadcastsFromNames(ev.names)
+      if (list.length) out[fixtureId] = list
+    }
+  }
+  return out
+}
+
+/** Listings already on the device for these fixtures — instant, may be a little old. */
+export function cachedBroadcasts(fixtures: Fixture[]): Record<string, FixtureBroadcast[]> {
+  return resolve(groupByDay(fixtures), readCache())
+}
+
+/** Fetch whatever is missing or older than 20 minutes, then return listings for these fixtures. */
+export async function loadBroadcasts(fixtures: Fixture[]): Promise<Record<string, FixtureBroadcast[]>> {
+  const groups = groupByDay(fixtures)
+  const cache = readCache()
+  const now = Date.now()
+  const stale = [...groups.entries()].filter(([key, g]) => {
+    const entry = cache[key]
+    if (!entry) return true
+    const age = now - new Date(entry.at).getTime()
+    // A finished day's listing does not change; keep it instead of asking again.
+    const allDone = g.fixtures.every((f) => f.status === 'final')
+    return allDone ? false : age > FRESH_MS
+  })
+  if (stale.length) {
+    const results = await Promise.all(stale.map(([, g]) => fetchDay(g.slug, g.day)))
+    let changed = false
+    stale.forEach(([key], i) => {
+      const events = results[i]
+      if (!events) return
+      cache[key] = { at: new Date().toISOString(), events }
+      changed = true
+    })
+    if (changed) writeCache(cache)
+  }
+  return resolve(groups, cache)
+}
+
+/** Attach listings to fixtures; untouched fixtures keep their identity so React can skip work. */
+export function attachBroadcasts(fixtures: Fixture[], tv: Record<string, FixtureBroadcast[]>): Fixture[] {
+  let changed = false
+  const next = fixtures.map((f) => {
+    const list = tv[f.id]
+    if (!list) return f
+    changed = true
+    return { ...f, broadcasts: list }
+  })
+  return changed ? next : fixtures
+}

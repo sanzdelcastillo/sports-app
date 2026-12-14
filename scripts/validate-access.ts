@@ -2,7 +2,10 @@
  * Checks the "My apps" labelling rules without a browser.
  * Run: npm run check:access
  */
-import { accessFor, coverageFor, PROVIDERS, RIGHTS_REVIEWED_ON } from '../src/data/watch'
+import { accessFor, broadcastFromListing, CARRIED_BY, coverageFor, destinationsForFixture, mappedRouteIds, PROVIDER_BY_ID, PROVIDERS, RIGHTS_REVIEWED_ON } from '../src/data/watch'
+import { broadcastsFromNames, easternDay, listingSlug, matchListings, nameScore } from '../src/services/broadcasts'
+// @ts-expect-error plain JS function module
+import { compact as compactListings } from '../api/broadcasts.js'
 import type { DestinationId, Fixture, LeagueId } from '../src/domain/types'
 import { diffWeek, mergeChanges, snapshotWeek } from '../src/lib/changes'
 import { buildIcs, escapeIcs } from '../src/lib/ics'
@@ -55,33 +58,92 @@ const ucl = fixture('ucl-1', 'ucl', 'UEFA Champions League')
 const buli = fixture('buli-1', 'bundesliga', 'Bundesliga')
 const other = fixture('oth-1', 'other', 'Soccer')
 
-console.log('Access states')
-expect(accessFor(epl, ['peacock']).state === 'owned', 'Premier League + Peacock ticked → owned')
-expect(accessFor(epl, []).state === 'missing', 'Premier League + nothing ticked → missing')
-expect(accessFor(epl, []).label === 'Needs Peacock', 'missing label names the service')
+/** The same game once the broadcaster has named its outlets. */
+const listed = (f: Fixture, ...names: string[]): Fixture => ({ ...f, broadcasts: broadcastsFromNames(names) })
+
+console.log('Access states: competition map (game not listed yet)')
+expect(accessFor(epl, ['peacock']).state === 'pending', 'Premier League, not listed, Peacock only → not set yet (could be USA Network)')
+expect(accessFor(epl, []).label === 'Peacock or USA Network · not set yet', 'pending label names both outlets')
+expect(accessFor(epl, ['peacock', 'youtube-tv']).state === 'owned', 'Peacock + a package with USA Network → yours whichever it lands on')
+expect(accessFor(epl, ['peacock', 'fubo']).state === 'pending', 'Fubo has no USA Network, so Peacock + Fubo still waits for the listing')
 expect(accessFor(buli, []).state === 'free', 'Bundesliga → free even with nothing ticked')
 expect(accessFor(buli, []).destination.shortName === 'Fandango', 'Bundesliga free destination is Fandango')
 expect(accessFor(other, ['peacock', 'espn-plus']).state === 'unknown', 'unmapped competition → unknown regardless of apps')
 expect(accessFor(ucl, ['paramount-plus']).state === 'owned', 'UCL + Paramount+ ticked → owned')
+expect(accessFor(ucl, []).label === 'Needs Paramount+', 'missing label names the service')
+const laliga = fixture('liga-1', 'laliga', 'La Liga')
+const viaHulu = accessFor(laliga, ['hulu-live'])
+expect(viaHulu.state === 'owned' && viaHulu.openName === 'ESPN+' && viaHulu.label === 'In your apps · ESPN+' && viaHulu.where === 'ESPN+ (with Hulu Live)', 'La Liga is yours through Hulu + Live TV, which includes ESPN+ — watched in the ESPN app')
 
-console.log('Owned beats free, free beats missing in destination order')
-const orderedBuli = accessFor(buli, ['usa-network'])
-expect(orderedBuli.state === 'owned' && orderedBuli.destination.id === 'usa-network', 'ticked USA Network outranks free Fandango')
+console.log('A selected-games outlet never claims a game')
+const someBuli = accessFor(buli, ['usa-network'])
+expect(someBuli.state === 'free' && someBuli.destination.id === 'fandango', 'ticking USA Network does not mark every Bundesliga game as yours')
+expect(destinationsForFixture(buli, []).some((d) => d.id === 'usa-network' && d.some), 'USA Network is still shown as a selected-games option')
+
+console.log('Access states: listed for this game')
+const onUsa = listed(epl, 'USA Net')
+expect(accessFor(onUsa, ['peacock']).label === 'Needs USA Network', 'a USA Network game is not "in your apps" for a Peacock-only fan')
+const usaViaYtv = accessFor(onUsa, ['youtube-tv'])
+expect(usaViaYtv.state === 'owned' && usaViaYtv.label === 'In your apps · USA Network' && usaViaYtv.openName === 'YouTube TV', 'USA Network game is yours through YouTube TV, and the button opens YouTube TV')
+expect(usaViaYtv.where === 'USA Network (on YouTube TV)', 'plain-words version says the channel and the package')
+expect(accessFor(onUsa, ['fubo']).state === 'missing', 'Fubo does not carry USA Network')
+expect(accessFor(onUsa, ['sling-blue']).state === 'owned' && accessFor(onUsa, ['sling-orange']).state === 'missing', 'Sling Blue has USA Network, Sling Orange does not')
+expect(accessFor(listed(epl, 'Peacock'), ['peacock']).label === 'In your apps · Peacock', 'a Peacock game is yours with Peacock')
+expect(accessFor(listed(epl, 'Peacock'), ['youtube-tv']).label === 'Needs Peacock', 'a Peacock-only game needs Peacock even with a TV package')
+const onNbc = listed(epl, 'NBC', 'Tele')
+expect(accessFor(onNbc, ['peacock']).state === 'owned' && accessFor(onNbc, ['peacock']).destination.id === 'peacock', 'NBC Premier League games also stream on Peacock')
+expect(accessFor(onNbc, ['fubo']).destination.id === 'nbc', 'the same game is NBC through Fubo')
+expect(accessFor(onNbc, ['peacock', 'fubo']).destination.id === 'peacock', 'with both, the app is offered before the TV channel')
+const esOnly = accessFor(listed(epl, 'USA Net', 'Tele'), ['fubo'])
+expect(esOnly.state === 'owned' && esOnly.label === 'In your apps · Telemundo (Spanish)', 'only the Spanish feed is yours → says so')
+expect(accessFor(listed(epl, 'USA Net', 'Tele'), ['fubo', 'directv']).label === 'In your apps · USA Network', 'English beats Spanish when both are yours')
+const strange = listed(epl, 'Some New Channel')
+expect(accessFor(strange, ['peacock']).label === 'Needs Some New Channel' && accessFor(strange, ['peacock']).destination.id === 'other-tv', 'an outlet we do not know is shown by its listed name')
+expect(accessFor(listed(laliga, 'ESPN Deportes', 'ESPN+'), ['espn-unlimited']).label === 'In your apps · ESPN+', 'ESPN Unlimited includes ESPN+')
+const friendly = { ...fixture('fr-1', 'l10', 'Friendlies'), homeTeamId: 'usa-test', awayTeamId: 'che' }
+expect(accessFor(listed(friendly, 'TNT'), ['hbo-max']).openName === 'HBO Max', 'a TNT game is yours through HBO Max')
+expect(accessFor(listed(friendly, 'TNT'), ['fubo']).state === 'missing', 'Fubo has no TNT')
+
+console.log('Listings feed helpers')
+expect(broadcastFromListing('USA Net')?.id === 'usa-network' && broadcastFromListing('CBSSN')?.id === 'cbs-sports' && broadcastFromListing('Tele')?.id === 'telemundo', 'feed names map to our outlets')
+expect(broadcastFromListing('  ') === null, 'blank names are dropped')
+expect(easternDay('2026-12-06T00:30:00Z') === '20261205', 'a 7:30 pm ET kickoff files under that Eastern day')
+expect(listingSlug(epl) === 'eng.1' && listingSlug(friendly) === 'fifa.friendly' && listingSlug(other) === null, 'league codes: known, friendlies, none')
+expect(nameScore('Bournemouth', 'AFC Bournemouth') === 1 && nameScore('Brighton', 'Brighton & Hove Albion') === 1, 'short and long club names agree')
+expect(nameScore('Atlético Madrid', 'Atletico Madrid') === 1 && nameScore('Bayern München', 'Bayern Munich') === 1, 'accents and spellings agree')
+expect(nameScore('Manchester United', 'Manchester City') < 1 && nameScore('Arsenal', 'Chelsea') === 0, 'different clubs do not agree')
+const fxA = { ...fixture('m-1', 'epl', 'Premier League'), homeTeamId: 'ars', awayTeamId: 'che', kickoffUtc: '2026-12-13T14:00:00Z' }
+const fxB = { ...fixture('m-2', 'epl', 'Premier League'), homeTeamId: 'liv', awayTeamId: 'mun', kickoffUtc: '2026-12-13T14:00:00Z' }
+const feed = [
+  { date: '2026-12-13T14:00Z', home: 'Liverpool', away: 'Manchester United', names: ['USA Net'] },
+  { date: '2026-12-13T14:00Z', home: 'Arsenal', away: 'Chelsea', names: ['Peacock'] },
+  { date: '2026-12-13T16:30Z', home: 'Aston Villa', away: 'Everton', names: ['NBC'] },
+]
+const paired = matchListings([fxA, fxB], feed)
+expect(paired.get('m-1')?.names[0] === 'Peacock' && paired.get('m-2')?.names[0] === 'USA Net', 'two games at the same kickoff get their own listings')
+expect(matchListings([fxA], [feed[2]]).size === 0, 'a game at another time is not matched')
+expect(matchListings([fxA], [{ date: '2026-12-13T14:00Z', home: 'Liverpool', away: 'Chelsea', names: ['NBC'] }, feed[0]]).size === 0, 'one right club and one wrong club is not a match')
+const listingRows = compactListings({ events: [{ date: '2026-12-13T19:00Z', competitions: [{ competitors: [{ homeAway: 'home', team: { displayName: 'Crystal Palace' } }, { homeAway: 'away', team: { displayName: 'Manchester United' } }], broadcasts: [{ market: 'national', names: ['USA Net'] }], geoBroadcasts: [{ media: { shortName: 'USA Net' }, region: 'us' }] }] }, { date: 'x' }] })
+expect(listingRows.length === 1 && listingRows[0].home === 'Crystal Palace' && listingRows[0].names.join() === 'USA Net', 'the listings endpoint keeps teams, kickoff and de-duplicated outlets')
 
 console.log('Coverage roll-up')
-const cov = coverageFor([epl, ucl, buli, other], ['peacock'])
-expect(cov.total === 4, 'total counts every fixture')
-expect(cov.owned === 1 && cov.free === 1 && cov.missing === 1 && cov.unknown === 1, 'one of each state')
+const cov = coverageFor([epl, ucl, buli, other, listed(epl, 'Peacock')], ['peacock'])
+expect(cov.total === 5, 'total counts every fixture')
+expect(cov.owned === 1 && cov.free === 1 && cov.missing === 1 && cov.pending === 1 && cov.unknown === 1, 'one of each state')
 expect(cov.gaps.length === 1 && cov.gaps[0].shortName === 'Paramount+' && cov.gaps[0].games === 1, 'gap names Paramount+ once')
 
 console.log('Share text')
-const text = buildWeekText([epl, buli, fixture('done', 'epl', 'Premier League', 'final')], ['peacock'], { includeAccess: true })
+const text = buildWeekText([listed(epl, 'Peacock'), buli, fixture('done', 'epl', 'Premier League', 'final')], ['peacock'], { includeAccess: true })
 expect(text.includes('Peacock (in your apps)'), 'share text marks owned games')
 expect(text.includes('Fandango (free)'), 'share text marks free games')
 expect(!text.includes('done'), 'share text skips finished games')
 expect(!/\b1\s*[–-]\s*0\b/.test(text), 'share text never includes a score')
-const plain = buildWeekText([epl], [], { includeAccess: false })
-expect(!plain.includes('(not in your apps)'), 'includeAccess=false drops personal notes')
+const plain = buildWeekText([ucl, onUsa], ['youtube-tv'], { includeAccess: false })
+expect(!plain.includes('(not in your apps)') && !plain.includes('YouTube TV'), 'includeAccess=false drops personal notes and the sender\'s TV package')
+expect(buildWeekText([epl], ['peacock'], { includeAccess: true }).includes('Peacock or USA Network (channel not set yet)'), 'share text is honest about a game with no listing yet')
+
+console.log('Names with accents')
+expect(isForYou({ title: 'Odegaard double leads Arsenal to victory', link: 'x', source: 'x', publishedAt: null }, playerKeywords('M. Ødegaard')), 'a headline spelled "Odegaard" finds the player stored as "Ødegaard"')
 
 console.log('Rights map hygiene')
 expect(/^\d{4}-\d{2}-\d{2}$/.test(RIGHTS_REVIEWED_ON), 'RIGHTS_REVIEWED_ON is a date')
@@ -90,6 +152,14 @@ for (const p of PROVIDERS) {
   expect(!ids.has(p.id), `provider id ${p.id} is unique`)
   ids.add(p.id)
   expect(p.url.startsWith('https://'), `${p.shortName} has an https url`)
+}
+expect(mappedRouteIds().every((id) => id in PROVIDER_BY_ID), 'every outlet in the competition map is a known app or channel')
+expect(
+  Object.entries(CARRIED_BY).every(([id, carriers]) => id in PROVIDER_BY_ID && (carriers ?? []).every((c) => c in PROVIDER_BY_ID && PROVIDER_BY_ID[c].kind !== 'linear')),
+  'every channel is carried only by known apps or TV packages',
+)
+for (const old of ['apple-tv-mls', 'peacock', 'espn-plus', 'paramount-plus', 'bein', 'univision', 'dazn', 'fox', 'usa-network', 'nbc', 'cbs-sports', 'fandango'] as DestinationId[]) {
+  expect(old in PROVIDER_BY_ID, `saved tick "${old}" from the earlier version still means something`)
 }
 
 console.log('Schedule changes between visits')
@@ -108,7 +178,7 @@ const old = snapshotWeek({ stale: { kickoffUtc: '2026-01-01T00:00:00Z', status: 
 expect(!('stale' in old), 'snapshot drops entries older than two weeks')
 
 console.log('Calendar file')
-const ics = buildIcs([epl, buli], ['peacock'], 'My Week', new Date('2026-09-14T00:00:00Z'))
+const ics = buildIcs([listed(epl, 'Peacock'), buli], ['peacock'], 'My Week', new Date('2026-09-14T00:00:00Z'))
 expect(ics.startsWith('BEGIN:VCALENDAR\r\n'), 'starts with VCALENDAR')
 expect(ics.includes('UID:epl-1@pitchside.app'), 'UID is the stable fixture id')
 expect(ics.includes('DTSTART:20260919T140000Z'), 'kickoff written in UTC')

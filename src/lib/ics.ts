@@ -33,8 +33,14 @@ function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
   if (access.state === 'unknown') return 'Watch: check listings'
   const suffix =
-    access.state === 'owned' ? ' (in your apps)' : access.state === 'free' ? ' (free)' : ' (not in your apps)'
-  return `Watch: ${access.destination.shortName}${suffix}`
+    access.state === 'owned'
+      ? ' (in your apps)'
+      : access.state === 'free'
+        ? ' (free)'
+        : access.state === 'pending'
+          ? ''
+          : ' (not in your apps)'
+  return `Watch: ${access.where}${suffix}`
 }
 
 export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], now = new Date()): string {

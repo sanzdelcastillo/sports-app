@@ -5,6 +5,7 @@ import { EmptyState } from '../components/EmptyState'
 import { GameRow } from '../components/GameCard'
 import { PlayerFace } from '../components/PlayerFace'
 import { teamByProviderId } from '../data/teams'
+import { foldText } from '../lib/text'
 import { openExternal } from '../native/external'
 import { fetchHeadlines, isForYou, type Headline } from '../services/news'
 import { fetchCareer, fetchCareerTotals, fetchPlayerInjuries, fetchPlayerSeason, fetchWikiCareer, totals, type Career, type CareerTotals, type PlayerInjury, type PlayerSeason, type WikiCareer } from '../services/players'
@@ -22,11 +23,11 @@ function ago(iso: string | null): string {
 /** Keywords that identify one player in a headline: the full name, and the surname when it's distinctive. */
 export function playerKeywords(name: string, fullName?: string): string[] {
   const words: string[] = []
-  if (fullName) words.push(fullName.toLowerCase())
+  if (fullName) words.push(foldText(fullName))
   const parts = name.replace(/\./g, '').split(/\s+/).filter(Boolean)
   const surname = parts[parts.length - 1]
-  if (surname && surname.length >= 6) words.push(surname.toLowerCase())
-  if (parts.length >= 2 && parts[0].length > 2) words.push(name.toLowerCase())
+  if (surname && surname.length >= 6) words.push(foldText(surname))
+  if (parts.length >= 2 && parts[0].length > 2) words.push(foldText(name))
   return [...new Set(words)]
 }
 

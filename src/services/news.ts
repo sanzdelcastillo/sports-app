@@ -2,6 +2,7 @@ import { getLeague, leagueIdFromFollow } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { LeagueId } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
+import { foldText } from '../lib/text'
 import { API_ORIGIN } from './apiFootball'
 
 export interface Headline {
@@ -27,7 +28,16 @@ export async function fetchHeadlines(force = false): Promise<NewsPayload> {
     if (cached) return cached
     throw new Error(`News ${res.status}`)
   }
-  const data = (await res.json()) as NewsPayload
+  const raw = (await res.json()) as NewsPayload
+  // The feeds sometimes carry the same story twice (home page and section page).
+  const seen = new Set<string>()
+  const items = (raw.items ?? []).filter((h) => {
+    const key = foldText(h.title).replace(/[^a-z0-9]+/g, ' ').trim()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  const data = { ...raw, items }
   writeJson(KEY, data)
   return data
 }
@@ -63,10 +73,10 @@ export function followKeywords(follows: string[], players: { name: string; fullN
     if (t.name === 'Bayern Munich') words.push('Bayern')
     if (t.name === 'Borussia Dortmund') words.push('Dortmund')
   }
-  return [...new Set(words.map((w) => w.toLowerCase()))]
+  return [...new Set(words.map((w) => foldText(w)))]
 }
 
 export function isForYou(h: Headline, keywords: string[]): boolean {
-  const t = h.title.toLowerCase()
-  return keywords.some((k) => t.includes(k))
+  const t = foldText(h.title)
+  return keywords.some((k) => t.includes(foldText(k)))
 }

@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { RIGHTS_REVIEWED_ON, RIGHTS_SEASON } from '../data/watch'
 import { decodeSetup, encodeSetup } from '../lib/setupCode'
+import { readTheme, setTheme, type ThemeChoice } from '../lib/theme'
 import { DEFAULT_TIME_ZONE } from '../lib/time'
 import { ALERT_LEAD_MINUTES } from '../native/alerts'
 import { isNative } from '../native/platform'
 import { useAppState } from '../stores/AppState'
 
-const APP_VERSION = '1.1.0'
+const APP_VERSION = '1.2.0'
 /** Where tester feedback goes. Change to your address before sharing the app. */
 const FEEDBACK_EMAIL = 'feedback@pitchside.app'
 
@@ -27,6 +28,7 @@ export function Settings() {
     setKickoffAlerts,
   } = useAppState()
   const [alertNote, setAlertNote] = useState<string | null>(null)
+  const [theme, setThemeChoice] = useState<ThemeChoice>(() => readTheme())
 
   async function toggleAlerts() {
     const ok = await setKickoffAlerts(!kickoffAlerts)
@@ -84,6 +86,34 @@ export function Settings() {
       ) : null}
 
       <div className="date-head">Viewing</div>
+      <div className="card option-row option-stack">
+        <span>
+          <strong>Appearance</strong>
+          <span className="option-sub">Light paper, dark for night games, or follow your phone's setting.</span>
+        </span>
+        <div className="view-toggle theme-toggle" role="group" aria-label="Appearance">
+          {(
+            [
+              ['system', 'Match phone'],
+              ['light', 'Light'],
+              ['dark', 'Dark'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={`view-tab${theme === value ? ' on' : ''}`}
+              aria-pressed={theme === value}
+              onClick={() => {
+                setTheme(value)
+                setThemeChoice(value)
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="card option-row">
         <span>
           <strong>Hide scores</strong>
@@ -153,8 +183,9 @@ export function Settings() {
         </p>
         <p>
           Everything you set up stays on this phone. There is no account and nothing is sent to us. Fixtures, live scores, lineups, events,
-          statistics and tables come from API-Football. Where-to-watch guidance is maintained by hand and can
-          lag rights changes — confirm on the provider before kickoff.
+          statistics and tables come from API-Football. Where to watch comes from the U.S. listing for each game
+          once the broadcaster publishes it, and before that from a map of each competition's usual home that is
+          kept by hand. Listings and TV packages change — confirm on the provider before kickoff.
         </p>
         <p>
           Pitchside never streams or embeds video; buttons open the provider. Not affiliated with any league, club or

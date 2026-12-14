@@ -23,6 +23,32 @@ function cacheFor(path, query) {
   return 's-maxage=60'
 }
 
+/**
+ * Only Pitchside's own pages and apps may spend the data key. A browser on another website sends its
+ * Origin; anything that isn't this site, the phone apps (capacitor://localhost) or local development is refused.
+ * Requests with no Origin (same-site page loads, server checks) pass. This protects the daily request
+ * allowance from other websites; it is not a login.
+ */
+function originAllowed(req) {
+  const origin = req.headers?.origin
+  if (!origin) return true
+  try {
+    const host = new URL(origin).host
+    if (host === req.headers?.host) return true
+    if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) return true
+    if (/^pitchside[a-z0-9-]*\.vercel\.app$/.test(host)) return true
+    const extra = (process.env.PITCHSIDE_ORIGINS || '').split(',').map((h) => h.trim()).filter(Boolean)
+    return extra.includes(host)
+  } catch {
+    return false
+  }
+}
+
+/** API-Football reports plan and limit problems as HTTP 200 with a filled "errors" field near the top of the body. */
+function bodyIsClean(body) {
+  return /"errors"\s*:\s*(\[\s*\]|\{\s*\})/.test(body.slice(0, 4000))
+}
+
 export default async function handler(req, res) {
   res.setHeader('access-control-allow-origin', '*')
   res.setHeader('access-control-allow-methods', 'GET, OPTIONS')
@@ -33,6 +59,11 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'GET only' })
+    return
+  }
+  if (!originAllowed(req)) {
+    res.setHeader('cache-control', 'no-store')
+    res.status(403).json({ error: 'Not allowed from this site' })
     return
   }
   const query = new URL(req.url, 'http://localhost').searchParams
@@ -51,9 +82,12 @@ export default async function handler(req, res) {
   try {
     const r = await fetch(`${UPSTREAM}/${path}${qs ? `?${qs}` : ''}`, { headers: { 'x-apisports-key': key, accept: 'application/json' } })
     const body = await r.text()
+    // Never keep an error reply: a lapsed plan or a rate limit must clear the moment the source recovers.
+    const clean = r.ok && bodyIsClean(body)
+    if (r.ok && !clean) console.error(`[football] source error on ${path}: ${body.slice(0, 300)}`)
     res.status(r.status)
     res.setHeader('content-type', 'application/json; charset=utf-8')
-    res.setHeader('cache-control', r.ok ? cacheFor(path, query) : 'no-store')
+    res.setHeader('cache-control', clean ? cacheFor(path, query) : 'no-store')
     res.send(body)
   } catch (error) {
     res.status(502).json({ error: error instanceof Error ? error.message : 'Upstream failed' })

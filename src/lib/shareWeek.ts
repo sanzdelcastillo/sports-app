@@ -59,10 +59,15 @@ export function buildWeekText(
     const home = getTeam(fixture.homeTeamId)?.name ?? fixture.homeTeamId
     const away = getTeam(fixture.awayTeamId)?.name ?? fixture.awayTeamId
     const access = accessFor(fixture, subscribed)
+    // With "my apps" on, say how the sender reaches it; otherwise just the channel, which is the same for everyone.
     const where =
       access.state === 'unknown'
         ? 'Check listings'
-        : access.destination.shortName + (options.includeAccess ? accessSuffix(fixture, subscribed) : '')
+        : access.state === 'pending'
+          ? access.where
+          : options.includeAccess
+            ? access.where + accessSuffix(fixture, subscribed)
+            : access.destination.shortName + (access.destination.es ? ' (Spanish)' : '')
     const flag = fixture.mustWatch ? ' ★' : ''
     lines.push(`${kick.time} · ${home} vs ${away} · ${fixture.leagueName}${flag}`)
     lines.push(`   Watch: ${where}`)

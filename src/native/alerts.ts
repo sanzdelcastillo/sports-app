@@ -56,7 +56,7 @@ export async function scheduleKickoffAlerts(fixtures: Fixture[], subscribed: Des
       const home = getTeam(f.homeTeamId)?.shortName ?? 'Home'
       const away = getTeam(f.awayTeamId)?.shortName ?? 'Away'
       const access = accessFor(f, subscribed)
-      const where = access.state === 'unknown' ? 'Check where to watch' : `On ${access.destination.shortName}`
+      const where = access.state === 'unknown' ? 'Check where to watch' : `On ${access.where}`
       return {
         id: notificationId(f.id),
         title: `${home} vs ${away} in ${ALERT_LEAD_MINUTES} min`,

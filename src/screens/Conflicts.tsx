@@ -88,7 +88,8 @@ function ConflictLine({
   const away = getTeam(fixture.awayTeamId)
   const kick = formatKickoff(fixture.kickoffUtc)
   const access = accessFor(fixture, subscribed)
-  const where = access.state === 'unknown' ? 'where to watch unknown' : access.destination.shortName
+  const where =
+    access.state === 'unknown' ? 'where to watch unknown' : access.state === 'pending' ? access.where : access.destination.shortName
   const hint =
     role === 'live'
       ? `Live on ${where}`

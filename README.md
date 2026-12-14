@@ -26,22 +26,34 @@ No monetization or pricing UI in v1.
 - **Share my week** (`/share`) — plain-text week (day, kickoff ET, matchup, where to watch) with Copy and native Share; never includes scores
 - **Conflicts** — overlapping kickoffs among followed clubs, with a suggested "watch live" / "catch up later" split
 
-## Access labels
+## Where to watch
 
-Every game carries one chip derived from the user's own service list (`src/data/watch.ts` → `accessFor`):
+Two layers answer "where is this game on?" (`src/data/watch.ts`):
+
+1. **The listing for the game itself.** `api/broadcasts.js` reads ESPN's public scoreboard feed, which names the U.S. outlets for each game ("USA Net", "Peacock", "Paramount+", "ESPN Deportes"…). `src/services/broadcasts.ts` asks for each league-day in the week, keeps the answer on the device for 20 minutes, and matches events to our fixtures by league, kickoff and club names. Matched games carry `fixture.broadcasts`. The feed is unkeyed and undocumented: a miss simply means "no listing yet". Broadcasters usually name the outlet about a week ahead.
+2. **The competition map.** Until a game is listed, `LEAGUE_ROUTES` gives the competition's usual U.S. home. Leagues the broadcaster splits round by round (Premier League: Peacock or USA Network; FOX competitions: FS1, FS2 or FOX) are marked `split` — the game is "not set yet" unless the fan can reach every possible outlet. Outlets marked `some` show only selected games and never claim a game on their own.
+
+**Apps, TV packages and channels.** The fan ticks streaming apps and TV packages on My apps. `CARRIED_BY` says which apps and packages carry each channel (checked December 2026; base plans only, no add-ons), so a USA Network game is "In your apps" for a YouTube TV subscriber and the button opens YouTube TV. NBC's Premier League games also stream on Peacock, which the listing leaves out; `plan()` adds it.
+
+Every game carries one chip derived from the user's own list (`accessFor`):
 
 | Chip | Meaning |
 | --- | --- |
-| **In your apps · Peacock** | Primary destination is a service the user ticked. Self-reported — never a verified entitlement. |
-| **Free on Fandango** | Primary destination needs no subscription. |
-| **Needs Paramount+** | We know the destination and the user has not ticked it. CTA becomes "Check Paramount+". |
+| **In your apps · Peacock** | An outlet for this game is a service the user ticked, or a channel carried by something they ticked. Self-reported — never a verified entitlement. |
+| **Free on Fandango** | An outlet needs no subscription. |
+| **Needs USA Network** | We know the outlet and the user has nothing that carries it. |
+| **Peacock or USA Network · not set yet** | The broadcaster has not said which of its outlets gets the game. |
 | **Where to watch unknown** | No confident U.S. destination for that competition. |
 
-Copy never says "you can watch" — only what the user told us and what the map says.
+English options come before Spanish-language ones; a Spanish-only match for the user says "(Spanish)". Copy never says "you can watch" — only what the user told us and what the listing or map says.
 
 ## Rights map freshness
 
-`RIGHTS_REVIEWED_ON` and `RIGHTS_SEASON` in `src/data/watch.ts` are shown on My apps, Game Detail, and in the share text. Update the date whenever the map is checked against current U.S. rights. As of the 2026-27 review: MLS is included with Apple TV (Season Pass discontinued), Bundesliga streams free on Fandango with select games on USA Network, Premier League is Peacock (+ NBC/USA), La Liga is ESPN+, UEFA/Serie A/Liga Portugal are Paramount+ (+ CBS), Ligue 1 is beIN.
+`RIGHTS_REVIEWED_ON` and `RIGHTS_SEASON` in `src/data/watch.ts` are shown on My apps, Game Detail, Settings and in the share text. Update the date whenever the competition map and `CARRIED_BY` are checked. As of the December 2026 review: NBC splits the Premier League between Peacock (about 175 exclusive games plus NBC simulcasts) and USA Network; Fubo carries NBC, NBCSN, Telemundo and Universo again but not USA Network or TNT; MLS is included with Apple TV; Bundesliga streams free on Fandango at Home; La Liga is ESPN+; UEFA club competitions, Serie A and the Carabao Cup are Paramount+; Ligue 1 is beIN; FOX holds the UEFA and Concacaf national-team competitions.
+
+## Appearance
+
+`src/lib/theme.ts` puts `data-theme="light|dark"` on `<html>` from the Settings choice (Match phone, Light, Dark; default Match phone). The dark values live in one block near the top of `global.css`. Three tokens do not flip with the theme: `--on-pitch` (text on the green panels), `--pitch-ink` (green text and borders on paper) and `--on-amber`.
 
 ## Checks
 
@@ -82,7 +94,9 @@ All match data comes from API-Football v3 through `api/football.js`, which injec
 
 Career games/goals on player pages come from Wikipedia's career-statistics tables via `api/career.js` (parsed from wikitext: club "Career total" row, senior international "Total" row; birth date checked to pick the right person; cached 6h). Provider data fills assists, minutes, penalties, cards and the per-season table.
 
-Highlights are a YouTube search link (no provider offers licensed clips). Where-to-watch remains the hand-maintained U.S. rights map.
+Highlights are a YouTube search link (no provider offers licensed clips). Where to watch is described above.
+
+`api/football.js` never caches an error reply (API-Football reports plan and limit problems as HTTP 200 with a filled `errors` field), and both API functions refuse browser requests from other websites. Set `PITCHSIDE_ORIGINS` (comma-separated hosts) if the site moves to its own domain and the API stays elsewhere.
 
 ## Data freshness and limits
 

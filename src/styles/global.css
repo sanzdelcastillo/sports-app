@@ -19,6 +19,11 @@
   --critical: #b64132;
   --critical-soft: #f3d9d5;
   --live: #17643f;
+  /* Roles that must not flip with the theme: text on the dark green panels, green text on paper, text on amber. */
+  --on-pitch: #fbf8f0;
+  --pitch-ink: #0e3c29;
+  --pitch-fixed: #0e3c29;
+  --on-amber: #121813;
 
   --r-control: 8px;
   --r-card: 14px;
@@ -33,6 +38,32 @@
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --t-fast: 120ms;
   --t-base: 200ms;
+}
+
+/* ---------- Dark theme ----------
+   Set by src/lib/theme.ts as data-theme on <html> (Light, Dark, or Match phone).
+   Same roles, darker paper: the green panels stay green, paper becomes near-black, ink becomes off-white. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --pitch: #3aa776;
+  --pitch-deep: #134a33;
+  --pitch-soft: #1a3427;
+  --pitch-ink: #a3dfbd;
+  --paper: #0e1411;
+  --paper-hi: #171f1a;
+  --ink: #eceee8;
+  --ink-muted: #9ba59d;
+  --line: #2c3630;
+  --line-soft: #222a25;
+  --amber-soft: #3b2f12;
+  --critical: #e58677;
+  --critical-soft: #3a1f1b;
+  --live: #45bd85;
+}
+
+/* Competition chips carry the league's own colour, which can be too dark to read on dark paper. */
+:root[data-theme='dark'] .followed-chip.comp {
+  color: var(--ink) !important;
 }
 
 * {
@@ -121,7 +152,7 @@ h3 {
 }
 
 .wm-watch {
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .wm-plan {
@@ -177,7 +208,7 @@ h3 {
   border-radius: var(--r-panel);
   padding: 18px 18px 16px;
   background: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   margin-bottom: 18px;
 }
 
@@ -221,7 +252,7 @@ h3 {
   font-size: 52px;
   line-height: 0.9;
   text-transform: uppercase;
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 .hero-stats {
@@ -288,7 +319,7 @@ h3 {
   padding: 0 14px;
   border-radius: var(--r-control);
   border: 1px solid rgba(251, 248, 240, 0.35);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   font-weight: 600;
   font-size: 13px;
   transition: background var(--t-fast) var(--ease);
@@ -305,7 +336,7 @@ h3 {
   border-radius: var(--r-control);
   border: 1px solid rgba(251, 248, 240, 0.35);
   background: transparent;
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 500;
@@ -315,7 +346,7 @@ h3 {
 .pill-btn[aria-pressed='true'] {
   background: var(--amber);
   border-color: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
 }
 
 /* ---------- Date bands and section labels ---------- */
@@ -330,7 +361,7 @@ h3 {
   font-size: 20px;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .date-head::after {
@@ -403,7 +434,7 @@ h3 {
 
 .when-live .when-clock {
   font-size: 22px;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .when-ft .when-clock {
@@ -476,7 +507,7 @@ h3 {
 
 .featured {
   background: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   border-radius: var(--r-panel);
   overflow: hidden;
   margin: 4px 0 6px;
@@ -537,12 +568,12 @@ h3 {
 
 .featured-teams .team-name {
   font-size: 24px;
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 .featured-teams .team-score {
   font-size: 30px;
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 .featured-teams .team-score.masked {
@@ -570,7 +601,7 @@ h3 {
 
 .featured .badge.access-free {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
 }
 
 .featured .badge.ghost {
@@ -580,27 +611,27 @@ h3 {
 
 .featured .icon-btn {
   border-color: rgba(251, 248, 240, 0.35);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   background: transparent;
 }
 
 .featured .icon-btn[aria-pressed='true'] {
   background: var(--amber);
   border-color: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
 }
 
 .featured .cta {
-  background: var(--paper-hi);
-  color: var(--pitch-deep);
-  border-color: var(--paper-hi);
+  background: var(--on-pitch);
+  color: var(--pitch-fixed);
+  border-color: var(--on-pitch);
 }
 
 /* ---------- Scoreboard (game page) ---------- */
 
 .card.card-featured {
   background: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   border-radius: var(--r-panel);
   padding: 16px 16px 14px;
 }
@@ -689,21 +720,21 @@ h3 {
 }
 
 .card.card-featured .cta {
-  background: var(--paper-hi);
-  color: var(--pitch-deep);
-  border-color: var(--paper-hi);
+  background: var(--on-pitch);
+  color: var(--pitch-fixed);
+  border-color: var(--on-pitch);
 }
 
 .card.card-featured .icon-btn {
   border-color: rgba(251, 248, 240, 0.35);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   background: transparent;
 }
 
 .card.card-featured .icon-btn[aria-pressed='true'] {
   background: var(--amber);
   border-color: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
 }
 
 .card.card-featured .badge.access-owned {
@@ -718,7 +749,7 @@ h3 {
 
 .card.card-featured .badge.access-free {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
 }
 
 .card.card-featured .badge.ghost,
@@ -819,13 +850,13 @@ h3 {
 .badge.live {
   background: var(--pitch-soft);
   border-color: transparent;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .badge.must {
   background: var(--amber);
   border-color: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
 }
 
 .badge.must.star {
@@ -848,7 +879,7 @@ h3 {
 .badge.access-owned {
   background: var(--pitch-soft);
   border-color: transparent;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .badge.access-free {
@@ -870,7 +901,7 @@ h3 {
 .badge.plan-live {
   background: var(--pitch-soft);
   border-color: transparent;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .badge.plan-later {
@@ -925,7 +956,7 @@ h3 {
   border-radius: var(--r-control);
   border: 1px solid var(--pitch-deep);
   background: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   font-weight: 600;
   font-size: 14px;
   transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
@@ -978,10 +1009,14 @@ h3 {
 .icon-btn[aria-pressed='true'] {
   background: var(--amber);
   border-color: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
 }
 
 .toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   min-width: 112px;
   min-height: 36px;
   border-radius: var(--r-control);
@@ -997,7 +1032,7 @@ h3 {
 .toggle.on {
   background: var(--pitch-deep);
   border-color: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 /* ---------- Generic card (lists on Follows, News, My apps, Conflicts) ---------- */
@@ -1088,8 +1123,8 @@ h3 {
 }
 
 .tab[aria-selected='true'] {
-  color: var(--pitch-deep);
-  border-bottom-color: var(--pitch-deep);
+  color: var(--pitch-ink);
+  border-bottom-color: var(--pitch-ink);
 }
 
 .display-head {
@@ -1291,7 +1326,7 @@ h3 {
 }
 
 .nav-item.active {
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .nav-item.active::before {
@@ -1508,7 +1543,7 @@ h3 {
 .form-dot.W {
   background: var(--pitch);
   border-color: var(--pitch);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 .form-dot.D {
@@ -1625,7 +1660,7 @@ h3 {
 
 .lineup-side + .lineup-side {
   background: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   border-color: var(--pitch-deep);
 }
 
@@ -1636,7 +1671,7 @@ h3 {
 }
 
 .lineup-side + .lineup-side .text-btn {
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 .lineup-head {
@@ -1774,7 +1809,7 @@ h3 {
 .card.card-featured .highlight-link {
   margin-top: 12px;
   background: transparent;
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   border-color: rgba(251, 248, 240, 0.45);
 }
 
@@ -1843,7 +1878,7 @@ h3 {
 .league-chip.on {
   background: var(--pitch-deep);
   border-color: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 .followed-strip {
@@ -1860,9 +1895,9 @@ h3 {
   min-height: 34px;
   padding: 0 10px 0 4px;
   border-radius: 999px;
-  border: 1px solid var(--pitch-deep);
+  border: 1px solid var(--pitch-ink);
   background: var(--pitch-soft);
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
   font-family: var(--display);
   font-weight: 700;
   font-size: 14px;
@@ -1901,7 +1936,7 @@ h3 {
 }
 
 .club-card.on {
-  border-color: var(--pitch-deep);
+  border-color: var(--pitch-ink);
   background: var(--pitch-soft);
 }
 
@@ -1922,7 +1957,7 @@ h3 {
 }
 
 .club-card.on .club-card-state {
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
   font-weight: 600;
 }
 
@@ -1936,7 +1971,7 @@ h3 {
   position: sticky;
   bottom: 0;
   padding: 12px 0 calc(12px + var(--safe-b));
-  background: linear-gradient(to top, var(--paper) 70%, rgba(243, 239, 228, 0));
+  background: linear-gradient(to top, var(--paper) 70%, transparent);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1965,7 +2000,7 @@ h3 {
 }
 
 .app-row.on {
-  border-color: var(--pitch-deep);
+  border-color: var(--pitch-ink);
 }
 
 .app-row .meta {
@@ -2034,7 +2069,7 @@ h3 {
 }
 
 .comp-row.on {
-  border-color: var(--pitch-deep);
+  border-color: var(--pitch-ink);
 }
 
 .comp-swatch {
@@ -2130,7 +2165,7 @@ h3 {
 }
 
 .league-actions .text-btn {
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
   font-weight: 600;
   font-size: 13px;
 }
@@ -2461,7 +2496,7 @@ section[aria-label='Live now'] .card-featured {
 }
 
 .lineup-view {
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
   font-weight: 600;
   font-size: 13px;
 }
@@ -2533,7 +2568,7 @@ section[aria-label='Live now'] .card-featured {
   width: 40px;
   height: 40px;
   font-size: 22px;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
   background: transparent;
   border: 0;
 }
@@ -2561,8 +2596,8 @@ section[aria-label='Live now'] .card-featured {
   padding: 12px 14px;
   border-radius: var(--r-card);
   background: var(--pitch-soft);
-  border: 1px solid var(--pitch-deep);
-  color: var(--pitch-deep);
+  border: 1px solid var(--pitch-ink);
+  color: var(--pitch-ink);
   text-decoration: none;
   font-size: 13.5px;
 }
@@ -2617,7 +2652,7 @@ section[aria-label='Next up'] .featured .featured-foot {
 
 section[aria-label='Next up'] .featured .cta.glass-pill {
   background: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   border-color: var(--pitch-deep);
 }
 
@@ -2633,8 +2668,8 @@ section[aria-label='Next up'] .featured .badge {
 
 section[aria-label='Next up'] .featured .badge.owned {
   background: var(--pitch-soft);
-  color: var(--pitch-deep);
-  border-color: var(--pitch-deep);
+  color: var(--pitch-ink);
+  border-color: var(--pitch-ink);
 }
 
 /* ---------- Week / Results toggle ---------- */
@@ -2671,7 +2706,7 @@ section[aria-label='Next up'] .featured .badge.owned {
 
 .view-tab.on {
   background: var(--pitch-deep);
-  color: var(--paper-hi);
+  color: var(--on-pitch);
 }
 
 .standings {
@@ -2782,7 +2817,7 @@ section[aria-label='Tables'] .league-chips {
   font-family: var(--display);
   font-weight: 700;
   font-size: 15px;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .player-row {
@@ -2871,13 +2906,13 @@ section[aria-label='Tables'] .league-chips {
 
 .player-hero .toggle {
   background: transparent;
-  color: var(--paper-hi);
+  color: var(--on-pitch);
   border-color: rgba(251, 248, 240, 0.45);
 }
 
 .player-hero .toggle.on {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--on-amber);
   border-color: var(--amber);
 }
 
@@ -3066,7 +3101,7 @@ section[aria-label='Tables'] .league-chips {
   font-weight: 700;
   font-size: 52px;
   line-height: 1;
-  color: var(--pitch-deep);
+  color: var(--pitch-ink);
 }
 
 .career-headline-label {
@@ -3147,7 +3182,7 @@ section[aria-label='Tables'] .league-chips {
   }
 
   .top-nav-item.active {
-    color: var(--paper-hi);
+    color: var(--on-pitch);
     background: var(--pitch-deep);
   }
 
@@ -3234,4 +3269,95 @@ section[aria-label='Tables'] .league-chips {
 
 .career-totals.three {
   grid-template-columns: repeat(3, 1fr);
+}
+
+
+/* ---------- Where to watch v2: pending chip, "yours" panel, TV packages, channel list ---------- */
+
+.badge.access-pending {
+  background: transparent;
+  border: 1px solid var(--amber);
+  color: var(--ink);
+}
+
+.featured .badge.access-pending,
+.card.card-featured .badge.access-pending {
+  border-color: var(--amber);
+  color: var(--on-pitch);
+}
+
+.club-dot.pending {
+  background: transparent;
+  border: 1.5px solid var(--amber);
+}
+
+.watch-panel.mine {
+  border-left-color: var(--pitch);
+}
+
+.channel-list {
+  margin: 18px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper-hi);
+  padding: 0 14px;
+}
+
+.channel-list > summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 0;
+  cursor: pointer;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--pitch-ink);
+}
+
+.channel-list > summary .channel-hint {
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 12.5px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+.channel-list[open] {
+  padding-bottom: 14px;
+}
+
+.channel-list .card {
+  background: var(--paper);
+}
+
+/* Setup step 2: a little air before the first TV package. */
+.app-row[data-first-bundle='true'] {
+  margin-top: 14px;
+}
+
+/* Settings → Appearance: the label on top, three choices underneath. */
+.option-row.option-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.view-toggle.theme-toggle {
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+}
+
+.view-toggle.theme-toggle .view-tab {
+  font-size: 15px;
+}
+
+/* Search results: the country under the name tells two "Boca Juniors" apart. */
+.club-card-sub {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  line-height: 1.2;
 }

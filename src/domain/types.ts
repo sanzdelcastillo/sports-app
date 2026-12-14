@@ -48,23 +48,69 @@ export type KnownLeagueId =
 
 export type LeagueId = KnownLeagueId | (string & {})
 
+/**
+ * Everywhere a game can be watched in the U.S.
+ * Ids are stable: saved "my apps" lists and setup codes refer to them.
+ * ('fox' is the FOX One app, 'univision' is the ViX app, 'cbs-sports' is CBS Sports Network — kept from earlier versions.)
+ */
 export type DestinationId =
+  // Streaming apps
   | 'apple-tv-mls'
-  | 'espn-plus'
   | 'peacock'
+  | 'espn-plus'
+  | 'espn-unlimited'
   | 'paramount-plus'
-  | 'cbs-sports'
-  | 'nbc'
-  | 'usa-network'
-  | 'fandango'
-  | 'bein'
   | 'fox'
+  | 'hbo-max'
   | 'univision'
   | 'dazn'
+  | 'bein'
+  | 'fanatiz'
+  | 'prime-video'
+  // Free
+  | 'fandango'
+  | 'onefootball'
+  | 'tubi'
+  | 'golazo'
+  // TV packages that carry channels
+  | 'youtube-tv'
+  | 'hulu-live'
+  | 'fubo'
+  | 'sling-blue'
+  | 'sling-orange'
+  | 'directv'
+  | 'cable'
+  // TV channels
+  | 'nbc'
+  | 'usa-network'
+  | 'nbcsn'
+  | 'telemundo'
+  | 'universo'
+  | 'cbs'
+  | 'cbs-sports'
+  | 'fox-tv'
+  | 'fs1'
+  | 'fs2'
+  | 'fox-deportes'
+  | 'espn'
+  | 'espn2'
+  | 'espn-deportes'
+  | 'abc'
+  | 'tnt'
+  | 'tbs'
+  | 'trutv'
+  | 'univision-tv'
+  | 'unimas'
+  | 'tudn'
+  /** A channel the listing names that we have no entry for; shown by its listed name. */
+  | 'other-tv'
   | 'unknown'
 
-/** How a destination is reached: a paid subscription, a free service, or a linear TV channel. */
-export type DestinationKind = 'subscription' | 'free' | 'linear'
+/**
+ * How a destination is reached: a paid streaming app, a free service, a TV channel,
+ * or a TV package (YouTube TV, Fubo, cable…) that carries channels.
+ */
+export type DestinationKind = 'subscription' | 'free' | 'linear' | 'bundle'
 
 /**
  * What the user's own service list says about a fixture's primary destination.
@@ -72,9 +118,10 @@ export type DestinationKind = 'subscription' | 'free' | 'linear'
  *  - owned: the destination is on a service the user marked as theirs
  *  - free: the destination needs no subscription
  *  - missing: we know the destination and the user has not marked it
+ *  - pending: the broadcaster has not said which of its outlets gets this game yet
  *  - unknown: we have no confident U.S. destination
  */
-export type AccessState = 'owned' | 'free' | 'missing' | 'unknown'
+export type AccessState = 'owned' | 'free' | 'missing' | 'pending' | 'unknown'
 
 export interface Team {
   id: string
@@ -114,6 +161,25 @@ export interface WatchDestination {
   kind: DestinationKind
   availability: WatchAvailability
   note: string
+  /** The user can reach this: they ticked it, or ticked an app or TV package that carries it. */
+  owned?: boolean
+  /** The ticked app or TV package that carries this channel for the user. */
+  via?: { id: DestinationId; shortName: string; url: string }
+  /** Apps and TV packages known to carry this channel. */
+  carriers?: string[]
+  /** Spanish-language coverage. */
+  es?: boolean
+  /** Carries only selected games of this competition, and we have no listing for this one. */
+  some?: boolean
+  /** True when this came from the listing for this exact game rather than the competition's usual home. */
+  listed?: boolean
+}
+
+/** One outlet named in the listing for a specific game. */
+export interface FixtureBroadcast {
+  id: DestinationId
+  /** The listed name, kept for outlets we have no entry for. */
+  name?: string
 }
 
 export interface Fixture {
@@ -139,6 +205,8 @@ export interface Fixture {
   season?: string
   /** Round or stage label from the source, e.g. "Regular Season - 5" or "Round of 32". */
   round?: string
+  /** U.S. outlets listed for this exact game. Absent until the broadcaster assigns it. */
+  broadcasts?: FixtureBroadcast[]
 }
 
 /** Compact record of a fixture as last seen, used to spot schedule changes between visits. */

@@ -1,5 +1,5 @@
 import { accessFor } from '../data/watch'
-import type { AccessState, DestinationId, Fixture, WatchAvailability } from '../domain/types'
+import type { AccessState, DestinationId, Fixture, WatchAvailability, WatchDestination } from '../domain/types'
 import { openExternal } from '../native/external'
 import { CheckIcon } from './icons'
 
@@ -15,15 +15,17 @@ export function WatchCta({
   compact?: boolean
 }) {
   const access = accessFor(fixture, subscribed)
-  const dest = access.destination
+  const dest = { url: access.openUrl }
   const label =
     access.state === 'unknown'
       ? 'Find where to watch ↗'
       : access.state === 'free'
-        ? `Watch free on ${dest.shortName} ↗`
+        ? `Watch free on ${access.openName} ↗`
         : access.state === 'missing'
-          ? `Check ${dest.shortName} ↗`
-          : `Open in ${dest.shortName} ↗`
+          ? `Check ${access.openName} ↗`
+          : access.state === 'pending'
+            ? 'See the options ↗'
+            : `Open in ${access.openName} ↗`
 
   const size = wide ? ' wide' : compact ? ' compact' : ''
 
@@ -97,6 +99,7 @@ export function AccessChip({
     owned: 'access-owned',
     free: 'access-free',
     missing: 'access-missing',
+    pending: 'access-pending',
     unknown: 'ghost',
   }
   return (
@@ -118,4 +121,25 @@ export function OwnedChip({ owned }: { owned: boolean }) {
 
 export function isOwnedDestination(id: DestinationId, subscribed: DestinationId[]): boolean {
   return id !== 'unknown' && subscribed.includes(id)
+}
+
+/** The chip on one row of the Watch tab: yours (and through what), Spanish, selected games, or not yours. */
+export function RouteChips({ dest }: { dest: WatchDestination }) {
+  return (
+    <>
+      {dest.kind === 'free' ? (
+        <span className="badge access-free">Free</span>
+      ) : dest.some ? (
+        <span className="badge ghost">Selected games</span>
+      ) : dest.owned ? (
+        <span className="badge chip-owned">
+          <CheckIcon width={12} height={12} aria-hidden="true" />
+          {dest.via ? `With your ${dest.via.shortName}` : 'In your apps'}
+        </span>
+      ) : (
+        <span className="badge chip-owned">Not in your list</span>
+      )}
+      {dest.es ? <span className="badge ghost">Spanish</span> : null}
+    </>
+  )
 }

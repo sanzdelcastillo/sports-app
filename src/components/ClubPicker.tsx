@@ -109,7 +109,9 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
     const pool = q || league === 'competitions' || league === 'leagues' || league === 'players' ? all : all.filter((t) => t.leagueId === league)
     const local = pool.filter((t) => !q || t.name.toLowerCase().includes(q) || t.shortName.toLowerCase().includes(q))
     const extra = remote && remote.q === q ? remote.teams.filter((t) => !local.some((l) => l.id === t.id)) : []
-    return [...local, ...extra].sort((a, b) => a.name.localeCompare(b.name))
+    // In a search, names that start with what was typed come first; then A–Z.
+    const lead = (t: Team) => (q && t.name.toLowerCase().startsWith(q) ? 0 : 1)
+    return [...local, ...extra].sort((a, b) => lead(a) - lead(b) || a.name.localeCompare(b.name))
   }, [league, q, tick, remote, nationals])
 
   const followed = useMemo(
@@ -389,6 +391,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             >
               <TeamCrest team={team} size="md" />
               <span className="club-card-name">{team.name}</span>
+              {q && team.country ? <span className="club-card-sub">{team.country}</span> : null}
               <span className="club-card-state">{on ? 'Following' : 'Follow'}</span>
             </button>
           )

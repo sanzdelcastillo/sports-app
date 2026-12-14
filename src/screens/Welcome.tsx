@@ -13,6 +13,7 @@ export function Welcome() {
   const navigate = useNavigate()
 
   const subs = PROVIDERS.filter((p) => p.kind === 'subscription')
+  const bundles = PROVIDERS.filter((p) => p.kind === 'bundle')
 
   function done() {
     finishOnboarding()
@@ -48,16 +49,17 @@ export function Welcome() {
         <>
           <h1 className="page-title">Which apps do you pay for?</h1>
           <p className="disclaimer">
-            Tick what you already have. Every game will say whether it is in your apps, free, or needs something
-            else. We can't check your accounts — this is only used to label games.
+            Tick what you already have — streaming apps and any TV package. Every game will say whether it is in
+            your apps, free, or needs something else. We can't check your accounts — this is only used to label games.
           </p>
           <div className="stack">
-            {subs.map((p) => {
+            {[...subs, ...bundles].map((p, i) => {
               const on = subscribed.includes(p.id)
               return (
                 <button
                   key={p.id}
                   type="button"
+                  data-first-bundle={i === subs.length ? 'true' : undefined}
                   className={`card app-row${on ? ' on' : ''}`}
                   aria-pressed={on}
                   onClick={() => toggleSubscription(p.id)}

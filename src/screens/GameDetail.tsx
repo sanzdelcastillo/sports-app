@@ -5,16 +5,17 @@ import { EmptyState } from '../components/EmptyState'
 import { ChangeBadge, SaveLaterButton, Scoreboard } from '../components/GameCard'
 import { CalendarPlusIcon } from '../components/icons'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
-import { AccessChip, AvailabilityBadge, isOwnedDestination, OwnedChip, WatchCta } from '../components/WatchCta'
+import { AccessChip, AvailabilityBadge, RouteChips, WatchCta } from '../components/WatchCta'
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
-import { destinationsForFixture, primaryDestination, RIGHTS_REVIEWED_ON } from '../data/watch'
+import { accessFor, destinationsForFixture, listingNote, openTarget, RIGHTS_REVIEWED_ON } from '../data/watch'
 import { buildIcs, downloadIcs } from '../lib/ics'
 import { formatVenueDate } from '../lib/time'
 import { openExternal } from '../native/external'
 import { fixtureById } from '../services/fixtures'
 import { fetchFixtureById } from '../services/apiFootball'
+import { attachBroadcasts, loadBroadcasts } from '../services/broadcasts'
 import { SharePanel } from '../components/SharePanel'
 import { useAppState } from '../stores/AppState'
 
@@ -44,8 +45,12 @@ export function GameDetail() {
     if (fixture || !id) return
     let cancelled = false
     fetchFixtureById(id)
-      .then((f) => {
-        if (!cancelled && f) setGuest(f)
+      .then(async (f) => {
+        if (cancelled || !f) return
+        setGuest(f)
+        // Then the channel for this exact game, when the listing is out.
+        const tv = await loadBroadcasts([f]).catch(() => ({}))
+        if (!cancelled) setGuest((g) => (g && g.id === f.id ? attachBroadcasts([g], tv)[0] : g))
       })
       .catch(() => undefined)
     return () => {
@@ -58,7 +63,8 @@ export function GameDetail() {
   const away = fixture ? getTeam(fixture.awayTeamId) : undefined
   const league = fixture ? getLeague(fixture.leagueId) : null
   const dests = fixture ? destinationsForFixture(fixture, subscribed) : []
-  const primary = fixture ? primaryDestination(fixture, subscribed) : null
+  const primary = fixture ? accessFor(fixture, subscribed).destination : null
+  const sureness = fixture ? listingNote(fixture) : ''
 
   const visibleTabs = fixture ? TABS.filter((t) => !t.when || t.when(fixture)) : TABS
   const defaultTab: Tab = fixture && fixture.status !== 'scheduled' ? 'match' : 'watch'
@@ -146,34 +152,35 @@ export function GameDetail() {
       {activeTab === 'watch' ? (
         <section>
           <h2 className="display-head">Where to watch</h2>
-          <p className="disclaimer">Info only — opens the provider site. No in-app video.</p>
+          <p className="disclaimer">
+            {sureness ? `${sureness} ` : ''}Info only — buttons open the provider. No in-app video.
+          </p>
           <div className="stack">
-            {dests.map((dest) => (
-              <div key={dest.id} className="card watch-panel">
-                <div className="badges">
-                  <AvailabilityBadge availability={dest.availability} />
-                  {dest.kind === 'free' ? (
-                    <span className="badge access-free">Free</span>
-                  ) : (
-                    <OwnedChip owned={isOwnedDestination(dest.id, subscribed)} />
-                  )}
+            {dests.map((dest) => {
+              const open = openTarget(dest)
+              return (
+                <div key={`${dest.id}-${dest.name}`} className={`card watch-panel${dest.owned && !dest.some ? ' mine' : ''}`}>
+                  <div className="badges">
+                    <AvailabilityBadge availability={dest.availability} />
+                    {dest.id === 'unknown' ? null : <RouteChips dest={dest} />}
+                  </div>
+                  <h3>{dest.name}</h3>
+                  <p className="watch-app">{dest.note}</p>
+                  <a
+                    className="deep-link"
+                    href={open.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      void openExternal(open.url)
+                    }}
+                  >
+                    {dest.id === 'unknown' ? 'Search for it ↗' : `Open ${open.shortName} ↗`}
+                  </a>
                 </div>
-                <h3>{dest.name}</h3>
-                <p className="watch-app">{dest.note}</p>
-                <a
-                  className="deep-link"
-                  href={dest.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(event) => {
-                    event.preventDefault()
-                    void openExternal(dest.url)
-                  }}
-                >
-                  Open provider site ↗
-                </a>
-              </div>
-            ))}
+              )
+            })}
           </div>
           <p className="source-note">
             Where-to-watch reviewed {reviewedShort}. Tick the services you have on{' '}

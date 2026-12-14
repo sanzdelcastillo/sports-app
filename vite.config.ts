@@ -35,11 +35,13 @@ function newsDevMiddleware(): Plugin {
       server.middlewares.use('/api/news', (req, res) => void handle(req, res, './api/news.js'))
       server.middlewares.use('/api/ics', (req, res) => void handle(req, res, './api/ics.js'))
       server.middlewares.use('/api/career', (req, res) => void handle(req, res, './api/career.js'))
+      server.middlewares.use('/api/broadcasts', (req, res) => void handle(req, res, './api/broadcasts.js'))
     },
     configurePreviewServer(server) {
       server.middlewares.use('/api/news', (req, res) => void handle(req, res, './api/news.js'))
       server.middlewares.use('/api/ics', (req, res) => void handle(req, res, './api/ics.js'))
       server.middlewares.use('/api/career', (req, res) => void handle(req, res, './api/career.js'))
+      server.middlewares.use('/api/broadcasts', (req, res) => void handle(req, res, './api/broadcasts.js'))
     },
   }
 }

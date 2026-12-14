@@ -14,7 +14,8 @@ export function gameShareUrl(fixture: Fixture): string {
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
   if (access.state === 'unknown') return 'Where to watch: not confirmed yet'
-  const name = access.destination.shortName
+  if (access.state === 'pending') return `On ${access.where}`
+  const name = access.destination.shortName + (access.destination.es ? ' (Spanish)' : '')
   if (access.state === 'free') return `Free on ${name}`
   return `On ${name}`
 }

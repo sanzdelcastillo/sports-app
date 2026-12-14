@@ -27,6 +27,9 @@ export async function loadLeagueClubs(leagueId: LeagueId): Promise<Team[]> {
   }
   const teams = await fetchLeagueTeams(league)
   if (teams.length === 0) return cached?.teams ?? []
+  // The feed says who is in the league this season: built-in clubs that were hidden (newly promoted
+  // sides such as Coventry or Ipswich) become followable the first time the list loads, not the second.
+  registerTeams(teams)
   writeJson<Catalogue>(key, { teams, fetchedAt: new Date().toISOString() })
   return teams
 }
@@ -41,6 +44,7 @@ export async function loadNationalTeams(): Promise<Team[]> {
   }
   const teams = await fetchNationalTeams()
   if (teams.length === 0) return cached?.teams ?? []
+  registerTeams(teams)
   writeJson<Catalogue>(key, { teams, fetchedAt: new Date().toISOString() })
   return teams
 }

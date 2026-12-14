@@ -4,7 +4,10 @@ Working order. Each item moves to "Done" with the date when it ships.
 
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
-- [ ] Rights map: fill U.S. destinations for the popular non-European leagues as they're confirmed (Argentina, Saudi, Belgium, Denmark…)
+- [ ] Rights map: fill U.S. destinations for the popular non-European leagues as they're confirmed (Belgium, Denmark, Brazil…); recheck the TV-package channel table (data/watch.ts → CARRIED_BY) every couple of months
+- [ ] Listings source: per-game channels come from ESPN's public, unofficial feed (api/broadcasts.js). Fine for testing; choose a licensed listings source before the store launch
+- [ ] Share my week reads "No upcoming games" for a moment while the week is still loading on a slow connection — show a loading line instead
+- [ ] Outage alarm: a daily check of the data plan and feed (scheduled task) — keep it running
 - [ ] Name clearance for "Pitchside": App Store, Google Play, USPTO, .app/.com, Instagram/X handles — keep a second name ready
 
 ## Before store submission
@@ -36,6 +39,9 @@ Working order. Each item moves to "Done" with the date when it ships.
 - [ ] Spanish-language UI
 
 ## Done
+- 2026-12-13 — Where to watch, rebuilt: the channel or app listed for each game (USA Network vs Peacock vs NBC, ESPN Deportes, CBS Sports Network…) once the broadcaster names it; every app that carries a game is shown; TV packages (YouTube TV, Hulu + Live TV, Fubo, Sling, DIRECTV, cable) count for the channels they carry; honest "not set yet" label before the listing is out; FOX One, ViX, HBO Max, Fanatiz, OneFootball, Tubi added
+- 2026-12-13 — Dark mode (Settings → Appearance: Match phone / Light / Dark)
+- 2026-12-13 — Repairs after the December data outage: error replies from the data source are never stored; the data key only answers Pitchside's own site and apps; newly promoted clubs show in league lists on first run; empty team sheets read "Not announced yet"; news de-duplicated and matches names with accents; club search shows the country
 - 2026-09-15 — Career games and goals from Wikipedia's career-statistics tables (every competition, updated after each game — the numbers Google shows); provider data for assists/minutes/cards and the season breakdown
 - 2026-09-15 — Player pages: career totals (club vs national team: games, goals, assists, per game, minutes, penalties, cards; keeper conceded/saves), every past season, clubs with years, honours
 - 2026-09-15 — Favourite players (cap 10): search or pick from your clubs' squads; season stats by competition with ratings, injury status, club's next games, headlines; strip on My Week

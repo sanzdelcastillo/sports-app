@@ -20,6 +20,7 @@ function gapsLine(c: ReturnType<typeof coverageFor>): string | null {
   if (c.gaps.length) {
     parts.push(c.gaps.map((g) => `${g.games} need${g.games === 1 ? 's' : ''} ${g.shortName}`).join(', '))
   }
+  if (c.pending) parts.push(`${c.pending} with the channel not set yet`)
   if (c.unknown) parts.push(`${c.unknown} with no confirmed listing`)
   return parts.length ? parts.join('. ') + '.' : null
 }

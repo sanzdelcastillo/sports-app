@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import type { DestinationId, Fixture, FixtureChange, Prediction, SeenMap } from '../domain/types'
+import type { DestinationId, Fixture, FixtureBroadcast, FixtureChange, Prediction, SeenMap } from '../domain/types'
 import { diffWeek, mergeChanges, snapshotWeek } from '../lib/changes'
 import { type Setup } from '../lib/setupCode'
 import { readJson, writeJson } from '../lib/storage'
@@ -20,6 +20,7 @@ import { fetchFixturesByIds } from '../services/apiFootball'
 import { MAX_PLAYERS, type FollowedPlayer } from '../services/players'
 import { withInferredStatus } from '../lib/status'
 import { anyInPlay, applyLive, fetchLiveSoccer, type LiveUpdate } from '../services/livescores'
+import { attachBroadcasts, cachedBroadcasts, loadBroadcasts } from '../services/broadcasts'
 
 const FOLLOWS_KEY = 'sfp.follows.v1'
 const SUBS_KEY = 'sfp.subscriptions.v1'
@@ -103,7 +104,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [watchLater, setWatchLater] = useState<string[]>(() => readJson<string[]>(LATER_KEY, []))
   const [predictions, setPredictions] = useState<Record<string, Prediction>>(() => readJson<Record<string, Prediction>>(PREDICTIONS_KEY, {}))
   const [players, setPlayers] = useState<FollowedPlayer[]>(() => readJson<FollowedPlayer[]>(PLAYERS_KEY, []))
-  const [week, setWeek] = useState<WeekResult>(() => {
+  const [rawWeek, setWeek] = useState<WeekResult>(() => {
     const lastGood = readLastGood()
     return {
       fixtures: seedWeek(readJson<string[]>(FOLLOWS_KEY, [])),
@@ -111,6 +112,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       fetchedAt: lastGood?.fetchedAt ?? new Date().toISOString(),
     }
   })
+  // Per-game TV listings live beside the week so score updates and refreshes never drop them.
+  const [tv, setTv] = useState<Record<string, FixtureBroadcast[]>>(() => cachedBroadcasts(rawWeek.fixtures))
+  const [tvTick, setTvTick] = useState(0)
+  const week = useMemo<WeekResult>(() => {
+    const fixtures = attachBroadcasts(rawWeek.fixtures, tv)
+    return fixtures === rawWeek.fixtures ? rawWeek : { ...rawWeek, fixtures }
+  }, [rawWeek, tv])
+  const tvKey = useMemo(() => rawWeek.fixtures.map((f) => `${f.id}@${f.kickoffUtc}`).join('|'), [rawWeek.fixtures])
   const [loading, setLoading] = useState(true)
   const [liveFeed, setLiveFeed] = useState<'unknown' | 'on' | 'off'>('unknown')
 
@@ -139,6 +148,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setLoading(true)
     const next = await loadFollowedWeek(follows, force ? follows : staleTeams(follows))
     setWeek(next)
+    setTvTick((n) => n + 1)
     // Only trust live data for change detection — seed fixtures are a stale snapshot by design.
     if (next.source === 'live') {
       setSeen((prev) => {
@@ -153,6 +163,28 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh()
   }, [refresh])
+
+  // Which channel or app has each game. What's on the device shows at once (see `tv` above);
+  // this asks the listings for anything missing or older than 20 minutes.
+  const fixturesForTv = useRef<Fixture[]>(rawWeek.fixtures)
+  useEffect(() => {
+    fixturesForTv.current = rawWeek.fixtures
+  }, [rawWeek.fixtures])
+  useEffect(() => {
+    let cancelled = false
+    loadBroadcasts(fixturesForTv.current)
+      .then((found) => {
+        if (cancelled) return
+        setTv((prev) => {
+          const next = { ...prev, ...found }
+          return JSON.stringify(next) === JSON.stringify(prev) ? prev : next
+        })
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [tvKey, tvTick])
 
   const lastLivePoll = useRef(0)
   const lastLiveUpdates = useRef<LiveUpdate[]>([])
