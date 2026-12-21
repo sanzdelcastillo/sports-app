@@ -1,7 +1,7 @@
 {
   "name": "Pitchside",
   "short_name": "Pitchside",
-  "description": "The week's games for the clubs you follow, in your time zone, with where to watch. Never streams video.",
+  "description": "Every game your teams play this week, in your time zone, and where to watch each one in the U.S.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

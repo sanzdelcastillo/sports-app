@@ -25,7 +25,7 @@ export interface Provider {
  * When a human last checked this map against U.S. rights and channel line-ups.
  * Shown in the UI so a stale map is visible instead of silently wrong.
  */
-export const RIGHTS_REVIEWED_ON = '2026-12-13'
+export const RIGHTS_REVIEWED_ON = '2026-12-21'
 export const RIGHTS_SEASON = '2026-27'
 
 export const PROVIDERS: Provider[] = [
@@ -44,7 +44,7 @@ export const PROVIDERS: Provider[] = [
     shortName: 'Paramount+',
     url: 'https://www.paramountplus.com/sports/',
     kind: 'subscription',
-    blurb: 'Champions League, Europa League, Serie A, the Carabao Cup and the U.S. Open Cup.',
+    blurb: "Champions League, Europa League, Serie A, the Carabao Cup, England's Women's Super League and the Concacaf Champions Cup.",
   },
   {
     id: 'espn-plus',
@@ -76,7 +76,7 @@ export const PROVIDERS: Provider[] = [
     shortName: 'FOX One',
     url: 'https://www.fox.com/sports/',
     kind: 'subscription',
-    blurb: 'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, qualifiers and Concacaf.',
+    blurb: 'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers and the Concacaf Nations League.',
   },
   {
     id: 'hbo-max',
@@ -125,7 +125,15 @@ export const PROVIDERS: Provider[] = [
     shortName: 'Prime Video',
     url: 'https://www.amazon.com/gp/video/storefront',
     kind: 'subscription',
-    blurb: 'A few games a season. Shown on a game when it is listed there.',
+    blurb: 'Friday NWSL games, and a few others a season. Shown on a game when it is listed there.',
+  },
+  {
+    id: 'netflix',
+    name: 'Netflix',
+    shortName: 'Netflix',
+    url: 'https://www.netflix.com/',
+    kind: 'subscription',
+    blurb: "The Women's World Cup, June 24 to July 25, 2027.",
   },
 
   /* ---------- TV packages: one tick covers the channels they carry ---------- */
@@ -334,6 +342,12 @@ const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
   superlig: [one('bein')],
   argprimera: [one('paramount-plus'), some('fanatiz')],
   saudipro: [one('fubo')],
+  // England's second division: selected games only, so nothing is claimed until a game is listed.
+  championship: [some('paramount-plus'), some('cbs-sports')],
+  // Women's competitions
+  wsl: [one('paramount-plus'), some('cbs-sports')],
+  wwc: [one('netflix')],
+  uwcl: [one('paramount-plus'), some('cbs-sports'), some('espn-plus')],
   // National-team competitions
   worldcup: [split('fox-tv'), split('fs1'), some('telemundo')],
   euros: FOX_SPLIT,
@@ -341,7 +355,8 @@ const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
   goldcup: FOX_SPLIT,
   uefanations: FOX_SPLIT,
   concacafnations: FOX_SPLIT,
-  concacafcc: FOX_SPLIT,
+  // CBS and Paramount+ hold the Champions Cup from the 2027 edition (first games in February) through 2030.
+  concacafcc: [one('paramount-plus'), some('cbs'), some('cbs-sports')],
   wcquefa: FOX_SPLIT,
   wcqconcacaf: [one('paramount-plus')],
   wcqconmebol: [],
@@ -400,6 +415,7 @@ const LISTING_NAMES: Record<string, DestinationId> = {
   'espn+': 'espn-plus',
   'espn select': 'espn-plus',
   'espn unlimited': 'espn-unlimited',
+  'espn unlmtd': 'espn-unlimited',
   espn: 'espn',
   espn2: 'espn2',
   'espn deportes': 'espn-deportes',
@@ -428,6 +444,7 @@ const LISTING_NAMES: Record<string, DestinationId> = {
   dazn: 'dazn',
   'prime video': 'prime-video',
   'amazon prime video': 'prime-video',
+  netflix: 'netflix',
   tubi: 'tubi',
   onefootball: 'onefootball',
   fanatiz: 'fanatiz',
@@ -478,7 +495,7 @@ function reach(id: DestinationId, owned: Set<DestinationId>): Reach {
 
 function noteFor(d: WatchDestination): string {
   const lead = d.es ? 'Spanish-language. ' : ''
-  if (d.some) return `${lead}Shows only selected games of this competition — not confirmed for this one.`
+  if (d.some) return `${lead}Shows some games of this competition. Not confirmed for this one.`
   if (d.kind === 'free') return `${lead}No subscription needed.`
   if (d.owned && d.via && WATCHED_IN_OWN_APP.has(d.id)) {
     return `${lead}Included with ${d.via.shortName}, which you marked as yours. Watch in the ${d.shortName.replace('+', '')} app, signed in with ${d.via.shortName}.`
@@ -490,7 +507,8 @@ function noteFor(d: WatchDestination): string {
       ? `${lead}A TV channel. Carried by ${d.carriers.join(', ')}.`
       : `${lead}Not in your apps. Also inside ${d.carriers.join(', ')}.`
   }
-  return d.kind === 'linear' ? `${lead}A TV channel — needs an antenna or a TV package.` : `${lead}Not in your apps.`
+  if (d.id === 'other-tv') return `${lead}Named in the listing for this game. We don't know this outlet well enough to say what it costs.`
+  return d.kind === 'linear' ? `${lead}A TV channel. Needs an antenna or a TV package.` : `${lead}Not in your apps.`
 }
 
 interface Plan {
@@ -511,6 +529,10 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
     // NBC's Premier League games also stream on Peacock, which the listing leaves out.
     if (fixture.leagueId === 'epl' && routes.some((r) => r.id === 'nbc') && !routes.some((r) => r.id === 'peacock')) {
       routes.push({ id: 'peacock' })
+    }
+    // A list we read by hand names the English channel only, so keep the usual Spanish ones as "selected games".
+    if (fixture.broadcasts!.some((b) => b.by)) {
+      for (const r of leagueRoutes(fixture)) if (r.some && PROVIDER_BY_ID[r.id]?.es && !routes.some((x) => x.id === r.id)) routes.push(r)
     }
   } else {
     routes = leagueRoutes(fixture)
@@ -538,7 +560,7 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
       carriers: (CARRIED_BY[route.id] ?? []).map((c) => PROVIDER_BY_ID[c].shortName),
       es: provider?.es,
       some: route.some,
-      listed,
+      listed: listed && !route.some,
     }
     dest.note = noteFor(dest)
     destinations.push(dest)
@@ -561,7 +583,7 @@ const UNKNOWN = (fixture: Fixture): WatchDestination => ({
   url: 'https://www.google.com/search?q=' + encodeURIComponent(`${fixture.leagueName} where to watch`),
   kind: 'subscription',
   availability: 'unknown',
-  note: 'We do not have a confident U.S. destination for this competition.',
+  note: 'No U.S. channel or app has been listed for this game yet.',
 })
 
 export function destinationsForFixture(fixture: Fixture, subscribed: DestinationId[]): WatchDestination[] {
@@ -594,7 +616,7 @@ function access(state: AccessState, destination: WatchDestination, label: string
 export function accessFor(fixture: Fixture, subscribed: DestinationId[]): Access {
   const { destinations, splitIds } = plan(fixture, subscribed)
   if (destinations.length === 0) {
-    return access('unknown', UNKNOWN(fixture), 'Where to watch unknown', 'not confirmed yet')
+    return access('unknown', UNKNOWN(fixture), 'No U.S. listing yet', 'not confirmed yet')
   }
   const full = destinations.filter((d) => !d.some)
 
@@ -631,8 +653,9 @@ export function accessFor(fixture: Fixture, subscribed: DestinationId[]): Access
   const need = full.find((d) => !d.es && d.kind !== 'linear') ?? full.find((d) => !d.es) ?? full[0]
   if (!need) {
     // Only "selected games" outlets are known and none is listed for this game.
-    return access('unknown', UNKNOWN(fixture), 'Where to watch unknown', 'not confirmed yet')
+    return access('unknown', UNKNOWN(fixture), 'No U.S. listing yet', 'not confirmed yet')
   }
+  if (need.id === 'other-tv') return access('missing', need, `On ${need.shortName}`, whereOf(need))
   return access('missing', need, `Needs ${need.shortName}${spanish(need)}`, whereOf(need))
 }
 
@@ -640,14 +663,20 @@ export function primaryDestination(fixture: Fixture, subscribed: DestinationId[]
   return accessFor(fixture, subscribed).destination
 }
 
+const shortDay = (day: string) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+
 /** One line for the Watch tab: how sure the list is. */
 export function listingNote(fixture: Fixture): string {
+  const read = fixture.broadcasts?.find((b) => b.by)
+  if (read) return `From ${read.by}'s own schedule${read.checked ? `, read on ${shortDay(read.checked)}` : ''}.`
   if (fixture.broadcasts?.length) return 'Listed for this game.'
   const routes = leagueRoutes(fixture)
-  if (routes.some((r) => r.split)) {
+  if (routes.some((r) => r.split) && fixture.status === 'scheduled') {
     return 'The broadcaster has not said which of these gets this game yet. That usually comes about a week ahead.'
   }
-  return routes.length ? "This competition's usual U.S. home. The listing for this game is not out yet." : ''
+  if (routes.length && routes.every((r) => r.some)) return 'Only some games of this competition are shown in the U.S., and this one is not listed yet.'
+  if (!routes.length) return ''
+  return fixture.status === 'scheduled' ? "This competition's usual U.S. home. The listing for this game is not out yet." : "This competition's usual U.S. home. No listing named a channel for this game."
 }
 
 /** Where the Watch tab's button should go for one outlet: the package carrying a channel, else the outlet itself. */

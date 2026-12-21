@@ -2,11 +2,11 @@
  * Per-game detail from API-Football: lineups (with pitch positions), standings, events and stats.
  * Cached on device; live games refresh on a short cycle.
  */
-import { getLeague } from '../data/leagues'
+import { getLeague, isHomeLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { Fixture, LeagueId } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
-import { AF, getJson, PLAYER_PHOTO, seasonGuess, teamFromProvider } from './apiFootball'
+import { AF, getJson, PLAYER_PHOTO, seasonGuess, seasonOf, teamFromProvider } from './apiFootball'
 
 /* ---------- lineups ---------- */
 
@@ -169,8 +169,9 @@ export function mapStandings(raw: RawStandings[]): StandingRow[] {
       lost: r.all.lose,
       goalDiff: r.goalsDiff,
       points: r.points,
-      form: (r.form ?? '').replace(/[^WDL]/g, ''),
-      note: r.description ?? undefined,
+      // The source writes the newest result first. We read left to right, oldest to newest.
+      form: [...(r.form ?? '').replace(/[^WDL]/g, '')].reverse().join(''),
+      note: r.description?.trim() || undefined,
       badgeUrl: r.team.logo ?? undefined,
       group: sectioned && r.group ? r.group : undefined,
     })),
@@ -182,24 +183,78 @@ export function seasonFor(leagueId: LeagueId, kickoffUtc: string): string {
   return String(league.currentSeason ?? seasonGuess(new Date(kickoffUtc)))
 }
 
-/** Standings for a competition. Empty rows mean the source has no table (knockout cups, or none yet). */
+/**
+ * Standings for a competition. Empty rows mean the source has no table (knockout cups, or none yet). Without a season it
+ * is the current one, or the one before while the new season has not kicked off.
+ */
 export async function fetchStandings(leagueId: LeagueId, season?: string): Promise<LeagueTable | null> {
   const league = getLeague(leagueId)
   if (!league.providerId) return null
-  const s = season ?? String(league.currentSeason ?? seasonGuess())
-  const key = `sfp.table.${leagueId}.${s}.v2`
+  const now = season ? Number(season) : await seasonOf(league)
+  const table = await tableFor(leagueId, league.providerId, now)
+  if (season || table.rows.some((r) => r.played > 0)) return table
+  const last = await tableFor(leagueId, league.providerId, now - 1).catch(() => null)
+  return last?.rows.length ? last : table
+}
+
+async function tableFor(leagueId: LeagueId, providerId: string, season: number): Promise<LeagueTable> {
+  const key = `sfp.table.${leagueId}.${season}.v3`
   const cached = readJson<LeagueTable | null>(key, null)
   if (cached && fresh(cached.fetchedAt, TABLE_TTL_MS)) return cached
-  const raw = await getJson<RawStandings[]>(`${AF}/standings?league=${league.providerId}&season=${s}`)
+  const raw = await getJson<RawStandings[]>(`${AF}/standings?league=${providerId}&season=${season}`)
   const rows = mapStandings(raw)
-  for (const row of rows) teamFromProvider({ id: Number(row.teamProviderId), name: row.team, logo: row.badgeUrl }, leagueId)
-  const table: LeagueTable = { leagueId, season: s, rows, fetchedAt: new Date().toISOString() }
+  const own: LeagueId = isHomeLeague(leagueId) ? leagueId : 'other'
+  for (const row of rows) teamFromProvider({ id: Number(row.teamProviderId), name: row.team, logo: row.badgeUrl }, own)
+  const table: LeagueTable = { leagueId, season: String(season), rows, fetchedAt: new Date().toISOString() }
   writeJson(key, table)
   return table
 }
 
 export async function fetchTable(fixture: Fixture): Promise<LeagueTable | null> {
   return fetchStandings(fixture.leagueId, fixture.season ?? seasonFor(fixture.leagueId, fixture.kickoffUtc))
+}
+
+export type PlaceKind = 'top' | 'second' | 'third' | 'playoff' | 'up' | 'risk' | 'down'
+
+/**
+ * What finishing in this place means, from the source's own label, in words a fan uses:
+ * "Promotion - Champions League (League phase)" → Champions League; "Relegation - LaLiga2" → Relegation.
+ */
+export function placeOf(note: string | undefined): { kind: PlaceKind; label: string } | null {
+  const n = (note ?? '').trim().toLowerCase()
+  if (!n) return null
+  if (/relegation group/.test(n)) return { kind: 'risk', label: 'Relegation group' }
+  if (/relegation/.test(n) && /play-?offs?|\(relegation\)/.test(n)) return { kind: 'risk', label: 'Relegation playoff' }
+  if (/^relegation/.test(n)) return { kind: 'down', label: 'Relegation' }
+  if (/championship group/.test(n)) return { kind: 'up', label: 'Title group' }
+  if (/sudamericana/.test(n)) return { kind: 'third', label: 'Copa Sudamericana' }
+  // Knockout rounds of the competition itself: "(Play Offs: 1/8-finals)", "Quarter-finals", "Round of 32".
+  if (/championship \(play offs/.test(n)) return { kind: 'playoff', label: 'Promotion playoffs' }
+  if (/(liga mx|nwsl)/.test(n) && /finals/.test(n)) return { kind: 'top', label: 'Playoffs' }
+  if (/mls/.test(n) && /finals/.test(n)) return /1\/16/.test(n) ? { kind: 'playoff', label: 'Wild card round' } : { kind: 'top', label: 'Playoffs' }
+  // In the women's Champions League only the top four skip the extra round; in the men's competitions the top eight do.
+  if (/1\/16-finals/.test(n) || (/women/.test(n) && /1\/8-finals/.test(n))) return { kind: 'playoff', label: 'Knockout playoffs' }
+  if (/1\/8-finals/.test(n)) return { kind: 'top', label: 'Round of 16' }
+  if (/quarter-finals/.test(n)) return { kind: 'top', label: 'Quarterfinals' }
+  if (/semi-finals/.test(n)) return { kind: 'top', label: 'Semifinals' }
+  const round = /round of (\d+)/.exec(n)
+  if (round) return { kind: 'top', label: `Round of ${round[1]}` }
+  if (/knockout/.test(n)) return { kind: 'top', label: 'Knockout stage' }
+  // Places in next season's continental cups.
+  const early = /qualif|play-? ?offs?/.test(n)
+  if (/libertadores|libc/.test(n)) return early ? { kind: 'second', label: 'Copa Libertadores qualifying' } : { kind: 'top', label: 'Copa Libertadores' }
+  if (/gulf club/.test(n)) return { kind: 'third', label: 'Gulf Club Champions League' }
+  if (/afc champions league 2/.test(n)) return { kind: 'third', label: 'AFC Champions League Two' }
+  if (/champions league|champions cup/.test(n)) {
+    const name = /afc/.test(n) ? 'AFC Champions League' : /champions cup/.test(n) ? 'Champions Cup' : 'Champions League'
+    return early ? { kind: 'second', label: `${name} qualifying` } : { kind: 'top', label: name }
+  }
+  if (/europa league/.test(n)) return { kind: 'second', label: early ? 'Europa League qualifying' : 'Europa League' }
+  if (/conference league/.test(n)) return { kind: 'third', label: 'Conference League' }
+  if (/promotion/.test(n)) return early ? { kind: 'playoff', label: 'Promotion playoff' } : { kind: 'up', label: 'Promotion' }
+  if (/^qualifying$/.test(n)) return { kind: 'second', label: 'European qualifying' }
+  if (/^play-?offs?$/.test(n)) return { kind: 'third', label: 'European playoff' }
+  return null
 }
 
 /* ---------- highlights ---------- */
@@ -257,7 +312,7 @@ interface RawStatBlock {
   statistics: { type: string; value: number | string | null }[]
 }
 
-const LIVE_REPORT_TTL_MS = 90 * 1000
+const LIVE_REPORT_TTL_MS = 30 * 1000
 const FINAL_REPORT_TTL_MS = 24 * 60 * 60 * 1000
 
 function kindOf(e: RawEvent): EventKind {
@@ -300,8 +355,33 @@ export function mapEvents(raw: RawEvent[], homeProviderId: string): MatchEvent[]
     .sort((a, b) => a.minute - b.minute || (a.extra ?? 0) - (b.extra ?? 0))
 }
 
-const STAT_ORDER = ['Ball Possession', 'expected_goals', 'Total Shots', 'Shots on Goal', 'Shots off Goal', 'Blocked Shots', 'Shots insidebox', 'Shots outsidebox', 'Corner Kicks', 'Fouls', 'Offsides', 'Yellow Cards', 'Red Cards', 'Goalkeeper Saves', 'Total passes', 'Passes accurate', 'Passes %']
-const STAT_LABEL: Record<string, string> = { expected_goals: 'Expected goals (xG)', 'Passes %': 'Pass accuracy' }
+/** The source's labels, in the order we show them, with the words a fan would use. */
+const STATS: [source: string, label: string][] = [
+  ['Ball Possession', 'Possession'],
+  ['expected_goals', 'Expected goals (xG)'],
+  ['Total Shots', 'Shots'],
+  ['Shots on Goal', 'Shots on target'],
+  ['Shots off Goal', 'Shots off target'],
+  ['Blocked Shots', 'Blocked shots'],
+  ['Shots insidebox', 'Shots from inside the box'],
+  ['Shots outsidebox', 'Shots from outside the box'],
+  ['Corner Kicks', 'Corners'],
+  ['Fouls', 'Fouls'],
+  ['Offsides', 'Offsides'],
+  ['Yellow Cards', 'Yellow cards'],
+  ['Red Cards', 'Red cards'],
+  ['Goalkeeper Saves', 'Saves'],
+  ['goals_prevented', 'Goals prevented'],
+  ['Total passes', 'Passes'],
+  ['Passes accurate', 'Passes completed'],
+  ['Passes %', 'Pass accuracy'],
+]
+const STAT_LABEL = new Map(STATS)
+/** Anything new the source adds still reads like words: "duels_won" → "Duels won". */
+const plainLabel = (type: string) => {
+  const words = type.replace(/_/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
 export function mapStats(raw: RawStatBlock[], homeProviderId: string): MatchStat[] {
   const home = raw.find((b) => String(b.team.id) === homeProviderId) ?? raw[0]
@@ -312,18 +392,18 @@ export function mapStats(raw: RawStatBlock[], homeProviderId: string): MatchStat
     .map<MatchStat | null>((s) => {
       const other = away.statistics.find((a) => a.type === s.type)
       if (!other) return null
-      return { label: STAT_LABEL[s.type] ?? s.type, home: val(s.value), away: val(other.value), percent: s.type === 'Ball Possession' || s.type === 'Passes %' }
+      return { label: STAT_LABEL.get(s.type) ?? plainLabel(s.type), home: val(s.value), away: val(other.value), percent: s.type === 'Ball Possession' || s.type === 'Passes %' }
     })
     .filter((s): s is MatchStat => s !== null)
     .filter((s) => !(s.home === 0 && s.away === 0 && s.label.includes('xG')))
-  return rows.sort((a, b) => {
-    const ia = STAT_ORDER.findIndex((t) => (STAT_LABEL[t] ?? t) === a.label)
-    const ib = STAT_ORDER.findIndex((t) => (STAT_LABEL[t] ?? t) === b.label)
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib)
-  })
+  const place = (label: string) => {
+    const i = STATS.findIndex(([, l]) => l === label)
+    return i === -1 ? STATS.length : i
+  }
+  return rows.sort((a, b) => place(a.label) - place(b.label))
 }
 
-/** Goals, cards, subs and the stat sheet for one game. Live games refresh every ~90s; finished ones are kept. */
+/** Goals, cards, subs and the stat sheet for one game. Live games refresh every 30 seconds or so; finished ones are kept. */
 export async function fetchMatchReport(fixture: Fixture): Promise<MatchReport | null> {
   const key = `sfp.report.${fixture.id}`
   const cached = readJson<MatchReport | null>(key, null)

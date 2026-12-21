@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { fetchPlayerSeason, totals, type PlayerSeason } from '../services/players'
+import { currentSeasonFor, fetchPlayerSeason, totals, type PlayerSeason } from '../services/players'
+import { count } from '../lib/text'
 import { useAppState } from '../stores/AppState'
 import { PlayerFace } from './PlayerFace'
 
@@ -13,7 +14,9 @@ export function PlayerStrip() {
     let cancelled = false
     const missing = players.filter((p) => !(p.id in seasons))
     if (!missing.length) return
-    void Promise.all(missing.map((p) => fetchPlayerSeason(p.id).catch(() => null))).then((results) => {
+    void Promise.all(missing.map((p) => currentSeasonFor(p.teamProviderId)
+          .then((year) => fetchPlayerSeason(p.id, year))
+          .catch(() => null))).then((results) => {
       if (cancelled) return
       setSeasons((prev) => {
         const out = { ...prev }
@@ -41,7 +44,7 @@ export function PlayerStrip() {
               <span className="club-abbr">{p.name.split(' ').slice(-1)[0]}</span>
               {t ? (
                 <span className="club-when player-numbers">
-                  <span>
+                  <span aria-label={`${count(t.goals, 'goal')}, ${count(t.assists, 'assist')}`}>
                     {t.goals}G · {t.assists}A
                   </span>
                   {t.rating ? <span className="player-rating">{t.rating.toFixed(2)} avg</span> : null}

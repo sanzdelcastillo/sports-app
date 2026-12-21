@@ -1,6 +1,7 @@
 import { getTeam } from '../data/teams'
-import { accessFor, RIGHTS_REVIEWED_ON } from '../data/watch'
+import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
+import { SITE_URL } from './site'
 import { DEFAULT_TIME_ZONE, formatKickoff, zoneAbbr } from './time'
 
 export interface ShareOptions {
@@ -26,7 +27,7 @@ function accessSuffix(fixture: Fixture, subscribed: DestinationId[]): string {
 
 /**
  * Builds the week as plain text: one block per day, one line per game,
- * kickoff in U.S. Eastern, then where to watch. Pastes cleanly into a text or email.
+ * kickoff in the sender's own time zone, then where to watch. Pastes cleanly into a text or email.
  */
 export function buildWeekText(
   fixtures: Fixture[],
@@ -35,18 +36,18 @@ export function buildWeekText(
   now = new Date(),
 ): string {
   const upcoming = fixtures
-    .filter((f) => f.status !== 'final')
+    .filter((f) => f.status !== 'final' && f.status !== 'postponed')
     .sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc))
 
   if (upcoming.length === 0) {
-    return 'No upcoming games for your clubs in the next 7 days.'
+    return 'None of my teams plays in the next seven days.'
   }
 
   const first = upcoming[0].kickoffUtc
   const last = upcoming[upcoming.length - 1].kickoffUtc
-  const range = longDate(first) === longDate(last) ? longDate(first) : `${longDate(first)} – ${longDate(last)}`
+  const range = longDate(first) === longDate(last) ? longDate(first) : `${longDate(first)} to ${longDate(last)}`
 
-  const lines: string[] = [`This week's games (${range}, ${zoneAbbr(now)})`, '']
+  const lines: string[] = [`My games this week, ${range} (times in ${zoneAbbr(now)})`, '']
 
   let currentDay = ''
   for (const fixture of upcoming) {
@@ -54,7 +55,7 @@ export function buildWeekText(
     if (kick.day !== currentDay) {
       if (currentDay) lines.push('')
       currentDay = kick.day
-      lines.push(kick.day)
+      lines.push(kick.day.toUpperCase())
     }
     const home = getTeam(fixture.homeTeamId)?.name ?? fixture.homeTeamId
     const away = getTeam(fixture.awayTeamId)?.name ?? fixture.awayTeamId
@@ -62,27 +63,16 @@ export function buildWeekText(
     // With "my apps" on, say how the sender reaches it; otherwise just the channel, which is the same for everyone.
     const where =
       access.state === 'unknown'
-        ? 'Check listings'
+        ? 'no U.S. listing yet'
         : access.state === 'pending'
           ? access.where
           : options.includeAccess
             ? access.where + accessSuffix(fixture, subscribed)
             : access.destination.shortName + (access.destination.es ? ' (Spanish)' : '')
-    const flag = fixture.mustWatch ? ' ★' : ''
-    lines.push(`${kick.time} · ${home} vs ${away} · ${fixture.leagueName}${flag}`)
+    lines.push(`${kick.time} · ${home} vs ${away} · ${fixture.leagueName}`)
     lines.push(`   Watch: ${where}`)
   }
 
-  const built = new Intl.DateTimeFormat('en-US', {
-    timeZone: DEFAULT_TIME_ZONE,
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  }).format(now)
-  const reviewed = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(
-    new Date(`${RIGHTS_REVIEWED_ON}T12:00:00Z`),
-  )
-
-  lines.push('', `Built ${built}. Where-to-watch reviewed ${reviewed}. Confirm on the provider before kickoff.`)
+  lines.push('', `Channels can change, so check before kickoff.${SITE_URL ? ` Make your own list: ${SITE_URL}` : ''}`)
   return lines.join('\n')
 }

@@ -1,27 +1,35 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { Covered } from '../components/Covered'
 import { EmptyState } from '../components/EmptyState'
 import { GameRow } from '../components/GameCard'
 import { HeadlineRow } from '../components/HeadlineRow'
 import { PlayerFace } from '../components/PlayerFace'
+import { getLeague } from '../data/leagues'
 import { teamByProviderId } from '../data/teams'
-import { foldText } from '../lib/text'
-import { fetchHeadlines, isForYou, type Headline } from '../services/news'
-import { fetchCareer, fetchCareerTotals, fetchPlayerInjuries, fetchPlayerSeason, fetchWikiCareer, totals, type Career, type CareerTotals, type PlayerInjury, type PlayerSeason, type WikiCareer } from '../services/players'
-import { seasonGuess } from '../services/apiFootball'
+import { count } from '../lib/text'
+import { useSpoilers } from '../lib/useSpoilers'
+import { fetchHeadlines, isForYou, mentionsClub, playerWords, type Headline } from '../services/news'
+import {
+  ageFrom,
+  currentSeasonFor,
+  fetchCareer,
+  fetchCareerTotals,
+  fetchPlayerInjuries,
+  fetchPlayerSeason,
+  fetchWikiCareer,
+  injuryLine,
+  isCountrySide,
+  totals,
+  type Career,
+  type CareerTotals,
+  type PlayerInjury,
+  type PlayerSeason,
+  type WikiCareer,
+} from '../services/players'
+import { seasonLabel } from '../services/apiFootball'
 import { useAppState } from '../stores/AppState'
-
-/** Keywords that identify one player in a headline: the full name, and the surname when it's distinctive. */
-export function playerKeywords(name: string, fullName?: string): string[] {
-  const words: string[] = []
-  if (fullName) words.push(foldText(fullName))
-  const parts = name.replace(/\./g, '').split(/\s+/).filter(Boolean)
-  const surname = parts[parts.length - 1]
-  if (surname && surname.length >= 6) words.push(foldText(surname))
-  if (parts.length >= 2 && parts[0].length > 2) words.push(foldText(name))
-  return [...new Set(words)]
-}
 
 function CareerBlock({ label, side, keeper, caps = false }: { label: string; side: { apps: number; goals: number }; keeper: boolean; caps?: boolean }) {
   const perGame = side.apps > 0 ? (side.goals / side.apps).toFixed(2) : '—'
@@ -53,7 +61,11 @@ export function Player() {
   const { players, week, subscribed, isPlayerFollowed, followPlayer, unfollowPlayer, hideScores } = useAppState()
   const known = players.find((p) => p.id === id)
   const [season, setSeason] = useState<PlayerSeason | null>(null)
-  const [seasonYear, setSeasonYear] = useState<number>(seasonGuess())
+  /** The season the player's club is in, and the one the fan picked instead. */
+  const [now, setNow] = useState<number | null>(null)
+  const [picked, setPicked] = useState<number | null>(null)
+  const seasonYear = picked ?? now
+  const [loaded, setLoaded] = useState(false)
   const [career, setCareer] = useState<Career | null>(null)
   const [careerTotals, setCareerTotals] = useState<CareerTotals | null>(null)
   const [wiki, setWiki] = useState<WikiCareer | null | undefined>(undefined)
@@ -61,14 +73,26 @@ export function Player() {
   const [news, setNews] = useState<Headline[] | null>(null)
   const [error, setError] = useState(false)
 
+  const knownTeam = season?.player.teamProviderId ?? known?.teamProviderId
   useEffect(() => {
-    if (!id) return
     let cancelled = false
-    setSeason(null)
+    void currentSeasonFor(knownTeam).then((year) => {
+      if (!cancelled) setNow(year)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [id, knownTeam])
+
+  useEffect(() => {
+    if (!id || seasonYear === null) return
+    let cancelled = false
     setError(false)
     fetchPlayerSeason(id, seasonYear)
       .then((s) => {
-        if (!cancelled) setSeason(s)
+        if (cancelled) return
+        setSeason(s)
+        setLoaded(true)
       })
       .catch(() => {
         if (!cancelled) setError(true)
@@ -81,8 +105,6 @@ export function Player() {
   useEffect(() => {
     if (!id) return
     let cancelled = false
-    setCareer(null)
-    setCareerTotals(null)
     fetchCareer(id)
       .then((c) => {
         if (cancelled) return
@@ -90,11 +112,6 @@ export function Player() {
         return fetchCareerTotals(id, c.seasons).then((t) => {
           if (!cancelled) setCareerTotals(t)
         })
-      })
-      .catch(() => undefined)
-    fetchPlayerInjuries(id)
-      .then((list) => {
-        if (!cancelled) setInjuries(list)
       })
       .catch(() => undefined)
     fetchHeadlines()
@@ -106,6 +123,19 @@ export function Player() {
       cancelled = true
     }
   }, [id])
+
+  useEffect(() => {
+    if (!id || now === null) return
+    let cancelled = false
+    fetchPlayerInjuries(id, now)
+      .then((list) => {
+        if (!cancelled) setInjuries(list)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [id, now])
 
   const player = season?.player ?? known
   const isKeeper = /goalkeeper/i.test(player?.position ?? '')
@@ -127,8 +157,10 @@ export function Player() {
       cancelled = true
     }
   }, [id, season, wiki])
-  const keywords = useMemo(() => (player ? playerKeywords(player.name, player.fullName) : []), [player])
-  const about = useMemo(() => (news ?? []).filter((h) => isForYou(h, keywords)).slice(0, 8), [news, keywords])
+  const spoilers = useSpoilers()
+  const [showNews, setShowNews] = useState(false)
+  const about = useMemo(() => (player ? (news ?? []).filter((h) => isForYou(h, [{ words: playerWords(player) }])).slice(0, 8) : []), [news, player])
+  const newsCovered = !showNews && about.length > 0 && (hideScores || about.some((h) => mentionsClub(h, spoilers.clubs)))
   const clubTeam = player?.teamProviderId ? teamByProviderId(player.teamProviderId) : undefined
   const clubGames = useMemo(
     () => (clubTeam ? week.fixtures.filter((f) => (f.homeTeamId === clubTeam.id || f.awayTeamId === clubTeam.id) && f.status !== 'final').slice(0, 3) : []),
@@ -136,11 +168,21 @@ export function Player() {
   )
   const recentInjury = injuries.find((i) => Date.now() - new Date(i.date).getTime() < 21 * 24 * 60 * 60 * 1000)
 
-  if (!id || (!player && (error || (!known && season === null && error)))) {
+  if (!id || (!player && (error || loaded))) {
     return (
       <div>
         <AppHeader />
-        <EmptyState title="Player not found" body="That link doesn't point at a player we can find." actionTo="/clubs" actionLabel="Back to Following" />
+        {error ? (
+          <div className="card empty">
+            <h2>This player didn't load</h2>
+            <p>Check your connection and try again.</p>
+            <button type="button" className="cta" onClick={() => window.location.reload()}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <EmptyState title="Player not found" body="That link doesn't point at a player we can find." actionTo="/clubs" actionLabel="Back to Following" />
+        )}
       </div>
     )
   }
@@ -148,6 +190,25 @@ export function Player() {
   const followed = isPlayerFollowed(id)
   const club = season ? totals(season.rows, true) : null
   const all = season ? totals(season.rows) : null
+  const age = ageFrom(season?.player.birthDate) ?? player?.age
+  const sum = (key: 'shots' | 'shotsOn' | 'keyPasses' | 'dribbles' | 'yellow' | 'red') => (season?.rows ?? []).reduce((n, r) => n + r[key], 0)
+
+  const nationality = player?.nationality
+  const spells = (career?.clubs ?? []).map((c) => ({ ...c, seasons: c.seasons.filter((y) => now === null || y <= now) })).filter((c) => c.seasons.length > 0)
+  const clubSpells = spells.filter((c) => !isCountrySide(c.team, nationality))
+  const countrySpells = spells.filter((c) => isCountrySide(c.team, nationality))
+  const seasons = (career?.seasons ?? []).filter((y) => now === null || y <= now)
+  /** "2026-27", or "2026" where the season fits in one year, going by the club the player had then. */
+  const yearLabel = (y: number) => {
+    const then = clubSpells.find((c) => c.seasons.includes(y))
+    const league = teamByProviderId(then?.teamProviderId ?? player?.teamProviderId ?? '')?.leagueId
+    return league && getLeague(league).providerId ? seasonLabel(getLeague(league), y) : `${y}-${String((y + 1) % 100).padStart(2, '0')}`
+  }
+  const spell = (list: number[]) => {
+    const [last, first] = [Math.max(...list), Math.min(...list)]
+    if (last === now) return `${first} to now`
+    return first === last ? yearLabel(first) : `${first} to ${last + 1}`
+  }
 
   return (
     <div>
@@ -162,7 +223,7 @@ export function Player() {
           <div className="player-hero-meta">
             <h1 className="player-hero-name">{player?.name ?? 'Loading…'}</h1>
             <div className="mono-label light">
-              {[player?.position, player?.number ? `#${player.number}` : null, player?.teamName, player?.nationality, player?.age ? `${player.age} yrs` : null].filter(Boolean).join(' · ')}
+              {[player?.position, player?.number ? `#${player.number}` : null, player?.teamName, player?.nationality, age ? `age ${age}` : null].filter(Boolean).join(' · ')}
             </div>
           </div>
           <button
@@ -179,7 +240,7 @@ export function Player() {
         </div>
         {recentInjury || season?.player.injured ? (
           <div className="player-injury">
-            {recentInjury ? `${recentInjury.type}: ${recentInjury.reason}` : 'Currently listed as injured'}
+            {recentInjury ? injuryLine(recentInjury) : 'Listed as injured.'}
           </div>
         ) : null}
         {club ? (
@@ -202,35 +263,45 @@ export function Player() {
             </div>
           </dl>
         ) : null}
-        <div className="mono-label light player-hero-foot">{season ? `${season.season} season · club competitions` : error ? 'Season numbers unavailable' : 'Loading season numbers…'}</div>
+        <div className="mono-label light player-hero-foot">{season ? `${yearLabel(season.season)} season, club games only` : error ? "This season's numbers didn't load" : 'Loading this season…'}</div>
       </article>
 
-      {career && career.seasons.length > 1 ? (
+      {seasons.length > 1 ? (
         <div className="season-chips" role="tablist" aria-label="Season">
-          {career.seasons.map((y) => (
-            <button key={y} type="button" role="tab" aria-selected={seasonYear === y} className={`league-chip${seasonYear === y ? ' on' : ''}`} onClick={() => setSeasonYear(y)}>
-              {y}/{String(y + 1).slice(-2)}
+          {seasons.map((y) => (
+            <button key={y} type="button" role="tab" aria-selected={seasonYear === y} className={`league-chip${seasonYear === y ? ' on' : ''}`} onClick={() => setPicked(y)}>
+              {yearLabel(y)}
             </button>
           ))}
         </div>
       ) : null}
 
-      {season && season.rows.length === 0 ? <p className="disclaimer">No games recorded for the {seasonYear}/{String(seasonYear + 1).slice(-2)} season.</p> : null}
+      {season && season.rows.length === 0 ? <p className="disclaimer">No games on record for the {yearLabel(season.season)} season.</p> : null}
 
       {season && season.rows.length > 0 ? (
         <section className="card">
-          <h2 className="display-head">By competition · {season.season}/{String(season.season + 1).slice(-2)}</h2>
+          <h2 className="display-head">By competition, {yearLabel(season.season)}</h2>
           <table className="standings player-table" aria-label="Season statistics by competition">
             <thead>
               <tr>
                 <th scope="col" className="left">
                   Competition
                 </th>
-                <th scope="col">P</th>
-                <th scope="col">G</th>
-                <th scope="col">A</th>
-                <th scope="col">Min</th>
-                <th scope="col">Rtg</th>
+                <th scope="col">
+                  <abbr title="Games played">P</abbr>
+                </th>
+                <th scope="col">
+                  <abbr title="Goals">G</abbr>
+                </th>
+                <th scope="col">
+                  <abbr title="Assists">A</abbr>
+                </th>
+                <th scope="col">
+                  <abbr title="Minutes">Min</abbr>
+                </th>
+                <th scope="col">
+                  <abbr title="Average rating out of 10">Rtg</abbr>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -253,8 +324,9 @@ export function Player() {
           </table>
           {all ? (
             <p className="source-note">
-              All competitions incl. national team: {all.apps} games, {all.goals} goals, {all.assists} assists. Shots on target {season.rows.reduce((n, r) => n + r.shotsOn, 0)}/{season.rows.reduce((n, r) => n + r.shots, 0)} · key passes{' '}
-              {season.rows.reduce((n, r) => n + r.keyPasses, 0)} · dribbles {season.rows.reduce((n, r) => n + r.dribbles, 0)} · cards {season.rows.reduce((n, r) => n + r.yellow, 0)}Y {season.rows.reduce((n, r) => n + r.red, 0)}R.
+              {season.rows.some((r) => r.isNationalTeam) ? 'With the national team included' : 'In all'}: {count(all.apps, 'game')}, {count(all.goals, 'goal')},{' '}
+              {count(all.assists, 'assist')}. {sum('shotsOn')} of {count(sum('shots'), 'shot')} on target, {count(sum('keyPasses'), 'key pass', 'key passes')},{' '}
+              {count(sum('dribbles'), 'dribble')}, {count(sum('yellow'), 'yellow card')}, {count(sum('red'), 'red card')}.
             </p>
           ) : null}
         </section>
@@ -290,7 +362,7 @@ export function Player() {
                     {countrySide.apps > 0 ? <CareerBlock label="National team" side={countrySide} keeper={isKeeper} caps /> : null}
                     <p className="source-note">
                       {w ? (
-                        <>Games and goals: Wikipedia{updated ? `, updated ${updated}` : ''} — every competition, senior national team only.</>
+                        <>Games and goals: Wikipedia{updated ? `, updated ${updated}` : ''}. Every competition, senior national team only.</>
                       ) : (
                         <>From our match data since {careerTotals.since} ({careerTotals.seasonsCounted} seasons), competitive games only.</>
                       )}
@@ -300,22 +372,32 @@ export function Player() {
               })()}
             </>
           ) : null}
-          <div className="date-head">Clubs</div>
-          <ul className="career-list">
-            {career.clubs.map((c) => (
-              <li key={c.teamProviderId} className="career-row">
-                <span className="career-team">{c.team}</span>
-                <span className="career-years">
-                  {c.seasons.length > 1 ? `${c.seasons[c.seasons.length - 1]}–${c.seasons[0] === seasonGuess() ? 'now' : c.seasons[0] + 1}` : `${c.seasons[0]}/${String(c.seasons[0] + 1).slice(-2)}`}
-                  {' · '}
-                  {c.seasons.length} season{c.seasons.length === 1 ? '' : 's'}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {(
+            [
+              ['Clubs', clubSpells],
+              ['Country', countrySpells],
+            ] as const
+          ).map(([title, list]) =>
+            list.length ? (
+              <div key={title}>
+                <div className="date-head">{title}</div>
+                <ul className="career-list">
+                  {list.map((c) => (
+                    <li key={c.teamProviderId} className="career-row">
+                      <span className="career-team">{c.team}</span>
+                      <span className="career-years">
+                        {spell(c.seasons)}
+                        {c.seasons.length > 1 ? ` · ${c.seasons.length} seasons` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null,
+          )}
           {career.trophies.length > 0 ? (
             <>
-              <div className="date-head">Honours</div>
+              <div className="date-head">Honors</div>
               {career.trophies.slice(0, 12).map((t, i) => (
                 <div key={`${t.competition}-${t.season}-${i}`} className="trophy-row">
                   <span>{t.competition}</span>
@@ -341,11 +423,15 @@ export function Player() {
         <div className="date-head">In the news</div>
         {news === null ? <p className="disclaimer">Loading headlines…</p> : null}
         {news && about.length === 0 ? <p className="disclaimer">No recent headlines mention {player?.name ?? 'this player'}.</p> : null}
-        <div className="headlines">
-          {about.map((h) => (
-            <HeadlineRow key={h.link} h={h} />
-          ))}
-        </div>
+        {newsCovered ? (
+          <Covered title="Headlines are covered" body="They can give away a result you have hidden." action="Show headlines" onShow={() => setShowNews(true)} />
+        ) : (
+          <div className="headlines">
+            {about.map((h) => (
+              <HeadlineRow key={h.link} h={h} />
+            ))}
+          </div>
+        )}
       </section>
       {hideScores ? <p className="source-note">Season totals are shown even with scores hidden; they don't reveal any single result.</p> : null}
     </div>

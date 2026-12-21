@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { EmptyState } from '../components/EmptyState'
@@ -12,10 +12,8 @@ import type { Fixture } from '../domain/types'
 import { accessFor, destinationsForFixture, listingNote, openTarget, RIGHTS_REVIEWED_ON } from '../data/watch'
 import { buildIcs, downloadIcs } from '../lib/ics'
 import { formatVenueDate } from '../lib/time'
+import { useGame } from '../lib/useGame'
 import { openExternal } from '../native/external'
-import { fixtureById } from '../services/fixtures'
-import { fetchFixtureById } from '../services/apiFootball'
-import { attachBroadcasts, loadBroadcasts } from '../services/broadcasts'
 import { SharePanel } from '../components/SharePanel'
 import { useAppState } from '../stores/AppState'
 
@@ -36,27 +34,8 @@ const reviewedShort = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'n
 
 export function GameDetail() {
   const { id = '' } = useParams()
-  const { week, subscribed, onboarded } = useAppState()
-  const [guest, setGuest] = useState<Fixture | null>(null)
-  const fixture = fixtureById(id, week.fixtures) ?? (guest?.id === id ? guest : undefined)
-
-  // A shared link opened by someone who doesn't follow either club: fetch the game on its own.
-  useEffect(() => {
-    if (fixture || !id) return
-    let cancelled = false
-    fetchFixtureById(id)
-      .then(async (f) => {
-        if (cancelled || !f) return
-        setGuest(f)
-        // Then the channel for this exact game, when the listing is out.
-        const tv = await loadBroadcasts([f]).catch(() => ({}))
-        if (!cancelled) setGuest((g) => (g && g.id === f.id ? attachBroadcasts([g], tv)[0] : g))
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-    }
-  }, [fixture, id])
+  const { subscribed, onboarded } = useAppState()
+  const { fixture, state, retry } = useGame(id)
   const [tab, setTab] = useState<Tab | null>(null)
 
   const home = fixture ? getTeam(fixture.homeTeamId) : undefined
@@ -77,8 +56,16 @@ export function GameDetail() {
         <Link className="back" to="/">
           ← My Week
         </Link>
-        {guest === null && /^\d+$/.test(id ?? '') ? (
+        {state === 'loading' ? (
           <p className="disclaimer">Loading this game…</p>
+        ) : state === 'error' ? (
+          <div className="card empty">
+            <h2>This game didn't load</h2>
+            <p>Check your connection and try again.</p>
+            <button type="button" className="cta" onClick={retry}>
+              Try again
+            </button>
+          </div>
         ) : (
           <EmptyState
             title="Game not found"
@@ -101,7 +88,7 @@ export function GameDetail() {
       ) : (
         <Link className="guest-banner" to="/welcome">
           <span>
-            <strong>Pitchside</strong> — your clubs' week, in your time zone, with where to watch.
+            <strong>Pitchside</strong>: your teams' games, in your time zone, with where to watch.
           </span>
           <span className="guest-cta">Get started →</span>
         </Link>
@@ -112,15 +99,13 @@ export function GameDetail() {
           {league.name}
         </div>
         <Scoreboard fixture={fixture} size="lg" names="full" />
-        <p className="venue">
-          {fixture.venue} · {formatVenueDate(fixture.kickoffUtc)}
-        </p>
+        <p className="venue">{[fixture.venue, formatVenueDate(fixture.kickoffUtc)].filter(Boolean).join(' · ')}</p>
         <div className="row-gap">
           <WatchCta fixture={fixture} subscribed={subscribed} wide />
           <SaveLaterButton fixtureId={fixture.id} />
         </div>
         <div className="badges" style={{ marginTop: 12 }}>
-          <AvailabilityBadge availability={primary.availability} />
+          {primary.availability === 'unknown' ? null : <AvailabilityBadge availability={primary.availability} />}
           <AccessChip fixture={fixture} subscribed={subscribed} />
           <ChangeBadge fixtureId={fixture.id} />
           {fixture.mustWatch ? <span className="badge must">★ Must-watch</span> : null}
@@ -144,7 +129,7 @@ export function GameDetail() {
       </div>
 
       {activeTab === 'match' ? (
-        <section className="card">
+        <section>
           <MatchPanel fixture={fixture} />
         </section>
       ) : null}
@@ -153,7 +138,7 @@ export function GameDetail() {
         <section>
           <h2 className="display-head">Where to watch</h2>
           <p className="disclaimer">
-            {sureness ? `${sureness} ` : ''}Info only — buttons open the provider. No in-app video.
+            {sureness ? `${sureness} ` : ''}Pitchside shows no video itself; the buttons open the app or channel.
           </p>
           <div className="stack">
             {dests.map((dest) => {
@@ -161,7 +146,7 @@ export function GameDetail() {
               return (
                 <div key={`${dest.id}-${dest.name}`} className={`card watch-panel${dest.owned && !dest.some ? ' mine' : ''}`}>
                   <div className="badges">
-                    <AvailabilityBadge availability={dest.availability} />
+                    {dest.availability === 'unknown' ? null : <AvailabilityBadge availability={dest.availability} />}
                     {dest.id === 'unknown' ? null : <RouteChips dest={dest} />}
                   </div>
                   <h3>{dest.name}</h3>
@@ -183,11 +168,11 @@ export function GameDetail() {
             })}
           </div>
           <p className="source-note">
-            Where-to-watch reviewed {reviewedShort}. Tick the services you have on{' '}
+            Channel guide last checked {reviewedShort}. Tick what you have on{' '}
             <Link to="/watch" style={{ textDecoration: 'underline' }}>
               My apps
             </Link>{' '}
-            so we can label games for you.
+            and every game says whether you can watch it.
           </p>
         </section>
       ) : null}
@@ -212,9 +197,8 @@ export function GameDetail() {
         <section className="card">
           <h2 className="display-head">Add to your calendar</h2>
           <p className="disclaimer">
-            Downloads a calendar file with the kickoff in your time zone and where to watch in the notes. Your
-            calendar app will remind you before kickoff. If the time moves, download again — the same event updates
-            instead of duplicating.
+            Adds the kickoff in your time zone, with where to watch in the notes. If the time moves, add it again: most
+            calendars update the same event instead of making a second one.
           </p>
           <button
             type="button"

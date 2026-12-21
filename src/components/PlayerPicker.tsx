@@ -52,7 +52,7 @@ function PlayerRow({ player, showTeam = true }: { player: FollowedPlayer; showTe
   )
 }
 
-/** Favourite players: search anyone, or pick from the squads of the clubs you follow. */
+/** Favorite players: search anyone, or pick from the squads of the clubs you follow. */
 export function PlayerPicker() {
   const { follows, players } = useAppState()
   const [query, setQuery] = useState('')
@@ -130,7 +130,7 @@ export function PlayerPicker() {
       {q.length >= 4 ? (
         <div className="stack">
           {searching && !results ? <p className="disclaimer">Searching…</p> : null}
-          {results?.q === q && results.players.length === 0 && !searching ? <p className="disclaimer">No player matches that.</p> : null}
+          {results?.q === q && results.players.length === 0 && !searching ? <p className="disclaimer">No player found. Try the full name.</p> : null}
           {results?.q === q ? results.players.map((p) => <PlayerRow key={p.id} player={p} />) : null}
         </div>
       ) : null}

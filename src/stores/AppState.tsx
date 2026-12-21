@@ -10,16 +10,17 @@ import {
 } from 'react'
 import type { DestinationId, Fixture, FixtureBroadcast, FixtureChange, Prediction, SeenMap } from '../domain/types'
 import { diffWeek, mergeChanges, snapshotWeek } from '../lib/changes'
+import { canonicalFollow } from '../data/teams'
 import { type Setup } from '../lib/setupCode'
-import { readJson, writeJson } from '../lib/storage'
-import { bootTeams, rememberCustomTeams } from '../services/clubs'
+import { forgetEverything, readJson, writeJson } from '../lib/storage'
+import { bootTeams, learnUnknownClubs, rememberFollowed } from '../services/clubs'
 import { alertsPermitted, cancelAllAlerts, scheduleKickoffAlerts } from '../native/alerts'
 import { isNative } from '../native/platform'
-import { loadFollowedWeek, readLastGood, rememberWeek, seedWeek, staleTeams, type WeekResult } from '../services/fixtures'
-import { fetchFixturesByIds } from '../services/apiFootball'
+import { loadFollowedWeek, readLastGood, rememberWeek, savedWeek, staleTeams, type WeekResult } from '../services/fixtures'
+import { fetchFixturesByIds, loadSeasons } from '../services/apiFootball'
 import { MAX_PLAYERS, type FollowedPlayer } from '../services/players'
 import { withInferredStatus } from '../lib/status'
-import { anyInPlay, applyLive, fetchLiveSoccer, type LiveUpdate } from '../services/livescores'
+import { anyInPlay, applyLive, carryClocks, fetchLiveSoccer, type LiveUpdate } from '../services/livescores'
 import { attachBroadcasts, cachedBroadcasts, loadBroadcasts } from '../services/broadcasts'
 
 const FOLLOWS_KEY = 'sfp.follows.v1'
@@ -34,6 +35,16 @@ const LATER_KEY = 'sfp.watchLater.v1'
 const PREDICTIONS_KEY = 'sfp.predictions.v1'
 const PLAYERS_KEY = 'sfp.players.v1'
 
+/** How often scores refresh while a game of yours could be in play. The server's own copy is never older than this. */
+const LIVE_EVERY_MS = 30_000
+/** A game that has left the live list: ask for its result a few times quickly, then only now and then. */
+const settleWait = (tries: number) => (tries < 3 ? 25_000 : 180_000)
+
+/** Follows as saved, under their current names and without repeats. */
+function readFollows(): string[] {
+  return [...new Set(readJson<string[]>(FOLLOWS_KEY, []).map(canonicalFollow))]
+}
+
 interface AppState {
   follows: string[]
   followSet: Set<string>
@@ -43,6 +54,9 @@ interface AppState {
   /** Spoiler protection: hide scores for live and finished games until revealed. */
   hideScores: boolean
   toggleHideScores: () => void
+  /** Games the fan asked to see while scores are hidden. For this visit only. */
+  isRevealed: (fixtureId: string) => boolean
+  reveal: (fixtureId: string) => void
   /** Club crests and player photos on; off shows text badges only. */
   showCrests: boolean
   toggleShowCrests: () => void
@@ -54,8 +68,8 @@ interface AppState {
   finishOnboarding: () => void
   /** Replace follows, apps and saved games in one go (setup code, restore). */
   applySetup: (setup: Setup) => void
-  /** Wipe everything this app stored on the device. */
-  clearAll: () => void
+  /** Wipe everything this app stored on the device, both copies on a phone. */
+  clearAll: () => Promise<void>
   /** Kickoff moves and postponements spotted since the last visit, until dismissed. */
   changes: FixtureChange[]
   changeFor: (fixtureId: string) => FixtureChange | undefined
@@ -67,7 +81,7 @@ interface AppState {
   /** Your score call per game, kept locally (the seed of the friends leaderboard later). */
   predictions: Record<string, Prediction>
   setPrediction: (fixtureId: string, prediction: Prediction | null) => void
-  /** Favourite players, capped at MAX_PLAYERS. */
+  /** Favorite players, capped at MAX_PLAYERS. */
   players: FollowedPlayer[]
   isPlayerFollowed: (id: string) => boolean
   /** Returns false when the cap is reached. */
@@ -87,7 +101,7 @@ const Ctx = createContext<AppState | null>(null)
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   bootTeams()
-  const [follows, setFollows] = useState<string[]>(() => readJson<string[]>(FOLLOWS_KEY, []))
+  const [follows, setFollows] = useState<string[]>(readFollows)
   const [subscribed, setSubscribed] = useState<DestinationId[]>(() =>
     readJson<DestinationId[]>(SUBS_KEY, []),
   )
@@ -107,8 +121,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [rawWeek, setWeek] = useState<WeekResult>(() => {
     const lastGood = readLastGood()
     return {
-      fixtures: seedWeek(readJson<string[]>(FOLLOWS_KEY, [])),
-      source: lastGood ? 'cached' : 'seed',
+      fixtures: savedWeek(readFollows()),
+      source: lastGood ? 'cached' : 'none',
       fetchedAt: lastGood?.fetchedAt ?? new Date().toISOString(),
     }
   })
@@ -125,7 +139,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     writeJson(FOLLOWS_KEY, follows)
-    rememberCustomTeams(follows)
+    rememberFollowed(follows)
   }, [follows])
   useEffect(() => writeJson(SUBS_KEY, subscribed), [subscribed])
   useEffect(() => writeJson(SPOILER_KEY, hideScores), [hideScores])
@@ -133,36 +147,71 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => writeJson(ONBOARDED_KEY, onboarded), [onboarded])
   useEffect(() => writeJson(ALERTS_KEY, kickoffAlerts), [kickoffAlerts])
 
-  // Keep the notification queue in step with the week whenever alerts are on.
+  // Keep the notification queue in step with the schedule whenever alerts are on. Scores do not matter here,
+  // only kickoffs and channels, so a goal does not rebuild the queue.
+  const alertKey = useMemo(
+    () => week.fixtures.map((f) => (f.status === 'scheduled' ? `${f.id}@${f.kickoffUtc}@${(f.broadcasts ?? []).map((b) => b.id).join('+')}` : '')).join('|'),
+    [week.fixtures],
+  )
+  const forAlerts = useRef(week.fixtures)
+  useEffect(() => {
+    forAlerts.current = week.fixtures
+  }, [week.fixtures])
   useEffect(() => {
     if (!isNative() || !kickoffAlerts) return
-    void scheduleKickoffAlerts(week.fixtures, subscribed)
-  }, [kickoffAlerts, week.fixtures, subscribed])
+    void scheduleKickoffAlerts(forAlerts.current, subscribed)
+  }, [kickoffAlerts, alertKey, subscribed])
   useEffect(() => writeJson(SEEN_KEY, seen), [seen])
   useEffect(() => writeJson(CHANGES_KEY, changes), [changes])
   useEffect(() => writeJson(LATER_KEY, watchLater), [watchLater])
   useEffect(() => writeJson(PREDICTIONS_KEY, predictions), [predictions])
   useEffect(() => writeJson(PLAYERS_KEY, players), [players])
 
+  const liveUpdates = useRef<{ at: number; updates: LiveUpdate[] }>({ at: 0, updates: [] })
+  /** What the live feed last said, if that was recent enough to still be true. */
+  const recentLive = useCallback(() => (Date.now() - liveUpdates.current.at < 3 * 60_000 ? liveUpdates.current.updates : []), [])
+
+  const loads = useRef(0)
   const refresh = useCallback(async (force = false) => {
+    const turn = ++loads.current
     setLoading(true)
     const next = await loadFollowedWeek(follows, force ? follows : staleTeams(follows))
-    setWeek(next)
+    // Follows changed while this was on its way: a newer load is coming, so this answer is about the wrong week.
+    if (turn !== loads.current) return
+    // The schedule can be a few minutes older than the scores we already have.
+    setWeek((prev) => ({ ...next, fixtures: applyLive(carryClocks(prev.fixtures, next.fixtures), recentLive()) }))
     setTvTick((n) => n + 1)
-    // Only trust live data for change detection — seed fixtures are a stale snapshot by design.
+    // Compare with the last visit only when the schedule really arrived.
     if (next.source === 'live') {
+      const known = [...next.fixtures, ...(next.movedAway ?? [])]
       setSeen((prev) => {
-        const found = diffWeek(prev, next.fixtures)
+        const found = diffWeek(prev, known)
         if (found.length) setChanges((existing) => mergeChanges(existing, found))
-        return snapshotWeek(prev, next.fixtures)
+        return snapshotWeek(prev, known)
       })
     }
     setLoading(false)
-  }, [follows])
+  }, [follows, recentLive])
 
   useEffect(() => {
     void refresh()
   }, [refresh])
+
+  // Seasons turn over on their own dates; ask once a day which one each competition is in.
+  useEffect(() => {
+    void loadSeasons()
+  }, [])
+
+  // A setup code from an older version carries club ids without names: look those clubs up, then load their games.
+  useEffect(() => {
+    let cancelled = false
+    void learnUnknownClubs(follows).then((learned) => {
+      if (!cancelled && learned > 0) void refresh(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [follows, refresh])
 
   // Which channel or app has each game. What's on the device shows at once (see `tv` above);
   // this asks the listings for anything missing or older than 20 minutes.
@@ -186,71 +235,94 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
   }, [tvKey, tvTick])
 
-  const lastLivePoll = useRef(0)
-  const lastLiveUpdates = useRef<LiveUpdate[]>([])
-  const settling = useRef<Set<string>>(new Set())
+  /** The week as it stands now, for timers that outlive a render. */
+  const current = useRef<Fixture[]>(rawWeek.fixtures)
+  useEffect(() => {
+    current.current = rawWeek.fixtures
+  }, [rawWeek.fixtures])
 
-  /** Replace fixtures with fresh provider records (final scores and status) and remember them. */
+  const settling = useRef(new Map<string, { at: number; tries: number }>())
+  /** Replace games with the source's own record (final score and status) and remember them. */
   const settle = useCallback(async (ids: string[]) => {
-    const fresh = ids.filter((id) => !settling.current.has(id))
-    if (!fresh.length) return
-    fresh.forEach((id) => settling.current.add(id))
+    const now = Date.now()
+    const due = ids.filter((id) => {
+      const last = settling.current.get(id)
+      return !last || now - last.at >= settleWait(last.tries)
+    })
+    if (!due.length) return
+    for (const id of due) settling.current.set(id, { at: now, tries: (settling.current.get(id)?.tries ?? 0) + 1 })
     try {
-      const results = await fetchFixturesByIds(fresh)
-      if (!results.length) return
+      const results = await fetchFixturesByIds(due)
       const byId = new Map(results.map((f) => [f.id, withInferredStatus(f)]))
       setWeek((prev) => {
-        const fixtures = prev.fixtures.map((f) => byId.get(f.id) ?? f)
+        let changed = false
+        const fixtures = prev.fixtures.map((f) => {
+          const n = byId.get(f.id)
+          if (!n || (n.status === f.status && n.homeScore === f.homeScore && n.awayScore === f.awayScore && n.statusDetail === f.statusDetail && n.kickoffUtc === f.kickoffUtc)) return f
+          changed = true
+          return { ...n, mustWatch: f.mustWatch }
+        })
+        if (!changed) return prev
         rememberWeek(fixtures, prev.fetchedAt)
         return { ...prev, fixtures }
       })
     } catch {
-      /* next poll will try again */
-    } finally {
-      fresh.forEach((id) => settling.current.delete(id))
+      /* the next round tries again */
     }
   }, [])
 
-  // Stale "live" games that no poll will ever cover (opened the app the next morning): settle them on sight.
-  useEffect(() => {
-    const stale = week.fixtures.filter((f) => f.status === 'live' && !anyInPlay([f])).map((f) => f.id)
-    if (stale.length) void settle(stale)
-  }, [week.fixtures, settle])
-  // Live scores: poll every two minutes, but only while one of the week's games could be in play.
-  useEffect(() => {
-    if (liveFeed === 'off' || !anyInPlay(week.fixtures)) return
-    let cancelled = false
-    const apply = (updates: LiveUpdate[]) =>
+  const polling = useRef(false)
+  /** One round of live scores, only if a game of yours could be in play. */
+  const pollLive = useCallback(async () => {
+    const mine = new Set(current.current.map((f) => f.id))
+    const stillOn = liveUpdates.current.updates.some((u) => mine.has(u.fixtureId))
+    if (polling.current || (!stillOn && !anyInPlay(current.current))) return
+    polling.current = true
+    try {
+      const updates = await fetchLiveSoccer()
+      liveUpdates.current = { at: Date.now(), updates }
+      setLiveFeed('on')
       setWeek((prev) => {
         const fixtures = applyLive(prev.fixtures, updates)
         return fixtures === prev.fixtures ? prev : { ...prev, fixtures }
       })
-    // A freshly loaded week arrives without live data; re-apply what we last heard before polling again.
-    if (lastLiveUpdates.current.length) apply(lastLiveUpdates.current)
-    const tick = async () => {
-      if (Date.now() - lastLivePoll.current < 45_000) return
-      lastLivePoll.current = Date.now()
-      try {
-        const updates = await fetchLiveSoccer()
-        if (cancelled) return
-        lastLiveUpdates.current = updates
-        setLiveFeed('on')
-        apply(updates)
-        // Games we had as live that are no longer in play: fetch their final result by id.
-        const inPlay = new Set(updates.map((u) => u.fixtureId))
-        const ended = week.fixtures.filter((f) => f.status === 'live' && !inPlay.has(f.id)).map((f) => f.id)
-        if (ended.length) void settle(ended)
-      } catch (error) {
-        if (!cancelled && error instanceof Error && error.name === 'NoDataKey') setLiveFeed('off')
-      }
+      // Games we had as live that have left the live list: they ended, so fetch the result.
+      const inPlay = new Set(updates.map((u) => u.fixtureId))
+      const ended = current.current.filter((f) => f.status === 'live' && !inPlay.has(f.id)).map((f) => f.id)
+      if (ended.length) void settle(ended)
+    } catch (error) {
+      if (error instanceof Error && error.name === 'NoDataKey') setLiveFeed('off')
+    } finally {
+      polling.current = false
     }
-    void tick()
-    const id = window.setInterval(() => void tick(), 120_000)
+  }, [settle])
+
+  // Scores every 30 seconds while the app is on screen. Nothing runs in a pocket.
+  const inPlay = anyInPlay(rawWeek.fixtures)
+  useEffect(() => {
+    if (inPlay) void pollLive()
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') void pollLive()
+    }, LIVE_EVERY_MS)
+    return () => window.clearInterval(id)
+  }, [inPlay, pollLive])
+
+  // Coming back to the app: scores straight away, and the schedule if it has gone stale.
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState === 'hidden') return
+      void pollLive()
+      if (staleTeams(follows).length) void refresh()
+    }
+    document.addEventListener('visibilitychange', back)
+    window.addEventListener('pageshow', back)
+    window.addEventListener('online', back)
     return () => {
-      cancelled = true
-      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', back)
+      window.removeEventListener('pageshow', back)
+      window.removeEventListener('online', back)
     }
-  }, [week.fixtures, liveFeed])
+  }, [follows, pollLive, refresh])
 
   const toggleFollow = useCallback((teamId: string) => {
     setFollows((prev) =>
@@ -285,7 +357,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   )
   const unfollowPlayer = useCallback((id: string) => setPlayers((prev) => prev.filter((p) => p.id !== id)), [])
 
-  const toggleHideScores = useCallback(() => setHideScores((prev) => !prev), [])
+  const [revealed, setRevealed] = useState<string[]>([])
+  const isRevealed = useCallback((fixtureId: string) => revealed.includes(fixtureId), [revealed])
+  const reveal = useCallback((fixtureId: string) => setRevealed((prev) => (prev.includes(fixtureId) ? prev : [...prev, fixtureId])), [])
+  const toggleHideScores = useCallback(() => {
+    setHideScores((prev) => !prev)
+    setRevealed([])
+  }, [])
   const toggleShowCrests = useCallback(() => setShowCrests((prev) => !prev), [])
   const finishOnboarding = useCallback(() => setOnboarded(true), [])
 
@@ -301,21 +379,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const applySetup = useCallback((setup: Setup) => {
-    setFollows(setup.follows)
+    // decodeSetup has already introduced the clubs and leagues it carried, so these follows have names and games.
+    setFollows([...new Set(setup.follows.map(canonicalFollow))])
     setSubscribed(setup.subscribed)
     setWatchLater(setup.watchLater)
     setHideScores(setup.hideScores)
+    if (setup.players) setPlayers(setup.players.slice(0, MAX_PLAYERS))
     setOnboarded(true)
   }, [])
 
-  const clearAll = useCallback(() => {
-    try {
-      Object.keys(localStorage)
-        .filter((k) => k.startsWith('sfp.'))
-        .forEach((k) => localStorage.removeItem(k))
-    } catch {
-      /* ignore */
-    }
+  const clearAll = useCallback(async () => {
+    await cancelAllAlerts().catch(() => undefined)
+    await forgetEverything()
     window.location.assign('/')
   }, [])
 
@@ -346,6 +421,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleSubscription,
       hideScores,
       toggleHideScores,
+      isRevealed,
+      reveal,
       showCrests,
       toggleShowCrests,
       kickoffAlerts,
@@ -381,10 +458,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleSubscription,
       hideScores,
       toggleHideScores,
+      isRevealed,
+      reveal,
       showCrests,
       toggleShowCrests,
-      kickoffAlerts,
-      setKickoffAlerts,
       kickoffAlerts,
       setKickoffAlerts,
       onboarded,

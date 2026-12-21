@@ -1,9 +1,10 @@
 import { allLeagues, dynamicLeagueId, getLeague, isDynamicLeagueId, isMappedProviderId, leagueFromProvider, registerLeagues, shortLeagueName } from '../data/leagues'
 import type { League, LeagueId } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
+import { searchWords } from '../lib/text'
 import { fetchLeagueDirectory } from './apiFootball'
 
-const DIRECTORY_KEY = 'sfp.leagueDirectory.v2'
+const DIRECTORY_KEY = 'sfp.leagueDirectory.v3'
 const DIRECTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 interface DirectoryEntry {
@@ -40,15 +41,27 @@ const DEMONYMS: Record<string, string> = {
   singaporean: 'singapore', 'new zealand': 'new zealand', algerian: 'algeria', tunisian: 'tunisia', ghanaian: 'ghana',
 }
 
-/** Provider ids of leagues worth surfacing before anyone types (Liga MX, Brasileirão, Argentina, Saudi, SPFL, Süper Lig, Championship, Belgium, Denmark, Sweden, Norway, Switzerland, Austria, Greece, J1, K League, A-League, Colombia, Chile, Uruguay, USL, Liga MX Femenil, NWSL, Serie B). */
-export const POPULAR_LEAGUE_FEED_IDS = ['262', '71', '128', '307', '179', '203', '40', '144', '119', '113', '103', '207', '218', '197', '98', '292', '188', '239', '265', '268', '253', '255', '254', '136']
+/** Provider ids of leagues worth surfacing before anyone types (Liga MX, NWSL, Championship, Brasileirão, Argentina, Saudi, SPFL, Süper Lig, WSL, USL, Canada, Liga MX Femenil, Liga F, Belgium, Denmark, Sweden, Norway, Switzerland, Austria, Greece, J1, K League, A-League, Colombia, Chile, Uruguay, Serie B). */
+export const POPULAR_LEAGUE_FEED_IDS = ['262', '254', '40', '71', '128', '307', '179', '203', '44', '255', '479', '673', '142', '144', '119', '113', '103', '207', '218', '197', '98', '292', '188', '239', '265', '268', '136']
+
+/** Our own name where we have one ("NWSL Women" → "National Women's Soccer League"), the source's otherwise. */
+function leagueName(id: string, name: string): string {
+  return isMappedProviderId(id) ? leagueFromProvider(id, name).name : name
+}
+
+/** What fans type that the league's name does not contain. */
+const OTHER_NAMES: Record<string, string> = {
+  '8': 'women world cup wwc fifa', '39': 'epl english premier league prem england', '40': 'efl england second division', '44': 'wsl women england fa', '48': 'carabao cup league cup england', '142': 'liga f femenina women spain españa',
+  '2': 'ucl champions', '3': 'uel', '848': 'uecl', '253': 'mls usa', '254': 'nwsl women usa', '255': 'usl', '262': 'liga mx mexico', '479': 'cpl canpl canada', '525': 'uwcl women champions league uefa',
+  '673': 'liga mx femenil women mexico', '1130': 'usl super league women usa', '1136': 'concacaf women champions cup', '1182': 'nsl women canada', '64': 'première ligue women france d1 arkema', '82': 'women germany', '139': 'women italy',
+}
 
 function searchText(entry: DirectoryEntry): string {
   const base = `${entry.name} ${entry.country ?? ''} ${entry.alt ?? ''}`.toLowerCase()
   const extras = Object.entries(DEMONYMS)
     .filter(([demonym]) => base.includes(demonym))
     .map(([, country]) => country)
-  return `${base} ${extras.join(' ')}`
+  return searchWords(`${base} ${extras.join(' ')}`)
 }
 
 /** Every league the provider knows (~1,200, with country and current season), from the device cache when fresh. */
@@ -57,8 +70,8 @@ export async function loadLeagueDirectory(): Promise<DirectoryEntry[]> {
   if (cached && Date.now() - new Date(cached.fetchedAt).getTime() < DIRECTORY_TTL_MS) return cached.leagues
   try {
     const leagues = (await fetchLeagueDirectory())
-      .filter((l) => !/\b(W|Women|U1\d|U2\d|Reserve|Youth)\b/i.test(l.name) || /NWSL|Femenil|WSL|Liga F/.test(l.name))
-      .map<DirectoryEntry>((l) => ({ id: l.id, name: l.name, country: l.country, type: l.type, season: l.season }))
+      .filter((l) => !/\b(U-?\d\d|Reserves?|Youth)\b/i.test(l.name))
+      .map<DirectoryEntry>((l) => ({ id: l.id, name: leagueName(l.id, l.name), country: l.country, type: l.type, season: l.season, alt: OTHER_NAMES[l.id] }))
     if (leagues.length === 0) return cached?.leagues ?? []
     writeJson<Directory>(DIRECTORY_KEY, { leagues, fetchedAt: new Date().toISOString() })
     return leagues
@@ -71,14 +84,14 @@ export async function loadLeagueDirectory(): Promise<DirectoryEntry[]> {
 function rankOf(entry: DirectoryEntry, q: string): number {
   const mapped = isMappedProviderId(entry.id)
   const popular = POPULAR_LEAGUE_FEED_IDS.includes(entry.id)
-  const exact = entry.name.toLowerCase() === q
+  const exact = searchWords(entry.name) === q || (entry.alt ?? '').split(' ').includes(q)
   return (mapped ? 0 : 10) + (popular ? 0 : 5) + (exact ? 0 : 1)
 }
 
 export function searchLeagues(directory: DirectoryEntry[], query: string, limit = 40): DirectoryEntry[] {
-  const q = query.trim().toLowerCase()
+  const q = searchWords(query)
   if (!q) return []
-  const terms = q.split(/\s+/)
+  const terms = q.split(' ')
   return directory
     .filter((e) => {
       const text = searchText(e)
@@ -95,7 +108,7 @@ export function popularLeagues(directory: DirectoryEntry[]): DirectoryEntry[] {
 
 /** The app-side league for a directory entry — a known one when we map it by hand, otherwise registered from the provider. */
 export function leagueForEntry(entry: DirectoryEntry): League {
-  return leagueFromProvider(entry.id, entry.name, entry.country, entry.season ?? undefined)
+  return leagueFromProvider(entry.id, entry.name, entry.country, entry.season ?? undefined, entry.type)
 }
 
 export { allLeagues, dynamicLeagueId, getLeague, isDynamicLeagueId, registerLeagues, shortLeagueName }

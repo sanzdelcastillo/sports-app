@@ -114,7 +114,7 @@ export function OwnedChip({ owned }: { owned: boolean }) {
   return (
     <span className="badge chip-owned">
       {owned ? <CheckIcon width={12} height={12} aria-hidden="true" /> : null}
-      {owned ? 'In your apps' : 'Not in your list'}
+      {owned ? 'In your apps' : 'Not in your apps'}
     </span>
   )
 }
@@ -137,7 +137,7 @@ export function RouteChips({ dest }: { dest: WatchDestination }) {
           {dest.via ? `With your ${dest.via.shortName}` : 'In your apps'}
         </span>
       ) : (
-        <span className="badge chip-owned">Not in your list</span>
+        <span className="badge chip-owned">Not in your apps</span>
       )}
       {dest.es ? <span className="badge ghost">Spanish</span> : null}
     </>

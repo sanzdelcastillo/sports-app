@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
+import { SafetyNet } from './components/SafetyNet'
 import { Clubs } from './screens/Clubs'
 import { Conflicts } from './screens/Conflicts'
 import { GameDetail } from './screens/GameDetail'
@@ -39,20 +40,22 @@ export default function App() {
 
   return (
     <div className={`app-shell${wide ? ' route-wide' : ' route-narrow'}`}>
-      <Routes>
-        <Route path="/welcome" element={<Welcome />} />
-        <Route path="/" element={<MyWeek />} />
-        <Route path="/game/:id" element={<GameDetail />} />
-        <Route path="/conflicts" element={<Conflicts />} />
-        <Route path="/news" element={<News />} />
-        <Route path="/player/:id" element={<Player />} />
-        <Route path="/clubs" element={<Clubs />} />
-        <Route path="/follows" element={<Navigate to="/clubs" replace />} />
-        <Route path="/watch" element={<Watch />} />
-        <Route path="/share" element={<ShareWeek />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <SafetyNet resetKey={location.pathname}>
+        <Routes>
+          <Route path="/welcome" element={<Welcome />} />
+          <Route path="/" element={<MyWeek />} />
+          <Route path="/game/:id" element={<GameDetail />} />
+          <Route path="/conflicts" element={<Conflicts />} />
+          <Route path="/news" element={<News />} />
+          <Route path="/player/:id" element={<Player key={location.pathname} />} />
+          <Route path="/clubs" element={<Clubs />} />
+          <Route path="/follows" element={<Navigate to="/clubs" replace />} />
+          <Route path="/watch" element={<Watch />} />
+          <Route path="/share" element={<ShareWeek />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </SafetyNet>
       {inWelcome || !onboarded ? null : <BottomNav />}
     </div>
   )

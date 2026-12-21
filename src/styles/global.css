@@ -1,4 +1,4 @@
-/* Pitchside — Matchday Editorial
+/* Pitchside: Matchday Editorial
    Tokens from the product handoff. Paper for planning surfaces, deep pitch for live/scoreboard surfaces,
    amber for priority. Barlow Condensed carries the headlines, times and scores; IBM Plex Sans the body;
    IBM Plex Mono the small utility labels. No gradients, no glass, no drop shadows. */
@@ -11,12 +11,13 @@
   --paper: #f3efe4;
   --paper-hi: #fbf8f0;
   --ink: #121813;
-  --ink-muted: #697169;
+  --ink-muted: #565e57;
   --line: #d3cec0;
   --line-soft: #e6e1d3;
   --amber: #e5a62e;
   --amber-soft: #f7e6bf;
-  --critical: #b64132;
+  --critical: #a5392b;
+  --red: var(--critical);
   --critical-soft: #f3d9d5;
   --live: #17643f;
   /* Roles that must not flip with the theme: text on the dark green panels, green text on paper, text on amber. */
@@ -24,6 +25,13 @@
   --pitch-ink: #0e3c29;
   --pitch-fixed: #0e3c29;
   --on-amber: #121813;
+  /* Table places that lead somewhere: the big cup, the second, the third, play-offs, danger, going down. */
+  --place-top: #17643f;
+  --place-second: #2f6db5;
+  --place-third: #7a5ba6;
+  --place-playoff: #a86f00;
+  --place-risk: #c2571a;
+  --place-down: #a5392b;
 
   --r-control: 8px;
   --r-card: 14px;
@@ -59,11 +67,12 @@
   --critical: #e58677;
   --critical-soft: #3a1f1b;
   --live: #45bd85;
-}
-
-/* Competition chips carry the league's own colour, which can be too dark to read on dark paper. */
-:root[data-theme='dark'] .followed-chip.comp {
-  color: var(--ink) !important;
+  --place-top: #3aa776;
+  --place-second: #6ea3e0;
+  --place-third: #b195da;
+  --place-playoff: #e5a62e;
+  --place-risk: #e88a4a;
+  --place-down: #e58677;
 }
 
 * {
@@ -103,6 +112,51 @@ button {
 
 img {
   max-width: 100%;
+}
+
+abbr[title] {
+  text-decoration: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Small-looking controls with a full-size touch area: 44 px, the size Apple asks for. */
+.wordmark,
+.pill-btn,
+.league-chip,
+.followed-chip,
+.cta.compact,
+.icon-btn.compact {
+  position: relative;
+}
+
+.wordmark::after,
+.pill-btn::after,
+.league-chip::after,
+.followed-chip::after,
+.cta.compact::after,
+.icon-btn.compact::after {
+  content: '';
+  position: absolute;
+  top: calc((100% - 44px) / 2);
+  bottom: calc((100% - 44px) / 2);
+  left: 0;
+  right: 0;
+}
+
+.icon-btn.compact::after {
+  left: calc((100% - 44px) / 2);
+  right: calc((100% - 44px) / 2);
 }
 
 :focus-visible {
@@ -165,7 +219,7 @@ h3 {
 
 .mono-label {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--ink-muted);
@@ -185,7 +239,7 @@ h3 {
 
 .disclaimer {
   color: var(--ink-muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: 0 0 14px;
   max-width: 60ch;
 }
@@ -193,46 +247,77 @@ h3 {
 .back {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   margin: -6px 0 6px;
   color: var(--pitch);
   font-weight: 600;
   font-size: 14px;
 }
 
-/* ---------- Hero band (My Week) ---------- */
+/* ---------- First screen (My Week) ---------- */
 
+.week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -4px 0 10px;
+}
+
+.week-title {
+  font-size: 28px;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.week-sub {
+  margin: 4px 0 0;
+}
+
+.quiet-week h2 {
+  font-size: 24px;
+  text-transform: uppercase;
+}
+
+.quiet-week p {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+}
+
+.week-error {
+  margin: 0 2px 14px;
+}
+
+.week-foot {
+  margin: 20px 0 0;
+  text-align: center;
+}
+
+.week-foot .text-btn {
+  color: var(--pitch-ink);
+}
+
+/* The week in numbers: a slim bar, so the games come first. */
 .hero {
   position: relative;
   overflow: hidden;
-  border-radius: var(--r-panel);
-  padding: 18px 18px 16px;
+  border-radius: var(--r-card);
+  padding: 14px 16px;
   background: var(--pitch-deep);
   color: var(--on-pitch);
-  margin-bottom: 18px;
+  margin: 14px 0 16px;
 }
 
-/* Pitch markings: halfway line and centre circle, drawn faintly. */
+/* Pitch marking: the center circle, drawn faintly. */
 .hero::before {
   content: '';
   position: absolute;
-  right: -70px;
-  top: -40px;
-  width: 260px;
-  height: 260px;
+  right: -60px;
+  top: -70px;
+  width: 200px;
+  height: 200px;
   border-radius: 50%;
   border: 1.5px solid rgba(251, 248, 240, 0.12);
-  pointer-events: none;
-}
-
-.hero::after {
-  content: '';
-  position: absolute;
-  right: 60px;
-  top: -20px;
-  bottom: -20px;
-  width: 1.5px;
-  background: rgba(251, 248, 240, 0.1);
   pointer-events: none;
 }
 
@@ -240,59 +325,49 @@ h3 {
   position: relative;
 }
 
-.hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.hero-title {
-  margin: 10px 0 0;
-  font-size: 52px;
-  line-height: 0.9;
-  text-transform: uppercase;
-  color: var(--on-pitch);
-}
-
 .hero-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin: 18px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid rgba(251, 248, 240, 0.18);
+  margin: 0;
 }
 
 .hero-stats div {
+  display: flex;
+  flex-direction: column-reverse;
   min-width: 0;
 }
 
 .hero-stats dt {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.2;
-  letter-spacing: 0.01em;
-  color: rgba(251, 248, 240, 0.72);
-  min-height: 2.4em;
+  color: rgba(251, 248, 240, 0.8);
 }
 
 .hero-stats dd {
-  margin: 2px 0 0;
+  margin: 0 0 3px;
   font-family: var(--display);
   font-weight: 700;
   font-size: 30px;
   line-height: 1;
 }
 
-.hero-gaps {
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: rgba(251, 248, 240, 0.86);
+.hero-stats a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -7px 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
-.hero-meta {
-  margin-top: 12px;
+.hero-gaps {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: rgba(251, 248, 240, 0.9);
 }
 
 .text-btn {
@@ -306,22 +381,31 @@ h3 {
   text-underline-offset: 3px;
 }
 
+/* A text button standing on its own, as opposed to one inside a sentence. */
+.text-btn.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  margin: 0 -6px;
+}
+
 .hero-actions {
   display: flex;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .hero-link {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: var(--r-control);
   border: 1px solid rgba(251, 248, 240, 0.35);
   color: var(--on-pitch);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   transition: background var(--t-fast) var(--ease);
 }
 
@@ -331,19 +415,20 @@ h3 {
 }
 
 .pill-btn {
-  min-height: 30px;
-  padding: 0 10px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
   border-radius: var(--r-control);
-  border: 1px solid rgba(251, 248, 240, 0.35);
-  background: transparent;
-  color: var(--on-pitch);
+  border: 1px solid var(--line);
+  background: var(--paper-hi);
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 
-.pill-btn[aria-pressed='true'] {
+.pill-btn.on {
   background: var(--amber);
   border-color: var(--amber);
   color: var(--on-amber);
@@ -362,6 +447,7 @@ h3 {
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--pitch-ink);
+  line-height: 1.2;
 }
 
 .date-head::after {
@@ -375,9 +461,13 @@ h3 {
   color: var(--ink);
 }
 
+.week-top > section:first-child .date-head {
+  margin-top: 0;
+}
+
 .section-label {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
   margin: 6px 2px 10px;
 }
@@ -397,7 +487,7 @@ h3 {
 
 .fixture-main {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 64px minmax(0, 1fr);
   min-height: 92px;
 }
 
@@ -423,7 +513,7 @@ h3 {
 
 .when-rest {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   text-transform: uppercase;
 }
@@ -457,7 +547,7 @@ h3 {
 
 .team-line {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 3px 0;
@@ -492,7 +582,7 @@ h3 {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  padding: 8px 12px 10px;
+  padding: 6px 12px 8px;
   border-top: 1px solid var(--line-soft);
 }
 
@@ -510,7 +600,7 @@ h3 {
   color: var(--on-pitch);
   border-radius: var(--r-panel);
   overflow: hidden;
-  margin: 4px 0 6px;
+  margin: 0 0 8px;
 }
 
 .featured-main {
@@ -532,7 +622,7 @@ h3 {
 
 .featured-grid {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: 14px;
   align-items: center;
   margin-top: 12px;
@@ -557,7 +647,7 @@ h3 {
 
 .featured-rest {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(251, 248, 240, 0.72);
   text-transform: uppercase;
 }
@@ -567,6 +657,8 @@ h3 {
 }
 
 .featured-teams .team-name {
+  white-space: normal;
+  overflow: visible;
   font-size: 24px;
   color: var(--on-pitch);
 }
@@ -582,49 +674,89 @@ h3 {
 
 .featured-venue {
   margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(251, 248, 240, 0.78);
 }
 
-.featured .fixture-actions {
+.featured:not(.on-paper) .fixture-actions {
   border-top: 1px solid rgba(251, 248, 240, 0.16);
   padding: 10px 16px 14px;
 }
 
-.featured .badge.access-owned {
+.featured:not(.on-paper) .badge.access-owned {
   background: rgba(223, 233, 223, 0.18);
   color: #cfe8d6;
 }
 
-.featured .badge.access-missing {
+.featured:not(.on-paper) .badge.access-missing {
   border-color: rgba(251, 248, 240, 0.4);
   color: rgba(251, 248, 240, 0.85);
 }
 
-.featured .badge.access-free {
+.featured:not(.on-paper) .badge.access-free {
   background: var(--amber);
   color: var(--on-amber);
 }
 
-.featured .badge.ghost {
+.featured:not(.on-paper) .badge.ghost {
   border-color: rgba(251, 248, 240, 0.35);
   color: rgba(251, 248, 240, 0.85);
 }
 
-.featured .icon-btn {
+.featured:not(.on-paper) .icon-btn {
   border-color: rgba(251, 248, 240, 0.35);
   color: var(--on-pitch);
   background: transparent;
 }
 
-.featured .icon-btn[aria-pressed='true'] {
+.featured:not(.on-paper) .icon-btn[aria-pressed='true'] {
   background: var(--amber);
   border-color: var(--amber);
   color: var(--on-amber);
 }
 
-.featured .cta {
+.featured:not(.on-paper) .cta {
   background: var(--on-pitch);
   color: var(--pitch-fixed);
   border-color: var(--on-pitch);
+}
+
+.featured-kicker {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(251, 248, 240, 0.85);
+}
+
+/* The next game sits on paper, so it never reads as a live one. */
+.featured.on-paper {
+  background: var(--paper-hi);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.featured.on-paper .featured-kicker {
+  color: var(--pitch-ink);
+}
+
+.featured.on-paper .featured-venue,
+.featured.on-paper .featured-rest,
+.featured.on-paper .team-score.masked {
+  color: var(--ink-muted);
+}
+
+.featured.on-paper .featured-when {
+  border-right-color: var(--line);
+}
+
+.featured.on-paper .team-name,
+.featured.on-paper .team-score {
+  color: var(--ink);
+}
+
+.featured.on-paper .fixture-actions {
+  padding: 8px 16px 12px;
 }
 
 /* ---------- Scoreboard (game page) ---------- */
@@ -641,7 +773,7 @@ h3 {
   justify-content: center;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(251, 248, 240, 0.72);
 }
 
@@ -707,14 +839,14 @@ h3 {
 
 .side .record {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(251, 248, 240, 0.72);
 }
 
 .venue {
   text-align: center;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(251, 248, 240, 0.72);
   margin: 4px 0 14px;
 }
@@ -812,12 +944,34 @@ h3 {
 
 .crest-fallback {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--ink);
 }
 
 /* ---------- Badges (mono utility chips) ---------- */
+
+/* On a narrow screen a long label is cut short rather than pushed off the card. */
+.fixture-rail .badge,
+.badges .badge {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 22px;
+}
+
+.fixture-rail .badge svg,
+.badges .badge svg {
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+
+.fixture-rail .badge .pulse-dot,
+.badges .badge .pulse-dot {
+  display: inline-block;
+  margin-right: 6px;
+}
 
 .badges {
   display: flex;
@@ -833,7 +987,7 @@ h3 {
   padding: 0 8px;
   border-radius: var(--r-control);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.01em;
   background: var(--paper);
@@ -919,7 +1073,7 @@ h3 {
   flex: none;
 }
 
-.featured .pulse-dot,
+.featured:not(.on-paper) .pulse-dot,
 .card.card-featured .pulse-dot {
   background: var(--amber);
   box-shadow: 0 0 0 0 rgba(229, 166, 46, 0.6);
@@ -970,9 +1124,9 @@ h3 {
 
 .cta.compact,
 .glass-pill.compact {
-  min-height: 32px;
+  min-height: 36px;
   padding: 0 12px;
-  font-size: 12.5px;
+  font-size: 13px;
   gap: 6px;
 }
 
@@ -1000,8 +1154,8 @@ h3 {
 }
 
 .icon-btn.compact {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-color: var(--line);
   color: var(--ink-muted);
 }
@@ -1018,13 +1172,13 @@ h3 {
   justify-content: center;
   text-align: center;
   min-width: 112px;
-  min-height: 36px;
+  min-height: 44px;
   border-radius: var(--r-control);
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 13px;
   padding: 0 10px;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
@@ -1087,7 +1241,7 @@ h3 {
 .conflict-row p {
   margin: 3px 0 0;
   color: var(--ink-muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .conflict-row .badge {
@@ -1096,6 +1250,57 @@ h3 {
 
 .conflict-row + .conflict-row {
   border-top: 1px solid var(--line-soft);
+}
+
+/* ---------- Games that overlap ---------- */
+
+.clash-when {
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.clash-role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 18px;
+  text-transform: uppercase;
+  color: var(--pitch-ink);
+}
+
+.clash-role .badge {
+  text-transform: none;
+}
+
+.clash .conflict-row {
+  min-height: 44px;
+  padding: 8px 0;
+}
+
+/* ---------- Something that would give a result away ---------- */
+
+.covered {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.covered strong {
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.covered p {
+  margin: 0 0 6px;
+  color: var(--ink-muted);
+  font-size: 14px;
 }
 
 /* ---------- Tabs (game page): ruled editorial tabs ---------- */
@@ -1108,7 +1313,7 @@ h3 {
 }
 
 .tab {
-  min-height: 42px;
+  min-height: 44px;
   border: 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
@@ -1152,7 +1357,7 @@ h3 {
 .watch-app {
   margin: 0;
   color: var(--ink-muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .deep-link {
@@ -1161,6 +1366,10 @@ h3 {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -4px 0 -8px;
 }
 
 /* ---------- Empty states ---------- */
@@ -1206,7 +1415,7 @@ h3 {
 .changes-list {
   margin: 8px 0 0;
   padding-left: 18px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .changes-list li + li {
@@ -1247,7 +1456,7 @@ h3 {
 .option-sub {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
@@ -1258,7 +1467,7 @@ h3 {
   border: 1px solid var(--line);
   background: var(--paper-hi);
   color: var(--ink);
-  font: 500 12.5px/1.55 var(--mono);
+  font: 500 13px/1.55 var(--mono);
   white-space: pre-wrap;
   word-break: break-word;
   user-select: all;
@@ -1269,14 +1478,14 @@ h3 {
 
 .source-note {
   margin: 10px 2px 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
 .lock-note {
   margin-top: 20px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
   text-align: center;
 }
@@ -1408,12 +1617,12 @@ h3 {
 .club-tile {
   position: relative;
   flex: none;
-  width: 96px;
+  width: 110px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 12px 8px 10px;
+  padding: 12px 6px 10px;
   border-radius: var(--r-card);
   border: 1px solid var(--line);
   background: var(--paper-hi);
@@ -1428,7 +1637,7 @@ h3 {
 }
 
 .club-tile.idle {
-  opacity: 0.6;
+  background: transparent;
 }
 
 .club-abbr {
@@ -1441,14 +1650,14 @@ h3 {
 
 .club-when {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink);
   white-space: nowrap;
 }
 
 .club-opp {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   white-space: nowrap;
 }
@@ -1516,7 +1725,7 @@ h3 {
 
 .form-meta {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   margin: 4px 0 6px;
 }
@@ -1527,13 +1736,13 @@ h3 {
 }
 
 .form-dot {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 4px;
   display: grid;
   place-items: center;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -1578,7 +1787,7 @@ h3 {
 
 .standings th {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-muted);
   background: var(--paper);
@@ -1618,17 +1827,70 @@ h3 {
   font-weight: 600;
 }
 
-.standings td.gap {
-  position: relative;
+/* Rows are left out above this one. */
+.standings tr.after-gap td {
+  border-top: 3px dotted var(--line);
 }
 
-.standings td.gap::before {
-  content: '…';
-  position: absolute;
-  left: 8px;
-  top: -9px;
-  font-size: 10px;
+/* A colored edge for places that lead somewhere. The key under the table says what each color means. */
+.place.top,
+.place-swatch.top,
+.place.up,
+.place-swatch.up {
+  --place: var(--place-top);
+}
+
+.place.second,
+.place-swatch.second {
+  --place: var(--place-second);
+}
+
+.place.third,
+.place-swatch.third {
+  --place: var(--place-third);
+}
+
+.place.playoff,
+.place-swatch.playoff {
+  --place: var(--place-playoff);
+}
+
+.place.risk,
+.place-swatch.risk {
+  --place: var(--place-risk);
+}
+
+.place.down,
+.place-swatch.down {
+  --place: var(--place-down);
+}
+
+.standings td.place {
+  box-shadow: inset 4px 0 0 var(--place);
+}
+
+.place-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 10px 2px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
   color: var(--ink-muted);
+}
+
+.place-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.place-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--place);
 }
 
 .standings tbody tr:last-child td {
@@ -1722,7 +1984,7 @@ h3 {
   display: grid;
   place-items: center;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -1737,7 +1999,7 @@ h3 {
 
 .player-num {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
   text-align: right;
 }
@@ -1751,7 +2013,7 @@ h3 {
 
 .player-slot {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -1816,9 +2078,8 @@ h3 {
 /* ---------- Text-badge crests (images off) ---------- */
 
 .crest.text .crest-fallback {
-  color: #fff;
-  mix-blend-mode: difference;
-  font-size: 10px;
+  color: inherit;
+  font-size: 11px;
 }
 
 /* ---------- Four tabs ---------- */
@@ -1851,7 +2112,7 @@ h3 {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 2px 8px;
+  padding: 4px 2px 8px;
   margin: 0 -2px 4px;
   scrollbar-width: none;
 }
@@ -1862,7 +2123,7 @@ h3 {
 
 .league-chip {
   flex: none;
-  min-height: 32px;
+  min-height: 36px;
   padding: 0 12px;
   border-radius: var(--r-control);
   border: 1px solid var(--line);
@@ -1883,7 +2144,7 @@ h3 {
 
 .followed-strip {
   display: flex;
-  gap: 6px;
+  gap: 8px 6px;
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
@@ -1892,7 +2153,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 10px 0 4px;
   border-radius: 999px;
   border: 1px solid var(--pitch-ink);
@@ -1952,7 +2213,7 @@ h3 {
 
 .club-card-state {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -2020,13 +2281,13 @@ h3 {
   display: block;
   margin-top: 3px;
   color: var(--ink-muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 /* ---------- Settings ---------- */
 
 .setup-code {
-  font-size: 11px;
+  font-size: 12px;
   word-break: break-all;
   margin-bottom: 8px;
 }
@@ -2044,7 +2305,7 @@ h3 {
 
 .about p {
   margin: 0 0 8px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .about p:last-child {
@@ -2056,6 +2317,14 @@ h3 {
 .followed-chip.comp {
   background: var(--paper-hi);
   padding-left: 10px;
+  color: var(--ink);
+}
+
+.chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  outline: 1px solid var(--line);
 }
 
 .comp-row {
@@ -2201,14 +2470,14 @@ h3 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 32px;
   border-radius: 8px;
   color: #fff;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 /* ---------- League finder ---------- */
@@ -2280,11 +2549,11 @@ h3 {
   background: var(--red);
 }
 
-section[aria-label='Live now'] .card-featured {
-  margin-bottom: 10px;
-}
-
 /* ---------- Match panel ---------- */
+
+.match-panel > .date-head:first-child {
+  margin-top: 4px;
+}
 
 .timeline {
   list-style: none;
@@ -2325,7 +2594,7 @@ section[aria-label='Live now'] .card-featured {
 
 .tl-detail {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -2356,7 +2625,7 @@ section[aria-label='Live now'] .card-featured {
 
 .tl-glyph.var {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -2366,7 +2635,7 @@ section[aria-label='Live now'] .card-featured {
 
 .tl-minute {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -2380,7 +2649,7 @@ section[aria-label='Live now'] .card-featured {
   display: flex;
   justify-content: space-between;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
   margin-bottom: 4px;
 }
@@ -2412,7 +2681,7 @@ section[aria-label='Live now'] .card-featured {
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-muted);
   text-align: center;
 }
@@ -2427,7 +2696,7 @@ section[aria-label='Live now'] .card-featured {
 }
 
 .stat-fill.home {
-  background: var(--pitch-deep);
+  background: var(--pitch);
 }
 
 .stat-fill.away {
@@ -2537,15 +2806,16 @@ section[aria-label='Live now'] .card-featured {
 }
 
 .pitch-name {
-  font-family: var(--mono);
-  font-size: 9.5px;
+  font-family: var(--display);
+  font-size: 13px;
   color: #FBF8F0;
   text-align: center;
   line-height: 1.1;
-  max-width: 62px;
+  max-width: 64px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 600;
 }
 
 .lineup-head {
@@ -2575,7 +2845,7 @@ section[aria-label='Live now'] .card-featured {
 .comp-country {
   display: block;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ink-muted);
   margin-top: 3px;
@@ -2616,7 +2886,7 @@ section[aria-label='Live now'] .card-featured {
 
 .stepper-label {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -2629,8 +2899,8 @@ section[aria-label='Live now'] .card-featured {
 }
 
 .stepper-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   font-size: 22px;
   color: var(--pitch-ink);
   background: transparent;
@@ -2663,7 +2933,7 @@ section[aria-label='Live now'] .card-featured {
   border: 1px solid var(--pitch-ink);
   color: var(--pitch-ink);
   text-decoration: none;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .guest-cta {
@@ -2685,57 +2955,6 @@ html {
   scroll-padding-bottom: calc(var(--nav-h, 64px) + 24px);
 }
 
-/* Next-up card on paper, so it never reads as a live game next to the dark live cards. */
-section[aria-label='Next up'] .featured {
-  background: var(--paper-hi);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  background-image: none;
-}
-
-section[aria-label='Next up'] .featured .mono-label.light,
-section[aria-label='Next up'] .featured .featured-venue,
-section[aria-label='Next up'] .featured .featured-rest {
-  color: var(--ink-muted);
-}
-
-section[aria-label='Next up'] .featured .featured-clock,
-section[aria-label='Next up'] .featured .featured-teams,
-section[aria-label='Next up'] .featured .team-name,
-section[aria-label='Next up'] .featured .team-score {
-  color: var(--ink);
-}
-
-section[aria-label='Next up'] .featured .featured-teams::before {
-  background: var(--line);
-}
-
-section[aria-label='Next up'] .featured .featured-foot {
-  border-top-color: var(--line);
-}
-
-section[aria-label='Next up'] .featured .cta.glass-pill {
-  background: var(--pitch-deep);
-  color: var(--on-pitch);
-  border-color: var(--pitch-deep);
-}
-
-section[aria-label='Next up'] .featured .icon-btn {
-  color: var(--ink);
-  border-color: var(--line);
-}
-
-section[aria-label='Next up'] .featured .badge {
-  color: var(--ink);
-  border-color: var(--line);
-}
-
-section[aria-label='Next up'] .featured .badge.owned {
-  background: var(--pitch-soft);
-  color: var(--pitch-ink);
-  border-color: var(--pitch-ink);
-}
-
 /* ---------- Week / Results toggle ---------- */
 
 .view-toggle {
@@ -2749,14 +2968,15 @@ section[aria-label='Next up'] .featured .badge.owned {
   background: var(--paper-hi);
 }
 
-/* Clubs / Table switch on Following: two columns, tighter than the My Week bar. */
-.view-toggle.picker-view {
+/* Clubs or table, men or women, full table or last five: two choices. */
+.view-toggle.picker-view,
+.view-toggle.table-toggle {
   grid-template-columns: 1fr 1fr;
   margin: 10px 0 12px;
 }
 
 .view-tab {
-  min-height: 38px;
+  min-height: 44px;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -2777,49 +2997,90 @@ section[aria-label='Next up'] .featured .badge.owned {
   table-layout: fixed;
 }
 
-.standings th:first-child,
-.standings td:first-child {
-  width: 28px;
-  padding-left: 6px;
-  padding-right: 4px;
-}
-
-.standings th.left,
-.standings td.left {
-  width: auto;
-}
-
-.standings th:nth-child(3),
-.standings td:nth-child(3),
-.standings th:nth-child(4),
-.standings td:nth-child(4) {
-  width: 34px;
+.standings th,
+.standings td {
   padding-left: 2px;
   padding-right: 2px;
 }
 
-.standings th:nth-child(5),
-.standings td:nth-child(5) {
-  width: 36px;
-  padding-left: 2px;
-  padding-right: 4px;
-}
-
-.standings .form-cell {
-  width: 92px;
-  padding-left: 4px;
+/* League tables: place, club, played, won, drawn, lost, goal difference, points. */
+.standings:not(.player-table) th:first-child,
+.standings:not(.player-table) td:first-child {
+  width: 34px;
+  padding-left: 8px;
   padding-right: 6px;
 }
 
-.standings .form-cell .form-dots {
-  justify-content: flex-end;
+.standings:not(.player-table) th:nth-child(n + 3),
+.standings:not(.player-table) td:nth-child(n + 3) {
+  width: 25px;
+}
+
+.standings:not(.player-table) th:nth-child(7),
+.standings:not(.player-table) td:nth-child(7) {
+  width: 34px;
+}
+
+.standings:not(.player-table) th:last-child,
+.standings:not(.player-table) td:last-child {
+  width: 40px;
+  padding-right: 10px;
+}
+
+/* The smallest phones keep played, goal difference and points. */
+@media (max-width: 349px) {
+  .standings:not(.player-table):not(.with-form) th:nth-child(n + 4):nth-child(-n + 6),
+  .standings:not(.player-table):not(.with-form) td:nth-child(n + 4):nth-child(-n + 6) {
+    display: none;
+  }
+
+  .standings .form-dot {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* With the last five results in place of the middle columns. */
+.standings.with-form:not(.player-table) th:nth-child(4),
+.standings.with-form:not(.player-table) td:nth-child(4) {
+  width: 116px;
+}
+
+/* A player's season: competition, played, goals, assists, minutes, rating. */
+.player-table th,
+.player-table td {
+  width: 36px;
+}
+
+.player-table th:first-child,
+.player-table td:first-child {
+  width: auto;
+  padding-left: 12px;
+}
+
+.player-table th:nth-child(5),
+.player-table td:nth-child(5) {
+  width: 46px;
+}
+
+.player-table th:last-child,
+.player-table td:last-child {
+  width: 48px;
+  padding-right: 10px;
+}
+
+.standings .form-dots {
   gap: 2px;
 }
 
-.standings .form-cell .form-dot {
-  width: 15px;
-  height: 15px;
-  font-size: 9px;
+.standings .form-dot {
+  width: 18px;
+  height: 18px;
+}
+
+/* The latest result is underlined, so the reading direction needs no explaining. */
+.form-dot.latest {
+  box-shadow: 0 3px 0 -1px var(--paper-hi), 0 4px 0 -1px var(--ink);
 }
 
 .standings td.left .club-cell {
@@ -2906,7 +3167,7 @@ section[aria-label='Tables'] .league-chips {
 .player-sub {
   display: block;
   margin-top: 3px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
@@ -3000,7 +3261,7 @@ section[aria-label='Tables'] .league-chips {
 
 .player-stats-strip dt {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(251, 248, 240, 0.7);
 }
 
@@ -3016,14 +3277,8 @@ section[aria-label='Tables'] .league-chips {
   margin-top: 12px;
 }
 
-.player-table td.left {
-  width: auto;
-}
-
-.player-table th:first-child,
-.player-table td:first-child {
-  width: auto;
-  padding-left: 10px;
+.standings.player-table td.left .club-cell {
+  display: block;
 }
 
 .player-row.tappable {
@@ -3061,7 +3316,7 @@ section[aria-label='Tables'] .league-chips {
 
 .career-years {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -3069,7 +3324,7 @@ section[aria-label='Tables'] .league-chips {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 0 8px;
+  padding: 4px 0 8px;
   scrollbar-width: none;
 }
 
@@ -3136,7 +3391,7 @@ section[aria-label='Tables'] .league-chips {
 
 .career-totals dt {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -3181,7 +3436,7 @@ section[aria-label='Tables'] .league-chips {
   margin-top: 4px;
   font-family: var(--mono);
   font-weight: 500;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
@@ -3228,7 +3483,7 @@ section[aria-label='Tables'] .league-chips {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 12px;
     border-radius: var(--r-control);
     color: var(--ink-muted);
@@ -3250,50 +3505,37 @@ section[aria-label='Tables'] .league-chips {
     background: var(--pitch-deep);
   }
 
-  /* Hero: headline on the left, numbers on the right. */
-  .hero {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    column-gap: 32px;
-    align-items: start;
+  .week-title {
+    font-size: 40px;
   }
 
-  .hero > .hero-top,
-  .hero > .hero-title {
-    grid-column: 1;
-  }
-
-  .hero > .hero-stats,
-  .hero > .hero-gaps,
-  .hero > .hero-meta,
-  .hero > .hero-actions {
-    grid-column: 2;
-  }
-
-  .hero > .hero-stats {
-    margin-top: 0;
-  }
-
-  .hero-title {
-    font-size: 64px;
-  }
-
-  /* The week: the list on the left, your clubs and players in a sidebar on the right. */
+  /* The week: games on the left, your clubs and players in a sidebar on the right. */
   .week-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'top side' 'main side';
     column-gap: 28px;
     align-items: start;
   }
 
+  .week-top {
+    grid-area: top;
+    min-width: 0;
+  }
+
   .week-side {
-    order: 2;
+    grid-area: side;
     position: sticky;
     top: 16px;
   }
 
+  .week-side > section:first-child .date-head {
+    margin-top: 0;
+  }
+
   .week-main {
-    order: 1;
+    grid-area: main;
     min-width: 0;
   }
 
@@ -3322,10 +3564,6 @@ section[aria-label='Tables'] .league-chips {
 }
 
 @media (min-width: 1000px) {
-  .hero-title {
-    font-size: 72px;
-  }
-
   .week-body {
     grid-template-columns: minmax(0, 1fr) 340px;
   }
@@ -3344,7 +3582,7 @@ section[aria-label='Tables'] .league-chips {
   color: var(--ink);
 }
 
-.featured .badge.access-pending,
+.featured:not(.on-paper) .badge.access-pending,
 .card.card-featured .badge.access-pending {
   border-color: var(--amber);
   color: var(--on-pitch);
@@ -3384,7 +3622,7 @@ section[aria-label='Tables'] .league-chips {
 .channel-list > summary .channel-hint {
   font-family: var(--body);
   font-weight: 400;
-  font-size: 12.5px;
+  font-size: 13px;
   text-transform: none;
   letter-spacing: 0;
   color: var(--ink-muted);
@@ -3421,7 +3659,7 @@ section[aria-label='Tables'] .league-chips {
 
 /* Search results: the country under the name tells two "Boca Juniors" apart. */
 .club-card-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   line-height: 1.2;
 }

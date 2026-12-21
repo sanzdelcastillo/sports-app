@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ClubPicker } from '../components/ClubPicker'
 import { PitchsideMark } from '../components/icons'
@@ -11,6 +11,11 @@ export function Welcome() {
   const { follows, subscribed, toggleSubscription, finishOnboarding } = useAppState()
   const [step, setStep] = useState<Step>('clubs')
   const navigate = useNavigate()
+
+  // Each step starts at its own top, however far down the last one was scrolled.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [step])
 
   const subs = PROVIDERS.filter((p) => p.kind === 'subscription')
   const bundles = PROVIDERS.filter((p) => p.kind === 'bundle')
@@ -35,13 +40,12 @@ export function Welcome() {
         <>
           <h1 className="page-title">Who do you follow?</h1>
           <p className="disclaimer">
-            Clubs, national teams, or whole competitions under the first tab — pick as many as you like. Your week is built from these:
-            every game, in your time zone, with where to watch it in the U.S.
+            Pick any clubs, countries and competitions, as many as you like. You get every game they play, in your time zone, and where to watch it in the U.S.
           </p>
           <ClubPicker />
           <div className="welcome-foot">
             <button type="button" className="cta wide" disabled={follows.length === 0} onClick={() => setStep('apps')}>
-              {follows.length === 0 ? 'Pick at least one' : `Continue with ${follows.length} follow${follows.length === 1 ? '' : 's'}`}
+              {follows.length === 0 ? 'Pick at least one' : `Continue (${follows.length} picked)`}
             </button>
           </div>
         </>
@@ -49,8 +53,8 @@ export function Welcome() {
         <>
           <h1 className="page-title">Which apps do you pay for?</h1>
           <p className="disclaimer">
-            Tick what you already have — streaming apps and any TV package. Every game will say whether it is in
-            your apps, free, or needs something else. We can't check your accounts — this is only used to label games.
+            Tap what you already have, including any TV package. Every game then says whether it is in your apps, free, or needs something else. This never
+            leaves your phone.
           </p>
           <div className="stack">
             {[...subs, ...bundles].map((p, i) => {
@@ -68,17 +72,17 @@ export function Welcome() {
                     <span className="app-name">{p.name}</span>
                     <span className="app-blurb">{p.blurb}</span>
                   </span>
-                  <span className={`toggle${on ? ' on' : ''}`}>{on ? 'Have it' : 'No'}</span>
+                  <span className={`toggle${on ? ' on' : ''}`}>{on ? 'Added' : 'Add'}</span>
                 </button>
               )
             })}
           </div>
           <div className="welcome-foot">
             <button type="button" className="cta wide" onClick={done}>
-              {subscribed.length === 0 ? 'Skip for now — build my week' : 'Build my week'}
+              {subscribed.length === 0 ? 'Skip for now' : 'Build my week'}
             </button>
-            <button type="button" className="text-btn welcome-back" onClick={() => setStep('clubs')}>
-              Back to clubs
+            <button type="button" className="text-btn tap welcome-back" onClick={() => setStep('clubs')}>
+              Back to teams
             </button>
           </div>
         </>

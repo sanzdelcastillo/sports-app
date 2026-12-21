@@ -1,8 +1,10 @@
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
-import { accessFor, RIGHTS_REVIEWED_ON } from '../data/watch'
+import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { shareFile } from '../native/external'
+import { gameShareUrl } from './shareGame'
+import { SITE_URL } from './site'
 import { parseUtc } from './time'
 
 const PRODID = '-//Pitchside//Week//EN'
@@ -17,30 +19,36 @@ export function escapeIcs(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 }
 
-/** Fold lines longer than 75 octets, as the spec requires. */
+const bytes = new TextEncoder()
+
+/** Fold lines longer than 75 bytes, as the calendar format requires, never through the middle of a letter. */
 function fold(line: string): string {
   const out: string[] = []
-  let rest = line
-  while (rest.length > 74) {
-    out.push(rest.slice(0, 74))
-    rest = ' ' + rest.slice(74)
+  let part = ''
+  let size = 0
+  for (const letter of line) {
+    const n = bytes.encode(letter).length
+    if (size + n > 74) {
+      out.push(part)
+      part = ' '
+      size = 1
+    }
+    part += letter
+    size += n
   }
-  out.push(rest)
+  out.push(part)
   return out.join('\r\n')
 }
 
+/**
+ * Just the channel. On the web this file travels through our server on its way to the phone, so it says nothing about
+ * which apps the fan pays for.
+ */
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
-  if (access.state === 'unknown') return 'Watch: check listings'
-  const suffix =
-    access.state === 'owned'
-      ? ' (in your apps)'
-      : access.state === 'free'
-        ? ' (free)'
-        : access.state === 'pending'
-          ? ''
-          : ' (not in your apps)'
-  return `Watch: ${access.where}${suffix}`
+  if (access.state === 'unknown') return 'Watch: no U.S. listing yet'
+  if (access.state === 'pending') return `Watch: ${access.where}`
+  return `Watch: ${access.destination.shortName}${access.destination.es ? ' (Spanish)' : ''}`
 }
 
 export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], now = new Date()): string {
@@ -48,9 +56,8 @@ export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], n
   const away = getTeam(fixture.awayTeamId)?.name ?? fixture.awayTeamId
   const league = getLeague(fixture.leagueId).shortName ?? fixture.leagueName
   const start = parseUtc(fixture.kickoffUtc)
-  const description = [whereLine(fixture, subscribed), `Where-to-watch reviewed ${RIGHTS_REVIEWED_ON}. Confirm on the provider.`].join(
-    '\n',
-  )
+  const link = SITE_URL ? gameShareUrl(fixture) : ''
+  const description = [whereLine(fixture, subscribed), 'Channels and kickoffs can change. Check before the game.', ...(link ? [link] : [])].join('\n')
   const lines = [
     'BEGIN:VEVENT',
     `UID:${fixture.id}@${UID_DOMAIN}`,
@@ -58,8 +65,9 @@ export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], n
     `DTSTART:${stamp(start)}`,
     'DURATION:PT2H',
     `SUMMARY:${escapeIcs(`${home} vs ${away} · ${league}`)}`,
-    `LOCATION:${escapeIcs(fixture.venue)}`,
+    ...(fixture.venue ? [`LOCATION:${escapeIcs(fixture.venue)}`] : []),
     `DESCRIPTION:${escapeIcs(description)}`,
+    ...(link ? [`URL:${link}`] : []),
     'END:VEVENT',
   ]
   return lines.map(fold).join('\r\n')

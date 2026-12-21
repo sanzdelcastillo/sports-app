@@ -1,5 +1,9 @@
 import type { KnownLeagueId, League, LeagueId } from '../domain/types'
 
+/**
+ * `currentSeason` below is only a fallback for the very first minutes without a connection.
+ * The app asks the data source which season is current (services/apiFootball.ts, seasonOf).
+ */
 export const LEAGUES: Record<KnownLeagueId, League> = {
   mls: {
     id: 'mls',
@@ -84,9 +88,9 @@ export const LEAGUES: Record<KnownLeagueId, League> = {
   copadelrey: { id: 'copadelrey', name: 'Copa del Rey', shortName: 'Copa del Rey', accent: '#C8102E', providerId: '143', currentSeason: 2026 },
   supercopa: { id: 'supercopa', name: 'Supercopa de España', shortName: 'Supercopa de España', code: 'SCE', accent: '#C8102E', providerId: '556', currentSeason: 2026 },
   coppaitalia: { id: 'coppaitalia', name: 'Coppa Italia', shortName: 'Coppa Italia', accent: '#024494', providerId: '137', currentSeason: 2026 },
-  supercoppa: { id: 'supercoppa', name: 'Supercoppa Italiana', shortName: 'Supercoppa Italiana', code: 'SCI', accent: '#024494', providerId: '547', currentSeason: 2025 },
+  supercoppa: { id: 'supercoppa', name: 'Supercoppa Italiana', shortName: 'Supercoppa Italiana', code: 'SCI', accent: '#024494', providerId: '547', currentSeason: 2026 },
   dfbpokal: { id: 'dfbpokal', name: 'DFB-Pokal', shortName: 'DFB-Pokal', accent: '#000000', providerId: '81', currentSeason: 2026 },
-  leaguescup: { id: 'leaguescup', name: 'Leagues Cup', shortName: 'Leagues Cup', accent: '#FF6A00', providerId: '772', currentSeason: 2026 },
+  leaguescup: { id: 'leaguescup', name: 'Leagues Cup', shortName: 'Leagues Cup', accent: '#FF6A00', providerId: '772', currentSeason: 2027 },
   usopencup: { id: 'usopencup', name: 'U.S. Open Cup', shortName: 'U.S. Open Cup', code: 'USOC', accent: '#0B3D91', providerId: '257', currentSeason: 2026 },
   // More leagues with U.S. rights worth mapping by hand
   ligamx: { id: 'ligamx', name: 'Liga MX', shortName: 'Liga MX', accent: '#0B7A3B', providerId: '262', currentSeason: 2026 },
@@ -95,15 +99,31 @@ export const LEAGUES: Record<KnownLeagueId, League> = {
   superlig: { id: 'superlig', name: 'Turkish Süper Lig', shortName: 'Süper Lig', accent: '#C8102E', providerId: '203', currentSeason: 2026 },
   argprimera: { id: 'argprimera', name: 'Argentine Primera División', shortName: 'Liga Argentina', code: 'ARG', accent: '#6CACE4', providerId: '128', currentSeason: 2026 },
   saudipro: { id: 'saudipro', name: 'Saudi Pro League', shortName: 'Saudi Pro League', code: 'SPL', accent: '#1C7A3C', providerId: '307', currentSeason: 2026 },
+  championship: { id: 'championship', name: 'EFL Championship', shortName: 'Championship', code: 'EFLC', accent: '#1B3F8B', providerId: '40', currentSeason: 2026 },
+  canpl: { id: 'canpl', name: 'Canadian Premier League', shortName: 'Canadian Premier League', code: 'CPL', accent: '#B4172D', providerId: '479', currentSeason: 2026 },
+  uslc: { id: 'uslc', name: 'USL Championship', shortName: 'USL Championship', code: 'USL', accent: '#0B3D91', providerId: '255', currentSeason: 2026 },
+  // Women's competitions
+  wwc: { id: 'wwc', name: "FIFA Women's World Cup", shortName: "Women's World Cup", code: 'WWC', accent: '#0E7C7B', providerId: '8', currentSeason: 2027 },
+  nwsl: { id: 'nwsl', name: "National Women's Soccer League", shortName: 'NWSL', code: 'NWSL', accent: '#0B3D91', providerId: '254', currentSeason: 2027 },
+  wsl: { id: 'wsl', name: "Women's Super League · England", shortName: "Women's Super League", code: 'WSL', accent: '#6B2D5C', providerId: '44', currentSeason: 2026 },
+  uwcl: { id: 'uwcl', name: "UEFA Women's Champions League", shortName: "Women's Champions League", code: 'UWCL', accent: '#1B2A6B', providerId: '525', currentSeason: 2026 },
+  ligaf: { id: 'ligaf', name: 'Liga F · Spain', shortName: 'Liga F', code: 'LF', accent: '#C8102E', providerId: '142', currentSeason: 2026 },
+  femenil: { id: 'femenil', name: 'Liga MX Femenil', shortName: 'Liga MX Femenil', code: 'MXF', accent: '#0B7A3B', providerId: '673', currentSeason: 2026 },
+  wusl: { id: 'wusl', name: 'USL Super League', shortName: 'USL Super League', code: 'USLS', accent: '#B64132', providerId: '1130', currentSeason: 2026 },
+  nsl: { id: 'nsl', name: 'Northern Super League · Canada', shortName: 'Northern Super League', code: 'NSL', accent: '#4A4A8A', providerId: '1182', currentSeason: 2026 },
+  wcc: { id: 'wcc', name: 'CONCACAF W Champions Cup', shortName: 'CONCACAF W Champions Cup', code: 'WCC', accent: '#0B3D91', providerId: '1136', currentSeason: 2025 },
   // National-team and continental tournaments
+  asiancup: { id: 'asiancup', name: 'AFC Asian Cup', shortName: 'Asian Cup', accent: '#8A5A00', providerId: '7', currentSeason: 2027 },
+  afcon: { id: 'afcon', name: 'Africa Cup of Nations', shortName: 'Africa Cup of Nations', code: 'AFCON', accent: '#1C7A3C', providerId: '6', currentSeason: 2027 },
+  sudamericana: { id: 'sudamericana', name: 'Copa Sudamericana', shortName: 'Copa Sudamericana', code: 'SUD', accent: '#0A3D62', providerId: '11', currentSeason: 2027 },
   worldcup: { id: 'worldcup', name: 'FIFA World Cup', shortName: 'World Cup', accent: '#1B2A6B', providerId: '1', currentSeason: 2026 },
   euros: { id: 'euros', name: 'UEFA European Championship', shortName: 'European Championship', code: 'EURO', accent: '#0E4C92', providerId: '4', currentSeason: 2024 },
   copaamerica: { id: 'copaamerica', name: 'Copa América', shortName: 'Copa América', accent: '#C8102E', providerId: '9', currentSeason: 2024 },
   goldcup: { id: 'goldcup', name: 'CONCACAF Gold Cup', shortName: 'Gold Cup', accent: '#B8860B', providerId: '22', currentSeason: 2025 },
   uefanations: { id: 'uefanations', name: 'UEFA Nations League', shortName: 'UEFA Nations League', code: 'UNL', accent: '#0E4C92', providerId: '5', currentSeason: 2026 },
-  concacafnations: { id: 'concacafnations', name: 'CONCACAF Nations League', shortName: 'CONCACAF Nations League', code: 'CNL', accent: '#0B3D91', providerId: '536', currentSeason: 2024 },
+  concacafnations: { id: 'concacafnations', name: 'CONCACAF Nations League', shortName: 'CONCACAF Nations League', code: 'CNL', accent: '#0B3D91', providerId: '536', currentSeason: 2025 },
   clubworldcup: { id: 'clubworldcup', name: 'FIFA Club World Cup', shortName: 'Club World Cup', accent: '#1B2A6B', providerId: '15', currentSeason: 2025 },
-  libertadores: { id: 'libertadores', name: 'Copa Libertadores', shortName: 'Copa Libertadores', code: 'LIB', accent: '#A6192E', providerId: '13', currentSeason: 2026 },
+  libertadores: { id: 'libertadores', name: 'Copa Libertadores', shortName: 'Copa Libertadores', code: 'LIB', accent: '#A6192E', providerId: '13', currentSeason: 2027 },
   concacafcc: { id: 'concacafcc', name: 'CONCACAF Champions Cup', shortName: 'CONCACAF Champions Cup', code: 'CCC', accent: '#0B3D91', providerId: '16', currentSeason: 2026 },
   wcqconcacaf: { id: 'wcqconcacaf', name: 'World Cup Qualifying · CONCACAF', shortName: 'World Cup Qualifying · CONCACAF', code: 'WCQ', accent: '#0B3D91', providerId: '31', currentSeason: 2026 },
   wcqconmebol: { id: 'wcqconmebol', name: 'World Cup Qualifying · CONMEBOL', shortName: 'World Cup Qualifying · CONMEBOL', code: 'WCQ', accent: '#A6192E', providerId: '34', currentSeason: 2026 },
@@ -157,6 +177,42 @@ const PROVIDER_LEAGUE: Record<string, LeagueId> = {
   '203': 'superlig',
   '128': 'argprimera',
   '307': 'saudipro',
+  '40': 'championship',
+  '479': 'canpl',
+  '255': 'uslc',
+  '8': 'wwc',
+  '254': 'nwsl',
+  '44': 'wsl',
+  '525': 'uwcl',
+  '142': 'ligaf',
+  '673': 'femenil',
+  '1130': 'wusl',
+  '1182': 'nsl',
+  '1136': 'wcc',
+  '7': 'asiancup',
+  '6': 'afcon',
+  '11': 'sudamericana',
+}
+
+/** Leagues a club belongs to all season. Everything else we map by hand is a cup or a tournament. */
+const HOME_LEAGUES = new Set<LeagueId>([
+  'mls', 'epl', 'laliga', 'seriea', 'ligue1', 'bundesliga', 'eredivisie', 'primeira', 'ligamx', 'brasileirao', 'spfl', 'superlig',
+  'argprimera', 'saudipro', 'championship', 'canpl', 'uslc', 'nwsl', 'wsl', 'ligaf', 'femenil', 'wusl', 'nsl',
+])
+
+/**
+ * True when a competition is a club's own league rather than a cup it happens to be playing in. A club first met in a
+ * Champions League game must not be filed under the Champions League: that is how Real Betis went missing from La Liga.
+ */
+export function isHomeLeague(id: LeagueId): boolean {
+  return HOME_LEAGUES.has(id) || dynamic.get(id)?.kind === 'League'
+}
+
+const WOMENS = new Set<LeagueId>(['wwc', 'nwsl', 'wsl', 'uwcl', 'ligaf', 'femenil', 'wusl', 'nsl', 'wcc'])
+
+/** A women's competition, whether we map it by hand or met it through the data source. */
+export function isWomensLeague(id: LeagueId): boolean {
+  return WOMENS.has(id) || (isDynamicLeagueId(id) && /\bw\b|women|femeni|femini|féminin|frauen|damen|\bwsl\b/i.test(getLeague(id).name))
 }
 
 /** True for competitions we map by hand (rights, names). */
@@ -194,7 +250,7 @@ export function registerLeagues(leagues: League[]): void {
   for (const l of leagues) {
     if (!l.providerId || PROVIDER_LEAGUE[l.providerId]) continue
     const existing = dynamicByProviderId.get(l.providerId)
-    if (existing && existing.name === l.name && existing.currentSeason === l.currentSeason && existing.country === l.country) continue
+    if (existing && existing.name === l.name && existing.currentSeason === l.currentSeason && existing.country === l.country && existing.kind === (l.kind ?? existing.kind)) continue
     const merged: League = { ...existing, ...l, id: existing?.id ?? l.id }
     dynamic.set(merged.id, merged)
     dynamicByProviderId.set(merged.providerId!, merged)
@@ -237,11 +293,11 @@ export function leagueRegistryVersion(): number {
 }
 
 /** A league from the provider, registered on sight so fixtures from any league render with a real name. */
-export function leagueFromProvider(providerId: string, name: string, country?: string, currentSeason?: number): League {
+export function leagueFromProvider(providerId: string, name: string, country?: string, currentSeason?: number, kind?: League['kind']): League {
   const known = PROVIDER_LEAGUE[providerId]
   if (known) return LEAGUES[known as KnownLeagueId]
   const existing = dynamicByProviderId.get(providerId)
-  if (existing && (currentSeason === undefined || existing.currentSeason === currentSeason)) return existing
+  if (existing && (currentSeason === undefined || existing.currentSeason === currentSeason) && (kind === undefined || existing.kind === kind)) return existing
   const league: League = {
     id: dynamicLeagueId(providerId),
     name,
@@ -250,6 +306,7 @@ export function leagueFromProvider(providerId: string, name: string, country?: s
     providerId,
     country: country ?? existing?.country,
     currentSeason: currentSeason ?? existing?.currentSeason,
+    kind: kind ?? existing?.kind,
   }
   registerLeagues([league])
   return league
@@ -262,11 +319,12 @@ export function leagueDisplayName(l: League): string {
 
 /** Any league by app id — static, dynamic, or a safe placeholder. Never undefined. */
 export function getLeague(id: LeagueId): League {
-  const known = (LEAGUES as Record<string, League>)[id]
+  const known = (LEAGUES as Record<string, League>)[canonicalLeagueId(id)]
   if (known) return known
   const dyn = dynamic.get(id)
   if (dyn) return dyn
-  return { id, name: 'Soccer', shortName: 'Soccer', accent: '#007BFF' }
+  // Followed on another phone, not met here yet: the id alone is enough to load its games, and they bring its name.
+  return { id, name: 'Soccer', shortName: 'Soccer', accent: '#007BFF', providerId: isDynamicLeagueId(id) ? id.slice(1) : undefined }
 }
 
 export function allLeagues(): League[] {
@@ -285,10 +343,11 @@ export function leagueFromProviderId(providerId?: string | null, name?: string |
 
 /** Competitions a fan can follow as a whole. Order is display order. */
 export const FOLLOWABLE_COMPETITIONS: { group: string; ids: LeagueId[] }[] = [
-  { group: 'Continental', ids: ['ucl', 'uel', 'uecl', 'libertadores', 'concacafcc'] },
-  { group: 'National teams', ids: ['worldcup', 'euros', 'copaamerica', 'goldcup', 'uefanations', 'concacafnations', 'wcqconcacaf', 'wcqconmebol', 'wcquefa'] },
+  { group: 'Continental', ids: ['ucl', 'uel', 'uecl', 'libertadores', 'sudamericana', 'concacafcc'] },
+  { group: "Women's soccer", ids: ['nwsl', 'wwc', 'uwcl', 'wsl', 'ligaf', 'femenil', 'wusl', 'nsl', 'wcc'] },
+  { group: 'National teams', ids: ['worldcup', 'concacafnations', 'goldcup', 'uefanations', 'euros', 'copaamerica', 'asiancup', 'afcon', 'wcqconcacaf', 'wcqconmebol', 'wcquefa'] },
   { group: 'Cups', ids: ['clubworldcup', 'facup', 'eflcup', 'copadelrey', 'coppaitalia', 'dfbpokal', 'leaguescup', 'usopencup'] },
-  { group: 'Every game in a league', ids: ['epl', 'laliga', 'seriea', 'bundesliga', 'ligue1', 'mls', 'eredivisie', 'primeira'] },
+  { group: 'Every game in a league', ids: ['epl', 'mls', 'ligamx', 'laliga', 'seriea', 'bundesliga', 'ligue1', 'championship', 'eredivisie', 'primeira', 'canpl'] },
 ]
 
 export const LEAGUE_FOLLOW_PREFIX = 'league:'
@@ -297,8 +356,18 @@ export function leagueFollowId(id: LeagueId): string {
   return `${LEAGUE_FOLLOW_PREFIX}${id}`
 }
 
+/** A league first followed as "l254" keeps working after we map it by hand as "nwsl". */
+export function canonicalLeagueId(id: LeagueId): LeagueId {
+  return isDynamicLeagueId(id) ? (PROVIDER_LEAGUE[id.slice(1)] ?? id) : id
+}
+
+/** The same competition under its current name. Clubs and unknown ids pass through. */
+export function canonicalLeagueFollow(followId: string): string {
+  return followId.startsWith(LEAGUE_FOLLOW_PREFIX) ? leagueFollowId(canonicalLeagueId(followId.slice(LEAGUE_FOLLOW_PREFIX.length))) : followId
+}
+
 export function leagueIdFromFollow(followId: string): LeagueId | null {
   if (!followId.startsWith(LEAGUE_FOLLOW_PREFIX)) return null
-  const id = followId.slice(LEAGUE_FOLLOW_PREFIX.length)
+  const id = canonicalLeagueId(followId.slice(LEAGUE_FOLLOW_PREFIX.length))
   return id in LEAGUES || isDynamicLeagueId(id) ? id : null
 }

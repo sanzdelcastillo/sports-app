@@ -20,12 +20,13 @@ export function diffWeek(prev: SeenMap, fixtures: Fixture[], now = new Date()): 
     const seen = prev[fixture.id]
     if (!seen) continue
     if (fixture.status === 'final') continue
+    const who = { homeTeamId: fixture.homeTeamId, awayTeamId: fixture.awayTeamId }
     if (looksPostponed(fixture) && !looksPostponed({ ...fixture, status: seen.status, statusDetail: seen.statusDetail })) {
-      changes.push({ fixtureId: fixture.id, kind: 'postponed', detectedAt })
+      changes.push({ fixtureId: fixture.id, kind: 'postponed', detectedAt, ...who })
       continue
     }
     if (seen.kickoffUtc !== fixture.kickoffUtc) {
-      changes.push({ fixtureId: fixture.id, kind: 'moved', from: seen.kickoffUtc, to: fixture.kickoffUtc, detectedAt })
+      changes.push({ fixtureId: fixture.id, kind: 'moved', from: seen.kickoffUtc, to: fixture.kickoffUtc, detectedAt, ...who })
     }
   }
   return changes
@@ -60,4 +61,10 @@ export function mergeChanges(existing: FixtureChange[], incoming: FixtureChange[
     }
   }
   return merged
+}
+
+/** Changes still worth showing: a moved game until it kicks off, a postponement for two weeks. */
+export function currentChanges(changes: FixtureChange[], now = new Date()): FixtureChange[] {
+  const cutoff = now.getTime() - KEEP_DAYS * 24 * 60 * 60 * 1000
+  return changes.filter((c) => (c.kind === 'moved' && c.to ? parseUtc(c.to).getTime() > now.getTime() : parseUtc(c.detectedAt).getTime() >= cutoff))
 }

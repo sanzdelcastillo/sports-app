@@ -52,16 +52,50 @@ const SLUGS: Partial<Record<LeagueId, string>> = {
   wcqconcacaf: 'fifa.worldq.concacaf',
   wcqconmebol: 'fifa.worldq.conmebol',
   wcquefa: 'fifa.worldq.uefa',
+  championship: 'eng.2',
+  sudamericana: 'conmebol.sudamericana',
+  asiancup: 'afc.asian.cup',
+  afcon: 'caf.nations',
+  nwsl: 'usa.nwsl',
+  wsl: 'eng.w.1',
+  uwcl: 'uefa.wchampions',
+  wwc: 'fifa.wwc',
+  ligaf: 'esp.w.1',
+  femenil: 'mex.w.1',
+  wusl: 'usa.w.usl.1',
+  wcc: 'concacaf.w.champions_cup',
+  // Followed through "All leagues", so known by the data source's number.
+  l41: 'eng.3',
+  l42: 'eng.4',
+  l64: 'fra.w.1',
+  l73: 'bra.copa_do_brazil',
+  l79: 'ger.2',
+  l136: 'ita.2',
+  l141: 'esp.2',
+  l188: 'aus.1',
+  l190: 'aus.w.1',
+  l541: 'conmebol.recopa',
+  l697: 'eng.w.league_cup',
+  l698: 'eng.w.fa',
+  l743: 'uefa.weuro',
+  l927: 'concacaf.womens.championship',
+  l1040: 'uefa.w.nations',
+  l1057: 'concacaf.w.gold',
+  l1168: 'fifa.intercontinental_cup',
+  l1191: 'uefa.w.europa',
+  l1217: 'fifa.w.champions_cup',
 }
 
-export function listingSlug(fixture: Pick<Fixture, 'leagueId' | 'leagueName'>): string | null {
+/** The listings feed's codes for a game's competition. Usually one; women's friendlies are split over two. */
+export function listingSlugs(fixture: Pick<Fixture, 'leagueId' | 'leagueName'>): string[] {
   const known = SLUGS[fixture.leagueId]
-  if (known) return known
+  if (known) return [known]
   const name = fixture.leagueName.toLowerCase()
-  if (/women/.test(name)) return null
-  if (/^friendlies clubs|^club friendl/.test(name)) return 'club.friendly'
-  if (/^friendl/.test(name)) return 'fifa.friendly'
-  return null
+  if (/^friendlies women/.test(name)) return ['fifa.friendly.w', 'fifa.shebelieves']
+  if (/women/.test(name)) return []
+  if (/^friendlies clubs|^club friendl/.test(name)) return ['club.friendly']
+  if (/^friendl/.test(name)) return ['fifa.friendly']
+  return []
 }
 
 const ET_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -78,6 +112,9 @@ export interface ListingEvent {
   away: string
   awayShort?: string
   names: string[]
+  /** Set when the channel was read by hand from the broadcaster's own list. */
+  by?: string
+  checked?: string
 }
 
 /* ---------- name matching ---------- */
@@ -106,7 +143,8 @@ export function nameWords(name: string): string[] {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .split(' ')
-    .filter((w) => w && !NOISE.has(w) && !/^\d+$/.test(w))
+    // The feed files women's games under a women's league and leaves the word out of the club's name.
+    .filter((w) => w && !NOISE.has(w) && w !== 'women' && w !== 'femenil' && !/^\d+$/.test(w))
     .map((w) => ALIAS[w] ?? w)
 }
 
@@ -164,20 +202,20 @@ export function matchListings(fixtures: Fixture[], events: ListingEvent[]): Map<
   return out
 }
 
-export function broadcastsFromNames(names: string[]): FixtureBroadcast[] {
+export function broadcastsFromNames(names: string[], by?: string, checked?: string): FixtureBroadcast[] {
   const out: FixtureBroadcast[] = []
   for (const n of names) {
     const b = broadcastFromListing(n)
     if (!b) continue
     if (out.some((x) => x.id === b.id && x.name === b.name)) continue
-    out.push(b)
+    out.push(by ? { ...b, by, checked } : b)
   }
   return out
 }
 
 /* ---------- device cache + fetch ---------- */
 
-const CACHE_KEY = 'sfp.tv.v1'
+const CACHE_KEY = 'sfp.tv.v2'
 const FRESH_MS = 20 * 60 * 1000
 const KEEP_MS = 10 * 24 * 60 * 60 * 1000
 
@@ -224,13 +262,13 @@ function groupByDay(fixtures: Fixture[]): Map<string, { slug: string; day: strin
   const groups = new Map<string, { slug: string; day: string; fixtures: Fixture[] }>()
   for (const fixture of fixtures) {
     if (fixture.status === 'postponed') continue
-    const slug = listingSlug(fixture)
-    if (!slug) continue
     const day = easternDay(fixture.kickoffUtc)
-    const key = `${slug}|${day}`
-    const g = groups.get(key) ?? { slug, day, fixtures: [] }
-    g.fixtures.push(fixture)
-    groups.set(key, g)
+    for (const slug of listingSlugs(fixture)) {
+      const key = `${slug}|${day}`
+      const g = groups.get(key) ?? { slug, day, fixtures: [] }
+      g.fixtures.push(fixture)
+      groups.set(key, g)
+    }
   }
   return groups
 }
@@ -241,7 +279,7 @@ function resolve(groups: ReturnType<typeof groupByDay>, cache: Cache): Record<st
     const entry = cache[key]
     if (!entry) continue
     for (const [fixtureId, ev] of matchListings(g.fixtures, entry.events)) {
-      const list = broadcastsFromNames(ev.names)
+      const list = broadcastsFromNames(ev.names, ev.by, ev.checked)
       if (list.length) out[fixtureId] = list
     }
   }

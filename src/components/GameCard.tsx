@@ -3,7 +3,7 @@ import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { DestinationId, Fixture, Team } from '../domain/types'
 import { scoreLabel } from '../lib/status'
-import { formatKickoff } from '../lib/time'
+import { dayLabel, formatKickoff, relativeLabel } from '../lib/time'
 import { useAppState } from '../stores/AppState'
 import { BookmarkIcon } from './icons'
 import { LiveClock } from './LiveClock'
@@ -19,16 +19,25 @@ function splitTime(time: string): { clock: string; rest: string } {
 
 
 function useMasked(fixture: Fixture): boolean {
-  const { hideScores, isSavedForLater } = useAppState()
+  const { hideScores, isRevealed, isSavedForLater } = useAppState()
   // A game saved for later never leaks its score, whatever the global setting says.
-  return (hideScores || isSavedForLater(fixture.id)) && fixture.status !== 'scheduled'
+  return ((hideScores && !isRevealed(fixture.id)) || isSavedForLater(fixture.id)) && fixture.status !== 'scheduled'
 }
 
-export function featuredKicker(fixture: Fixture): string {
-  const kick = formatKickoff(fixture.kickoffUtc)
-  const league = getLeague(fixture.leagueId)
-  const prefix = fixture.status === 'live' ? 'Now' : 'Next up'
-  return `${prefix} — ${kick.day} — ${league.shortName}`
+/** What the big card is showing, in a word: a finished game is a result, never "next up". */
+export function featuredKicker(fixture: Fixture, masked = false): string {
+  const day = dayLabel(fixture.kickoffUtc)
+  const league = getLeague(fixture.leagueId).shortName
+  if (fixture.status === 'live') return `Live · ${league}`
+  if (fixture.status === 'final') return `${masked ? 'Played' : 'Last result'} · ${day} · ${league}`
+  if (fixture.status === 'postponed') return `${fixture.statusDetail ?? 'Postponed'} · ${league}`
+  return `Next up · ${day} · ${league}`
+}
+
+/** "Full time" in the short form the game earned: after extra time and penalties say so. */
+function fullTime(fixture: Fixture, masked: boolean): string {
+  if (masked) return 'Played'
+  return fixture.statusDetail === 'AET' || fixture.statusDetail === 'Pens' ? fixture.statusDetail : 'FT'
 }
 
 export function ChangeBadge({ fixtureId }: { fixtureId: string }) {
@@ -39,7 +48,7 @@ export function ChangeBadge({ fixtureId }: { fixtureId: string }) {
   const was = change.from ? formatKickoff(change.from) : null
   return (
     <span className="badge moved" title={was ? `Was ${was.day} ${was.time}` : undefined}>
-      Moved{was ? ` — was ${was.time}` : ''}
+      Moved{was ? `, was ${was.time}` : ''}
     </span>
   )
 }
@@ -53,7 +62,7 @@ export function SaveLaterButton({ fixtureId, compact = false }: { fixtureId: str
       className={`icon-btn${compact ? ' compact' : ''}`}
       aria-label={saved ? 'Remove from catch up later' : 'Save to catch up later'}
       aria-pressed={saved}
-      title={saved ? 'Saved — score stays hidden until you mark it watched' : 'Save for later — hides the score'}
+      title={saved ? 'Saved. The score stays hidden until you mark it watched' : 'Save for later and hide the score'}
       onClick={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -87,7 +96,7 @@ function When({ fixture, masked }: { fixture: Fixture; masked: boolean }) {
   if (fixture.status === 'final') {
     return (
       <div className="when when-ft">
-        <span className="when-clock">{masked ? 'Played' : 'FT'}</span>
+        <span className="when-clock">{fullTime(fixture, masked)}</span>
         <span className="when-rest">{kick.weekday}</span>
       </div>
     )
@@ -174,7 +183,7 @@ export function GameRow({ fixture, subscribed }: { fixture: Fixture; subscribed:
   )
 }
 
-/** The one dark panel on My Week: the next (or live) game as a scoreboard. */
+/** The big card at the top of My Week: a live game on deep green, the next one on paper. */
 export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscribed: DestinationId[] }) {
   const home = getTeam(fixture.homeTeamId)
   const away = getTeam(fixture.awayTeamId)
@@ -183,10 +192,10 @@ export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscr
   const { clock, rest } = splitTime(kick.time)
 
   return (
-    <article className="featured">
+    <article className={`featured${fixture.status === 'live' ? '' : ' on-paper'}`}>
       <Link to={`/game/${fixture.id}`} className="featured-main" aria-label={`${home?.name} vs ${away?.name}`}>
         <div className="featured-top">
-          <span className="mono-label light">{featuredKicker(fixture)}</span>
+          <span className="featured-kicker">{featuredKicker(fixture, masked)}</span>
           <div className="badges">
             <AccessChip fixture={fixture} subscribed={subscribed} />
             <ChangeBadge fixtureId={fixture.id} />
@@ -198,11 +207,12 @@ export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscr
             {fixture.status === 'live' ? (
               <LiveClock fixture={fixture} className="featured-clock" />
             ) : fixture.status === 'final' ? (
-              <span className="featured-clock">{masked ? 'Played' : 'FT'}</span>
+              <span className="featured-clock">{fullTime(fixture, masked)}</span>
             ) : (
               <>
                 <span className="featured-clock">{clock}</span>
                 <span className="featured-rest">{rest}</span>
+                {fixture.status === 'scheduled' ? <span className="featured-rest">{relativeLabel(fixture.kickoffUtc)}</span> : null}
               </>
             )}
           </div>
@@ -211,7 +221,7 @@ export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscr
             <TeamLine team={away} score={fixture.awayScore} status={fixture.status} masked={masked} size="md" />
           </div>
         </div>
-        <div className="featured-venue mono-label light">{fixture.venue}</div>
+        {fixture.venue ? <div className="featured-venue">{fixture.venue}</div> : null}
       </Link>
       <Actions fixture={fixture} subscribed={subscribed} />
     </article>
@@ -239,7 +249,9 @@ export function Scoreboard({
     fixture.status === 'live' ? (
       <LiveClock fixture={fixture} />
     ) : fixture.status === 'final' ? (
-      masked ? 'Played' : 'Full time'
+      masked ? 'Played' : fixture.statusDetail === 'AET' ? 'After extra time' : fixture.statusDetail === 'Pens' ? 'After penalties' : 'Full time'
+    ) : fixture.status === 'postponed' ? (
+      fixture.statusDetail ?? 'Postponed'
     ) : (
       kick.time
     )

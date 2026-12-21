@@ -1,6 +1,8 @@
 /** Players: search, squads, season statistics and injuries from API-Football. */
+import { getLeague } from '../data/leagues'
+import { teamByProviderId } from '../data/teams'
 import { readJson, writeJson } from '../lib/storage'
-import { AF, API_ORIGIN, getJson, PLAYER_PHOTO, seasonGuess } from './apiFootball'
+import { AF, API_ORIGIN, getJson, PLAYER_PHOTO, seasonGuess, seasonOf } from './apiFootball'
 
 export const MAX_PLAYERS = 10
 
@@ -55,7 +57,18 @@ export interface PlayerSeason {
 export interface PlayerInjury {
   type: string
   reason: string
+  /** Kickoff of the game this is about. */
   date: string
+}
+
+/** "Missed the Dec 20 game: knee injury." The source lists players game by game. */
+export function injuryLine(i: PlayerInjury, now = new Date()): string {
+  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(i.date))
+  const over = new Date(i.date).getTime() < now.getTime()
+  const word = /question/i.test(i.type) ? (over ? 'Was doubtful for' : 'Doubtful for') : over ? 'Missed' : 'Out of'
+  // "Knee Injury" reads as "knee injury"; "ACL" stays as it is.
+  const reason = i.reason ? `: ${i.reason.replace(/[A-Z][a-z][A-Za-z]*/g, (w) => w.toLowerCase())}` : ''
+  return `${word} the ${day} game${reason}.`
 }
 
 interface RawProfile {
@@ -142,6 +155,28 @@ export async function fetchSquad(teamProviderId: string): Promise<FollowedPlayer
 
 const NATIONAL_HINT = /^(England|Spain|Italy|Germany|France|Netherlands|Portugal|Brazil|Argentina|USA|Mexico|Belgium|Croatia|Uruguay|Colombia|Japan|Korea Republic|Morocco|Senegal|Nigeria|Ghana|Norway|Sweden|Denmark|Switzerland|Austria|Poland|Scotland|Wales|Ireland|Turkey|Türkiye|Serbia|Ukraine|Canada|Australia|Egypt|Saudi Arabia|Ecuador|Chile|Peru|Paraguay)$/
 
+/** A country's team rather than a club's, youth sides included: "Egypt", "Egypt U23". */
+export function isCountrySide(team: string, nationality?: string): boolean {
+  const country = team.replace(/ (U\d{2}|Olympic.*|W)$/, '')
+  return NATIONAL_HINT.test(country) || country === nationality
+}
+
+/** Today's age from a birth date. The source's own number is often a birthday behind. */
+export function ageFrom(birthDate: string | undefined, now = new Date()): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(birthDate ?? '')
+  if (!m) return null
+  const [year, month, day] = m.slice(1).map(Number)
+  const had = now.getMonth() + 1 > month || (now.getMonth() + 1 === month && now.getDate() >= day)
+  return now.getFullYear() - year - (had ? 0 : 1)
+}
+
+/** The season a player's club is in: MLS turns over in February, Europe in July. */
+export async function currentSeasonFor(teamProviderId?: string): Promise<number> {
+  const league = teamProviderId ? teamByProviderId(teamProviderId)?.leagueId : undefined
+  const known = league && league !== 'other' && league !== 'national' ? getLeague(league) : undefined
+  return known?.providerId ? seasonOf(known) : seasonGuess()
+}
+
 export function mapPlayerSeason(raw: RawPlayerStats, season: number): PlayerSeason {
   const player = { ...profileToPlayer(raw.player), injured: raw.player.injured, height: raw.player.height ?? undefined, birthDate: raw.player.birth?.date ?? undefined }
   const rows = raw.statistics
@@ -168,7 +203,7 @@ export function mapPlayerSeason(raw: RawPlayerStats, season: number): PlayerSeas
       penMissed: s.penalty?.missed ?? 0,
       conceded: s.goals.conceded ?? 0,
       saves: s.goals.saves ?? 0,
-      isNationalTeam: NATIONAL_HINT.test(s.team.name),
+      isNationalTeam: isCountrySide(s.team.name, raw.player.nationality ?? undefined),
     }))
     .sort((a, b) => b.minutes - a.minutes)
   // The club a player currently plays for: the club (not national) row with the most minutes.

@@ -44,6 +44,22 @@ export type KnownLeagueId =
   | 'superlig'
   | 'argprimera'
   | 'saudipro'
+  | 'championship'
+  | 'canpl'
+  | 'uslc'
+  | 'sudamericana'
+  | 'asiancup'
+  | 'afcon'
+  // Women's competitions
+  | 'wwc'
+  | 'nwsl'
+  | 'wsl'
+  | 'uwcl'
+  | 'ligaf'
+  | 'femenil'
+  | 'wusl'
+  | 'nsl'
+  | 'wcc'
   | 'other'
 
 export type LeagueId = KnownLeagueId | (string & {})
@@ -67,6 +83,7 @@ export type DestinationId =
   | 'bein'
   | 'fanatiz'
   | 'prime-video'
+  | 'netflix'
   // Free
   | 'fandango'
   | 'onefootball'
@@ -131,13 +148,14 @@ export interface Team {
   country: string
   stadium: string
   badgeUrl: string
-  espnLogoUrl?: string
   espnId?: string
   providerId: string
   color: string
   colorSecondary: string
   seedFollow?: boolean
   followable?: boolean
+  /** A women's side. Clubs often have both, so the name says so too. */
+  women?: boolean
 }
 
 export interface League {
@@ -151,6 +169,8 @@ export interface League {
   /** Season year the provider is currently serving for this league. */
   currentSeason?: number
   country?: string
+  /** What the data source calls it: a league played all season, or a cup. */
+  kind?: 'League' | 'Cup'
 }
 
 export interface WatchDestination {
@@ -180,6 +200,9 @@ export interface FixtureBroadcast {
   id: DestinationId
   /** The listed name, kept for outlets we have no entry for. */
   name?: string
+  /** Set when a person read the channel from the broadcaster's own list: who published it, and the day we read it. */
+  by?: string
+  checked?: string
 }
 
 export interface Fixture {
@@ -228,9 +251,13 @@ export interface FixtureChange {
   /** New kickoff (ISO UTC) for a move. */
   to?: string
   detectedAt: string
+  /** Who plays, so the note still makes sense after the game has moved out of this week. */
+  homeTeamId?: string
+  awayTeamId?: string
 }
 
-export type DataSource = 'live' | 'cached' | 'seed' | 'mixed'
+/** Where the week on screen came from: just fetched, saved on the phone, some of each, or nowhere yet. */
+export type DataSource = 'live' | 'cached' | 'mixed' | 'none'
 
 /** A score call for a game. */
 export interface Prediction {

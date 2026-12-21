@@ -7,6 +7,7 @@ import { hydrate, migrateProvider } from './lib/storage'
 import { initTheme } from './lib/theme'
 import { initNative } from './native/init'
 import { isNative } from './native/platform'
+import './styles/fonts.css'
 import './styles/global.css'
 
 // Paint in the right theme straight away; the native shell re-applies after restoring saved settings.
@@ -31,7 +32,7 @@ void hydrate().then(() => {
 if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {
-      /* install is optional — the app works without it */
+      /* optional: the app works without it */
     })
   })
 }

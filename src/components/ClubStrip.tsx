@@ -1,101 +1,57 @@
 import { Link } from 'react-router-dom'
-import { getLeague, leagueIdFromFollow } from '../data/leagues'
-import { getTeam } from '../data/teams'
+import { getLeague, leagueFollowId, leagueIdFromFollow } from '../data/leagues'
+import { getTeam, shortLabel } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
+import { inkOn } from '../lib/color'
 import { involvesTeam } from '../lib/status'
-import { formatKickoff } from '../lib/time'
-import { readLastGood } from '../services/fixtures'
-import { fetchNextLeagueFixture } from '../services/apiFootball'
-import { useEffect, useState } from 'react'
+import { count } from '../lib/text'
+import { dayLabel, formatKickoff } from '../lib/time'
 import { TeamCrest } from './TeamCrest'
-
-function nextBeyondWeek(leagueId: string): Fixture | undefined {
-  const now = new Date().toISOString()
-  return (readLastGood()?.fixtures ?? [])
-    .filter((f) => f.leagueId === leagueId && f.kickoffUtc > now)
-    .sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc))[0]
-}
 
 function shortDate(iso: string): string {
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(iso))
 }
 
-/** One tile per followed club: its next game this week and whether you can reach it. */
+/** One tile per club and competition you follow: its next game, this week or whenever it is, and whether you can watch. */
 export function ClubStrip({
   follows,
   fixtures,
   subscribed,
+  later,
 }: {
   follows: string[]
   fixtures: Fixture[]
   subscribed: DestinationId[]
+  /** Next games beyond this week, by follow id: null when none is scheduled, missing while we look. */
+  later: Record<string, Fixture | null>
 }) {
-  const followedLeagues = follows.map(leagueIdFromFollow).filter((id): id is NonNullable<typeof id> => id !== null)
-  const upcoming = fixtures.filter((f) => f.status !== 'final').sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc))
-  const [nextKnown, setNextKnown] = useState<Record<string, Fixture | null>>({})
-
-  // Competitions with nothing in the window: ask once for their next date.
-  useEffect(() => {
-    let cancelled = false
-    const idle = followedLeagues.filter((id) => !upcoming.some((f) => f.leagueId === id) && !nextBeyondWeek(id) && !(id in nextKnown))
-    if (!idle.length) return
-    void Promise.all(idle.map((id) => fetchNextLeagueFixture(getLeague(id)).catch(() => null))).then((results) => {
-      if (cancelled) return
-      setNextKnown((prev) => {
-        const out = { ...prev }
-        idle.forEach((id, i) => (out[id] = results[i]))
-        return out
-      })
-    })
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [follows.join(','), upcoming.length])
+  const upcoming = fixtures.filter((f) => f.status !== 'final' && f.status !== 'postponed').sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc))
+  const nextFor = (id: string) => upcoming.find((f) => involvesTeam(f, id))
+  // Whoever plays soonest comes first; clubs before whole competitions.
+  const soonest = (a: string, b: string) => {
+    const when = (id: string) => nextFor(id)?.kickoffUtc ?? later[id]?.kickoffUtc ?? '9999'
+    return when(a).localeCompare(when(b))
+  }
+  const clubs = follows.filter((id) => !leagueIdFromFollow(id)).sort(soonest)
+  const followedLeagues = follows
+    .filter((id) => leagueIdFromFollow(id))
+    .sort(soonest)
+    .map((id) => leagueIdFromFollow(id)!)
+  const whenLater = (id: string) => (later[id] ? `Next ${shortDate(later[id].kickoffUtc)}` : id in later ? 'No date yet' : 'No game')
 
   return (
     <div className="club-strip" role="list" aria-label="Next game for everything you follow">
-      {followedLeagues.map((leagueId) => {
-        const league = getLeague(leagueId)
-        const thisWeek = upcoming.filter((f) => f.leagueId === leagueId)
-        const next = thisWeek[0] ?? nextBeyondWeek(leagueId) ?? nextKnown[leagueId] ?? undefined
-        const inWeek = thisWeek.length > 0
-        const body = (
-          <>
-            <span className="comp-badge" style={{ background: league.accent }} aria-hidden="true">
-              {(league.code ?? league.shortName.slice(0, 3)).toUpperCase()}
-            </span>
-            <span className="club-abbr">{league.shortName}</span>
-            <span className="club-when">
-              {inWeek
-                ? `${thisWeek.length} game${thisWeek.length === 1 ? '' : 's'}`
-                : next
-                  ? `Next ${shortDate(next.kickoffUtc)}`
-                  : 'No dates yet'}
-            </span>
-          </>
-        )
-        return inWeek ? (
-          <Link key={leagueId} to={`/game/${next!.id}`} className="club-tile" role="listitem">
-            {body}
-          </Link>
-        ) : (
-          <div key={leagueId} className="club-tile idle" role="listitem">
-            {body}
-          </div>
-        )
-      })}
-      {follows.filter((id) => !id.startsWith('league:')).map((teamId) => {
+      {clubs.map((teamId) => {
         const team = getTeam(teamId)
         if (!team) return null
-        const next = upcoming.find((f) => involvesTeam(f, teamId))
+        const next = nextFor(teamId)
         if (!next) {
           return (
             <div key={teamId} className="club-tile idle" role="listitem">
               <TeamCrest team={team} size="sm" />
-              <span className="club-abbr">{team.shortName}</span>
-              <span className="club-when">No game</span>
+              <span className="club-abbr">{shortLabel(team)}</span>
+              <span className="club-when">{whenLater(teamId)}</span>
             </div>
           )
         }
@@ -107,14 +63,39 @@ export function ClubStrip({
           <Link key={teamId} to={`/game/${next.id}`} className="club-tile" role="listitem">
             <span className={`club-dot ${access.state}`} aria-hidden="true" />
             <TeamCrest team={team} size="sm" />
-            <span className="club-abbr">{team.shortName}</span>
+            <span className="club-abbr">{shortLabel(team)}</span>
             <span className="club-when">
-              {next.status === 'live' ? 'Live now' : `${kick.weekday} ${kick.time.replace(/ [A-Z]{2,4}$/, '')}`}
+              {next.status === 'live' ? 'Live now' : `${dayLabel(next.kickoffUtc) === 'Today' ? 'Today' : kick.weekday} ${kick.clock}`}
             </span>
             <span className="club-opp">
               {away ? '@' : 'v'} {opponent?.shortName ?? '—'}
             </span>
           </Link>
+        )
+      })}
+      {followedLeagues.map((leagueId) => {
+        const league = getLeague(leagueId)
+        const thisWeek = upcoming.filter((f) => f.leagueId === leagueId)
+        const inWeek = thisWeek.length > 0
+        const body = (
+          <>
+            <span className="comp-badge" style={{ background: league.accent, color: inkOn(league.accent) }} aria-hidden="true">
+              {(league.code ?? league.shortName.slice(0, 3)).toUpperCase()}
+            </span>
+            <span className="club-abbr">{league.shortName}</span>
+            <span className="club-when">
+              {inWeek ? count(thisWeek.length, 'game') : whenLater(leagueFollowId(leagueId))}
+            </span>
+          </>
+        )
+        return inWeek ? (
+          <Link key={leagueId} to={`/game/${thisWeek[0].id}`} className="club-tile" role="listitem">
+            {body}
+          </Link>
+        ) : (
+          <div key={leagueId} className="club-tile idle" role="listitem">
+            {body}
+          </div>
         )
       })}
     </div>

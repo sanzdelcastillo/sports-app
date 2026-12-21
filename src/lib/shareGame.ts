@@ -2,10 +2,9 @@ import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture, Prediction, Team } from '../domain/types'
+import { SITE_URL } from './site'
 import { formatKickoff, zoneAbbr } from './time'
 
-/** Public address of the web app; the shell sets VITE_API_BASE to the same origin. */
-export const SITE_URL = ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '').replace(/\/$/, '') || (typeof window !== 'undefined' ? window.location.origin : '')
 
 export function gameShareUrl(fixture: Fixture): string {
   return `${SITE_URL}/game/${fixture.id}`
@@ -13,7 +12,7 @@ export function gameShareUrl(fixture: Fixture): string {
 
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
-  if (access.state === 'unknown') return 'Where to watch: not confirmed yet'
+  if (access.state === 'unknown') return 'No U.S. listing yet'
   if (access.state === 'pending') return `On ${access.where}`
   const name = access.destination.shortName + (access.destination.es ? ' (Spanish)' : '')
   if (access.state === 'free') return `Free on ${name}`
@@ -32,7 +31,7 @@ export function gameShareText(fixture: Fixture, subscribed: DestinationId[], pre
     whereLine(fixture, subscribed),
   ]
   if (prediction) lines.push(`My call: ${home?.shortName ?? 'Home'} ${prediction.home}–${prediction.away} ${away?.shortName ?? 'Away'}`)
-  lines.push('', `Your time zone + where to watch: ${gameShareUrl(fixture)}`)
+  lines.push('', `See it in your own time zone: ${gameShareUrl(fixture)}`)
   return lines.join('\n')
 }
 
@@ -88,7 +87,7 @@ function team(ctx: CanvasRenderingContext2D, t: Team | undefined, x: number, y: 
   }
 }
 
-/** Renders the share card as a PNG blob. Text and shapes only — crests are cross-origin and would block export. */
+/** Renders the share card as a PNG blob. Text and shapes only: club crests come from another site and would block the export. */
 export async function renderGameCard(fixture: Fixture, subscribed: DestinationId[], prediction?: Prediction | null): Promise<Blob | null> {
   await ensureFonts()
   const canvas = document.createElement('canvas')
@@ -142,7 +141,7 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   // Kickoff time, big
   ctx.fillStyle = PAPER
   ctx.font = '700 132px "Barlow Condensed", "Arial Narrow", sans-serif'
-  ctx.fillText(kick.time.replace(/ [A-Z]{2,4}$/, ''), W / 2, 850)
+  ctx.fillText(kick.clock, W / 2, 850)
   ctx.font = '500 30px "IBM Plex Mono", monospace'
   ctx.fillStyle = MUTED
   ctx.fillText(`${zoneAbbr()} · SHOWS IN YOUR TIME ZONE AT THE LINK`, W / 2, 896)

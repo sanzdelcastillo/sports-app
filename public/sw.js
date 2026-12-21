@@ -1,9 +1,11 @@
-/* Pitchside service worker.
-   App shell: network first, fall back to the cached shell when offline.
-   Built assets (/assets/*): cache first — Vite gives them content hashes.
-   Everything cross-origin (fixtures API, crests, fonts): straight to the network. */
-const VERSION = 'ps-v1'
+/* Pitchside service worker: opens without a connection, never serves yesterday's app when there is one.
+   Pages: network first, the saved page when offline.
+   Built files (/assets/*, fonts included) and icons: saved copy first, because their names change when they do.
+   Everything else, scores and channels above all: straight to the network. */
+const VERSION = 'ps-v2'
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg']
+/** Files from older versions of the app pile up here; keep only the most recent. */
+const MAX_FILES = 80
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -18,18 +20,26 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+async function keep(request, response) {
+  const cache = await caches.open(VERSION)
+  await cache.put(request, response)
+  const files = (await cache.keys()).filter((r) => new URL(r.url).pathname.startsWith('/assets/'))
+  await Promise.all(files.slice(0, Math.max(0, files.length - MAX_FILES)).map((r) => cache.delete(r)))
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
   const url = new URL(request.url)
-  if (url.origin !== self.location.origin) return
+  // Server answers are never saved here. That includes calendar files, which open as pages of their own.
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone()
-          caches.open(VERSION).then((cache) => cache.put('/index.html', copy))
+          const isPage = res.ok && (res.headers.get('content-type') || '').includes('text/html')
+          if (isPage) event.waitUntil(keep('/index.html', res.clone()))
           return res
         })
         .catch(() => caches.match('/index.html')),
@@ -43,8 +53,9 @@ self.addEventListener('fetch', (event) => {
         (hit) =>
           hit ||
           fetch(request).then((res) => {
-            const copy = res.clone()
-            caches.open(VERSION).then((cache) => cache.put(request, copy))
+            // A file from an older version answers with the app's page instead; saving that would break it for good.
+            const isFile = res.ok && !(res.headers.get('content-type') || '').includes('text/html')
+            if (isFile) event.waitUntil(keep(request, res.clone()))
             return res
           }),
       ),

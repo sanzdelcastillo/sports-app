@@ -1,7 +1,10 @@
 import type { Team } from '../domain/types'
+import { FAMOUS, FAMOUS_BY_ID } from './famous'
+import { canonicalLeagueFollow, isHomeLeague } from './leagues'
 
-function espnCrest(espnId: string): string {
-  return `https://a.espncdn.com/i/teamlogos/soccer/500/${espnId}.png`
+/** The crest as the data source sends it: small files, and one site to load them from. */
+export function crest(providerId: string): string {
+  return `https://media.api-sports.io/football/teams/${providerId}.png`
 }
 
 export const TEAMS: Team[] = [
@@ -12,8 +15,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'United States',
     stadium: 'Chase Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/m4it3e1602103647.png',
-    espnLogoUrl: espnCrest('20232'),
+    badgeUrl: crest('9568'),
     espnId: '20232',
     providerId: '9568',
     color: '#F7B5CD',
@@ -27,8 +29,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'United States',
     stadium: 'Dignity Health Sports Park',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/ysyysr1420227188.png',
-    espnLogoUrl: espnCrest('187'),
+    badgeUrl: crest('1605'),
     espnId: '187',
     providerId: '1605',
     color: '#00245D',
@@ -42,8 +43,7 @@ export const TEAMS: Team[] = [
     leagueId: 'laliga',
     country: 'Spain',
     stadium: 'Santiago Bernabéu',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/vwvwrw1473502969.png',
-    espnLogoUrl: espnCrest('86'),
+    badgeUrl: crest('541'),
     espnId: '86',
     providerId: '541',
     color: '#FFFFFF',
@@ -57,8 +57,7 @@ export const TEAMS: Team[] = [
     leagueId: 'laliga',
     country: 'Spain',
     stadium: 'Riyadh Air Metropolitano',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/0ulh3q1719984315.png',
-    espnLogoUrl: espnCrest('1068'),
+    badgeUrl: crest('530'),
     espnId: '1068',
     providerId: '530',
     color: '#CB3524',
@@ -72,8 +71,7 @@ export const TEAMS: Team[] = [
     leagueId: 'laliga',
     country: 'Spain',
     stadium: 'Spotify Camp Nou',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/wq9sir1639406443.png',
-    espnLogoUrl: espnCrest('83'),
+    badgeUrl: crest('529'),
     espnId: '83',
     providerId: '529',
     color: '#004D98',
@@ -87,8 +85,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'Etihad Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/vwpvry1467462651.png',
-    espnLogoUrl: espnCrest('382'),
+    badgeUrl: crest('50'),
     espnId: '382',
     providerId: '50',
     color: '#6CABDD',
@@ -102,8 +99,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'Old Trafford',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/xzqdr11517660252.png',
-    espnLogoUrl: espnCrest('360'),
+    badgeUrl: crest('33'),
     espnId: '360',
     providerId: '33',
     color: '#DA291C',
@@ -117,8 +113,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'Anfield',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/kfaher1737969724.png',
-    espnLogoUrl: espnCrest('364'),
+    badgeUrl: crest('40'),
     espnId: '364',
     providerId: '40',
     color: '#C8102E',
@@ -132,8 +127,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'Emirates Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/uyhbfe1612467038.png',
-    espnLogoUrl: espnCrest('359'),
+    badgeUrl: crest('42'),
     espnId: '359',
     providerId: '42',
     color: '#EF0107',
@@ -147,8 +141,7 @@ export const TEAMS: Team[] = [
     leagueId: 'ligue1',
     country: 'France',
     stadium: 'Parc des Princes',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/rwqrrq1473504808.png',
-    espnLogoUrl: espnCrest('160'),
+    badgeUrl: crest('85'),
     espnId: '160',
     providerId: '85',
     color: '#004170',
@@ -162,8 +155,7 @@ export const TEAMS: Team[] = [
     leagueId: 'seriea',
     country: 'Italy',
     stadium: 'San Siro',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/ryhu6d1617113103.png',
-    espnLogoUrl: espnCrest('110'),
+    badgeUrl: crest('505'),
     espnId: '110',
     providerId: '505',
     color: '#010E80',
@@ -177,8 +169,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'Stamford Bridge',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/pbf4ul1782638263.png',
-    espnLogoUrl: espnCrest('363'),
+    badgeUrl: crest('49'),
     espnId: '363',
     providerId: '49',
     color: '#034694',
@@ -192,8 +183,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'Tottenham Hotspur Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/44untz1518467380.png',
-    espnLogoUrl: espnCrest('367'),
+    badgeUrl: crest('47'),
     espnId: '367',
     providerId: '47',
     color: '#132257',
@@ -207,8 +197,7 @@ export const TEAMS: Team[] = [
     leagueId: 'bundesliga',
     country: 'Germany',
     stadium: 'Allianz Arena',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/01ogkh1716960412.png',
-    espnLogoUrl: espnCrest('132'),
+    badgeUrl: crest('157'),
     espnId: '132',
     providerId: '157',
     color: '#DC052D',
@@ -222,8 +211,7 @@ export const TEAMS: Team[] = [
     leagueId: 'bundesliga',
     country: 'Germany',
     stadium: 'Signal Iduna Park',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/tqo8ge1716960353.png',
-    espnLogoUrl: espnCrest('124'),
+    badgeUrl: crest('165'),
     espnId: '124',
     providerId: '165',
     color: '#FDE100',
@@ -237,8 +225,7 @@ export const TEAMS: Team[] = [
     leagueId: 'seriea',
     country: 'Italy',
     stadium: 'Allianz Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/uxf0gr1742983727.png',
-    espnLogoUrl: espnCrest('111'),
+    badgeUrl: crest('496'),
     espnId: '111',
     providerId: '496',
     color: '#000000',
@@ -252,8 +239,7 @@ export const TEAMS: Team[] = [
     leagueId: 'seriea',
     country: 'Italy',
     stadium: 'San Siro',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/wvspur1448806617.png',
-    espnLogoUrl: espnCrest('103'),
+    badgeUrl: crest('489'),
     espnId: '103',
     providerId: '489',
     color: '#FB090B',
@@ -267,8 +253,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'United States',
     stadium: 'Yankee Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/m9vis71735140655.png',
-    espnLogoUrl: espnCrest('17606'),
+    badgeUrl: crest('1604'),
     espnId: '17606',
     providerId: '1604',
     color: '#6CACE4',
@@ -282,8 +267,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'United States',
     stadium: 'Lumen Field',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/2dy5cx1706711036.png',
-    espnLogoUrl: espnCrest('9726'),
+    badgeUrl: crest('1595'),
     espnId: '9726',
     providerId: '1595',
     color: '#5D9741',
@@ -297,8 +281,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'United States',
     stadium: 'Soldier Field',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/8xuc781639493166.png',
-    espnLogoUrl: espnCrest('182'),
+    badgeUrl: crest('1607'),
     espnId: '182',
     providerId: '1607',
     color: '#7CCDEF',
@@ -312,8 +295,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'United States',
     stadium: 'Mercedes-Benz Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/ej091x1602103070.png',
-    espnLogoUrl: espnCrest('18418'),
+    badgeUrl: crest('1608'),
     espnId: '18418',
     providerId: '1608',
     color: '#80000A',
@@ -327,7 +309,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'Canada',
     stadium: 'BC Place',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/tpwxpy1473536521.png',
+    badgeUrl: crest('1603'),
     providerId: '1603',
     color: '#00245E',
     colorSecondary: '#9DC2EA',
@@ -340,8 +322,7 @@ export const TEAMS: Team[] = [
     leagueId: 'mls',
     country: 'United States',
     stadium: 'Gillette Stadium',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/1ula2l1639493143.png',
-    espnLogoUrl: espnCrest('189'),
+    badgeUrl: crest('1609'),
     espnId: '189',
     providerId: '1609',
     color: '#CE0E2D',
@@ -355,8 +336,7 @@ export const TEAMS: Team[] = [
     leagueId: 'seriea',
     country: 'Italy',
     stadium: 'Stadio Diego Armando Maradona',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/l8qyxv1742982541.png',
-    espnLogoUrl: espnCrest('114'),
+    badgeUrl: crest('492'),
     espnId: '114',
     providerId: '492',
     color: '#12A0D7',
@@ -370,7 +350,7 @@ export const TEAMS: Team[] = [
     leagueId: 'eredivisie',
     country: 'Netherlands',
     stadium: 'De Kuip',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/uturtx1473534803.png',
+    badgeUrl: crest('209'),
     providerId: '209',
     color: '#E2001A',
     colorSecondary: '#FFFFFF',
@@ -383,7 +363,7 @@ export const TEAMS: Team[] = [
     leagueId: 'primeira',
     country: 'Portugal',
     stadium: 'Estádio do Dragão',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/xu47rb1628855600.png',
+    badgeUrl: crest('212'),
     providerId: '212',
     color: '#00428C',
     colorSecondary: '#FFFFFF',
@@ -396,8 +376,7 @@ export const TEAMS: Team[] = [
     leagueId: 'ligue1',
     country: 'Monaco',
     stadium: 'Stade Louis II',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/exjf5l1678808044.png',
-    espnLogoUrl: espnCrest('174'),
+    badgeUrl: crest('91'),
     espnId: '174',
     providerId: '91',
     color: '#E51B22',
@@ -411,8 +390,7 @@ export const TEAMS: Team[] = [
     leagueId: 'laliga',
     country: 'Spain',
     stadium: 'Estadio de la Cerámica',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/vrypqy1473503073.png',
-    espnLogoUrl: espnCrest('102'),
+    badgeUrl: crest('533'),
     espnId: '102',
     providerId: '533',
     color: '#FFE667',
@@ -426,8 +404,7 @@ export const TEAMS: Team[] = [
     leagueId: 'laliga',
     country: 'Spain',
     stadium: 'Vallecas',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/nzhu941655595465.png',
-    espnLogoUrl: espnCrest('101'),
+    badgeUrl: crest('728'),
     espnId: '101',
     providerId: '728',
     color: '#E53027',
@@ -441,8 +418,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'CBS Arena',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/uxyqys1424033798.png',
-    espnLogoUrl: espnCrest('388'),
+    badgeUrl: crest('1346'),
     espnId: '388',
     providerId: '1346',
     color: '#77BBFF',
@@ -456,8 +432,7 @@ export const TEAMS: Team[] = [
     leagueId: 'epl',
     country: 'England',
     stadium: 'Portman Road',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/mdj1ey1634670785.png',
-    espnLogoUrl: espnCrest('373'),
+    badgeUrl: crest('57'),
     espnId: '373',
     providerId: '57',
     color: '#3A64A3',
@@ -471,7 +446,7 @@ export const TEAMS: Team[] = [
     leagueId: 'other',
     country: 'Azerbaijan',
     stadium: 'Bank Respublika Arena',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/placeholder.png',
+    badgeUrl: crest('13976'),
     providerId: '13976',
     color: '#1B4B8A',
     colorSecondary: '#FFFFFF',
@@ -484,7 +459,7 @@ export const TEAMS: Team[] = [
     leagueId: 'other',
     country: 'Slovakia',
     stadium: 'Tehelné pole',
-    badgeUrl: 'https://r2.thesportsdb.com/images/media/team/badge/placeholder.png',
+    badgeUrl: crest('656'),
     providerId: '656',
     color: '#A0112B',
     colorSecondary: '#FFFFFF',
@@ -498,17 +473,31 @@ export const TEAMS: Team[] = [
  */
 const byId = new Map<string, Team>()
 const byProviderId = new Map<string, Team>()
-const byName = new Map<string, Team>()
 let version = 0
 
-function aliasesFor(t: Team): string[] {
-  const keys = [t.name.toLowerCase(), t.shortName.toLowerCase()]
-  if (t.name === 'Paris Saint-Germain') keys.push('paris sg', 'psg')
-  if (t.name === 'Inter Milan') keys.push('internazionale', 'inter')
-  if (t.name === 'Atlético Madrid') keys.push('atletico madrid', 'atlético de madrid')
-  if (t.name === 'Manchester United') keys.push('man united', 'man utd')
-  if (t.name === 'Manchester City') keys.push('man city')
-  return keys
+/** Three letters for a club without a published short form: "Real Salt Lake" → RSL, "Brentford" → BRE. */
+export function initials(name: string): string {
+  const cleaned = name
+    .normalize('NFD')
+    .replace(/\p{Mn}/gu, '')
+    .replace(/\b(FC|CF|SC|AFC|CD|UD|SD|AC|AS|SS|US|RC|RCD|Club|United|City|Women|Femenil)\b/g, '')
+    .replace(/[^A-Za-z ]/g, '')
+    .trim()
+  const words = cleaned.split(/\s+/).filter(Boolean)
+  if (words.length >= 3) return words.map((w) => w[0]).join('').toUpperCase().slice(0, 3)
+  return (words[0] ?? name).slice(0, 3).toUpperCase()
+}
+
+/**
+ * What we call a team the data source describes: the name fans use for the famous ones, and women's sides
+ * spelled out ("Chelsea W" → "Chelsea Women", "Puebla W" → "Puebla Femenil").
+ */
+export function friendlyName(providerId: string, raw: string, mexican = false): { name: string; women?: boolean } {
+  const famous = FAMOUS_BY_ID.get(providerId)
+  if (famous) return { name: famous.name, women: famous.women || undefined }
+  const side = /^(.*\S)\s+W$/.exec(raw.trim())
+  if (side) return { name: `${side[1]} ${mexican ? 'Femenil' : 'Women'}`, women: true }
+  return { name: raw, women: /\s(Women|Femenil)$/.test(raw) || undefined }
 }
 
 const REGISTRY_KEY = 'sfp.teamRegistry.v1'
@@ -528,20 +517,26 @@ function compact(t: Team): Partial<Team> {
 
 /**
  * Add or update clubs. The static core always wins over feed data; among feed clubs, newer non-empty
- * fields win but the id stays stable so follows keep working.
+ * fields win but the id stays stable so follows keep working. A club's league only ever changes to another
+ * league it plays in all season, never to a cup.
  */
 export function registerTeams(teams: Team[]): void {
   let changed = false
-  for (const t of teams) {
-    const existing = byProviderId.get(t.providerId)
+  for (const given of teams) {
+    const existing = byProviderId.get(given.providerId)
+    const famous = FAMOUS_BY_ID.get(given.providerId)
+    const t: Team = isFeedId(given.id)
+      ? { ...given, ...friendlyName(given.providerId, given.name, given.leagueId === 'femenil' || given.country === 'Mexico'), shortName: famous?.code ?? given.shortName, country: given.country || (famous?.country ?? '') }
+      : given
+    const settled = isHomeLeague(t.leagueId) || t.leagueId === 'national'
+    const leagueId = settled ? t.leagueId : existing && existing.leagueId !== 'other' ? existing.leagueId : (famous?.leagueId ?? 'other')
     let merged: Team
-    if (!existing) merged = t
-    else if (!isFeedId(existing.id)) merged = { ...t, ...existing, followable: true }
-    else merged = { ...existing, ...compact(t), id: existing.id }
+    if (!existing) merged = isFeedId(t.id) ? { ...t, leagueId } : t
+    else if (!isFeedId(existing.id)) merged = { ...t, ...existing, leagueId: settled ? t.leagueId : existing.leagueId, followable: true }
+    else merged = { ...existing, ...compact(t), id: existing.id, leagueId }
     if (existing && JSON.stringify(existing) === JSON.stringify(merged)) continue
     byId.set(merged.id, merged)
     byProviderId.set(merged.providerId, merged)
-    for (const k of aliasesFor(merged)) byName.set(k, merged)
     changed = true
   }
   if (changed) {
@@ -579,6 +574,23 @@ export function restoreRegistry(): void {
 }
 
 registerTeams(TEAMS)
+// The best-known teams everywhere, so search and league lists work before anything is fetched.
+registerTeams(
+  FAMOUS.map((f) => ({
+    id: `t${f.id}`,
+    name: f.name,
+    shortName: f.code ?? initials(f.name),
+    leagueId: f.leagueId,
+    country: f.country,
+    stadium: '',
+    badgeUrl: crest(f.id),
+    providerId: f.id,
+    color: '#17643F',
+    colorSecondary: '#FBF8F0',
+    followable: true,
+    women: f.women || undefined,
+  })),
+)
 
 /** Bumps whenever the registry changes — components can use it to re-render after a catalogue loads. */
 export function registryVersion(): number {
@@ -589,12 +601,21 @@ export function getTeam(id: string): Team | undefined {
   return byId.get(id)
 }
 
-export function teamByProviderId(providerId: string): Team | undefined {
-  return byProviderId.get(providerId)
+/**
+ * A follow under the name we use now: an old name for a competition, or a club that has since become one the app
+ * knows by heart ("t212" is "por"). Anything else passes through.
+ */
+export function canonicalFollow(followId: string): string {
+  return isFeedId(followId) ? (byProviderId.get(followId.slice(1))?.id ?? followId) : canonicalLeagueFollow(followId)
 }
 
-export function resolveTeam(name: string): Team | undefined {
-  return byName.get(name.trim().toLowerCase())
+/** The short form where a men's and a women's side could be mixed up: "USA", "USA W". */
+export function shortLabel(team: Team): string {
+  return team.women ? `${team.shortName} W` : team.shortName
+}
+
+export function teamByProviderId(providerId: string): Team | undefined {
+  return byProviderId.get(providerId)
 }
 
 export function allTeams(): Team[] {

@@ -9,3 +9,17 @@ export function foldText(text: string): string {
     .replace(/\p{Mn}/gu, '')
     .replace(/[øæåßđłıœþð]/g, (ch) => PLAIN[ch] ?? ch)
 }
+
+/** What a fan typed, or a club's name, as plain words: no accents, hyphens or punctuation. "Al-Nassr" and "al nassr" agree. */
+export function searchWords(text: string): string {
+  return foldText(text)
+    .replace(/&/g, ' and ')
+    .replace(/[.'’]/g, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+}
+
+/** "1 competition", "2 competitions". */
+export function count(n: number, one: string, many = `${one}s`): string {
+  return `${n} ${n === 1 ? one : many}`
+}

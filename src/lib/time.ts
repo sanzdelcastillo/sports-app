@@ -13,48 +13,47 @@ export function zoneAbbr(now = new Date(), timeZone = DEFAULT_TIME_ZONE): string
   return parts.find((p) => p.type === 'timeZoneName')?.value ?? timeZone
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
 export function parseUtc(iso: string): Date {
   return new Date(iso)
+}
+
+/** Building a date formatter is slow and a week needs hundreds, so each kind is made once and kept. */
+const formatters = new Map<string, Intl.DateTimeFormat>()
+function formatter(timeZone: string, kind: string, options: Intl.DateTimeFormatOptions, locale = 'en-US'): Intl.DateTimeFormat {
+  const key = `${kind}|${timeZone}`
+  let made = formatters.get(key)
+  if (!made) {
+    made = new Intl.DateTimeFormat(locale, { timeZone, ...options })
+    formatters.set(key, made)
+  }
+  return made
 }
 
 export function formatKickoff(
   iso: string,
   timeZone = DEFAULT_TIME_ZONE,
-): { time: string; day: string; dateKey: string; weekday: string } {
+): { time: string; clock: string; day: string; dateKey: string; weekday: string } {
   const date = parseUtc(iso)
-  const time = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZoneName: 'short',
-  }).format(date)
-
-  const weekday = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-  })
-    .format(date)
-    .toUpperCase()
-
-  const monthDay = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    month: 'short',
-    day: 'numeric',
-  }).format(date)
-
-  const dateKey = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date)
-
+  const weekday = formatter(timeZone, 'weekday', { weekday: 'short' }).format(date)
+  const monthDay = formatter(timeZone, 'monthDay', { month: 'short', day: 'numeric' }).format(date)
   return {
-    time,
-    day: `${weekday}, ${monthDay.toUpperCase()}`,
-    dateKey,
+    time: formatter(timeZone, 'time', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date),
+    /** The same without the time zone, for tight spots. */
+    clock: formatter(timeZone, 'clock', { hour: 'numeric', minute: '2-digit' }).format(date),
+    day: `${weekday}, ${monthDay}`,
+    dateKey: formatter(timeZone, 'dateKey', { year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA').format(date),
     weekday,
   }
+}
+
+/** "Today", "Tomorrow", "Yesterday" or "Sat, Dec 26", by the fan's own calendar. */
+export function dayLabel(iso: string, now = new Date(), timeZone = DEFAULT_TIME_ZONE): string {
+  const { dateKey, day } = formatKickoff(iso, timeZone)
+  const today = Date.parse(`${formatKickoff(now.toISOString(), timeZone).dateKey}T00:00:00Z`)
+  const away = Math.round((Date.parse(`${dateKey}T00:00:00Z`) - today) / DAY_MS)
+  return away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : away === -1 ? 'Yesterday' : day
 }
 
 export function formatVenueDate(iso: string, timeZone = DEFAULT_TIME_ZONE): string {
@@ -69,18 +68,36 @@ export function formatVenueDate(iso: string, timeZone = DEFAULT_TIME_ZONE): stri
 /** How far back results are kept. */
 export const RESULTS_DAYS = 7
 
-/** Week window: local today through +7 days, plus results from the last RESULTS_DAYS days. */
-export function weekWindow(now = new Date(), timeZone = DEFAULT_TIME_ZONE): { start: Date; end: Date } {
-  const dateKey = new Intl.DateTimeFormat('en-CA', {
+
+/** How far a zone's clock is ahead of UTC at a given moment, in milliseconds. */
+function zoneOffset(at: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
+    hourCycle: 'h23',
     year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
-  const start = new Date(`${dateKey}T04:00:00.000Z`)
-  const recent = new Date(start.getTime() - RESULTS_DAYS * 24 * 60 * 60 * 1000)
-  const end = new Date(start.getTime() + 8 * 24 * 60 * 60 * 1000)
-  return { start: recent, end }
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  }).formatToParts(new Date(at))
+  const n = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0)
+  return Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second')) - Math.floor(at / 1000) * 1000
+}
+
+/** The moment a calendar day (YYYY-MM-DD) begins in a time zone. */
+export function startOfDay(day: string, timeZone = DEFAULT_TIME_ZONE): Date {
+  const utc = Date.parse(`${day}T00:00:00Z`)
+  // Twice, because the clocks may change between the two moments.
+  const first = utc - zoneOffset(utc, timeZone)
+  return new Date(utc - zoneOffset(first, timeZone))
+}
+
+/** Today and the seven days after it, by the fan's own calendar, plus the last RESULTS_DAYS days of results. */
+export function weekWindow(now = new Date(), timeZone = DEFAULT_TIME_ZONE): { start: Date; end: Date } {
+  const today = Date.parse(`${formatKickoff(now.toISOString(), timeZone).dateKey}T00:00:00Z`)
+  const day = (offset: number) => startOfDay(new Date(today + offset * DAY_MS).toISOString().slice(0, 10), timeZone)
+  return { start: day(-RESULTS_DAYS), end: day(8) }
 }
 
 export function isInWindow(iso: string, start: Date, end: Date): boolean {

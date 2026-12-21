@@ -80,7 +80,7 @@ export function SharePanel({ fixture }: { fixture: Fixture }) {
       filename: `pitchside-${home?.shortName ?? 'home'}-${away?.shortName ?? 'away'}.png`.toLowerCase(),
     })
     setBusy(false)
-    if (result === 'copied') setNote('Copied to your clipboard — paste it into any chat.')
+    if (result === 'copied') setNote('Copied. Paste it into any chat.')
     else if (result === 'failed') setNote('Sharing was cancelled.')
   }
 

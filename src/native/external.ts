@@ -1,6 +1,7 @@
 import { Browser } from '@capacitor/browser'
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
+import { API_ORIGIN } from '../lib/site'
 import { isNative } from './platform'
 
 /** Open a provider or highlight link outside the app (system browser / in-app browser sheet). */
@@ -62,7 +63,7 @@ export async function shareFile(filename: string, content: string, mime: string)
     const compressed = await deflate(content)
     const param = compressed ? `d=${toBase64Url(compressed)}` : `r=${toBase64Url(new TextEncoder().encode(content))}`
     const name = encodeURIComponent(filename.replace(/\.ics$/, ''))
-    window.location.assign(`${apiOrigin()}/api/ics?${param}&n=${name}`)
+    window.location.assign(`${API_ORIGIN}/api/ics?${param}&n=${name}`)
     return
   }
   const blob = new Blob([content], { type: mime })
@@ -74,10 +75,6 @@ export async function shareFile(filename: string, content: string, mime: string)
   a.click()
   a.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-function apiOrigin(): string {
-  return ((import.meta.env?.VITE_API_BASE as string | undefined) ?? '').replace(/\/$/, '')
 }
 
 /**
