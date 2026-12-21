@@ -1,14 +1,19 @@
-/* Pitchside → football headlines (Vercel serverless function).
-   Fetches a small allowlist of public football RSS feeds server-side, returns headline + link + source + time,
+/* Pitchside → soccer headlines (Vercel serverless function).
+   Fetches a small allowlist of public RSS feeds server-side, returns headline + link + source + time,
    plus the address of the picture the feed attaches to each story. Never article text, and never the picture
    itself: phones load it straight from the publisher's own servers.
    Cached at the edge for 15 minutes so a thousand phones cost one fetch.
    Licensing note: publishers' RSS terms generally cover personal use; a paid app should hold a news
    license or use a licensed news API before launch. That goes for the pictures as much as the headlines. */
 
+import { admit } from './_guard.js'
+
+const LIMITS = { perMinute: 30, perHour: 300, perDay: 2000 }
 const FEEDS = [
   { source: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
   { source: 'Sky Sports', url: 'https://www.skysports.com/rss/11095' },
+  // Everything in this one is about the women's game, which the headline alone often does not say.
+  { source: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/womens/rss.xml', womens: true },
 ]
 const UA = 'Pitchside/1.0 (news headlines; contact via app settings)'
 const MAX_ITEMS = 80
@@ -16,13 +21,19 @@ const MAX_ITEMS = 80
 function decode(text) {
   return text
     .replace(/<!\[CDATA\[(.*?)\]\]>/gs, '$1')
+    // First, because some feeds encode twice ("&amp;#39;").
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&apos;/g, "'")
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_, n) => character(parseInt(n, 16)))
+    .replace(/&#(\d{1,7});/g, (_, n) => character(Number(n)))
     .trim()
+}
+
+function character(code) {
+  return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : ''
 }
 
 function tag(block, name) {
@@ -87,25 +98,40 @@ export function parseRss(xml, source) {
     .filter((it) => it.title && /^https?:\/\//.test(it.link))
 }
 
+/** The page a link leads to, without the tracking the feeds add to it. */
+const page = (link) => link.replace(/[?#].*$/, '')
+
+/** BBC video, radio and TV pages do not play in North America, where this app's fans are. */
+const PLAYS_ONLY_IN_BRITAIN = /^https:\/\/www\.bbc\.(co\.uk|com)\/(sounds|iplayer|sport\/football\/videos)\//
+
+/** One list out of several feeds: newest first, each story once, women's stories marked. */
+export function mergeFeeds(lists) {
+  const womens = new Set(lists.flatMap((l) => (l.womens ? l.items.map((it) => page(it.link)) : [])))
+  const seen = new Set()
+  return lists
+    .flatMap((l) => l.items)
+    .filter((it) => {
+      const key = page(it.link)
+      if (seen.has(key) || PLAYS_ONLY_IN_BRITAIN.test(it.link)) return false
+      seen.add(key)
+      return true
+    })
+    .map((it) => (womens.has(page(it.link)) ? { ...it, womens: true } : it))
+    .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+}
+
 export default async function handler(req, res) {
-  res.setHeader('access-control-allow-origin', '*')
-  if (req.method === 'OPTIONS') {
-    res.status(204).end()
-    return
-  }
+  if (!admit(req, res, 'news', LIMITS)) return
   const results = await Promise.allSettled(
     FEEDS.map(async (feed) => {
-      const r = await fetch(feed.url, { headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' } })
+      const r = await fetch(feed.url, { headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(10_000) })
       if (!r.ok) throw new Error(`${feed.source} ${r.status}`)
-      return parseRss(await r.text(), feed.source)
+      return { womens: feed.womens, items: parseRss(await r.text(), feed.source) }
     }),
   )
-  const items = results
-    .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
-    .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
-    .slice(0, MAX_ITEMS)
+  const items = mergeFeeds(results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))).slice(0, MAX_ITEMS)
   const failed = results.filter((r) => r.status === 'rejected').length
   res.setHeader('content-type', 'application/json; charset=utf-8')
   res.setHeader('cache-control', items.length ? 's-maxage=900, stale-while-revalidate=3600' : 'no-store')
-  res.status(items.length ? 200 : 503).json({ items, sources: FEEDS.map((f) => f.source), failed, fetchedAt: new Date().toISOString() })
+  res.status(items.length ? 200 : 503).json({ items, sources: [...new Set(FEEDS.map((f) => f.source))], failed, fetchedAt: new Date().toISOString() })
 }

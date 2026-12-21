@@ -4,25 +4,38 @@
    download a file it generated itself. Nothing is stored; the file lives in the URL. */
 
 import { inflateRawSync } from 'node:zlib'
+import { admit } from './_guard.js'
+
+const LIMITS = { perMinute: 30, perHour: 200, perDay: 1000 }
+/** A full week of games is under 10,000 characters in the link and under 60,000 as a file. */
+const MAX_LINK = 60_000
+const MAX_FILE = 200_000
 
 function fromBase64Url(text) {
   const padded = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4)
   return Buffer.from(padded, 'base64')
 }
 
-export default function handler(req, res) {
-  const url = new URL(req.url, 'http://localhost')
-  const compressed = url.searchParams.get('d')
-  const raw = url.searchParams.get('r')
-  const name = (url.searchParams.get('n') || 'pitchside').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 60) || 'pitchside'
-  let body
+/** The calendar text inside a link, or null when it is not one of ours or is too big. */
+export function readCalendar(compressed, raw) {
+  const packed = compressed || raw || ''
+  if (!packed || packed.length > MAX_LINK) return null
   try {
-    if (compressed) body = inflateRawSync(fromBase64Url(compressed)).toString('utf8')
-    else if (raw) body = fromBase64Url(raw).toString('utf8')
+    // maxOutputLength stops a small link that unpacks into something enormous.
+    const body = compressed ? inflateRawSync(fromBase64Url(compressed), { maxOutputLength: MAX_FILE }).toString('utf8') : fromBase64Url(raw).toString('utf8')
+    return body.startsWith('BEGIN:VCALENDAR') && body.length <= MAX_FILE ? body : null
   } catch {
-    body = null
+    return null
   }
-  if (!body || !body.startsWith('BEGIN:VCALENDAR') || body.length > 200_000) {
+}
+
+export default function handler(req, res) {
+  if (!admit(req, res, 'ics', LIMITS)) return
+  const url = new URL(req.url, 'http://localhost')
+  const name = (url.searchParams.get('n') || 'pitchside').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 60) || 'pitchside'
+  const body = readCalendar(url.searchParams.get('d'), url.searchParams.get('r'))
+  if (!body) {
+    res.setHeader('cache-control', 'no-store')
     res.status(400).send('Bad calendar link')
     return
   }

@@ -3,6 +3,9 @@
    is what Google shows. We parse the club "Career total" row and the senior international "Total" row.
    Query: name (required), birth (YYYY-MM-DD, used to pick the right person), club (hint for search). */
 
+import { admit } from './_guard.js'
+
+const LIMITS = { perMinute: 30, perHour: 300, perDay: 1500 }
 const API = 'https://en.wikipedia.org/w/api.php'
 const UA = 'Pitchside/1.0 (career statistics; https://pitchside-multibrands1.vercel.app)'
 
@@ -132,7 +135,7 @@ export function parseCareer(rawWikitext) {
 
 async function wiki(params) {
   const url = `${API}?${new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params })}`
-  const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json' } })
+  const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(10_000) })
   if (!r.ok) throw new Error(`Wikipedia ${r.status}`)
   return r.json()
 }
@@ -160,11 +163,7 @@ export async function lookupCareer(name, birth, club) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('access-control-allow-origin', '*')
-  if (req.method === 'OPTIONS') {
-    res.status(204).end()
-    return
-  }
+  if (!admit(req, res, 'career', LIMITS)) return
   const q = new URL(req.url, 'http://localhost').searchParams
   const names = (q.get('names') || q.get('name') || '')
     .split('|')
@@ -173,6 +172,7 @@ export default async function handler(req, res) {
     .slice(0, 4)
   const birth = (q.get('birth') || '').trim().slice(0, 10) || null
   const club = (q.get('club') || '').trim().slice(0, 60) || null
+  res.setHeader('cache-control', 'no-store')
   if (!names.length) {
     res.status(400).json({ error: 'name required' })
     return
