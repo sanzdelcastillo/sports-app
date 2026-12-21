@@ -1,0 +1,82 @@
+# Builds the iPhone app with Apple's own tools on a cloud Mac and walks through it on a simulated iPhone.
+# No Apple account and no signing needed. The screenshots are kept with each run for two weeks.
+name: iPhone app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'iphone/**']
+    paths:
+      - 'ios/**'
+      - 'src/native/**'
+      - 'capacitor.config.ts'
+      - 'package-lock.json'
+      - '.github/workflows/iphone.yml'
+      - '.github/iphone/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: What is on this Mac
+        run: |
+          sw_vers
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep iPhone | tail -8
+
+      - name: Install and prepare the app
+        run: |
+          npm ci
+          npm run cap:sync
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "warning:|error:|BUILD|Resolved|Fetching" | sort -u | tail -60
+
+      - name: Start a simulated iPhone
+        run: |
+          NAME=$(xcrun simctl list devicetypes | grep -oE 'iPhone [0-9]+ Pro \(' | sed 's/ ($//' | sort -V | tail -1)
+          RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | sort -V | tail -1)
+          echo "$NAME on $RUNTIME"
+          UDID=$(xcrun simctl create Pitchside "$NAME" "$RUNTIME")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+
+      - name: Install, open and photograph
+        run: |
+          mkdir -p shots
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" com.pitchside.app
+          sleep 20
+          xcrun simctl io "$UDID" screenshot shots/00-first-open.png
+
+      - name: Keep the pictures and the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone
+          path: |
+            shots
+            build.log
+          retention-days: 14
