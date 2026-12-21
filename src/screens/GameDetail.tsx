@@ -168,7 +168,7 @@ export function GameDetail() {
             })}
           </div>
           <p className="source-note">
-            Channel guide last checked {reviewedShort}. Tick what you have on{' '}
+            Channel guide last checked {reviewedShort}. Add what you have on{' '}
             <Link to="/watch" style={{ textDecoration: 'underline' }}>
               My apps
             </Link>{' '}
