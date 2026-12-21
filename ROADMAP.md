@@ -7,7 +7,6 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
 - [ ] Channels ahead of time: add each new week of NBC's schedule to `api/_listings.js` (covers December 26 to January 3 today)
-- [ ] Renew the data plan before January 13, 2027
 - [ ] Outage alarm: a daily check of the data plan and the feeds. None is running (checked December 21)
 - [ ] Clear out the oldest deployments in Vercel (Julio)
 - [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV-package table (data/watch.ts → CARRIED_BY) every couple of months
