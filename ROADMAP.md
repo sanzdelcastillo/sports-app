@@ -2,14 +2,14 @@
 
 Working order. Each item moves to "Done" with the date when it ships.
 
-Decided on December 21, 2026: fans test from February 19 (MLS opening night), App Store in late April, for the U.S., Canada and Mexico, with more than $150 a month to spend before the app earns.
+Decided on December 21, 2026: fans test from February 19 (MLS opening night), App Store in late April, for the U.S., Canada and Mexico.
 
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
 - [ ] Channels ahead of time: add each new week of NBC's schedule to `api/_listings.js` (covers December 26 to January 3 today)
 - [ ] Renew the data plan before January 13, 2027
 - [ ] Outage alarm: a daily check of the data plan and the feeds. None is running (checked December 21)
-- [ ] Delete the five deployments from before the December 21 privacy repair in Vercel; their own long addresses still show the plan owner's details
+- [ ] Clear out the oldest deployments in Vercel (Julio)
 - [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV-package table (data/watch.ts → CARRIED_BY) every couple of months
 - [ ] A channel list for Canada and one for Mexico, and a choice of country in the app
 - [ ] Listings source: ESPN's feed is unofficial. Try a licensed one before the store launch
