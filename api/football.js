@@ -44,6 +44,20 @@ function originAllowed(req) {
   }
 }
 
+/**
+ * The provider's account page names the account's owner. Pass on only whether the data plan is alive,
+ * which is all an outage check needs; the name, email address and usage never leave the server.
+ */
+export function publicStatus(body) {
+  let plan = {}
+  try {
+    plan = JSON.parse(body)?.response?.subscription ?? {}
+  } catch {
+    /* not JSON: report no plan */
+  }
+  return { get: 'status', errors: [], response: { subscription: { plan: plan.plan ?? null, active: plan.active === true, end: plan.end ?? null } } }
+}
+
 /** API-Football reports plan and limit problems as HTTP 200 with a filled "errors" field near the top of the body. */
 function bodyIsClean(body) {
   return /"errors"\s*:\s*(\[\s*\]|\{\s*\})/.test(body.slice(0, 4000))
@@ -88,7 +102,7 @@ export default async function handler(req, res) {
     res.status(r.status)
     res.setHeader('content-type', 'application/json; charset=utf-8')
     res.setHeader('cache-control', clean ? cacheFor(path, query) : 'no-store')
-    res.send(body)
+    res.send(path === 'status' ? JSON.stringify(publicStatus(clean ? body : '')) : body)
   } catch (error) {
     res.status(502).json({ error: error instanceof Error ? error.message : 'Upstream failed' })
   }
