@@ -155,6 +155,51 @@ export function forgetAnswers() {
   allowance = { day: '', left: Infinity }
 }
 
+/* The source allows 450 questions a minute but refuses a burst of a dozen at once, which is what a freshly started
+   copy of this function would send. So: a few at a time, and one that is refused for haste is asked again. */
+const AT_ONCE = 5
+const HASTE_PAUSE_MS = 1100
+let active = 0
+const line = []
+
+async function takeTurn() {
+  if (active >= AT_ONCE) await new Promise((go) => line.push(go))
+  else active += 1
+}
+
+function endTurn() {
+  const next = line.shift()
+  if (next) next()
+  else active -= 1
+}
+
+const inHaste = (body) => /"rateLimit"\s*:/.test(body.slice(0, 1000))
+const pause = (ms) => new Promise((go) => setTimeout(go, ms))
+
+async function askSource(url, path) {
+  for (let tries = 1; ; tries += 1) {
+    await takeTurn()
+    let r
+    let body
+    try {
+      r = await fetch(url, { headers: { 'x-apisports-key': process.env.APIFOOTBALL_KEY ?? '', accept: 'application/json' }, signal: AbortSignal.timeout(15_000) })
+      body = await r.text()
+    } finally {
+      endTurn()
+    }
+    noteAllowance(r.headers)
+    const clean = r.ok && bodyIsClean(body)
+    if (clean || tries === 3 || !inHaste(body)) {
+      if (!clean) console.error(`[football] source error on ${path}: ${r.status} ${body.slice(0, 300)}`)
+      return { status: r.status, clean, body }
+    }
+    await pause(HASTE_PAUSE_MS * tries)
+  }
+}
+
+/** A day's schedule from up to an hour ago is better than a hole in the fan's week. Nothing live is ever served old. */
+const SPARE_MS = 60 * 60 * 1000
+
 /**
  * Ask the data source, or reuse a fresh answer. Resolves to { status, clean, body }.
  * Error replies are never kept: a lapsed plan or a rate limit must clear the moment the source recovers.
@@ -166,14 +211,17 @@ export async function ask(path, query, seconds = memorySeconds(path, query)) {
   if (have && have.until > Date.now()) return have.reply
   const underway = waiting.get(url)
   if (underway) return underway
+  const spare = have && path === 'fixtures' && query.has('date') && Date.now() - have.until < SPARE_MS ? have.reply : null
   const job = (async () => {
-    const r = await fetch(url, { headers: { 'x-apisports-key': process.env.APIFOOTBALL_KEY ?? '', accept: 'application/json' }, signal: AbortSignal.timeout(15_000) })
-    const body = await r.text()
-    noteAllowance(r.headers)
-    const clean = r.ok && bodyIsClean(body)
-    if (!clean) console.error(`[football] source error on ${path}: ${r.status} ${body.slice(0, 300)}`)
-    const reply = { status: r.status, clean, body }
-    if (clean) keep(url, reply, seconds)
+    let reply
+    try {
+      reply = await askSource(url, path)
+    } catch (error) {
+      if (spare) return spare
+      throw error
+    }
+    if (!reply.clean) return spare ?? reply
+    keep(url, reply, seconds)
     return reply
   })()
   waiting.set(url, job)

@@ -31,7 +31,7 @@ import { originAllowed, overLimit } from '../api/_guard.js'
 // @ts-expect-error plain JS function module
 import { CHECKED, fillFromChecked } from '../api/_listings.js'
 // @ts-expect-error plain JS function module
-import { bodyIsClean, freshness, isAppQuestion } from '../api/_source.js'
+import { ask as askSource, bodyIsClean, forgetAnswers, freshness, isAppQuestion } from '../api/_source.js'
 // @ts-expect-error plain JS function module
 import { publicStatus } from '../api/football.js'
 // @ts-expect-error plain JS function module
@@ -497,6 +497,42 @@ expect(!('extra' in trim(world[1])), 'and carry only what the app shows')
 const seasons = currentSeasons([{ league: { id: 253 }, seasons: [{ year: 2026, start: '2026-02-21', end: '2026-12-05', current: false }, { year: 2027, start: '2027-02-19', end: '2027-11-01', current: true }] }, { league: { id: 39 }, seasons: [{ year: 2026, start: '2026-08-15', end: '2027-05-23', current: true }] }])
 expect(seasons.seasons[253] === 2027 && seasons.seasons[39] === 2026 && seasons.twoYears.join() === '39', 'the season comes from the source: MLS turned over, England runs across the new year')
 expect(readCalendar('x'.repeat(70_000), null) === null, 'an oversized calendar link is refused')
+
+{
+  // A pretend data source that refuses anything in a hurry.
+  const realFetch = globalThis.fetch
+  process.env.APIFOOTBALL_UPSTREAM = 'https://source.test'
+  let together = 0
+  let most = 0
+  let asked = 0
+  let grumpy = 1
+  globalThis.fetch = (async () => {
+    asked += 1
+    together += 1
+    most = Math.max(most, together)
+    await new Promise((done) => setTimeout(done, 5))
+    together -= 1
+    const body = grumpy-- > 0 ? { errors: { rateLimit: 'Too many requests.' }, response: [] } : { errors: [], response: [{ day: asked }] }
+    return new Response(JSON.stringify(body))
+  }) as typeof fetch
+  const days = daysBetween('2026-12-14', '2026-12-29') as string[]
+  const answers = (await Promise.all([...days, ...days].map((d) => askSource('fixtures', ask(`date=${d}`))))) as { clean: boolean }[]
+  expect(answers.every((a) => a.clean) && asked === days.length + 1, 'a fresh server fetches sixteen days without a hole, asks each day once, and asks again when told to slow down')
+  expect(most <= 5, 'never more than five questions at the same moment')
+  const kept = (await askSource('fixtures', ask('date=2026-12-14'), 0)) as { body: string }
+  expect(asked === days.length + 1 && kept.body.includes('day'), 'a fresh answer is reused')
+  forgetAnswers()
+  await askSource('fixtures', ask('date=2026-12-20'), 0)
+  globalThis.fetch = (async () => {
+    throw new Error('down')
+  }) as typeof fetch
+  expect(((await askSource('fixtures', ask('date=2026-12-20'))) as { clean: boolean }).clean, "when the source is down, the last hour's schedule stands in")
+  await askSource('fixtures', ask('live=all')).then(
+    () => expect(false, 'live scores are never served old'),
+    () => expect(true, 'live scores are never served old'),
+  )
+  globalThis.fetch = realFetch
+}
 
 console.log("The broadcaster's own list")
 const blank = [{ date: '2026-12-26T12:30Z', home: 'Aston Villa', away: 'Leeds United', names: [] as string[] }, { date: '2026-12-26T15:00Z', home: 'Fulham', away: 'Brighton & Hove Albion', names: ['USA Net'] }]
