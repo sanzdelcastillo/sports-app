@@ -1,7 +1,7 @@
 #!/bin/bash
 # Double-click this on your Mac to run Pitchside on your home Wi-Fi so your phone can open it.
 cd "$(dirname "$0")"
-echo "=== Pitchside — local test server ==="
+echo "=== Pitchside: test copy on your own Wi-Fi ==="
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js is not installed. Get it from https://nodejs.org (LTS), then double-click this again."
   read -n 1 -s -r -p "Press any key to close."; exit 1
@@ -12,8 +12,7 @@ if [ ! -d node_modules ]; then
 fi
 if [ ! -f .env.local ]; then
   echo ""
-  echo "No .env.local yet — running with the FREE data key (one game per club)."
-  echo "For full data: copy .env.example to .env.local and paste your API-Football key."
+  echo "No data key on this computer, so games come from the live site. That is fine for trying things out."
   echo ""
 fi
 echo ""

@@ -2,12 +2,18 @@
 
 Working order. Each item moves to "Done" with the date when it ships.
 
+Decided on December 21, 2026: fans test from February 19 (MLS opening night), App Store in late April, for the U.S., Canada and Mexico, with more than $150 a month to spend before the app earns.
+
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
-- [ ] Rights map: fill U.S. destinations for the popular non-European leagues as they're confirmed (Belgium, Denmark, Brazil…); recheck the TV-package channel table (data/watch.ts → CARRIED_BY) every couple of months
-- [ ] Listings source: per-game channels come from ESPN's public, unofficial feed (api/broadcasts.js). Fine for testing; choose a licensed listings source before the store launch
-- [ ] Share my week reads "No upcoming games" for a moment while the week is still loading on a slow connection — show a loading line instead
-- [ ] Outage alarm: a daily check of the data plan and feed (scheduled task) — keep it running
+- [ ] Channels ahead of time: add each new week of NBC's schedule to `api/_listings.js` (covers December 26 to January 3 today)
+- [ ] Renew the data plan before January 13, 2027
+- [ ] Outage alarm: a daily check of the data plan and the feeds. None is running (checked December 21)
+- [ ] Delete the five deployments from before the December 21 privacy repair in Vercel; their own long addresses still show the plan owner's details
+- [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV-package table (data/watch.ts → CARRIED_BY) every couple of months
+- [ ] A channel list for Canada and one for Mexico, and a choice of country in the app
+- [ ] Listings source: ESPN's feed is unofficial. Try a licensed one before the store launch
+- [ ] "Tonight on your apps": every game tonight on a service the fan already has
 - [ ] Name clearance for "Pitchside": App Store, Google Play, USPTO, .app/.com, Instagram/X handles — keep a second name ready
 
 ## Before store submission
@@ -15,7 +21,9 @@ Working order. Each item moves to "Done" with the date when it ships.
 - [ ] Vercel Pro ($20/mo) — Hobby plan is not allowed for commercial use
 - [ ] News license or licensed news API (~$50/mo) — free RSS is for personal use only
 - [ ] Privacy policy + Terms of Service (drafts by Claude, lawyer review)
-- [ ] LLC, support email, feedback address in Settings
+- [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
+- [ ] Refresh kickoff alerts in the background, so a moved game never rings at its old time (needs testing on a real iPhone)
+- [ ] Spanish, because Mexico is in the first launch
 - [ ] Decide crest/photo policy for the store build (text badges toggle exists)
 - [ ] Store listing: screenshots, description, age rating, data-sources page
 
@@ -36,9 +44,21 @@ Working order. Each item moves to "Done" with the date when it ships.
 - [ ] Full-history player statistics (career assists, minutes, cards, penalties; deeper pre-2015 seasons) — needs Opta/Stats Perform or Sportradar, a contract at four figures a month; do it once there are paying users. Until then the career card shows only games and goals (Wikipedia) and per-season detail from 2015
 - [ ] xG momentum, text commentary — same paid data tier
 - [ ] Head-to-head and form on the game page
-- [ ] Spanish-language UI
 
 ## Done
+- 2026-12-21 — Version 1.4, repairs from the full audit:
+  - The live or next game leads the first screen; a finished game is never "Next up"; plain words and "soccer" throughout; bigger text and touch areas; no player or club name cut short on the big card
+  - Premier League channels from NBC's own schedule where the free feed is blank; more competitions mapped (Championship, Champions Cup, Women's World Cup)
+  - Shared game links keep refreshing and keep their channel; scores every 30 seconds and the moment the app is opened
+  - An empty week says when the next game is, instead of "unavailable"
+  - Hidden scores also cover tables, form, goals and headlines, with a way to show one game
+  - Women's soccer: leagues, clubs and countries can be found and followed, and stay out of men's club news
+  - Search the way fans type ("man utd", "spurs", "uswnt"); clubs keep their own league; seasons come from the data source
+  - Tables show won, drawn, lost, last five and what each place means; recent form reads in the right order
+  - The setup code carries every club, competition and player
+  - One shared schedule for all fans; the server answers only what the app asks, and limits each visitor
+  - iPhone version: the fan's choices are restored before anything is saved, "erase" erases both copies, Apple's privacy file added, projects in step
+  - Fonts inside the app; a page that breaks says so instead of going blank; building blocks updated; a check for every repair (`npm test`)
 - 2026-12-13 — News with pictures: each story shows the publisher's own picture (big on the top story, small beside the rest), on News and on player pages; pictures follow the "Club crests and player photos" switch
 - 2026-12-13 — Where to watch, rebuilt: the channel or app listed for each game (USA Network vs Peacock vs NBC, ESPN Deportes, CBS Sports Network…) once the broadcaster names it; every app that carries a game is shown; TV packages (YouTube TV, Hulu + Live TV, Fubo, Sling, DIRECTV, cable) count for the channels they carry; honest "not set yet" label before the listing is out; FOX One, ViX, HBO Max, Fanatiz, OneFootball, Tubi added
 - 2026-12-13 — Dark mode (Settings → Appearance: Match phone / Light / Dark)

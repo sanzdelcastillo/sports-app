@@ -1,153 +1,114 @@
 # Pitchside
 
-Mobile-first planner for soccer fans in the U.S. It answers three questions only:
+Every game your teams play this week, in your time zone, and where to watch each one. For soccer fans in the U.S.
 
-1. **What live / upcoming games do I care about?**
-2. **Where can I watch?** (opens a destination — never plays video here)
-3. **What should I know about followed teams?**
+It answers three questions:
 
-## Product lock (non-negotiable)
+1. **Which games do I care about?**
+2. **Where can I watch them?** It names the channel or app and says whether the fan already has it.
+3. **What should I know about my teams?**
 
-**This app never streams games and never embeds live video.** There is no player, no rights acquisition, and no ESPN-like in-app playback. Where-to-watch destination badges: **Upcoming · Live · Replay · Unknown** (Live only while the match is in progress; the match ● LIVE pill is separate). Destinations (Apple TV / MLS Season Pass, ESPN+, Peacock, Paramount+, beIN) open in a new tab. Prefer services the user marks as already subscribed. API-Football + bundled seed for v1; ESPN scoreboard proxy later.
+**The one rule that never changes: Pitchside shows no video.** No player, no streams, no embeds. Its buttons open the app or channel that has the game.
 
-No monetization or pricing UI in v1.
+Live at https://pitchside-multibrands1.vercel.app. Everything pushed to `main` goes live there about a minute later.
 
-## Screens
+## Start it
 
-- **My Week** — favorites-complete ~7 day window (US Eastern) for followed clubs: week stats, a "Your clubs" strip (each club's next game and whether you can reach it), schedule-change strip, catch-up-later queue, hide-scores toggle
-- **Game Detail** — scoreboard (running live clock, 0 not blank for live scores) with highlight link when finished, then tabs: Match (goals/cards/subs timeline + stat bars, live refresh every 2 min), Watch (destinations + listed U.S. broadcasts), Lineups, Table, Calendar
-- **Calendar on the web** — a home-screen web app can't download a file it made, so the .ics is compressed into a link to `api/ics.js`, which serves it as text/calendar (iOS then offers Add to Calendar). The native shell uses the share sheet instead
-- **Following** — any club in the supported leagues (full lists from the feed, cached a week) and whole competitions: UCL/UEL/UECL, World Cup, Euros, Copa América, Gold Cup, Nations Leagues, Club World Cup, Libertadores, domestic cups, or every game in a league. A competition follow is stored as `league:<id>` in the same follows list
-- **Any league** — the picker's "All leagues" tab searches the feed's ~700 soccer leagues by league or country name (demonym-aware: "Denmark" finds "Danish Superliga"); follow every game in one or browse its clubs. Unmapped leagues get a dynamic id (`l<idLeague>`), are registered on sight from fixtures, and show "where to watch unknown" rather than a guessed provider. Hand-mapped extras: Liga MX, Brasileirão, SPFL, Süper Lig, Argentine Primera, Saudi Pro League
-- **News** — headlines from BBC Sport and Sky Sports football feeds via `api/news.js` (titles, links and the address of each story's picture; edge-cached 15 min), filtered to what you follow. Pictures load straight from the publisher's servers, resized through the address (`sizedPictures`), and are never copied or stored. Licensing: fine for testing; a paid app needs a news license or licensed API before launch, for the pictures as much as the headlines
-- **Welcome** — first-run flow: pick clubs, tick apps, build the week
-- **Settings** — hide scores, crests on/off (text badges for image-rights-safe builds), move-my-setup code, About, erase data
-- **My apps** (`/watch`) — tick the services you pay for; free services are listed but never need ticking
-- **Share my week** (`/share`) — plain-text week (day, kickoff ET, matchup, where to watch) with Copy and native Share; never includes scores
-- **Conflicts** — overlapping kickoffs among followed clubs, with a suggested "watch live" / "catch up later" split
-
-## Where to watch
-
-Two layers answer "where is this game on?" (`src/data/watch.ts`):
-
-1. **The listing for the game itself.** `api/broadcasts.js` reads ESPN's public scoreboard feed, which names the U.S. outlets for each game ("USA Net", "Peacock", "Paramount+", "ESPN Deportes"…). `src/services/broadcasts.ts` asks for each league-day in the week, keeps the answer on the device for 20 minutes, and matches events to our fixtures by league, kickoff and club names. Matched games carry `fixture.broadcasts`. The feed is unkeyed and undocumented: a miss simply means "no listing yet". Broadcasters usually name the outlet about a week ahead.
-2. **The competition map.** Until a game is listed, `LEAGUE_ROUTES` gives the competition's usual U.S. home. Leagues the broadcaster splits round by round (Premier League: Peacock or USA Network; FOX competitions: FS1, FS2 or FOX) are marked `split` — the game is "not set yet" unless the fan can reach every possible outlet. Outlets marked `some` show only selected games and never claim a game on their own.
-
-**Apps, TV packages and channels.** The fan ticks streaming apps and TV packages on My apps. `CARRIED_BY` says which apps and packages carry each channel (checked December 2026; base plans only, no add-ons), so a USA Network game is "In your apps" for a YouTube TV subscriber and the button opens YouTube TV. NBC's Premier League games also stream on Peacock, which the listing leaves out; `plan()` adds it.
-
-Every game carries one chip derived from the user's own list (`accessFor`):
-
-| Chip | Meaning |
-| --- | --- |
-| **In your apps · Peacock** | An outlet for this game is a service the user ticked, or a channel carried by something they ticked. Self-reported — never a verified entitlement. |
-| **Free on Fandango** | An outlet needs no subscription. |
-| **Needs USA Network** | We know the outlet and the user has nothing that carries it. |
-| **Peacock or USA Network · not set yet** | The broadcaster has not said which of its outlets gets the game. |
-| **Where to watch unknown** | No confident U.S. destination for that competition. |
-
-English options come before Spanish-language ones; a Spanish-only match for the user says "(Spanish)". Copy never says "you can watch" — only what the user told us and what the listing or map says.
-
-## Rights map freshness
-
-`RIGHTS_REVIEWED_ON` and `RIGHTS_SEASON` in `src/data/watch.ts` are shown on My apps, Game Detail, Settings and in the share text. Update the date whenever the competition map and `CARRIED_BY` are checked. As of the December 2026 review: NBC splits the Premier League between Peacock (about 175 exclusive games plus NBC simulcasts) and USA Network; Fubo carries NBC, NBCSN, Telemundo and Universo again but not USA Network or TNT; MLS is included with Apple TV; Bundesliga streams free on Fandango at Home; La Liga is ESPN+; UEFA club competitions, Serie A and the Carabao Cup are Paramount+; Ligue 1 is beIN; FOX holds the UEFA and Concacaf national-team competitions.
-
-## Appearance
-
-`src/lib/theme.ts` puts `data-theme="light|dark"` on `<html>` from the Settings choice (Match phone, Light, Dark; default Match phone). The dark values live in one block near the top of `global.css`. Three tokens do not flip with the theme: `--on-pitch` (text on the green panels), `--pitch-ink` (green text and borders on paper) and `--on-amber`.
-
-## Checks
-
-```bash
-npm run build         # type-check + bundle
-npm run lint          # oxlint
-npm run check:access  # access labels, coverage roll-up, share text, rights-map hygiene
-```
-
-
-## Run locally
-
-Requires Node 20+.
+Needs Node 20 or newer. No data key is needed: without one it borrows the live site's games.
 
 ```bash
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
 ```
 
-Open the printed localhost URL (default `http://localhost:5173`).
+On a computer without a terminal habit, double-click `start-pitchside.command` (Mac) or `start-pitchside.bat` (Windows). `.env.example` lists the optional settings.
+
+## Check it
 
 ```bash
-npm run build    # production bundle
-npm run preview  # serve the build
+npm test         # the app's rules, the server's rules and the iPhone-only parts, without a connection
+npm run lint
+npm run build    # type check and bundle
 ```
 
-No API key is required for first boot. Fixture seed data is bundled so My Week is never empty when followed-team games exist in the seed.
+`scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. A new repair gets a new check.
 
-## Native shell (Capacitor)
+## Screens
 
-`ios/` and `android/` are the store apps, wrapping the same web build. `npm run cap:sync` builds and copies the web app into both. See `MAC-SETUP.md` for Xcode / TestFlight / Play steps.
-
-Native-only behaviour lives in `src/native/`: kickoff alerts via local notifications (`alerts.ts`), share sheet, in-app browser and file hand-off (`external.ts`), status bar / splash / back button (`init.ts`). The shell needs `VITE_API_BASE` set to the deployed site so `/api/sportsdb` resolves; the proxy sends CORS headers for that. Storage writes are mirrored to Capacitor Preferences and restored on launch, because iOS may purge WebView storage.
-
-## Data provider (API-Football, Ultra plan ~$29/mo)
-
-All match data comes from API-Football v3 through `api/football.js`, which injects `APIFOOTBALL_KEY` server-side and edge-caches per endpoint. `src/services/apiFootball.ts` is the adapter: fixtures (per club via next/last, per competition via season + date window), live (`fixtures?live=all`, one call for everything in play), lineups with grid positions, events, statistics, standings, clubs per league, world-wide club search, and the ~1,200-league directory with country and current season. Provider ids are stored as `providerId` on clubs and leagues; the 33 core clubs and ~40 mapped competitions carry theirs in `src/data`. Coverage is deepest in the major leagues; lower tiers may lack lineups or events, and the UI says so.
-
-Career games/goals on player pages come from Wikipedia's career-statistics tables via `api/career.js` (parsed from wikitext: club "Career total" row, senior international "Total" row; birth date checked to pick the right person; cached 6h). Provider data fills assists, minutes, penalties, cards and the per-season table.
-
-Highlights are a YouTube search link (no provider offers licensed clips). Where to watch is described above.
-
-`api/football.js` never caches an error reply (API-Football reports plan and limit problems as HTTP 200 with a filled `errors` field), and both API functions refuse browser requests from other websites. Set `PITCHSIDE_ORIGINS` (comma-separated hosts) if the site moves to its own domain and the API stays elsewhere.
-
-## Data freshness and limits
-
-- **Last saved week.** Every successful live fetch is saved on the device (`sfp.lastGoodWeek.v1`). If the source is down, the app shows the saved week (labelled "Saved 3 hr ago") instead of the bundled sample. The sample seed is the last resort only.
-- **Fetch only what's stale.** Each club records when it was last fetched (`sfp.fetchMeta.v1`). On open, only clubs older than 10 minutes are requested; toggling one club costs two requests, not twenty. The Refresh link forces every club.
-- **Rate limit.** API-Football's free key allows roughly 30 requests a minute. Requests are spaced 250 ms apart and a 429 is retried once after 2.5 s; the game page shows "The data source is busy" with Try again if it persists.
-- **Game extras.** Lineups (`lookuplineup`) and standings with form (`lookuptable`) are cached per game / per league-season for 10 min / 1 hr. The free feed is community-maintained, so some lineups are partial — the UI says so rather than padding them.
-- **Home-screen install.** `public/manifest.webmanifest`, icons, and `public/sw.js` (app shell network-first, hashed assets cache-first, API always network). Registered in production only.
-
-## Data
-
-| Layer | Source | Key? |
-| --- | --- | --- |
-| First boot / offline | Bundled seed fixtures (API-Football snapshot, Sep 2026 week) | None |
-| Live refresh | [API-Football](https://www.api-football.com/) public v1 (`json/3`) — CORS-open, no key | None |
-| Crests | API-Football badges, ESPN CDN fallback `a.espncdn.com/i/teamlogos/soccer/500/{id}.png` | None |
-
-Live fetch is per followed team (`eventsnext` + `eventslast`) and merged with seed so a missed club still appears when seed coverage exists (**favorites-complete**).
-
-Optional later: a free [football-data.org](https://www.football-data.org/) key can be added behind a small proxy. Not required for v1.
-
-Where-to-watch mappings are **US-market guidance** and can go stale when rights move. The UI says so.
-
-## Design system — Matchday Editorial
-
-Shared with the Pitchside prototype so both codebases read as one product. Tokens live at the top of `src/styles/global.css`.
-
-| Role | Value |
+| Screen | What it does |
 | --- | --- |
-| Paper / paper highlight | `#F3EFE4` / `#FBF8F0` — planning surfaces |
-| Deep pitch / pitch / pitch soft | `#0E3C29` / `#17643F` / `#DFE9DF` — scoreboard panels, active states |
-| Amber | `#E5A62E` — priority, must-watch, moved |
-| Ink / muted ink / line | `#121813` / `#697169` / `#D3CEC0` |
-| Display type | Barlow Condensed 600–700 — headlines, times, scores, team names |
-| Body type | IBM Plex Sans 400–700 |
-| Utility type | IBM Plex Mono 500 — chips, timestamps, freshness |
-| Radius | 8px controls, 14px cards, 22px major panels |
+| My Week | The live game or the next one on top, then what you follow, then the week. Results, tables, catch-up list, schedule changes |
+| Game | Running score, where to watch, lineups, table and form, share card, calendar |
+| Following | Search or browse any club, country, competition or player. Men's and women's |
+| My apps | The streaming apps and TV packages the fan pays for |
+| News | BBC Sport and Sky Sports headlines about your teams |
+| Player | This season, every past season, career goals |
+| Games that overlap | One to watch live, the rest to catch up on |
+| Share my week | The week as text, or as one calendar file |
+| Settings | Appearance, hidden scores, pictures, move to another phone, privacy, erase |
 
-Rules: no gradients, no glass, no drop shadows. Games are programme-style listing rows (kickoff column, teams stacked, actions beneath). The only dark surfaces are the hero band and the scoreboard panels. Uncertainty is written in words, not colour alone. Motion is limited to the live pulse dot. Wordmark: PITCH in deep pitch, SIDE in amber.
+## How the data flows
 
-## Stack
+The phone never talks to the data source. It asks Pitchside's own server files in `api/`, which hold the key.
 
-React 19 + TypeScript + Vite. Clean layers:
+| Address | Answers |
+| --- | --- |
+| `/api/week` | One fan's games for a stretch of days, cut out of shared daily lists. A thousand fans cost no more than one |
+| `/api/football` | Live scores, lineups, events, tables, clubs, players. Only the questions the app itself asks (`SHAPES` in `_source.js`) |
+| `/api/seasons` | Which season each competition is in, so no year is typed into the app |
+| `/api/broadcasts` | The channels listed for each game |
+| `/api/news`, `/api/career`, `/api/ics` | Headlines, career totals from Wikipedia, calendar files |
 
-- `src/data` — teams, leagues, seed fixtures, where-to-watch map
-- `src/services` — API-Football client + week merge
-- `src/stores` — follows, subscriptions, reminders (localStorage)
-- `src/screens` — My Week, Game Detail, Follows, News, Remind, Conflicts, Watch
+- `_source.js` is the only file that spends the data plan. It reuses answers, never keeps an error, and stops the less important questions when the day's allowance runs low.
+- `_guard.js` refuses other websites and slows down any visitor who asks far more than a fan would. If the site moves to its own domain, list it in `PITCHSIDE_ORIGINS` in Vercel.
+- Live scores refresh every 30 seconds, only while the app is on screen and one of the fan's games could be in play. One request covers every live game for everybody.
+- The last week that arrived is saved on the phone and shown when there is no connection.
 
-Soccer first; team records include `leagueId` so NFL / MLB / NBA / NHL can be added later without rewriting the week view.
+Match data is API-Football, Ultra plan (75,000 requests a day).
 
-## Deploy
+## Where to watch
 
-Static SPA. `vercel.json` and `public/_redirects` rewrite all routes to `index.html`.
+`src/data/watch.ts` decides, from the best source to the weakest:
+
+1. **The listing for that game**, from ESPN's public feed (`api/broadcasts.js`). It is free but unofficial, and NBC's games often appear only days ahead.
+2. **The broadcaster's own schedule, read by hand** (`api/_listings.js`), for games the feed leaves blank. It lives on the server, so adding a week reaches every phone without an app update. As soon as the feed names a channel, the feed wins.
+3. **The competition's usual home** (`LEAGUE_ROUTES`). Where a broadcaster splits a competition over several channels, the game reads "not set yet" until one is named. Channels marked `some` show only selected games and never claim one.
+
+`CARRIED_BY` says which TV packages carry which channels, so a USA Network game counts as yours with YouTube TV.
+
+| Label | Meaning |
+| --- | --- |
+| In your apps · Peacock | On something the fan added. We cannot check their account |
+| Free on Fandango | No subscription needed |
+| Needs USA Network | Known channel, and nothing the fan has carries it |
+| Peacock or USA Network · not set yet | The broadcaster has not chosen |
+| No U.S. listing yet | Nobody has named a U.S. channel |
+
+Raise `RIGHTS_REVIEWED_ON` whenever the map and the packages are checked. Everything is for the U.S. today; Canada and Mexico each need a list of their own.
+
+## Hidden scores
+
+With scores hidden, or for a game saved to watch later, `useSpoilers` covers everything a result could be read from: scores, goals and stats, tables and form, headlines. Each cover has a way past it.
+
+## Privacy
+
+There is no account. Teams, players, apps and settings are saved on the phone. The server is told which teams, players and competitions to look up, never a name. The apps a fan pays for never leave the phone, which is why calendar files do not mention them. Fonts are part of the app. Pictures load from API-Football, the BBC and Sky Sports, and can be switched off. Settings says all of this to fans; keep the two in step.
+
+## Phone apps
+
+`ios/` and `android/` wrap the same web build with Capacitor. `npm run cap:sync` builds it, matches the version numbers and copies it into both. `MAC-SETUP.md` has the steps for a real iPhone and TestFlight.
+
+`src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
+
+## Design
+
+Matchday Editorial: paper for planning, deep green for live games, amber for priority. Tokens are at the top of `src/styles/global.css`, dark theme included.
+
+- Barlow Condensed for headlines, times and scores; IBM Plex Sans for text; IBM Plex Mono for small labels.
+- No gradients, glass or drop shadows. Uncertainty is written in words, never by color alone.
+- Nothing smaller than 12 px, except letters inside round badges. Every control has a touch area of at least 44 px.
+- U.S. words: soccer, not football; games, not fixtures. No builder's words on screen.
+
+## Rights to settle before the store
+
+The ESPN feed is unofficial, the news feeds are for personal use, and club crests and player photos belong to their owners. See `ROADMAP.md`.

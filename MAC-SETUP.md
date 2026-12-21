@@ -1,18 +1,16 @@
 # Putting Pitchside on your iPhone (TestFlight) and Android
 
-Everything below runs on your Mac mini. Do it once; after that, shipping a new version is three commands.
+Everything below runs on your Mac mini. Do it once; after that, shipping a new version is a few commands.
 
 ## One-time setup (about an hour, mostly downloads)
 
 1. **Apple Developer Program** — developer.apple.com → Account → Enroll. $99/year. Approval can take a day or two.
 2. **Xcode** — Mac App Store → search "Xcode" → Get. It's big (15+ GB). Open it once and accept the license.
-3. **CocoaPods** — in Terminal: `sudo gem install cocoapods` (asks for your Mac password).
-4. **Node** — if `node -v` in Terminal doesn't print a version, install from nodejs.org (LTS).
-5. **The project** — `git clone https://github.com/sanzdelcastillo/sports-app.git` then `cd sports-app` then `npm install`.
-6. **Your data key** — copy `.env.example` to `.env.local` and paste your API-Football key.
-7. **Tell the app where the server is** — in `.env.local` add a second line:
-   `VITE_API_BASE=https://YOUR-VERCEL-URL` (the address Vercel gave you, no trailing slash).
-   The phone app can't use relative URLs, so it needs the real address of the proxy.
+3. **Node** — if `node -v` in Terminal doesn't print a version, install from nodejs.org (LTS).
+4. **The project** — `git clone https://github.com/sanzdelcastillo/sports-app.git` then `cd sports-app` then `npm install`.
+
+That is all. The app already knows the address of its server, so no key or setting is needed on the Mac.
+Xcode downloads the rest of what it needs by itself the first time it opens the project; give it a few minutes.
 
 ## Build and run on your own iPhone
 
@@ -39,9 +37,13 @@ In Xcode:
 
 ```
 git pull
+npm install
 npm run cap:sync
 npm run ios          # then Product → Archive → Distribute
 ```
+
+The version number (1.4.0) comes from `package.json` and is copied into both phone projects by `npm run cap:sync`.
+Apple also wants a new build number for every upload: in Xcode, click "App" → General → Build, and add 1.
 
 ## Android (when you're ready)
 
@@ -52,7 +54,7 @@ npm run ios          # then Product → Archive → Distribute
 
 ## Things that only work in the phone app (not the website)
 
-- **Kickoff alerts** — Settings → Alerts. A notification 15 minutes before each of your clubs' games, with where to watch. Tap it to open the game.
+- **Kickoff alerts** — Settings → Alerts. A notification 15 minutes before each of your games, with where to watch. Tap it to open the game. They are set when the app is opened, so open it every few days; a game moved in the meantime still rings at its old time.
 - **Add to calendar** — opens the share sheet so you can send the file straight to Calendar.
 - Links open in an in-app browser sheet; sharing uses the phone's share sheet.
 - Your clubs and settings are stored durably (iOS can purge a plain web app's storage; the shell backs it up).
@@ -60,5 +62,5 @@ npm run ios          # then Product → Archive → Distribute
 ## If something goes wrong
 
 - Xcode says "No signing certificate": you haven't picked a Team, or the Developer Program enrollment isn't approved yet.
-- App opens but shows the sample week or empty: `VITE_API_BASE` is missing or wrong in `.env.local`. Rebuild with `npm run cap:sync`.
+- App opens but says it can't load your games: check the phone's connection first. If `.env.local` has a `VITE_API_BASE` line, delete it and rebuild with `npm run cap:sync`.
 - Alerts never arrive: on the phone, Settings → Pitchside → Notifications → Allow.

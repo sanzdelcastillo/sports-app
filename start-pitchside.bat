@@ -1,7 +1,7 @@
 @echo off
 REM Double-click on Windows to run Pitchside on your Wi-Fi so your phone can open it.
 cd /d "%~dp0"
-echo === Pitchside - local test server ===
+echo === Pitchside: test copy on your own Wi-Fi ===
 where node >nul 2>nul
 if errorlevel 1 (
   echo Node.js is not installed. Get it from https://nodejs.org (LTS), then run this again.
@@ -13,8 +13,7 @@ if not exist node_modules (
 )
 if not exist .env.local (
   echo.
-  echo No .env.local yet - running with the FREE data key (one game per club).
-  echo For full data: copy .env.example to .env.local and paste your API-Football key.
+  echo No data key on this computer, so games come from the live site. That is fine for trying things out.
   echo.
 )
 echo.
