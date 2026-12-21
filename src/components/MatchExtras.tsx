@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getLeague, leagueIdFromFollow } from '../data/leagues'
+import { getLeague } from '../data/leagues'
 import { getTeam, teamByProviderId } from '../data/teams'
 import { isLightColor } from '../lib/color'
-import { readJson, writeJson } from '../lib/storage'
 import { useSpoilers } from '../lib/useSpoilers'
 import type { Fixture, LeagueId, Team } from '../domain/types'
 import { seasonLabel } from '../services/apiFootball'
@@ -580,7 +579,7 @@ export function StandingsTable({ rows, highlight, season, gaps = false, form = f
                 const place = placeOf(r.note)
                 const known = teamByProviderId(r.teamProviderId)
                 return (
-                  <tr key={r.teamProviderId} className={[highlight.has(r.teamProviderId) ? 'is-us' : '', gap ? 'after-gap' : ''].filter(Boolean).join(' ') || undefined}>
+                  <tr key={r.teamProviderId} data-club={r.teamProviderId} className={[highlight.has(r.teamProviderId) ? 'is-us' : '', gap ? 'after-gap' : ''].filter(Boolean).join(' ') || undefined}>
                     <td className={place ? `rank place ${place.kind}` : 'rank'} title={place?.label}>
                       {r.rank}
                       {place ? <span className="sr-only">, {place.label}</span> : null}
@@ -617,10 +616,8 @@ export function StandingsTable({ rows, highlight, season, gaps = false, form = f
   )
 }
 
-/* ---------- Tables for everything you follow ---------- */
-
-/** One competition's full table. Covered while it could give a result away. */
-export function LeagueTableView({ leagueId }: { leagueId: LeagueId }) {
+/** One competition's full table. Covered while it could give a result away. `club` is one to mark and bring into view. */
+export function LeagueTableView({ leagueId, club = null }: { leagueId: LeagueId; club?: string | null }) {
   const { follows } = useAppState()
   const spoilers = useSpoilers()
   const [shownFor, setShownFor] = useState<LeagueId | null>(null)
@@ -644,7 +641,14 @@ export function LeagueTableView({ leagueId }: { leagueId: LeagueId }) {
   }, [leagueId, covered])
 
   const mine = useMemo(() => new Set(follows.map((id) => getTeam(id)?.providerId)), [follows])
+  const marked = useMemo(() => (club ? new Set([...mine, club]) : mine), [mine, club])
   const league = getLeague(leagueId)
+
+  const box = useRef<HTMLElement>(null)
+  const drawn = !covered && state?.league === leagueId && Boolean(state.table)
+  useEffect(() => {
+    if (club && drawn) box.current?.querySelector(`tr[data-club="${club}"]`)?.scrollIntoView({ block: 'nearest' })
+  }, [club, drawn])
 
   if (covered) {
     return (
@@ -664,7 +668,7 @@ export function LeagueTableView({ leagueId }: { leagueId: LeagueId }) {
   }
   const followsOne = table.rows.some((r) => mine.has(r.teamProviderId))
   return (
-    <section aria-label={`${league.name} table`}>
+    <section ref={box} aria-label={`${league.name} table`}>
       <div className="view-toggle table-toggle" role="group" aria-label="What the table shows">
         <button type="button" className={`view-tab${form ? '' : ' on'}`} aria-pressed={!form} onClick={() => setForm(false)}>
           Full table
@@ -673,51 +677,10 @@ export function LeagueTableView({ leagueId }: { leagueId: LeagueId }) {
           Last five
         </button>
       </div>
-      <StandingsTable rows={table.rows} highlight={mine} season={table.season} form={form} />
+      <StandingsTable rows={table.rows} highlight={marked} season={table.season} form={form} />
       <p className="source-note">
         {league.name} · {seasonLabel(league, table.season)} season{followsOne ? ' · your clubs highlighted' : ''}.{form ? ' Latest game on the right.' : ''}
       </p>
-    </section>
-  )
-}
-
-function leaguesYouFollow(follows: string[]): LeagueId[] {
-  const ids: LeagueId[] = []
-  for (const f of follows) {
-    const league = leagueIdFromFollow(f)
-    const id = league ?? getTeam(f)?.leagueId
-    if (id && id !== 'other' && getLeague(id).providerId && !ids.includes(id)) ids.push(id)
-  }
-  return ids
-}
-
-export function TablesView() {
-  const { follows } = useAppState()
-  const leagues = useMemo(() => leaguesYouFollow(follows), [follows])
-  const [selected, setSelected] = useState<LeagueId | null>(() => readJson<LeagueId | null>('sfp.tablesLeague.v1', null))
-  const active = selected && leagues.includes(selected) ? selected : (leagues[0] ?? null)
-
-  if (!active) return <p className="disclaimer">Follow a club or a competition and its table shows up here.</p>
-  return (
-    <section aria-label="Tables">
-      <div className="league-chips" role="tablist" aria-label="Your competitions">
-        {leagues.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={active === id}
-            className={`league-chip${active === id ? ' on' : ''}`}
-            onClick={() => {
-              setSelected(id)
-              writeJson('sfp.tablesLeague.v1', id)
-            }}
-          >
-            {getLeague(id).shortName}
-          </button>
-        ))}
-      </div>
-      <LeagueTableView leagueId={active} />
     </section>
   )
 }

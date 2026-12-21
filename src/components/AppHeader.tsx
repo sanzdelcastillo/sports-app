@@ -1,15 +1,10 @@
 import { Link, NavLink } from 'react-router-dom'
-import { CalendarIcon, GearIcon, NewsIcon, PitchsideMark, TvIcon, UserIcon } from './icons'
-
-const ITEMS = [
-  { to: '/', label: 'My Week', icon: CalendarIcon, end: true },
-  { to: '/news', label: 'News', icon: NewsIcon },
-  { to: '/clubs', label: 'Following', icon: UserIcon },
-  { to: '/watch', label: 'Apps', icon: TvIcon },
-  { to: '/settings', label: 'Settings', icon: GearIcon },
-] as const
+import { useAppState } from '../stores/AppState'
+import { PitchsideMark } from './icons'
+import { SECTIONS, SETTINGS } from './nav'
 
 export function AppHeader() {
+  const { onboarded } = useAppState()
   return (
     <header className="masthead">
       <Link to="/" className="wordmark" aria-label="Pitchside home">
@@ -19,13 +14,18 @@ export function AppHeader() {
       </Link>
       {/* Wide screens only (CSS); phones keep the thumb bar. */}
       <nav className="top-nav" aria-label="Primary">
-        {ITEMS.map(({ to, label, icon: Icon, ...rest }) => (
+        {SECTIONS.map(({ to, label, icon: Icon, ...rest }) => (
           <NavLink key={to} to={to} className={({ isActive }) => `top-nav-item${isActive ? ' active' : ''}`} {...rest}>
             <Icon width={16} height={16} aria-hidden="true" />
             <span>{label}</span>
           </NavLink>
         ))}
       </nav>
+      {onboarded ? (
+        <NavLink to={SETTINGS.to} className={({ isActive }) => `gear-link${isActive ? ' active' : ''}`} aria-label={SETTINGS.label}>
+          <SETTINGS.icon aria-hidden="true" />
+        </NavLink>
+      ) : null}
     </header>
   )
 }

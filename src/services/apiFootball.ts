@@ -7,7 +7,7 @@ import { getLeague, isHomeLeague, leagueFromProvider } from '../data/leagues'
 import { friendlyName, initials, registerTeams, teamByProviderId } from '../data/teams'
 import type { Fixture, FixtureStatus, League, LeagueId, Team } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
-import { searchWords } from '../lib/text'
+import { countryName, searchWords } from '../lib/text'
 import { API_ORIGIN } from '../lib/site'
 
 export { API_ORIGIN }
@@ -107,7 +107,7 @@ export interface AfTeamEntry {
 export interface AfLeagueEntry {
   league: { id: number; name: string; type: string; logo?: string }
   country: { name: string; code: string | null }
-  seasons: { year: number; current: boolean }[]
+  seasons: { year: number; current: boolean; coverage?: { standings?: boolean } }[]
 }
 
 /* ---------- status mapping ---------- */
@@ -179,7 +179,7 @@ export function teamFromProvider(ref: { id: number; name: string; code?: string 
 export function mapFixture(f: AfFixture): Fixture | null {
   if (!f?.fixture?.id || !f.teams?.home?.id || !f.teams?.away?.id) return null
   // The source labels league rounds "Regular Season - 17"; cups name theirs ("Round of 16", "League Stage - 5").
-  const league = leagueFromProvider(String(f.league.id), f.league.name, f.league.country, undefined, /^regular season/i.test(f.league.round ?? '') ? 'League' : undefined)
+  const league = leagueFromProvider(String(f.league.id), f.league.name, countryName(f.league.country), undefined, /^regular season/i.test(f.league.round ?? '') ? 'League' : undefined)
   const leagueId = league.id
   // Only a league game says which league a club belongs to; a cup game says nothing about it.
   const own: LeagueId = isHomeLeague(leagueId) ? leagueId : 'other'
@@ -423,18 +423,23 @@ export interface LeagueDirectoryEntry {
   country: string
   type: 'League' | 'Cup'
   season: number | null
+  /** The source keeps a table for this season, or for the last one when this one has not started. */
+  table: boolean
 }
 
 export async function fetchLeagueDirectory(): Promise<LeagueDirectoryEntry[]> {
   const rows = await getJson<AfLeagueEntry[]>(`${AF}/leagues`)
   return rows.map((r) => {
     const current = r.seasons.find((s) => s.current) ?? r.seasons[r.seasons.length - 1]
+    // The table screen falls back one season, so a tournament from years ago does not count.
+    const before = r.seasons.find((s) => s.year === (current?.year ?? 0) - 1)
     return {
       id: String(r.league.id),
       name: r.league.name,
-      country: r.country.name,
+      country: countryName(r.country.name),
       type: r.league.type === 'Cup' ? 'Cup' : 'League',
       season: current?.year ?? null,
+      table: Boolean(current?.coverage?.standings || before?.coverage?.standings),
     }
   })
 }

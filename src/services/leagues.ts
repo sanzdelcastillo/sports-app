@@ -4,7 +4,7 @@ import { readJson, writeJson } from '../lib/storage'
 import { searchWords } from '../lib/text'
 import { fetchLeagueDirectory } from './apiFootball'
 
-const DIRECTORY_KEY = 'sfp.leagueDirectory.v3'
+const DIRECTORY_KEY = 'sfp.leagueDirectory.v4'
 const DIRECTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
 interface DirectoryEntry {
@@ -14,6 +14,8 @@ interface DirectoryEntry {
   type?: 'League' | 'Cup'
   season?: number | null
   alt?: string
+  /** Has a table to show. */
+  table?: boolean
 }
 
 interface Directory {
@@ -51,7 +53,7 @@ function leagueName(id: string, name: string): string {
 
 /** What fans type that the league's name does not contain. */
 const OTHER_NAMES: Record<string, string> = {
-  '8': 'women world cup wwc fifa', '39': 'epl english premier league prem england', '40': 'efl england second division', '44': 'wsl women england fa', '48': 'carabao cup league cup england', '142': 'liga f femenina women spain españa',
+  '1': 'world cup fifa mundial', '8': 'women world cup wwc fifa', '39': 'epl english premier league prem england', '40': 'efl england second division', '44': 'wsl women england fa', '48': 'carabao cup league cup england', '142': 'liga f femenina women spain españa',
   '2': 'ucl champions', '3': 'uel', '848': 'uecl', '253': 'mls usa', '254': 'nwsl women usa', '255': 'usl', '262': 'liga mx mexico', '479': 'cpl canpl canada', '525': 'uwcl women champions league uefa',
   '673': 'liga mx femenil women mexico', '1130': 'usl super league women usa', '1136': 'concacaf women champions cup', '1182': 'nsl women canada', '64': 'première ligue women france d1 arkema', '82': 'women germany', '139': 'women italy',
 }
@@ -71,7 +73,7 @@ export async function loadLeagueDirectory(): Promise<DirectoryEntry[]> {
   try {
     const leagues = (await fetchLeagueDirectory())
       .filter((l) => !/\b(U-?\d\d|Reserves?|Youth)\b/i.test(l.name))
-      .map<DirectoryEntry>((l) => ({ id: l.id, name: leagueName(l.id, l.name), country: l.country, type: l.type, season: l.season, alt: OTHER_NAMES[l.id] }))
+      .map<DirectoryEntry>((l) => ({ id: l.id, name: leagueName(l.id, l.name), country: l.country, type: l.type, season: l.season, alt: OTHER_NAMES[l.id], table: l.table }))
     if (leagues.length === 0) return cached?.leagues ?? []
     writeJson<Directory>(DIRECTORY_KEY, { leagues, fetchedAt: new Date().toISOString() })
     return leagues
@@ -80,12 +82,21 @@ export async function loadLeagueDirectory(): Promise<DirectoryEntry[]> {
   }
 }
 
-/** Lower is better: the competitions we map by hand, then the popular list, then exact-name matches, then the rest. */
+/** The competitions most fans mean, best known first: Premier League, MLS, Liga MX, La Liga, Champions League, NWSL… */
+const BEST_KNOWN = ['39', '253', '262', '140', '2', '254', '135', '78', '61', '40', '3', '71', '128', '479', '525', '44', '88', '94', '1', '8']
+
+/**
+ * Lower is better: the competitions we map by hand, then the popular list, then the rest. Within each, how well it answers
+ * what was typed, then how well known it is. The source gives a country's main leagues its lowest numbers.
+ */
 function rankOf(entry: DirectoryEntry, q: string): number {
-  const mapped = isMappedProviderId(entry.id)
-  const popular = POPULAR_LEAGUE_FEED_IDS.includes(entry.id)
-  const exact = searchWords(entry.name) === q || (entry.alt ?? '').split(' ').includes(q)
-  return (mapped ? 0 : 10) + (popular ? 0 : 5) + (exact ? 0 : 1)
+  const name = searchWords(entry.name)
+  const country = searchWords(entry.country ?? '')
+  const group = isMappedProviderId(entry.id) ? 0 : POPULAR_LEAGUE_FEED_IDS.includes(entry.id) ? 1 : 2
+  const exact = name === q || country === q || ` ${entry.alt ?? ''} `.includes(` ${q} `)
+  const match = exact ? 0 : name.startsWith(q) || country.startsWith(q) ? 1 : ` ${name}`.includes(` ${q}`) ? 2 : 3
+  const known = BEST_KNOWN.indexOf(entry.id)
+  return group * 1e8 + match * 1e7 + (known === -1 ? 100 + Number(entry.id) : known)
 }
 
 export function searchLeagues(directory: DirectoryEntry[], query: string, limit = 40): DirectoryEntry[] {
@@ -97,13 +108,19 @@ export function searchLeagues(directory: DirectoryEntry[], query: string, limit 
       const text = searchText(e)
       return terms.every((t) => text.includes(t))
     })
-    .sort((a, b) => rankOf(a, q) - rankOf(b, q) || a.name.localeCompare(b.name) || (a.country ?? '').localeCompare(b.country ?? ''))
+    .sort((a, b) => rankOf(a, q) - rankOf(b, q))
     .slice(0, limit)
 }
 
 export function popularLeagues(directory: DirectoryEntry[]): DirectoryEntry[] {
   const byId = new Map(directory.map((e) => [e.id, e]))
   return POPULAR_LEAGUE_FEED_IDS.map((id) => byId.get(id)).filter((e): e is DirectoryEntry => Boolean(e))
+}
+
+/** A result's name without the country, which is written under it: "Liga F · Spain" → "Liga F". */
+export function entryTitle(entry: DirectoryEntry): string {
+  const tail = ` · ${entry.country}`
+  return entry.name.endsWith(tail) ? entry.name.slice(0, -tail.length) : entry.name
 }
 
 /** The app-side league for a directory entry — a known one when we map it by hand, otherwise registered from the provider. */

@@ -205,6 +205,28 @@ h3 {
   line-height: 1;
 }
 
+/* Settings, in the top corner. The negative margins keep a full-size touch area without making the header taller. */
+.gear-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -7px -10px -7px 0;
+  border-radius: var(--r-control);
+  color: var(--ink-muted);
+}
+
+.gear-link svg {
+  width: 24px;
+  height: 24px;
+}
+
+.gear-link.active {
+  color: var(--pitch-ink);
+}
+
 .wm-watch {
   color: var(--pitch-ink);
 }
@@ -2968,10 +2990,15 @@ html {
   background: var(--paper-hi);
 }
 
-/* Clubs or table, men or women, full table or last five: two choices. */
+/* This week or results, men or women, full table or last five: two choices. */
+.view-toggle.two,
 .view-toggle.picker-view,
 .view-toggle.table-toggle {
   grid-template-columns: 1fr 1fr;
+}
+
+.view-toggle.picker-view,
+.view-toggle.table-toggle {
   margin: 10px 0 12px;
 }
 
@@ -3091,8 +3118,49 @@ html {
   word-break: normal;
 }
 
-section[aria-label='Tables'] .league-chips {
-  margin-bottom: 10px;
+/* ---------- Tables ---------- */
+
+.table-chips {
+  position: relative;
+  align-items: center;
+}
+
+/* Yours on the left of the line, the rest on the right. */
+.chip-rule {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.table-results .stack {
+  gap: 8px;
+}
+
+.table-results .comp-row {
+  min-height: 56px;
+  margin: 0;
+  padding: 9px 14px;
+}
+
+.comp-go {
+  flex: none;
+  color: var(--ink-muted);
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* A heading with its link at the far end of the line. */
+.date-head.with-link .text-btn {
+  order: 1;
+  flex: none;
+  color: var(--pitch-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  text-decoration: none;
 }
 
 .league-chips.week-filter {
@@ -3470,13 +3538,14 @@ section[aria-label='Tables'] .league-chips {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 16px;
   }
 
   .top-nav {
     display: flex;
     align-items: center;
     gap: 4px;
+    margin-left: auto;
   }
 
   .top-nav-item {
@@ -3484,9 +3553,10 @@ section[aria-label='Tables'] .league-chips {
     align-items: center;
     gap: 7px;
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 11px;
     border-radius: var(--r-control);
     color: var(--ink-muted);
+    white-space: nowrap;
     font-family: var(--display);
     font-weight: 700;
     font-size: 15px;

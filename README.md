@@ -37,7 +37,8 @@ npm run build    # type check and bundle
 
 | Screen | What it does |
 | --- | --- |
-| My Week | The live game or the next one on top, then what you follow, then the week. Results, tables, catch-up list, schedule changes |
+| My Week | The live game or the next one on top, then what you follow, then the week. Results, catch-up list, schedule changes |
+| Tables | Every league table: yours first, any other by league, country or club |
 | Game | Running score, where to watch, lineups, table and form, share card, calendar |
 | Following | Search or browse any club, country, competition or player. Men's and women's |
 | My apps | The streaming apps and TV packages the fan pays for |

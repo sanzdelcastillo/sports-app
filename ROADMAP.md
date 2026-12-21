@@ -45,6 +45,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-21 — Version 1.5: tables have a section of their own in the bottom bar, with a search by league, country or club (Julio's idea). They left Following and My Week. Settings moved to the gear at the top, because five is as many as the bar holds
 - 2026-12-21 — Version 1.4, repairs from the full audit:
   - The live or next game leads the first screen; a finished game is never "Next up"; plain words and "soccer" throughout; bigger text and touch areas; no player or club name cut short on the big card
   - Premier League channels from NBC's own schedule where the free feed is blank; more competitions mapped (Championship, Champions Cup, Women's World Cup)

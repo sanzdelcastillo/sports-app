@@ -10,6 +10,7 @@ import { News } from './screens/News'
 import { Player } from './screens/Player'
 import { Settings } from './screens/Settings'
 import { ShareWeek } from './screens/ShareWeek'
+import { Tables } from './screens/Tables'
 import { Watch } from './screens/Watch'
 import { Welcome } from './screens/Welcome'
 import { onAlertTap } from './native/alerts'
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/" element={<MyWeek />} />
           <Route path="/game/:id" element={<GameDetail />} />
           <Route path="/conflicts" element={<Conflicts />} />
+          <Route path="/tables" element={<Tables />} />
           <Route path="/news" element={<News />} />
           <Route path="/player/:id" element={<Player key={location.pathname} />} />
           <Route path="/clubs" element={<Clubs />} />

@@ -54,7 +54,7 @@ Apple also wants a new build number for every upload: in Xcode, click "App" → 
 
 ## Things that only work in the phone app (not the website)
 
-- **Kickoff alerts** — Settings → Alerts. A notification 15 minutes before each of your games, with where to watch. Tap it to open the game. They are set when the app is opened, so open it every few days; a game moved in the meantime still rings at its old time.
+- **Kickoff alerts** — Settings (the gear at the top) → Alerts. A notification 15 minutes before each of your games, with where to watch. Tap it to open the game. They are set when the app is opened, so open it every few days; a game moved in the meantime still rings at its old time.
 - **Add to calendar** — opens the share sheet so you can send the file straight to Calendar.
 - Links open in an in-app browser sheet; sharing uses the phone's share sheet.
 - Your clubs and settings are stored durably (iOS can purge a plain web app's storage; the shell backs it up).

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { FOLLOWABLE_COMPETITIONS, getLeague, leagueFollowId, leagueIdFromFollow } from '../data/leagues'
 import { followableTeams, getTeam, registryVersion, shortLabel } from '../data/teams'
 import type { LeagueId, Team } from '../domain/types'
 import { searchLocal } from '../lib/teamSearch'
+import { countryName } from '../lib/text'
 import { BROWSABLE_LEAGUES, loadLeagueClubs, loadNationalTeams, searchClubs } from '../services/clubs'
-import { leagueForEntry, loadLeagueDirectory, popularLeagues, searchLeagues, type DirectoryEntry } from '../services/leagues'
+import { entryTitle, leagueForEntry, loadLeagueDirectory, popularLeagues, searchLeagues, type DirectoryEntry } from '../services/leagues'
 import { useAppState } from '../stores/AppState'
-import { LeagueTableView } from './MatchExtras'
 import { PlayerPicker } from './PlayerPicker'
 import { TeamCrest } from './TeamCrest'
 
@@ -15,7 +16,7 @@ import { TeamCrest } from './TeamCrest'
  * Static core clubs render instantly; the full league list arrives from the feed and is cached for a week.
  */
 export function ClubPicker({ compact = false }: { compact?: boolean }) {
-  const { follows, followSet, toggleFollow } = useAppState()
+  const { follows, followSet, toggleFollow, onboarded } = useAppState()
   const [league, setLeague] = useState<LeagueId | 'competitions' | 'leagues' | 'players' | 'national'>('epl')
   const [directory, setDirectory] = useState<DirectoryEntry[] | null>(null)
   const [leagueQuery, setLeagueQuery] = useState('')
@@ -23,11 +24,6 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
   const q = query.trim().toLowerCase()
   const [tick, setTick] = useState(registryVersion())
   const [status, setStatus] = useState<'idle' | 'loading' | 'partial'>('idle')
-  const [view, setView] = useState<'clubs' | 'table'>('clubs')
-  const openLeague = (id: typeof league, v: 'clubs' | 'table' = 'clubs') => {
-    setLeague(id)
-    setView(v)
-  }
   const isLeague = league !== 'competitions' && league !== 'leagues' && league !== 'players' && league !== 'national'
   const [womensNationals, setWomensNationals] = useState(false)
   const [nationals, setNationals] = useState<{ women: boolean; teams: Team[] } | null>(null)
@@ -181,7 +177,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             role="tab"
             aria-selected={league === 'competitions'}
             className={`league-chip${league === 'competitions' ? ' on' : ''}`}
-            onClick={() => openLeague('competitions')}
+            onClick={() => setLeague('competitions')}
           >
             Competitions
           </button>
@@ -190,7 +186,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             role="tab"
             aria-selected={league === 'players'}
             className={`league-chip${league === 'players' ? ' on' : ''}`}
-            onClick={() => openLeague('players')}
+            onClick={() => setLeague('players')}
           >
             Players
           </button>
@@ -199,7 +195,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             role="tab"
             aria-selected={league === 'national'}
             className={`league-chip${league === 'national' ? ' on' : ''}`}
-            onClick={() => openLeague('national')}
+            onClick={() => setLeague('national')}
           >
             National teams
           </button>
@@ -210,7 +206,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
               role="tab"
               aria-selected={league === id}
               className={`league-chip${league === id ? ' on' : ''}`}
-              onClick={() => openLeague(id)}
+              onClick={() => setLeague(id)}
             >
               {getLeague(id).shortName}
             </button>
@@ -225,7 +221,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             role="tab"
             aria-selected={league === 'leagues'}
             className={`league-chip${league === 'leagues' ? ' on' : ''}`}
-            onClick={() => openLeague('leagues')}
+            onClick={() => setLeague('leagues')}
           >
             All leagues
           </button>
@@ -246,9 +242,6 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                       <span className="comp-swatch" style={{ background: getLeague(id).accent }} aria-hidden="true" />
                       <span className="comp-name">{getLeague(id).name}</span>
                       <span className="league-actions">
-                        <button type="button" className="text-btn tap" onClick={() => openLeague(id, 'table')}>
-                          Table ›
-                        </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(leagueFollowId(id))}>
                           {on ? 'Following' : 'Follow'}
                         </button>
@@ -287,14 +280,11 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                     <div key={entry.id} className="card comp-row static">
                       <span className="comp-swatch" style={{ background: l.accent }} aria-hidden="true" />
                       <span className="comp-name">
-                        {entry.name}
+                        {entryTitle(entry)}
                         {entry.country && entry.country !== 'World' ? <span className="comp-country">{entry.country}</span> : null}
                       </span>
                       <span className="league-actions">
-                        <button type="button" className="text-btn tap" onClick={() => openLeague(l.id, 'table')}>
-                          Table ›
-                        </button>
-                        <button type="button" className="text-btn tap" onClick={() => openLeague(l.id)}>
+                        <button type="button" className="text-btn tap" onClick={() => setLeague(l.id)}>
                           Clubs ›
                         </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(followId)}>
@@ -334,7 +324,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                     <div key={entry.id} className="card comp-row static">
                       <span className="comp-swatch" style={{ background: l.accent }} aria-hidden="true" />
                       <span className="comp-name">
-                        {entry.name}
+                        {entryTitle(entry)}
                         {entry.country && entry.country !== 'World' ? <span className="comp-country">{entry.country}</span> : null}
                       </span>
                       <span className="league-actions">
@@ -343,17 +333,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                           className="text-btn tap"
                           onClick={() => {
                             setQuery('')
-                            openLeague(l.id, 'table')
-                          }}
-                        >
-                          Table ›
-                        </button>
-                        <button
-                          type="button"
-                          className="text-btn tap"
-                          onClick={() => {
-                            setQuery('')
-                            openLeague(l.id)
+                            setLeague(l.id)
                           }}
                         >
                           Clubs ›
@@ -372,18 +352,17 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
         })()
       ) : null}
 
-      {isLeague && !q ? <div className="date-head">{getLeague(league).name}</div> : null}
       {isLeague && !q ? (
-        <div className="view-toggle picker-view" role="tablist" aria-label={`${getLeague(league).name}: clubs or table`}>
-          <button type="button" role="tab" aria-selected={view === 'clubs'} className={`view-tab${view === 'clubs' ? ' on' : ''}`} onClick={() => setView('clubs')}>
-            Clubs
-          </button>
-          <button type="button" role="tab" aria-selected={view === 'table'} className={`view-tab${view === 'table' ? ' on' : ''}`} onClick={() => setView('table')}>
-            Table
-          </button>
+        <div className="date-head with-link">
+          {getLeague(league).name}
+          {/* The welcome flow has nowhere to send a fan yet. */}
+          {onboarded ? (
+            <Link className="text-btn tap" to={`/tables?league=${league}`} aria-label={`${getLeague(league).name} table`}>
+              Table ›
+            </Link>
+          ) : null}
         </div>
       ) : null}
-      {isLeague && !q && view === 'table' ? <LeagueTableView leagueId={league} /> : null}
       {league === 'national' && !q ? (
         <div className="view-toggle picker-view" role="tablist" aria-label="Men's or women's national teams">
           <button type="button" role="tab" aria-selected={!womensNationals} className={`view-tab${womensNationals ? '' : ' on'}`} onClick={() => setWomensNationals(false)}>
@@ -395,7 +374,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
         </div>
       ) : null}
 
-      <div className={`club-grid${compact ? ' compact' : ''}`} hidden={((league === 'competitions' || league === 'leagues' || league === 'players') && !q) || (isLeague && !q && view === 'table')}>
+      <div className={`club-grid${compact ? ' compact' : ''}`} hidden={(league === 'competitions' || league === 'leagues' || league === 'players') && !q}>
         {clubs.map((team) => {
           const on = followSet.has(team.id)
           return (
@@ -408,13 +387,13 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             >
               <TeamCrest team={team} size="md" />
               <span className="club-card-name">{team.name}</span>
-              {q && (team.country || team.women) ? <span className="club-card-sub">{[team.women ? 'Women' : null, team.country !== team.name ? team.country : null].filter(Boolean).join(' · ')}</span> : null}
+              {q && (team.country || team.women) ? <span className="club-card-sub">{[team.women ? 'Women' : null, countryName(team.country) !== team.name ? countryName(team.country) : null].filter(Boolean).join(' · ')}</span> : null}
               <span className="club-card-state">{on ? 'Following' : 'Follow'}</span>
             </button>
           )
         })}
       </div>
-      {clubs.length === 0 && status !== 'loading' && (q || (league !== 'competitions' && league !== 'leagues' && league !== 'players' && view !== 'table')) ? (
+      {clubs.length === 0 && status !== 'loading' && (q || (league !== 'competitions' && league !== 'leagues' && league !== 'players')) ? (
         <p className="disclaimer">{q ? `Nothing found for “${query.trim()}”. Try the city, the country or the full name.` : 'No clubs to show yet. Check your connection and try again.'}</p>
       ) : null}
     </div>

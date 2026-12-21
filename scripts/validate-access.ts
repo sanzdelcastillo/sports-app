@@ -22,7 +22,7 @@ import { inferStatus, involvesTeam, scoreLabel } from '../src/lib/status'
 import { liveClockLabel } from '../src/components/LiveClock'
 import { mapEvents, mapStats } from '../src/services/matchExtras'
 import { FOLLOWABLE_COMPETITIONS, getLeague, isWomensLeague, leagueIdFromFollow } from '../src/data/leagues'
-import { leagueForEntry, searchLeagues } from '../src/services/leagues'
+import { entryTitle, leagueForEntry, searchLeagues } from '../src/services/leagues'
 import { followInterests, isForYou, isWomensStory, mentionsClub, playerWords, type Headline } from '../src/services/news'
 // @ts-expect-error plain JS function module
 import { mergeFeeds, parseRss, sizedPictures } from '../api/news.js'
@@ -42,7 +42,8 @@ import { currentSeasons } from '../api/seasons.js'
 import { daysBetween, pick, trim } from '../api/week.js'
 import { canonicalFollow, followableTeams, getTeam, registerTeams, shortLabel } from '../src/data/teams'
 import { searchLocal } from '../src/lib/teamSearch'
-import { count } from '../src/lib/text'
+import { POPULAR_TABLES, searchClubTables, searchTables, tableButtons, yourTables } from '../src/lib/tableSearch'
+import { count, countryName } from '../src/lib/text'
 import { dayLabel, formatKickoff, weekWindow } from '../src/lib/time'
 import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameShareText } from '../src/lib/shareGame'
@@ -306,6 +307,31 @@ const danish = leagueForEntry(dir[1])
 expect(danish.id === 'l119' && danish.currentSeason === 2026 && danish.country === 'Denmark', 'unmapped league registered from the provider with season and country')
 expect(getLeague('l119').name === 'Superliga' && getLeague('nope').name === 'Soccer', 'getLeague resolves dynamic ids and never returns undefined')
 expect(leagueIdFromFollow('league:l119') === 'l119', 'dynamic league follows parse')
+
+console.log('Tables, in a section of their own')
+expect(yourTables(['ars', 'liv', 'league:ucl', 'rma', 'nobody']).join() === 'epl,ucl,laliga', "your clubs' leagues and your competitions, once each, in your order")
+const buttons = tableButtons(['ars'], ['l119', 'epl'])
+expect(buttons.yours.join() === 'epl' && buttons.others[0] === 'l119' && !buttons.others.includes('epl'), 'yours first, then the ones looked up lately, none of them twice')
+expect(tableButtons([], []).others.join() === POPULAR_TABLES.join(), 'a fan who follows nothing still gets the popular tables')
+const tableDir = [
+  { id: '479', name: 'Canadian Premier League', country: 'Canada', alt: 'cpl canpl canada', table: true },
+  { id: '39', name: 'Premier League', country: 'England', alt: 'epl english premier league prem england', table: true },
+  { id: '45', name: 'FA Cup', country: 'England', table: false },
+  { id: '40', name: 'EFL Championship', country: 'England', alt: 'efl england second division', table: true },
+  { id: '142', name: 'Liga F · Spain', country: 'Spain', alt: 'liga f femenina women spain', table: true },
+  { id: '140', name: 'La Liga', country: 'Spain', table: true },
+  { id: '624', name: 'Carioca - 1', country: 'Brazil', table: true },
+  { id: '72', name: 'Serie B', country: 'Brazil', table: true },
+]
+const found = (q: string) => searchTables(tableDir, q).map((e) => e.id).join()
+expect(found('premier').startsWith('39,'), '"premier" means England first')
+expect(found('spain') === '140,142' && found('england') === '39,40', 'a country gives its biggest league first, and no cup without a table')
+expect(found('brazil') === '72,624', 'national leagues come before regional ones')
+const spursTable = searchClubTables(followableTeams(), 'spurs')[0]
+expect(spursTable?.name.startsWith('Tottenham') && spursTable.leagueId === 'epl', 'a club leads to its own league')
+expect(searchClubTables(followableTeams(), 'uswnt').length === 0, 'a country has no league table to show')
+expect(countryName('Saudi-Arabia') === 'Saudi Arabia' && countryName('Trinidad-And-Tobago') === 'Trinidad and Tobago' && countryName('Guinea-Bissau') === 'Guinea-Bissau', 'country names read normally')
+expect(entryTitle(tableDir[4]) === 'Liga F' && entryTitle(tableDir[1]) === 'Premier League', 'a name does not repeat its country')
 
 console.log('Live clock, scores and match report')
 expect(scoreLabel(null, 'live') === '0' && scoreLabel(null, 'final') === '—' && scoreLabel(null, 'scheduled') === '—', 'live with no score reads 0; unknown finals stay blank')

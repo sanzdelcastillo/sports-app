@@ -19,6 +19,13 @@ export function searchWords(text: string): string {
     .trim()
 }
 
+/** The source writes countries with hyphens: "Saudi-Arabia", "Trinidad-And-Tobago", "Congo-DR". Two really have one. */
+export function countryName(name: string | null | undefined): string {
+  if (!name || /^(Guinea-Bissau|Timor-Leste)$/.test(name)) return name ?? ''
+  const plain = name.replace(/-/g, ' ').replace(/\bAnd\b/g, 'and')
+  return plain === 'Congo DR' ? 'DR Congo' : plain
+}
+
 /** "1 competition", "2 competitions". */
 export function count(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`

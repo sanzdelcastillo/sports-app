@@ -4,7 +4,6 @@ import { AppHeader } from '../components/AppHeader'
 import { ClubStrip } from '../components/ClubStrip'
 import { EmptyState } from '../components/EmptyState'
 import { FeaturedGame, GameCardSkeleton, GameRow } from '../components/GameCard'
-import { TablesView } from '../components/MatchExtras'
 import { PlayerStrip } from '../components/PlayerStrip'
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
@@ -94,7 +93,7 @@ export function MyWeek() {
     markWatched,
   } = useAppState()
 
-  const [view, setView] = useState<'week' | 'results' | 'tables'>('week')
+  const [view, setView] = useState<'week' | 'results'>('week')
   const [leagueFilter, setLeagueFilter] = useState<LeagueId | 'all'>('all')
 
   // Competitions with something to show under the tab that is open, in order of first game.
@@ -301,19 +300,16 @@ export function MyWeek() {
             </div>
           ) : (
             <>
-              <div className="view-toggle" role="tablist" aria-label="Week, results or tables">
+              <div className="view-toggle two" role="tablist" aria-label="This week or results">
                 <button type="button" role="tab" aria-selected={view === 'week'} className={`view-tab${view === 'week' ? ' on' : ''}`} onClick={() => setView('week')}>
                   This week
                 </button>
                 <button type="button" role="tab" aria-selected={view === 'results'} className={`view-tab${view === 'results' ? ' on' : ''}`} onClick={() => setView('results')}>
                   Results
                 </button>
-                <button type="button" role="tab" aria-selected={view === 'tables'} className={`view-tab${view === 'tables' ? ' on' : ''}`} onClick={() => setView('tables')}>
-                  Tables
-                </button>
               </div>
 
-              {view !== 'tables' && leaguesThisWeek.length > 1 ? (
+              {leaguesThisWeek.length > 1 ? (
                 <div className="league-chips week-filter" role="tablist" aria-label="Filter by competition">
                   <button type="button" role="tab" aria-selected={activeFilter === 'all'} className={`league-chip${activeFilter === 'all' ? ' on' : ''}`} onClick={() => setLeagueFilter('all')}>
                     All
@@ -325,8 +321,6 @@ export function MyWeek() {
                   ))}
                 </div>
               ) : null}
-
-              {view === 'tables' ? <TablesView /> : null}
 
               {view === 'results' ? (
                 <section aria-label="Results">

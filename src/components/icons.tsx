@@ -105,6 +105,15 @@ export function CalendarPlusIcon(props: IconProps) {
   )
 }
 
+/** A podium: first in the middle. */
+export function TableIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
+      <path d="M9.2 19.5V4.8h5.6v14.7M9.2 10.2H4.4a.9.9 0 0 0-.9.9v7.5a.9.9 0 0 0 .9.9h15.2a.9.9 0 0 0 .9-.9v-4.7a.9.9 0 0 0-.9-.9h-4.8" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function TvIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
@@ -117,11 +126,8 @@ export function TvIcon(props: IconProps) {
 export function GearIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
-      <circle cx="12" cy="12" r="3.2" />
-      <path
-        d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"
-        strokeLinecap="round"
-      />
+      <circle cx="12" cy="12" r="2.9" />
+      <path d="M10.27 5.32L10.65 3L13.35 3L13.73 5.32L15.50 6.05L17.41 4.68L19.32 6.59L17.95 8.50L18.68 10.27L21 10.65L21 13.35L18.68 13.73L17.95 15.50L19.32 17.41L17.41 19.32L15.50 17.95L13.73 18.68L13.35 21L10.65 21L10.27 18.68L8.50 17.95L6.59 19.32L4.68 17.41L6.05 15.50L5.32 13.73L3 13.35L3 10.65L5.32 10.27L6.05 8.50L4.68 6.59L6.59 4.68L8.50 6.05Z" strokeLinejoin="round" />
     </svg>
   )
 }
