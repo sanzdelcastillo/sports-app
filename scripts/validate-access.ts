@@ -1,32 +1,52 @@
 /**
- * Checks the "My apps" labelling rules without a browser.
- * Run: npm run check:access
+ * Checks the app's rules without a browser or a connection: channel labels, searches, tables, hidden scores, saved
+ * choices, and what the server will and will not answer. Every fault found in the December 2026 audit has a check here,
+ * so it cannot come back unnoticed.
+ * Run: npm test
  */
 import { accessFor, broadcastFromListing, CARRIED_BY, coverageFor, destinationsForFixture, mappedRouteIds, PROVIDER_BY_ID, PROVIDERS, RIGHTS_REVIEWED_ON } from '../src/data/watch'
-import { broadcastsFromNames, easternDay, listingSlug, matchListings, nameScore } from '../src/services/broadcasts'
+import { broadcastsFromNames, easternDay, listingSlugs, matchListings, nameScore } from '../src/services/broadcasts'
 // @ts-expect-error plain JS function module
 import { compact as compactListings } from '../api/broadcasts.js'
 import type { DestinationId, Fixture, LeagueId } from '../src/domain/types'
-import { diffWeek, mergeChanges, snapshotWeek } from '../src/lib/changes'
+import { currentChanges, diffWeek, mergeChanges, snapshotWeek } from '../src/lib/changes'
+import { inkOn, isLightColor } from '../src/lib/color'
+import { findClashes } from '../src/lib/conflicts'
 import { buildIcs, escapeIcs } from '../src/lib/ics'
 import { buildWeekText } from '../src/lib/shareWeek'
-import { favoritesComplete } from '../src/services/fixtures'
-import { anyInPlay, applyLive, type LiveUpdate } from '../src/services/livescores'
-import { mapLineups, mapStandings, seasonFor, shapeOf } from '../src/services/matchExtras'
+import { buildWeek } from '../src/services/fixtures'
+import { anyInPlay, applyLive, carryClocks, type LiveUpdate } from '../src/services/livescores'
+import { mapLineups, mapStandings, placeOf, seasonFor, shapeOf } from '../src/services/matchExtras'
 import { mapFixture, statusOf, teamFromProvider } from '../src/services/apiFootball'
 import { inferStatus, involvesTeam, scoreLabel } from '../src/lib/status'
 import { liveClockLabel } from '../src/components/LiveClock'
 import { mapEvents, mapStats } from '../src/services/matchExtras'
-import { getLeague, leagueIdFromFollow } from '../src/data/leagues'
+import { FOLLOWABLE_COMPETITIONS, getLeague, isWomensLeague, leagueIdFromFollow } from '../src/data/leagues'
 import { leagueForEntry, searchLeagues } from '../src/services/leagues'
-import { followKeywords, isForYou } from '../src/services/news'
+import { followInterests, isForYou, isWomensStory, mentionsClub, playerWords, type Headline } from '../src/services/news'
 // @ts-expect-error plain JS function module
-import { parseRss, sizedPictures } from '../api/news.js'
-import { getTeam } from '../src/data/teams'
+import { mergeFeeds, parseRss, sizedPictures } from '../api/news.js'
+// @ts-expect-error plain JS function module
+import { originAllowed, overLimit } from '../api/_guard.js'
+// @ts-expect-error plain JS function module
+import { CHECKED, fillFromChecked } from '../api/_listings.js'
+// @ts-expect-error plain JS function module
+import { bodyIsClean, freshness, isAppQuestion } from '../api/_source.js'
+// @ts-expect-error plain JS function module
+import { publicStatus } from '../api/football.js'
+// @ts-expect-error plain JS function module
+import { readCalendar } from '../api/ics.js'
+// @ts-expect-error plain JS function module
+import { currentSeasons } from '../api/seasons.js'
+// @ts-expect-error plain JS function module
+import { daysBetween, pick, trim } from '../api/week.js'
+import { canonicalFollow, followableTeams, getTeam, registerTeams, shortLabel } from '../src/data/teams'
+import { searchLocal } from '../src/lib/teamSearch'
+import { count } from '../src/lib/text'
+import { dayLabel, formatKickoff, weekWindow } from '../src/lib/time'
 import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameShareText } from '../src/lib/shareGame'
-import { mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
-import { playerKeywords } from '../src/screens/Player'
+import { ageFrom, injuryLine, isCountrySide, mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
 
 let failures = 0
 function expect(condition: boolean, message: string) {
@@ -98,7 +118,7 @@ const esOnly = accessFor(listed(epl, 'USA Net', 'Tele'), ['fubo'])
 expect(esOnly.state === 'owned' && esOnly.label === 'In your apps · Telemundo (Spanish)', 'only the Spanish feed is yours → says so')
 expect(accessFor(listed(epl, 'USA Net', 'Tele'), ['fubo', 'directv']).label === 'In your apps · USA Network', 'English beats Spanish when both are yours')
 const strange = listed(epl, 'Some New Channel')
-expect(accessFor(strange, ['peacock']).label === 'Needs Some New Channel' && accessFor(strange, ['peacock']).destination.id === 'other-tv', 'an outlet we do not know is shown by its listed name')
+expect(accessFor(strange, ['peacock']).label === 'On Some New Channel' && accessFor(strange, ['peacock']).destination.id === 'other-tv', 'an outlet we do not know is shown by its listed name')
 expect(accessFor(listed(laliga, 'ESPN Deportes', 'ESPN+'), ['espn-unlimited']).label === 'In your apps · ESPN+', 'ESPN Unlimited includes ESPN+')
 const friendly = { ...fixture('fr-1', 'l10', 'Friendlies'), homeTeamId: 'usa-test', awayTeamId: 'che' }
 expect(accessFor(listed(friendly, 'TNT'), ['hbo-max']).openName === 'HBO Max', 'a TNT game is yours through HBO Max')
@@ -108,7 +128,8 @@ console.log('Listings feed helpers')
 expect(broadcastFromListing('USA Net')?.id === 'usa-network' && broadcastFromListing('CBSSN')?.id === 'cbs-sports' && broadcastFromListing('Tele')?.id === 'telemundo', 'feed names map to our outlets')
 expect(broadcastFromListing('  ') === null, 'blank names are dropped')
 expect(easternDay('2026-12-06T00:30:00Z') === '20261205', 'a 7:30 pm ET kickoff files under that Eastern day')
-expect(listingSlug(epl) === 'eng.1' && listingSlug(friendly) === 'fifa.friendly' && listingSlug(other) === null, 'league codes: known, friendlies, none')
+expect(listingSlugs(epl).join() === 'eng.1' && listingSlugs(friendly).join() === 'fifa.friendly' && listingSlugs(other).length === 0, 'league codes: known, friendlies, none')
+expect(listingSlugs({ leagueId: 'nwsl', leagueName: 'NWSL' }).length === 1 && listingSlugs({ leagueId: 'l666', leagueName: 'Friendlies Women' }).length === 2, "women's leagues and friendlies are looked up too")
 expect(nameScore('Bournemouth', 'AFC Bournemouth') === 1 && nameScore('Brighton', 'Brighton & Hove Albion') === 1, 'short and long club names agree')
 expect(nameScore('Atlético Madrid', 'Atletico Madrid') === 1 && nameScore('Bayern München', 'Bayern Munich') === 1, 'accents and spellings agree')
 expect(nameScore('Manchester United', 'Manchester City') < 1 && nameScore('Arsenal', 'Chelsea') === 0, 'different clubs do not agree')
@@ -160,7 +181,7 @@ expect(stories[3].image === null, 'a picture on an insecure (http) address is le
 expect(stories[4].image === 'https://cdn.example.com/photo?id=5&w=600' && stories[4].imageLarge === stories[4].image, 'a picture from an unknown server passes through unchanged')
 
 console.log('Names with accents')
-expect(isForYou({ title: 'Odegaard double leads Arsenal to victory', link: 'x', source: 'x', publishedAt: null }, playerKeywords('M. Ødegaard')), 'a headline spelled "Odegaard" finds the player stored as "Ødegaard"')
+expect(isForYou({ title: 'Odegaard double leads Arsenal to victory', link: 'x', source: 'x', publishedAt: null }, [{ words: playerWords({ name: 'M. Ødegaard' }) }]), 'a headline spelled "Odegaard" finds the player stored as "Ødegaard"')
 
 console.log('Rights map hygiene')
 expect(/^\d{4}-\d{2}-\d{2}$/.test(RIGHTS_REVIEWED_ON), 'RIGHTS_REVIEWED_ON is a date')
@@ -200,18 +221,23 @@ expect(ics.startsWith('BEGIN:VCALENDAR\r\n'), 'starts with VCALENDAR')
 expect(ics.includes('UID:epl-1@pitchside.app'), 'UID is the stable fixture id')
 expect(ics.includes('DTSTART:20260919T140000Z'), 'kickoff written in UTC')
 expect(ics.includes('DURATION:PT2H'), 'two-hour duration')
-expect(ics.includes('Peacock (in your apps)'), 'access note in description')
+expect(ics.includes('Watch: Peacock') && !ics.includes('in your apps'), 'the channel is in the notes, and nothing about which apps the fan pays for')
 expect(ics.split('BEGIN:VEVENT').length - 1 === 2, 'one VEVENT per fixture')
 expect(escapeIcs('a,b;c\nd') === 'a\\,b\\;c\\nd', 'escapes commas, semicolons, newlines')
-expect(ics.split('\r\n').every((line) => line.length <= 75), 'no line exceeds 75 characters')
+expect(ics.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75), 'no line exceeds 75 bytes, accents included')
+expect(!buildIcs([{ ...epl, venue: '' }], []).includes('LOCATION'), 'no empty place when the venue is unknown')
 
 console.log('Last-good cache and merge precedence')
 const seedLike = fixture('same-id', 'epl', 'Premier League')
 const liveMoved = { ...seedLike, kickoffUtc: '2026-09-19T16:30:00Z' }
-const win = favoritesComplete([liveMoved], ['ars'], new Date('2026-09-18T00:00:00Z'), new Date('2026-09-21T00:00:00Z'), [seedLike])
+const [from, to] = [new Date('2026-09-18T00:00:00Z'), new Date('2026-09-21T00:00:00Z')]
+const win = buildWeek([liveMoved], ['ars'], from, to, [seedLike])
 expect(win.fixtures.find((f) => f.id === 'same-id')?.kickoffUtc === liveMoved.kickoffUtc, 'live kickoff beats cached copy of the same game')
-const offline = favoritesComplete([], ['ars'], new Date('2026-09-18T00:00:00Z'), new Date('2026-09-21T00:00:00Z'), [seedLike])
-expect(offline.fixtures.some((f) => f.id === 'same-id'), 'cached fixtures fill the week when live is empty')
+const offline = buildWeek([], ['ars'], from, to, [seedLike])
+expect(offline.fixtures.some((f) => f.id === 'same-id') && offline.usedSaved, 'the saved week fills in when nothing fresh arrives, and says so')
+expect(buildWeek([{ ...seedLike, kickoffUtc: '2026-10-20T14:00:00Z' }], ['ars'], from, to, [seedLike]).fixtures.length === 0, 'a game moved out of the week does not linger at its old time')
+expect(buildWeek([fixture('not-mine', 'epl', 'Premier League')], ['liv'], from, to).fixtures.length === 0, 'games of teams the fan does not follow stay out')
+expect(buildWeek([seedLike], ['ars', 'che'], from, to).fixtures[0].mustWatch === true, 'two followed clubs against each other is a must-watch')
 
 console.log('Seasons, lineups, shape')
 expect(seasonFor('epl', '2026-09-19T14:00:00Z') === '2026', 'mapped leagues use the provider season')
@@ -298,7 +324,8 @@ const st = mapStats([
   { team: { id: 57, name: 'Ipswich' }, statistics: [{ type: 'Shots on Goal', value: 3 }, { type: 'Ball Possession', value: '38%' }, { type: 'expected_goals', value: '0.8' }] },
   { team: { id: 42, name: 'Arsenal' }, statistics: [{ type: 'Shots on Goal', value: 5 }, { type: 'Ball Possession', value: '62%' }, { type: 'expected_goals', value: '2.1' }] },
 ], '57')
-expect(st[0].label === 'Ball Possession' && st[0].percent && st[0].away === 62 && st[1].label.includes('xG'), 'possession first, percent parsed, xG labelled')
+expect(st[0].label === 'Possession' && st[0].percent && st[0].away === 62 && st[1].label.includes('xG'), 'possession first, percent parsed, xG labelled')
+expect(st.every((x) => !/insidebox|outsidebox|expected_goals|Ball Possession/.test(x.label)), "no stat keeps the source's raw name")
 
 console.log('Lineups and standings')
 const lu = mapLineups([
@@ -309,7 +336,8 @@ expect(lu.home.shape === '4-2-3-1' && lu.home.coach === 'K. McKenna' && lu.home.
 expect(lu.home.bench.length === 1 && lu.home.bench[0].slot === 'SUB' && lu.away.starters.length === 0, 'bench and empty side')
 expect(shapeOf([{ id: 'a', name: 'x', number: 1, slot: 'GK', row: 1 }, { id: 'b', name: 'y', number: 2, slot: 'DEF', row: 2 }, { id: 'c', name: 'z', number: 3, slot: 'DEF', row: 2 }]) === '2', 'shape counted from rows when no formation string')
 const rows = mapStandings([{ league: { id: 135, season: 2026, standings: [[{ rank: 1, team: { id: 487, name: 'Lazio', logo: null }, points: 10, goalsDiff: 5, form: 'DWWW', all: { played: 4, win: 3, draw: 1, lose: 0 } }]] } }])
-expect(rows.length === 1 && rows[0].form === 'DWWW' && rows[0].teamProviderId === '487' && rows[0].group === undefined, 'standings mapped; single table carries no section label')
+expect(rows.length === 1 && rows[0].form === 'WWWD' && rows[0].teamProviderId === '487' && rows[0].group === undefined, 'standings mapped, form turned so the latest game is last; single table carries no section label')
+expect(rows[0].won === 3 && rows[0].drawn === 1 && rows[0].lost === 0, 'won, drawn and lost come through')
 const mls = mapStandings([{ league: { id: 253, season: 2026, standings: [
   Array.from({ length: 15 }, (_, i) => ({ rank: i + 1, team: { id: 1600 + i, name: `East ${i + 1}`, logo: null }, points: 40 - i, goalsDiff: 0, group: 'Eastern Conference', all: { played: 30, win: 10, draw: 10, lose: 10 } })),
   Array.from({ length: 15 }, (_, i) => ({ rank: i + 1, team: { id: 1700 + i, name: `West ${i + 1}`, logo: null }, points: 40 - i, goalsDiff: 0, group: 'Western Conference', all: { played: 30, win: 10, draw: 10, lose: 10 } })),
@@ -340,8 +368,11 @@ expect(saka.rows.length === 3 && saka.player.teamName === 'Arsenal' && saka.play
 const clubTotals = totals(saka.rows, true)
 expect(clubTotals.apps === 5 && clubTotals.goals === 3 && clubTotals.rating === 7.32, 'club-only totals with minutes-weighted rating')
 expect(totals(saka.rows).goals === 6 && totals(saka.rows).assists === 3, 'all-competition totals include the national team')
-expect(playerKeywords('B. Saka', 'Bukayo Saka').includes('bukayo saka') && !playerKeywords('D. Silva').includes('silva'), 'news keywords: full name always, short surnames never')
-expect(followKeywords([], [{ name: 'E. Haaland', fullName: 'Erling Haaland' }]).includes('erling haaland'), 'followed players feed the news filter')
+expect(playerWords({ name: 'B. Saka', fullName: 'Bukayo Saka' }).includes('Bukayo Saka') && !playerWords({ name: 'D. Silva' }).includes('Silva'), 'news words: full name always, very common surnames never')
+expect(followInterests([], [{ name: 'E. Haaland', fullName: 'Erling Haaland' }])[0].words.includes('Erling Haaland'), 'followed players feed the news filter')
+expect(ageFrom('1992-06-15', new Date(2026, 11, 21)) === 34 && ageFrom('1992-12-22', new Date(2026, 11, 21)) === 33 && ageFrom(undefined) === null, 'age counted from the birthday, not from a number that goes stale')
+expect(isCountrySide('Egypt U23') && isCountrySide('Georgia', 'Georgia') && !isCountrySide('Chelsea', 'Egypt') && !isCountrySide('Brazil de Pelotas'), "youth sides and any player's own country count as country, not club")
+expect(injuryLine({ type: 'Missing Fixture', reason: 'Knee Injury', date: '2026-12-26T15:00:00Z' }, new Date('2026-12-21T00:00:00Z')) === 'Out of the Dec 26 game: knee injury.' && injuryLine({ type: 'Questionable', reason: 'Inactive', date: '2026-12-13T15:00:00Z' }, new Date('2026-12-21T00:00:00Z')) === 'Was doubtful for the Dec 13 game: inactive.', 'injury news in a plain sentence')
 
 console.log('Career totals')
 const mk = (season: number, rows: Partial<PlayerCompetitionStats>[]) => ({ player: { id: '154', name: 'L. Messi' }, season, fetchedAt: '', rows: rows.map((r) => ({ team: 'X', teamProviderId: '1', league: 'L', apps: 0, minutes: 0, rating: null, goals: 0, assists: 0, shots: 0, shotsOn: 0, keyPasses: 0, dribbles: 0, yellow: 0, red: 0, assistsKnown: true, penScored: 0, penMissed: 0, conceded: 0, saves: 0, isNationalTeam: false, ...r })) })
@@ -363,17 +394,122 @@ const shareTxt = gameShareText(epl, ['peacock'], { home: 2, away: 1 })
 expect(shareTxt.includes('Premier League') && shareTxt.includes('On Peacock') && shareTxt.includes('My call:') && shareTxt.includes('/game/epl-1'), 'share text has league, destination, call and link')
 expect(!gameShareText(epl, []).includes('My call'), 'no call line without a prediction')
 
-console.log('Setup code')
-const setup = { follows: ['ars', 't133600'], subscribed: ['peacock' as const], watchLater: ['x1'], hideScores: true }
+console.log('Moving to another phone')
+const setup = { follows: ['ars', 'por', 'league:ucl'], subscribed: ['peacock' as const], watchLater: ['x1'], hideScores: true, players: [{ id: '154', name: 'L. Messi', fullName: 'Lionel Messi', teamProviderId: '9568', teamName: 'Inter Miami' }] }
 const code = encodeSetup(setup)
-expect(code.startsWith('PS1.') && !code.includes('+') && !code.includes('/'), 'code is prefixed and URL-safe')
+expect(code.startsWith('PS1.') && !code.includes('+') && !code.includes('/'), 'code is prefixed and safe to paste anywhere')
 const back = decodeSetup(code)
-expect(JSON.stringify(back) === JSON.stringify(setup), 'setup survives a round trip')
+expect(back?.follows.join() === setup.follows.join() && back.subscribed.join() === 'peacock' && back.watchLater.join() === 'x1' && back.hideScores, 'teams, competitions, apps, saved games and hidden scores survive')
+expect(back?.players?.length === 1 && back.players[0].id === '154' && back.players[0].fullName === 'Lionel Messi', 'favorite players survive')
+registerTeams([{ id: 't990001', name: 'Test Rovers', shortName: 'TRO', leagueId: 'l41', country: 'England', stadium: '', badgeUrl: '', providerId: '990001', color: '#17643F', colorSecondary: '#FBF8F0', followable: true }])
+const small = encodeSetup({ ...setup, follows: ['t990001'] })
+const packed = JSON.parse(Buffer.from(small.slice(4), 'base64url').toString()) as { c: unknown[][] }
+expect(packed.c[0][0] === '990001' && packed.c[0][1] === 'Test Rovers', 'a club the other phone has never heard of travels with its name')
+const strangers = 'PS1.' + Buffer.from(JSON.stringify({ f: ['t990002'], s: [], w: [], h: 0, c: [['990002', 'New Town FC', 'NTF', 'Wales', 'other']] })).toString('base64url')
+expect(decodeSetup(strangers)?.follows[0] === 't990002' && getTeam('t990002')?.name === 'New Town FC', 'and is known by name as soon as the code is read')
+expect(decodeSetup(code.replace(/(.{20})/g, '$1\n'))?.follows.length === 3, 'a code broken over several lines still works')
+expect(decodeSetup('PS1.' + Buffer.from(JSON.stringify({ f: ['ars'], s: ['peacock'], w: [], h: 0 })).toString('base64url'))?.players === undefined, 'a code from an older version leaves the players on this phone alone')
 expect(decodeSetup('garbage') === null && decodeSetup('PS1.@@@') === null, 'bad codes are rejected')
 expect(decodeSetup(encodeSetup({ ...setup, subscribed: ['nope' as never] }))?.subscribed.length === 0, 'unknown apps are dropped on restore')
+expect(canonicalFollow('t212') === 'por' && canonicalFollow('ars') === 'ars' && canonicalFollow('t990001') === 't990001', 'a club saved under its number is recognized')
+
+console.log('Search the way fans type')
+const first = (q: string) => searchLocal(followableTeams(), q, 5)[0]?.name
+for (const [q, want] of [
+  ['man utd', 'Manchester United'], ['spurs', 'Tottenham'], ['lafc', 'LAFC'], ['al nassr', 'Al-Nassr'], ['juve', 'Juventus'], ['barca', 'Barcelona'], ['psg', 'Paris Saint-Germain'], ['usmnt', 'USA'], ['uswnt', 'USA Women'],
+  ['angel city', 'Angel City'], ['gotham', 'Gotham FC'], ['chivas', 'Chivas Guadalajara'], ['america', 'Club América'], ['inter miami', 'Inter Miami'], ['atletico', 'Atlético Madrid'], ['wolves', 'Wolverhampton Wanderers'], ['st louis', 'St. Louis City'], ['cf montreal', 'CF Montréal'],
+]) expect(first(q) === want, `"${q}" finds ${want} first`)
+expect(shortLabel(getTeam('t1718')!) === 'USA W', "the women's side is told apart in small print")
+
+console.log("Women's soccer")
+const womens = FOLLOWABLE_COMPETITIONS.find((g) => /women/i.test(g.group))
+expect(Boolean(womens && womens.ids.includes('nwsl') && womens.ids.includes('wwc') && womens.ids.includes('uwcl') && womens.ids.every(isWomensLeague)), 'NWSL, the World Cup and the Champions League can be followed')
+expect(accessFor(fixture('w-1', 'wwc', "Women's World Cup"), ['netflix']).state === 'owned', "the Women's World Cup is on Netflix")
+
+console.log('Clubs keep their own league')
+registerTeams([{ ...getTeam('t543')!, leagueId: 'ucl' }])
+expect(getTeam('t543')?.leagueId === 'laliga', 'Real Betis met in a cup is still a La Liga club')
+
+console.log('What the table places mean')
+expect(placeOf('Promotion - Champions League (League phase)')?.label === 'Champions League' && placeOf('Relegation - Championship')?.kind === 'down' && placeOf('Relegation Playoffs')?.kind === 'risk', 'big cup, relegation and playoff places are told apart')
+expect(placeOf('Promotion - MLS (Play Offs: 1/8-finals)')?.label === 'Playoffs' && placeOf(undefined) === null, 'MLS playoff places; no note, no color')
+
+console.log('News')
+const story = (title: string, extra: Partial<Headline> = {}): Headline => ({ title, link: 'https://example.com/x', source: 'x', publishedAt: null, ...extra })
+const mensFan = followInterests(['ars'])
+const womensFan = followInterests(['t1896', 'league:nwsl'])
+expect(isForYou(story('Arsenal sign new winger'), mensFan) && !isForYou(story('Arsenal Women sweep past Charlton'), mensFan), "women's stories stay out of a men's club's news")
+expect(isWomensStory(story('Arsenal sweep past Charlton', { womens: true })) && !isForYou(story('Arsenal sweep past Charlton', { womens: true }), mensFan), "also when only the publisher's section says so")
+expect(isForYou(story('NWSL sets 2027 opening night'), womensFan), "a fan of the women's game gets its news")
+expect(!isForYou(story('International break: what to watch'), followInterests(['t505'])), '"Inter" is not in "international"')
+expect(mentionsClub(story('Gakpo nets twice as Liverpool beat Spurs'), [getTeam('tot')!]), 'a headline that would spoil a saved game is recognized, nicknames included')
+const merged = mergeFeeds([
+  { items: [{ title: 'A', link: 'https://www.bbc.co.uk/sport/football/articles/a1?x=1', publishedAt: '2026-12-20T10:00:00Z' }, { title: 'Clip', link: 'https://www.bbc.co.uk/sport/football/videos/v1', publishedAt: '2026-12-20T11:00:00Z' }] },
+  { womens: true, items: [{ title: 'A', link: 'https://www.bbc.co.uk/sport/football/articles/a1?x=2', publishedAt: '2026-12-20T10:00:00Z' }] },
+])
+expect(merged.length === 1 && merged[0].womens === true, 'one story once, marked, and no clips that only play in Britain')
+
+console.log('Days and times')
+const NY = 'America/New_York'
+const noon = new Date('2026-12-21T17:00:00Z')
+expect(dayLabel('2026-12-21T23:00:00Z', noon, NY) === 'Today' && dayLabel('2026-12-22T04:30:00Z', noon, NY) === 'Today' && dayLabel('2026-12-22T05:30:00Z', noon, NY) === 'Tomorrow', "today and tomorrow by the fan's own clock")
+expect(dayLabel('2026-12-26T12:30:00Z', noon, NY) === 'Sat, Dec 26' && formatKickoff('2026-12-26T12:30:00Z', NY).time === '7:30 AM EST', 'other days by name')
+const spring = weekWindow(new Date('2027-03-14T17:00:00Z'), NY)
+expect(spring.start.toISOString() === '2027-03-07T05:00:00.000Z' && spring.end.toISOString() === '2027-03-22T04:00:00.000Z', 'the week starts and ends at local midnight, also when the clocks change')
+expect(count(1, 'competition') === '1 competition' && count(2, 'competition') === '2 competitions', '"1 competition", not "1 competitions"')
+
+console.log('Games that overlap')
+const at = (id: string, time: string, extra: Partial<Fixture> = {}) => ({ ...fixture(id, 'epl', 'Premier League'), kickoffUtc: `2026-12-26T${time}:00Z`, ...extra })
+const plan = findClashes([at('a', '15:00'), at('b', '15:00'), at('c', '15:00'), at('d', '20:00')], (f) => f.id === 'b')
+expect(plan.length === 1 && plan[0].live.id === 'b' && plan[0].later.length === 2, 'games at once become one plan, led by the one in the fan\'s apps')
+expect(findClashes([at('a', '12:30'), at('b', '20:00')], () => true).length === 0 && findClashes([at('a', '15:00'), at('b', '15:00', { status: 'postponed' })], () => true).length === 0, 'no clash hours apart, or with a postponed game')
+const busy = findClashes(Array.from({ length: 80 }, (_, i) => at(`g${i}`, '15:00')), () => true)
+expect(busy.length === 1 && busy[0].later.length === 79, 'eighty cup ties at once make one card, not thousands')
+
+console.log('Changes worth telling')
+const later = { fixtureId: 'epl-1', kind: 'moved' as const, from: '2026-12-26T15:00:00Z', to: '2026-12-27T15:00:00Z', detectedAt: '2026-12-20T00:00:00Z' }
+expect(currentChanges([later], new Date('2026-12-26T00:00:00Z')).length === 1 && currentChanges([later], new Date('2026-12-28T00:00:00Z')).length === 0, 'a moved game is announced until it has kicked off')
+
+console.log('Live clock between refreshes')
+const ticking = { ...epl, status: 'live' as const, liveMinute: 30, livePeriod: '1H', liveMinuteAt: '2026-09-19T14:30:00Z', homeScore: 1, awayScore: 0 }
+expect(carryClocks([ticking], [{ ...ticking, liveMinuteAt: '2026-09-19T14:30:40Z' }])[0].liveMinuteAt === ticking.liveMinuteAt, 'the seconds do not jump back when the same minute arrives again')
+
+console.log('Readable on any color')
+expect(isLightColor('#FBF8F0') && !isLightColor('#0E3C29') && inkOn('#F58220') === '#121813' && inkOn('#1B2A6B') === '#FFFFFF', 'dark letters on light colors, white on dark ones')
+
+console.log('The server: only what the app asks')
+const ask = (q: string) => new URLSearchParams(q)
+expect(isAppQuestion('fixtures', ask('live=all')) && isAppQuestion('fixtures', ask('team=529&next=1')), "the app's own questions are answered")
+expect(!isAppQuestion('fixtures', ask('league=39&season=2026')) && !isAppQuestion('odds', ask('')) && !isAppQuestion('fixtures', ask('live=all&x=1')) && !isAppQuestion('constructor', ask('')), 'anything else is refused')
+expect(JSON.stringify(publicStatus({ response: { account: { firstname: 'A', email: 'a@b.c' }, subscription: { plan: 'Ultra', end: '2027-01-14' }, requests: { current: 1 } } })).includes('a@b.c') === false, "the status address never shows the owner's details")
+expect(!bodyIsClean(JSON.stringify({ errors: { requests: 'limit' }, response: [] })) && bodyIsClean(JSON.stringify({ errors: [], response: [] })), "an error dressed up as an answer is not kept, and an empty answer is fine")
+const [liveSeconds] = freshness('fixtures', ask('live=all'))
+expect(liveSeconds <= 15, 'live scores are never more than 15 seconds old on the server')
+const from1 = (origin?: string) => originAllowed({ headers: { host: 'pitchside-multibrands1.vercel.app', ...(origin ? { origin } : {}) } })
+expect(from1('capacitor://localhost') && from1('https://localhost') && from1('https://pitchside-multibrands1.vercel.app') && !from1('https://evil.example') && !from1('https://pitchside-fake.vercel.app'), 'the site and both phone apps may ask, other sites may not')
+let refused = 0
+for (let i = 0; i < 40; i += 1) if (overLimit({ headers: { 'x-real-ip': '203.0.113.9' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000 + i)) refused += 1
+expect(refused === 10 && !overLimit({ headers: { 'x-real-ip': '203.0.113.10' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000), 'one greedy visitor is slowed down, the next one is not')
+expect(daysBetween('2026-12-26', '2026-12-28').length === 3 && daysBetween('2026-12-28', '2026-12-26').length === 0 && daysBetween('2026-01-01', '2026-12-31').length <= 21, 'a stretch of days, never a whole year')
+const world = [{ fixture: { id: 1, status: { short: 'NS' } }, league: { id: 39 }, teams: { home: { id: 40 }, away: { id: 42 } }, goals: {} }, { fixture: { id: 2, status: { short: 'NS' } }, league: { id: 140 }, teams: { home: { id: 529 }, away: { id: 541 } }, goals: {}, extra: 'x' }]
+expect(pick(world, new Set([42]), new Set()).length === 1 && pick(world, new Set(), new Set([140]))[0].fixture.id === 2 && pick(world, new Set([1]), new Set()).length === 0, "one fan's games are cut out of the shared list")
+expect(!('extra' in trim(world[1])), 'and carry only what the app shows')
+const seasons = currentSeasons([{ league: { id: 253 }, seasons: [{ year: 2026, start: '2026-02-21', end: '2026-12-05', current: false }, { year: 2027, start: '2027-02-19', end: '2027-11-01', current: true }] }, { league: { id: 39 }, seasons: [{ year: 2026, start: '2026-08-15', end: '2027-05-23', current: true }] }])
+expect(seasons.seasons[253] === 2027 && seasons.seasons[39] === 2026 && seasons.twoYears.join() === '39', 'the season comes from the source: MLS turned over, England runs across the new year')
+expect(readCalendar('x'.repeat(70_000), null) === null, 'an oversized calendar link is refused')
+
+console.log("The broadcaster's own list")
+const blank = [{ date: '2026-12-26T12:30Z', home: 'Aston Villa', away: 'Leeds United', names: [] as string[] }, { date: '2026-12-26T15:00Z', home: 'Fulham', away: 'Brighton & Hove Albion', names: ['USA Net'] }]
+const filled = fillFromChecked('eng.1', '20261226', blank) as (typeof blank[number] & { by?: string })[]
+expect(filled[0].names.join() === 'USA Network' && filled[0].by === 'NBC Sports', 'a game the feed leaves blank gets the channel from the list we read')
+expect(filled[1].names.join() === 'USA Net' && !filled[1].by, 'as soon as the feed names a channel, the feed wins')
+expect(fillFromChecked('eng.1', '20261227', blank)[0].names.length === 0, 'a game moved to another day goes back to "not set yet"')
+expect((CHECKED as { days: Record<string, unknown[][]> }[]).every((l) => Object.entries(l.days).every(([day, games]) => /^20\d{6}$/.test(day) && games.every((g) => g.length === 3))), 'every line of the list is complete')
+const readByHand = { ...epl, broadcasts: broadcastsFromNames(['USA Network'], 'NBC Sports', '2026-12-21') }
+expect(accessFor(readByHand, ['peacock']).label === 'Needs USA Network' && accessFor(readByHand, ['youtube-tv']).state === 'owned', 'and it counts like any other listing')
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`)
   process.exit(1)
 }
-console.log('\nAll access checks passed')
+console.log('\nAll checks passed')
