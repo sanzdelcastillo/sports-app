@@ -1,13 +1,15 @@
 import XCTest
 
-/// A new fan's first five minutes on a simulated iPhone, with a picture at every stop.
-/// It presses things by the names VoiceOver reads out, so a button without a name fails here.
+/// A new fan's first minutes on a simulated iPhone, with a picture at every stop.
+/// It presses things by the names VoiceOver reads out, so a control without a name fails here.
 final class Walk: XCTestCase {
     private let app = XCUIApplication()
 
     override func setUpWithError() throws {
         continueAfterFailure = true
     }
+
+    // MARK: - Hands and eyes
 
     private func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
@@ -16,116 +18,170 @@ final class Walk: XCTestCase {
         add(picture)
     }
 
-    private func find(_ words: String) -> XCUIElement {
-        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@ OR label BEGINSWITH[c] %@", words, words)).firstMatch
+    /// The first thing of a kind whose name is, or begins with, these words. Capitals do not matter.
+    private func find(_ words: String, _ kind: XCUIElement.ElementType = .any) -> XCUIElement {
+        app.webViews.descendants(matching: kind).matching(NSPredicate(format: "label ==[c] %@ OR label BEGINSWITH[c] %@", words, words)).firstMatch
+    }
+
+    private func findWith(_ words: String, _ kind: XCUIElement.ElementType = .any) -> XCUIElement {
+        app.webViews.descendants(matching: kind).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
+    }
+
+    private func drag(from: CGFloat, to: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
+        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
+    }
+
+    /// Scroll until the thing is clear of the bars at the top and the bottom.
+    private func bring(_ thing: XCUIElement) {
+        let height = app.frame.height
+        for _ in 0..<12 {
+            let middle = thing.frame.midY
+            if middle > height * 0.72 { drag(from: 0.62, to: 0.36) } else if middle < height * 0.14 { drag(from: 0.36, to: 0.62) } else { return }
+        }
     }
 
     @discardableResult
-    private func press(_ words: String, wait: TimeInterval = 20) -> Bool {
-        let thing = find(words)
+    private func press(_ thing: XCUIElement, _ name: String, wait: TimeInterval = 20) -> Bool {
         guard thing.waitForExistence(timeout: wait) else {
-            XCTFail("Could not find “\(words)”")
-            shot("missing-\(words)")
+            XCTFail("Could not find “\(name)”")
+            shot("missing-\(name)")
             return false
         }
-        for _ in 0..<8 where !thing.isHittable { app.swipeUp(velocity: .slow) }
+        bring(thing)
         thing.tap()
         return true
     }
 
-    private func section(_ name: String, picture: String, expect: String) {
+    private func see(_ words: String, wait: TimeInterval = 25, _ complaint: String? = nil) {
+        if !find(words).waitForExistence(timeout: wait) {
+            XCTFail(complaint ?? "Could not see “\(words)”")
+            shot("unseen-\(words)")
+        }
+    }
+
+    private func section(_ name: String, expect: String, picture: String) {
         let tab = app.webViews.links.matching(NSPredicate(format: "label ==[c] %@", name)).firstMatch
-        XCTAssertTrue(tab.waitForExistence(timeout: 15), "No “\(name)” in the bar")
+        guard tab.waitForExistence(timeout: 15) else {
+            XCTFail("No “\(name)” in the bar")
+            return
+        }
         tab.tap()
-        XCTAssertTrue(find(expect).waitForExistence(timeout: 25), "“\(name)” did not open")
+        see(expect)
         sleep(4)
         shot(picture)
     }
 
-    func testNewFan() throws {
-        app.launch()
-        XCTAssertTrue(find("Who do you follow?").waitForExistence(timeout: 60), "The first screen never came")
-        shot("01-first-open")
-
-        // Pick by search, the way most fans will.
-        for club in ["Arsenal", "Real Madrid", "Inter Miami"] {
-            var search = app.webViews.searchFields.firstMatch
-            if !search.waitForExistence(timeout: 10) { search = app.webViews.textFields.firstMatch }
-            guard search.waitForExistence(timeout: 10) else { XCTFail("No search box"); break }
-            search.tap()
-            if let old = search.value as? String, !old.isEmpty, !old.hasPrefix("Search") {
-                search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
-            }
-            search.typeText(club)
-            sleep(3)
-            if club == "Arsenal" { shot("02-search-with-keyboard") }
-            let result = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", club)).firstMatch
-            if result.waitForExistence(timeout: 15) { result.tap() } else { XCTFail("No button for \(club)") }
+    /// Type in the search box, look, and put the keyboard away with its own key.
+    private func search(_ words: String, erase: Int = 0, picture: String? = nil) {
+        let box = app.webViews.searchFields.firstMatch
+        guard box.waitForExistence(timeout: 15) else {
+            XCTFail("No search box")
+            return
         }
+        // At the far end, so the cursor lands after what is already there.
+        box.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+        if erase > 0 { box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: erase)) }
+        if !words.isEmpty { box.typeText(words) }
+        sleep(3)
+        if let picture = picture { shot(picture) }
+        XCTAssertGreaterThan(box.frame.minX, 8, "The page zoomed when the search box was tapped")
+        box.typeText("\n")
+        sleep(1)
+        XCTAssertEqual(app.keyboards.count, 0, "The keyboard did not go away")
+    }
+
+    // MARK: - The walk
+
+    func test1NewFan() throws {
+        app.launch()
+        see("Who do you follow?", wait: 60, "The first screen never came")
+        sleep(3)
+        shot("01-first-open")
+        press(find("Chelsea", .switch), "Chelsea")
+        search("Real Madrid", picture: "02-search")
+        press(find("Real Madrid Spain", .switch), "Real Madrid")
+        search("Inter Miami", erase: 11)
+        press(find("Inter Miami", .switch), "Inter Miami")
+        search("", erase: 11)
         sleep(1)
         shot("03-picked")
-        press("Continue")
-        XCTAssertTrue(find("Which apps do you pay for?").waitForExistence(timeout: 15))
-        shot("04-apps")
-        for name in ["Peacock", "Paramount+", "ESPN+"] { press(name) }
-        press("Build my week")
+        press(find("Continue", .button), "Continue")
 
-        XCTAssertTrue(find("Your week in soccer").waitForExistence(timeout: 30))
-        sleep(12)
+        see("Which apps do you pay for?")
+        shot("04-apps")
+        for name in ["Peacock", "Paramount+", "ESPN+"] { press(find(name, .switch), name) }
+        press(find("Build my week", .button), "Build my week")
+        see("Your week in soccer")
+        sleep(10)
         shot("05-my-week")
         app.swipeUp()
         sleep(1)
         shot("06-my-week-lower")
+        app.swipeDown()
 
-        section("Tables", picture: "07-tables", expect: "Tables")
-        section("News", picture: "08-news", expect: "News")
-        section("Following", picture: "09-following", expect: "Following")
-        section("Apps", picture: "10-apps", expect: "My apps")
-        section("My Week", picture: "11-back-on-my-week", expect: "Your week in soccer")
+        if press(findWith("on your apps", .link), "Tonight on your apps") {
+            sleep(5)
+            shot("07-tonight")
+            press(find("Sat"), "Saturday")
+            sleep(5)
+            shot("08-saturday")
+        }
 
-        // A game's own page.
-        let game = app.webViews.links.matching(NSPredicate(format: "label CONTAINS %@", " vs ")).firstMatch
-        if game.waitForExistence(timeout: 15) {
-            for _ in 0..<5 where !game.isHittable { app.swipeUp(velocity: .slow) }
-            game.tap()
+        section("Tables", expect: "Tables", picture: "09-tables")
+        section("News", expect: "News", picture: "10-news")
+        section("Following", expect: "Following", picture: "11-following")
+        section("Apps", expect: "My apps", picture: "12-apps")
+        section("My Week", expect: "Your week in soccer", picture: "13-my-week-again")
+
+        if press(findWith(" vs ", .link), "a game") {
             sleep(6)
-            shot("12-game")
-        } else {
-            XCTFail("No game to open")
+            shot("14-game")
         }
 
-        // Kickoff alerts: the iPhone asks, the fan says yes.
-        let gear = app.webViews.links["Settings"].firstMatch
-        if gear.waitForExistence(timeout: 10) {
-            for _ in 0..<4 where !gear.isHittable { app.swipeDown() }
-            gear.tap()
-            XCTAssertTrue(find("Kickoff alerts").waitForExistence(timeout: 15), "No kickoff alerts in Settings")
-            app.webViews.buttons["Kickoff alerts"].firstMatch.tap()
-            let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
-            if ask.waitForExistence(timeout: 10) {
-                shot("13-asks-for-alerts")
-                ask.buttons["Allow"].tap()
-            } else {
-                XCTFail("The iPhone never asked about alerts")
-            }
-            sleep(2)
-            shot("14-settings")
-        } else {
-            XCTFail("No gear")
+        section("My Week", expect: "Your week in soccer", picture: "15-back")
+        if press(find("Calendar", .link), "Calendar") {
+            see("Your games in your calendar")
+            shot("16-calendar")
+            press(find("Add to Apple Calendar", .link), "Add to Apple Calendar")
+            sleep(8)
+            shot("17-apple-asks")
         }
+    }
+
+    func test2AlertsAndMemory() throws {
+        let start = Date()
+        app.launch()
+        see("Your week in soccer", wait: 40, "The app forgot its fan")
+        print("WALK opened again in \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
+        press(app.webViews.links["Settings"].firstMatch, "the gear")
+        see("Kickoff alerts")
+        press(find("Kickoff alerts", .switch), "Kickoff alerts")
+        let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+        if ask.waitForExistence(timeout: 12) {
+            shot("20-asks-for-alerts")
+            ask.buttons["Allow"].tap()
+        } else {
+            XCTFail("The iPhone never asked about alerts")
+        }
+        sleep(3)
+        shot("21-alerts-on")
+
+        // Leave the app: the iPhone reads the next two weeks of games by itself and files their alerts.
+        XCUIDevice.shared.press(.home)
+        sleep(15)
+        app.activate()
+        section("My Week", expect: "Your week in soccer", picture: "22-returned")
+        press(app.webViews.links["Settings"].firstMatch, "the gear")
+        XCTAssertTrue(findWith("Kickoffs last checked").waitForExistence(timeout: 15), "The iPhone did not check the kickoffs by itself")
+        shot("23-kickoffs-checked")
 
         XCUIDevice.shared.appearance = .dark
-        section("My Week", picture: "15-dark", expect: "Your week in soccer")
+        section("My Week", expect: "Your week in soccer", picture: "24-dark")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
-        shot("16-sideways")
+        shot("25-sideways")
         XCUIDevice.shared.orientation = .portrait
-
-        // Closed and opened again: everything must still be there.
-        app.terminate()
-        app.launch()
-        XCTAssertTrue(find("Your week in soccer").waitForExistence(timeout: 30), "The app forgot its fan")
-        sleep(3)
-        shot("17-opened-again")
+        XCUIDevice.shared.appearance = .light
     }
 }

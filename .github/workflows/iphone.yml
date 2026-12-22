@@ -1,5 +1,6 @@
-# Builds the iPhone app with Apple's own tools on a cloud Mac and walks through it on a simulated iPhone.
-# No Apple account and no signing needed. The pictures land on the branch "iphone-pictures", replaced each time.
+# Builds the iPhone app with Apple's own tools on a cloud Mac and walks a new fan through it on simulated iPhones.
+# No Apple account and no signing needed. The pictures land on branches named "iphone-pictures…", replaced each time.
+# It runs for branches named iphone/…, so an ordinary change to the web app does not start it.
 name: iPhone app
 
 on:
@@ -12,15 +13,15 @@ permissions:
 
 jobs:
   simulator:
-    # Whichever machine is free first. Both have the tools; each keeps its own set of pictures.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, branch: iphone-pictures }
-          - { os: macos-15, branch: iphone-pictures-15 }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+          - { phone: 'iPhone 17 Pro', branch: iphone-pictures }
+          - { phone: 'iPhone SE (3rd generation)', branch: iphone-pictures-small }
+    name: ${{ matrix.phone }}
+    runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,32 +31,28 @@ jobs:
 
       - name: What is on this Mac
         run: |
-          mkdir -p out
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[6-9]*.app | grep -vi beta | sort -V | tail -1)"
-          { sw_vers; ls -d /Applications/Xcode*.app; xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep iPhone | tail -8; } | tee out/mac.txt
+          mkdir -p out/shots
+          { sw_vers; xcodebuild -version; xcrun simctl list runtimes; } | tee out/mac.txt
 
       - name: Install and prepare the app
         run: |
           npm ci
-          npm run cap:sync 2>&1 | tee out/prepare.txt | tail -30
+          npm run cap:sync 2>&1 | tail -30
 
       - name: Build for the simulator
         run: |
-          set -o pipefail
           gem list -i xcodeproj >/dev/null || gem install xcodeproj --no-document
           ruby .github/iphone/add_walk.rb
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Walk -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO > out/build-full.txt 2>&1 || { grep -E "error:|BUILD" out/build-full.txt | sort -u | tail -60; exit 1; }
-          grep -E "warning:|BUILD" out/build-full.txt | sort -u | tail -40 | tee out/build.txt
+            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:|BUILD" build.log | sort -u | tail -60 | tee out/build.txt; exit 1; }
+          grep -E "\.swift:[0-9]+:[0-9]+: warning:|BUILD" build.log | sort -u | tail -40 | tee out/build.txt
 
       - name: Start a simulated iPhone
         run: |
           RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | sort -V | tail -1)
-          for NAME in "iPhone 18 Pro" "iPhone 17 Pro" "iPhone 17" "iPhone 16 Pro" "iPhone 16" "iPhone 15 Pro"; do
-            if UDID=$(xcrun simctl create Pitchside "$NAME" "$RUNTIME" 2>/dev/null); then break; fi
-          done
-          echo "$NAME on $RUNTIME" | tee -a out/mac.txt
+          UDID=$(xcrun simctl create Pitchside "${{ matrix.phone }}" "$RUNTIME")
+          echo "${{ matrix.phone }} on $RUNTIME" | tee -a out/mac.txt
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
@@ -65,24 +62,31 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Walk -destination "id=$UDID" \
-            -derivedDataPath build -resultBundlePath walk.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/walk-full.txt | grep -E "error:|passed|failed|Could not|\*\*" | tail -60
+            -derivedDataPath build -resultBundlePath walk.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee walk.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -60
 
       - name: Collect the pictures
         if: always()
         run: |
-          mkdir -p out/shots
-          xcrun xcresulttool export attachments --path walk.xcresult --output-path out/shots || true
-          grep -E "error:|warning:|passed|failed|\*\*" out/walk-full.txt | sort -u | tail -80 > out/walk.txt || true
-          rm -f out/build-full.txt.gz; tail -c 400000 out/build-full.txt > out/build-tail.txt || true; rm -f out/build-full.txt
-          tail -c 400000 out/walk-full.txt > out/walk-tail.txt || true; rm -f out/walk-full.txt
-          ls -la out out/shots | head -60
+          grep -E "error:|passed|failed|WALK|\*\*" walk.log | sed 's#.*/Walk.swift#Walk.swift#' | awk '!seen[$0]++' | tail -80 > out/walk.txt || true
+          xcrun xcresulttool export attachments --path walk.xcresult --output-path raw || true
+          python3 - <<'PY' || true
+          import json, os, re, subprocess
+          for test in json.load(open('raw/manifest.json')):
+              for a in test['attachments']:
+                  name = re.sub(r'_\d+_[0-9A-F-]{36}', '', a.get('suggestedHumanReadableName', ''))
+                  source = os.path.join('raw', a['exportedFileName'])
+                  if name.endswith('.png') and re.match(r'\d\d-|missing-|unseen-', name):
+                      target = 'out/shots/' + re.sub(r'[^\w.-]+', '-', name[:-4]) + '.jpg'
+                      subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '1400', source, '--out', target], stdout=subprocess.DEVNULL)
+          PY
+          ls out/shots
 
       - name: Put them where they can be seen
         if: always()
         run: |
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
-          printf '# Pictures of the iPhone app\n\nMade by a simulated iPhone from commit %s. Replaced by every new run.\n' "$GITHUB_SHA" > README.md
+          printf '# Pitchside on a simulated %s\n\nMade from commit %s. Replaced by every new run.\n' "${{ matrix.phone }}" "$GITHUB_SHA" > README.md
           git init -q -b ${{ matrix.branch }} && git add -A
-          git -c user.name='Claude' -c user.email='noreply@anthropic.com' commit -qm "Pictures from the simulated iPhone, ${GITHUB_SHA::7} [skip ci]"
+          git -c user.name='Claude' -c user.email='noreply@anthropic.com' commit -qm "Pictures from a simulated ${{ matrix.phone }}, ${GITHUB_SHA::7} [skip ci]"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ${{ matrix.branch }}
