@@ -301,7 +301,8 @@ struct LargeFace: View {
             ForEach(games, id: \.id) { game in
                 VStack(spacing: 0) {
                     Rectangle().fill(Ink.line).frame(height: 1)
-                    open(game, row(game))
+                    // On the taller phones the rows share the room that is left, so none stays empty below them.
+                    open(game, row(game)).frame(maxHeight: 76)
                 }
             }
         }

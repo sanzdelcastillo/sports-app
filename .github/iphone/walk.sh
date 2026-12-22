@@ -20,7 +20,7 @@ part() { # part <number> <test>…
 
 # A branch named iphone/only-widget… walks through the widget alone, and iphone/only-new… through the newest pages.
 if [[ "$GITHUB_REF_NAME" == *only-widget* ]]; then
-  part 1 test6WidgetPictures test7WidgetOnTheHomeScreen
+  part 1 test0StoreWidget test6WidgetPictures test7WidgetOnTheHomeScreen
   exit $failed
 fi
 # iphone/only-store… draws the widget for the App Store picture, and nothing else.

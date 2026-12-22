@@ -7,6 +7,9 @@ circles in their colors.
     python3 store/pictures.py out                      (needs: pip install playwright pillow, and Google Chrome)
 
 What each picture says and shows is in pictures.json. Apple's sizes: 1320 x 2868 for iPhone, 2064 x 2752 for iPad.
+
+The widget draws itself on a simulated iPhone (test0StoreWidget in .github/iphone/WalkWidget.swift): push main to
+iphone/only-store, then copy shots/store-widget-en.png and -es.png from the branch iphone-pictures to widget/en.png and es.png.
 """
 import asyncio, io, json, os, re, sys
 from pathlib import Path
@@ -35,7 +38,20 @@ def face(family, weight, folder):
     return ''.join(out)
 
 
-def page_for(kind, look, words, shot):
+def home_screen(language):
+    """A Home Screen with our widget and our icon on it. The other apps are blank: they are not ours to show."""
+    icon = (HERE.parent / 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png').as_uri()
+    apps = [f'<i style="background:url({icon}) center/cover"></i><b>Pitchside</b>'] + ['<i></i><s></s>'] * 11
+    return f'''<style>
+.glass{{background:linear-gradient(168deg,#2C8155 0%,#17643F 38%,#0E3C29 100%);height:900px;color:#fff}}
+.widget{{display:block;width:342px;margin:16px auto 7px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.22)}}
+.name{{font:500 12.5px 'IBM Plex Sans';text-align:center}}
+.apps{{display:grid;grid-template-columns:repeat(4,1fr);gap:19px 0;padding:18px 15px 0}} .apps span{{display:flex;flex-direction:column;align-items:center;gap:6px;height:84px}}
+.apps i{{width:62px;height:62px;border-radius:15px;background:rgba(255,255,255,.15)}} .apps s{{width:40px;height:7px;margin-top:3px;border-radius:4px;background:rgba(255,255,255,.17)}} .apps b{{font:500 12.5px 'IBM Plex Sans';white-space:nowrap}}
+</style><img class="widget" src="{(HERE / 'widget' / (language + '.png')).as_uri()}"><div class="name">Pitchside</div><div class="apps">{''.join(f'<span>{a}</span>' for a in apps)}</div>'''
+
+
+def page_for(kind, look, words, inside):
     k = KINDS[kind]
     lines = ''.join('<span>' + re.sub(r'\*(.+?)\*', r'<em>\1</em>', row) + '</span>' for row in words['title'])
     return f'''<!doctype html><meta charset="utf-8"><style>
@@ -51,10 +67,10 @@ p{{font:500 {k['line']}px/1.3 'IBM Plex Sans';margin-top:{11 if kind == 'iphone'
 .glass{{border-radius:{k['radius'] - k['bezel']}px;overflow:hidden;background:#F3EFE4;color:#121813;position:relative}}
 .status{{height:{k['status'] * k['body'] / k['screen'][0]}px;display:flex;align-items:center;justify-content:space-between;padding:0 {30 if kind == 'iphone' else 26}px;font:600 {16 if kind == 'iphone' else 15}px 'IBM Plex Sans'}}
 .island{{position:absolute;left:50%;top:{11 if kind == 'iphone' else -99}px;width:104px;height:30px;margin-left:-52px;border-radius:15px;background:#0A0F0C}}
-img{{display:block;width:100%}}</style>
+.shot{{display:block;width:100%}}</style>
 <body class="{look}"><svg class="lines" viewBox="0 0 {k['w']} {k['h']}"><circle cx="{k['w'] / 2}" cy="{k['top'] - 6}" r="{k['w'] * .43}"/><path d="M0 {k['top'] - 6}H{k['w']}"/></svg>
 <header><h1>{lines}</h1><p>{words['line']}</p></header>
-<div class="body"><div class="glass"><div class="status"><span>9:41</span>{STATUS}</div><div class="island"></div><img src="{shot}"></div></div>'''
+<div class="body"><div class="glass"><div class="status"><span>9:41</span>{STATUS}</div><div class="island"></div>{inside}</div></div>'''
 
 
 async def screen(browser, kind, language, fan, words):
@@ -97,14 +113,16 @@ async def main(out, only):
 
         async def make(kind, language, picture):
             name = f"{language}-{kind}-{picture['name']}"
-            if only and not any(o in name for o in only):
+            if (only and not any(o in name for o in only)) or kind not in picture.get('on', KINDS):
                 return
             async with busy:
                 k, words = KINDS[kind], picture[language]
                 raw = out / f'.{name}.screen.png'
-                raw.write_bytes(await screen(browser, kind, language, plan['fans'][language], words))
+                if 'path' in words:
+                    raw.write_bytes(await screen(browser, kind, language, plan['fans'][language], words))
+                inside = f'<img class="shot" src="{raw.name}">' if 'path' in words else home_screen(language)
                 html = out / f'.{name}.html'
-                html.write_text(page_for(kind, picture['look'], words, raw.name))
+                html.write_text(page_for(kind, picture['look'], words, inside))
                 easel = await browser.new_context(viewport={'width': k['w'], 'height': k['h']}, device_scale_factor=k['scale'])
                 page = await easel.new_page()
                 await page.goto(html.as_uri())
@@ -114,7 +132,8 @@ async def main(out, only):
                 done = await page.screenshot()
                 await easel.close()
                 Image.open(io.BytesIO(done)).convert('RGB').save(out / f'{name}.png')
-                raw.unlink(); html.unlink()
+                raw.unlink(missing_ok=True)
+                html.unlink()
                 print(name)
 
         await asyncio.gather(*[make(kind, language, picture) for kind in KINDS for language in ('en', 'es') for picture in plan['pictures']])

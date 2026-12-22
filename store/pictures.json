@@ -47,6 +47,11 @@
       "name": "7-tables", "look": "pitch",
       "en": { "title": ["*TABLES* AND", "TOP SCORERS"], "line": "With your own clubs marked", "path": "/tables?league=epl" },
       "es": { "title": ["*TABLAS*", "Y GOLEADORES"], "line": "Con tus equipos marcados", "path": "/tables?league=ligamx" }
+    },
+    {
+      "name": "8-widget", "look": "paper", "on": ["iphone"],
+      "en": { "title": ["YOUR NEXT GAMES,", "*ON YOUR HOME SCREEN*"], "line": "The day, the hour and the app, at a glance" },
+      "es": { "title": ["TUS PARTIDOS, EN TU", "*PANTALLA DE INICIO*"], "line": "El día, la hora y la app, de un vistazo" }
     }
   ]
 }
