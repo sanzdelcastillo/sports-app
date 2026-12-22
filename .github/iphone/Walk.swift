@@ -151,19 +151,27 @@ final class Walk: XCTestCase {
         if press(findWith(" vs ", .link), "a game") {
             sleep(6)
             shot("14-game")
+            // No streaming app is installed here, so the phone hands the service to Safari. What matters is that it leaves our app.
+            press(findWith("↗", .link), "the button to the service")
+            let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+            XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 25), "The service did not open outside the app")
+            sleep(6)
+            shot("15-service")
+            app.activate()
+            sleep(2)
         }
 
-        section("My Week", expect: "Your week in soccer", picture: "15-back")
+        section("My Week", expect: "Your week in soccer", picture: "16-back")
         if press(find("Calendar", .link), "Calendar") {
             see("Your games in your calendar")
-            shot("16-calendar")
+            shot("17-calendar")
             press(find("Add to Apple Calendar", .link), "Add to Apple Calendar")
             sleep(4)
-            shot("17-apple-asks")
+            shot("18-apple-asks")
             let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
             print("WALK Apple Calendar is \(calendar.wait(for: .runningForeground, timeout: 10) ? "open" : "not open")")
             sleep(3)
-            shot("18-apple-calendar")
+            shot("19-apple-calendar")
         }
     }
 
@@ -194,7 +202,18 @@ final class Walk: XCTestCase {
         XCTAssertTrue(findWith("Kickoffs last checked").waitForExistence(timeout: 15), "The iPhone did not check the kickoffs by itself")
         shot("23-kickoffs-checked")
 
-        section("My Week", expect: "Your week in soccer", picture: "24-my-week")
+        let kinds: [XCUIElement.ElementType] = [.popUpButton, .button, .comboBox, .picker, .other]
+        if let list = kinds.map({ find("Time zone", $0) }).first(where: { $0.exists }) {
+            press(list, "the time zone")
+            sleep(2)
+            shot("24-time-zones")
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap()
+            sleep(1)
+        } else {
+            XCTFail("No list of time zones")
+        }
+
+        section("My Week", expect: "Your week in soccer", picture: "26-my-week")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
         shot("25-sideways")
