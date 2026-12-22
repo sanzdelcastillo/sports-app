@@ -300,6 +300,8 @@ export function Scoreboard({
   const masked = useMasked(fixture)
   const crestSize = size === 'lg' ? 'lg' : 'sm'
   const showRecords = names === 'full' || Boolean(fixture.awayRecord || fixture.homeRecord)
+  // Before kickoff the hour stands alone: there is no score to show, not even a dash.
+  const counting = fixture.status === 'live' || fixture.status === 'final'
 
   const centre =
     fixture.status === 'live' ? (
@@ -315,13 +317,17 @@ export function Scoreboard({
   return (
     <div className={`scoreboard ${size}`} role="img" aria-label={spokenGame(fixture, { masked })}>
       <div className="scoreboard-clock-row">
-        <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
-          {masked ? '·' : scoreLabel(fixture.homeScore, fixture.status)}
-        </span>
-        <span className="clock">{centre}</span>
-        <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
-          {masked ? '·' : scoreLabel(fixture.awayScore, fixture.status)}
-        </span>
+        {counting ? (
+          <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
+            {masked ? '·' : scoreLabel(fixture.homeScore, fixture.status)}
+          </span>
+        ) : null}
+        <span className={counting ? 'clock' : 'clock alone'}>{centre}</span>
+        {counting ? (
+          <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
+            {masked ? '·' : scoreLabel(fixture.awayScore, fixture.status)}
+          </span>
+        ) : null}
       </div>
       <div className="scoreboard-teams">
         <div className="side">
