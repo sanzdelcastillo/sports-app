@@ -927,6 +927,11 @@ h3 {
   flex: none;
 }
 
+/* The letters and the crest share one place, so nothing jumps or is cut when the crest arrives. */
+.crest > * {
+  grid-area: 1 / 1;
+}
+
 .crest img {
   width: 28px;
   height: 28px;
@@ -2120,7 +2125,7 @@ h3 {
   border: 1px solid var(--line);
   background: var(--paper-hi);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px; /* below 16 an iPhone zooms the page when the box is tapped */
   margin: 0 0 10px;
 }
 
@@ -2259,6 +2264,13 @@ h3 {
   flex-direction: column;
   gap: 8px;
   align-items: center;
+}
+
+/* It floats over the clubs, so "not yet" is a paler color, never see-through. */
+.welcome-foot .cta:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--pitch-deep) 45%, var(--paper));
+  border-color: transparent;
 }
 
 .welcome-back {

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { SearchBox } from '../components/SearchBox'
 import { LeagueTableView } from '../components/MatchExtras'
 import { TeamCrest } from '../components/TeamCrest'
 import { getLeague, leagueDisplayName } from '../data/leagues'
@@ -76,16 +77,11 @@ export function Tables() {
     <div>
       <AppHeader />
       <h1 className="page-title">Tables</h1>
-      <input
-        className="search"
-        type="search"
+      <SearchBox
         placeholder="Search a league, country or club"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Search tables by league, country or club"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
       />
 
       {q ? (

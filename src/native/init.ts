@@ -1,4 +1,5 @@
 import { App } from '@capacitor/app'
+import { Keyboard } from '@capacitor/keyboard'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { onThemeChange, resolveTheme } from '../lib/theme'
@@ -22,6 +23,14 @@ export async function initNative(): Promise<void> {
     await SplashScreen.hide({ fadeOutDuration: 200 })
   } catch {
     /* ignore */
+  }
+  if (platform() === 'ios') {
+    try {
+      // The strip with arrows and a tick above the keyboard belongs to web forms, not to an app.
+      await Keyboard.setAccessoryBarVisible({ isVisible: false })
+    } catch {
+      /* the keyboard works either way */
+    }
   }
   // Android hardware back: go back in history, or let the OS close the app at the root.
   App.addListener('backButton', ({ canGoBack }) => {

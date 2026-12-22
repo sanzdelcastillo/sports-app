@@ -1,4 +1,6 @@
+/// <reference types="@capacitor/keyboard" />
 import type { CapacitorConfig } from '@capacitor/cli'
+import { KeyboardResize } from '@capacitor/keyboard'
 
 const config: CapacitorConfig = {
   appId: 'com.pitchside.app',
@@ -25,6 +27,10 @@ const config: CapacitorConfig = {
       style: 'LIGHT',
       backgroundColor: '#F3EFE4',
       overlaysWebView: false,
+    },
+    Keyboard: {
+      // The keyboard covers the bottom bar instead of pushing it up into the page.
+      resize: KeyboardResize.None,
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_pitchside',

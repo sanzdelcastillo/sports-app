@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
+import { SearchBox } from '../components/SearchBox'
 import { currentBook, servicesHere } from '../data/watch'
 import { decodeSetup, encodeSetup, type Setup } from '../lib/setupCode'
 import { count } from '../lib/text'
@@ -188,16 +189,12 @@ export function Settings() {
         Copy my code
       </button>
       <div className="paste-row">
-        <input
-          className="search"
+        <SearchBox
           type="text"
           placeholder="Paste a code here"
           value={pasted}
           onChange={(e) => setPasted(e.target.value)}
           aria-label="Code from another phone"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
         />
         <button type="button" className="cta secondary" disabled={!pasted.trim()} onClick={restore}>
           Restore

@@ -9,6 +9,7 @@ import { BROWSABLE_LEAGUES, loadLeagueClubs, loadNationalTeams, searchClubs } fr
 import { entryTitle, leagueForEntry, loadLeagueDirectory, popularLeagues, searchLeagues, type DirectoryEntry } from '../services/leagues'
 import { useAppState } from '../stores/AppState'
 import { PlayerPicker } from './PlayerPicker'
+import { SearchBox } from './SearchBox'
 import { TeamCrest } from './TeamCrest'
 
 /**
@@ -158,16 +159,11 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
         </div>
       ) : null}
 
-      <input
-        className="search"
-        type="search"
+      <SearchBox
         placeholder="Search any club, country or league"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Search clubs, countries and leagues"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
       />
 
       {!q ? (
@@ -259,9 +255,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
 
       {league === 'leagues' && !q ? (
         <div className="league-finder">
-          <input
-            className="search"
-            type="search"
+          <SearchBox
             placeholder="Country or league: Argentina, Saudi, Denmark…"
             value={leagueQuery}
             onChange={(e) => setLeagueQuery(e.target.value)}
