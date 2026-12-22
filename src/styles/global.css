@@ -85,6 +85,12 @@ body,
   min-height: 100%;
 }
 
+/* An iPhone held sideways enlarges some lines of text and not others, unless told not to. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   font-family: var(--body);
@@ -178,7 +184,8 @@ h3 {
   width: min(480px, 100%);
   margin: 0 auto;
   min-height: 100dvh;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(var(--nav-h) + var(--safe-b) + 24px);
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--nav-h) + var(--safe-b) + 24px)
+    max(16px, env(safe-area-inset-left, 0px));
 }
 
 /* ---------- Masthead ---------- */
@@ -1709,7 +1716,7 @@ h3 {
 
 .club-dot.missing {
   background: transparent;
-  border: 1.5px dashed var(--ink-muted);
+  border: 1.5px solid var(--ink-muted);
 }
 
 /* ---------- Five tabs ---------- */
@@ -3531,7 +3538,8 @@ html {
 @media (min-width: 760px) {
   .app-shell {
     width: min(1120px, 100%);
-    padding: 20px 32px 40px;
+    /* Sideways, the camera sits in the screen's own edge: keep clear of it. */
+    padding: calc(20px + env(safe-area-inset-top, 0px)) max(32px, env(safe-area-inset-right, 0px)) calc(40px + var(--safe-b)) max(32px, env(safe-area-inset-left, 0px));
   }
 
   /* One column for reading pages, centered. */

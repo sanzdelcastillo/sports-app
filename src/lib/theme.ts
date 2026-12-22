@@ -4,7 +4,7 @@ import { readJson, writeJson } from './storage'
 export type ThemeChoice = 'system' | 'light' | 'dark'
 
 const KEY = 'sfp.theme.v1'
-const PAPER = { light: '#F3EFE4', dark: '#0E1411' } as const
+export const PAPER = { light: '#F3EFE4', dark: '#0E1411' } as const
 const listeners = new Set<(resolved: 'light' | 'dark') => void>()
 
 export function readTheme(): ThemeChoice {
