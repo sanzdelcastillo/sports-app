@@ -3771,7 +3771,7 @@ function fixtureToVevent(fixture, subscribed, now = /* @__PURE__ */ new Date(), 
   const start = parseUtc(fixture.kickoffUtc);
   const link = live ? `${live.site}/game/${fixture.id}` : SITE_URL ? gameShareUrl(fixture) : "";
   const description = [
-    live ? outletsLine(fixture) : whereLine(fixture, subscribed),
+    subscribed ? whereLine(fixture, subscribed) : outletsLine(fixture),
     live ? t("This calendar follows kickoff and channel changes by itself.") : t("Channels and kickoffs can change. Check before the game."),
     ...link ? [link] : []
   ].join("\n");
@@ -5729,7 +5729,7 @@ function planCalendar(rows, clubs, country, tongue2 = "en", now = /* @__PURE__ *
     listings: wanted.days,
     write: (listings, site, everyHours) => {
       setFan(country, tongue2);
-      return buildIcs(attachBroadcasts(games, wanted.read(listings)), [], "Pitchside", now, { site, everyHours });
+      return buildIcs(attachBroadcasts(games, wanted.read(listings)), null, "Pitchside", now, { site, everyHours });
     }
   };
 }

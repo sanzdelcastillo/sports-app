@@ -13,7 +13,7 @@ import type { DestinationId, Fixture, LeagueId } from '../src/domain/types'
 import { currentChanges, diffWeek, mergeChanges, snapshotWeek } from '../src/lib/changes'
 import { inkOn, isLightColor } from '../src/lib/color'
 import { findClashes } from '../src/lib/conflicts'
-import { buildIcs, escapeIcs } from '../src/lib/ics'
+import { buildIcs, downloadGames, escapeIcs } from '../src/lib/ics'
 import { notificationId } from '../src/lib/alertText'
 import { calendarLink } from '../src/lib/calendarLink'
 import { buildWeekText } from '../src/lib/shareWeek'
@@ -175,6 +175,9 @@ expect(!text.includes('done'), 'share text skips finished games')
 expect(!/\b1\s*[–-]\s*0\b/.test(text), 'share text never includes a score')
 const plain = buildWeekText([ucl, onUsa], ['youtube-tv'], { includeAccess: false })
 expect(!plain.includes('(not in your apps)') && !plain.includes('YouTube TV'), 'includeAccess=false drops personal notes and the sender\'s TV package')
+const onThree = listed(epl, 'USA Net', 'Telemundo', 'Peacock')
+const senders: DestinationId[][] = [[], ['peacock'], ['telemundo'], ['youtube-tv']]
+expect(new Set(senders.map((apps) => buildWeekText([onThree], apps, { includeAccess: false }))).size === 1, 'and then the text is the same whichever apps the sender has')
 expect(buildWeekText([epl], ['peacock'], { includeAccess: true }).includes('Peacock or USA Network (channel not set yet)'), 'share text is honest about a game with no listing yet')
 
 console.log('News pictures')
@@ -265,6 +268,16 @@ expect(ics.split('BEGIN:VEVENT').length - 1 === 2, 'one VEVENT per fixture')
 expect(escapeIcs('a,b;c\nd') === 'a\\,b\\;c\\nd', 'escapes commas, semicolons, newlines')
 expect(ics.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75), 'no line exceeds 75 bytes, accents included')
 expect(!buildIcs([{ ...epl, venue: '' }], []).includes('LOCATION'), 'no empty place when the venue is unknown')
+{
+  // On the web the file is part of the address our server is asked for. Open that address and read what it gives away.
+  const opened: string[] = []
+  Object.assign(globalThis, { window: { location: { assign: (address: string) => opened.push(address) } } })
+  for (const apps of senders) await downloadGames('my-week', [onThree], apps)
+  Reflect.deleteProperty(globalThis, 'window')
+  const files = opened.map((address) => String(readCalendar(new URL(address, 'https://pitchside.test').searchParams.get('d'), null)).replace(/DTSTAMP:.*/g, ''))
+  expect(files.length === 4 && files[0].includes('Watch: USA Network\\, Peacock\\, Telemundo (Spanish)'), 'a file from the website names every channel')
+  expect(new Set(files).size === 1, 'and is the same whichever apps the fan has, because it passes through our server')
+}
 
 console.log('Last-good cache and merge precedence')
 const seedLike = fixture('same-id', 'epl', 'Premier League')

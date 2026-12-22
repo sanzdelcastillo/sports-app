@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { EmptyState } from '../components/EmptyState'
 import { addedCalendar, calendarLink, MAX_IN_CALENDAR, rememberCalendar } from '../lib/calendarLink'
-import { buildIcs, downloadIcs } from '../lib/ics'
+import { downloadGames } from '../lib/ics'
 import { count, t } from '../lib/words'
 import { openExternal } from '../native/external'
 import { platform } from '../native/platform'
@@ -116,7 +116,7 @@ export function MyCalendar() {
 
       <h2 className="date-head">{t('Just this week, once')}</h2>
       <p className="disclaimer">{t('A file with the games still to come this week. It does not update itself.')}</p>
-      <button type="button" className="cta secondary wide" disabled={coming.length === 0} onClick={() => downloadIcs('my-week', buildIcs(coming, subscribed))}>
+      <button type="button" className="cta secondary wide" disabled={coming.length === 0} onClick={() => void downloadGames('my-week', coming, subscribed)}>
         {coming.length ? t('Download {games}', { games: count(coming.length, 'game') }) : t('No games left this week')}
       </button>
     </div>

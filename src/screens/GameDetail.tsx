@@ -9,7 +9,7 @@ import { AccessChip, AvailabilityBadge, OutletLink, RouteChips, WatchCta } from 
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
 import { accessFor, currentBook, destinationsForFixture, listingNote, placeName } from '../data/watch'
-import { buildIcs, downloadIcs } from '../lib/ics'
+import { downloadGames } from '../lib/ics'
 import { leagueName, matchupOf } from '../lib/names'
 import { formatKickoff, longDay } from '../lib/time'
 import { useGame } from '../lib/useGame'
@@ -185,7 +185,7 @@ export function GameDetail() {
           <button
             type="button"
             className="cta glass-pill wide"
-            onClick={() => downloadIcs(`${away.shortName}-${home.shortName}`, buildIcs([fixture], subscribed, matchupOf(home, away)))}
+            onClick={() => void downloadGames(`${away.shortName}-${home.shortName}`, [fixture], subscribed, matchupOf(home, away))}
           >
             <CalendarPlusIcon width={18} height={18} aria-hidden="true" />
             {t('Add this game')}
