@@ -196,7 +196,7 @@ const phrases = {
     'Viene incluido con {package}, que marcaste como tuyo. Míralo en la app de {app}, entrando con tu cuenta de {package}.',
   "On {package}, which you marked as yours. We can't check your account.": 'Está en {package}, que marcaste como tuyo. No podemos revisar tu cuenta.',
   "On a service you marked as yours. We can't check your account.": 'Está en un servicio que marcaste como tuyo. No podemos revisar tu cuenta.',
-  'A TV channel. Carried by {list}.': 'Es un canal de TV. Lo tienen {list}.',
+  'A TV channel. Carried by {list}.': 'Es un canal de TV. Viene en {list}.',
   'Not in your apps. Also inside {list}.': 'No está en tus apps. También viene en {list}.',
   "Named in the listing for this game. We don't know this outlet well enough to say what it costs.": 'Así aparece en la guía de este partido. No conocemos bien este canal, así que no podemos decirte cuánto cuesta.',
   'A TV channel. Needs an antenna or a TV package.': 'Es un canal de TV. Necesitas antena o un paquete de TV.',
@@ -211,10 +211,10 @@ const phrases = {
   'The broadcaster has not said which of these gets this game yet. That usually comes about a week ahead.': 'La televisora todavía no dice en cuál de estos va el partido. Suele anunciarlo una semana antes.',
   'Only some games of this competition are shown in {place}, and this one is not listed yet.': 'En {place} solo pasan algunos partidos de esta competencia, y este todavía no aparece.',
   'The listing for this game is not out yet.': 'La guía de este partido todavía no sale.',
-  'No listing named a channel for this game.': 'Ninguna guía dio un canal para este partido.',
-  "This competition's usual U.S. home.": 'Aquí suele pasar esta competencia en Estados Unidos.',
-  "This competition's usual home in Canada.": 'Aquí suele pasar esta competencia en Canadá.',
-  "This competition's usual home in Mexico.": 'Aquí suele pasar esta competencia en México.',
+  'No listing named a channel for this game.': 'Ninguna guía publicó el canal de este partido.',
+  "This competition's usual U.S. home.": 'Aquí se transmite normalmente esta competencia en Estados Unidos.',
+  "This competition's usual home in Canada.": 'Aquí se transmite normalmente esta competencia en Canadá.',
+  "This competition's usual home in Mexico.": 'Aquí se transmite normalmente esta competencia en México.',
   'Channels in {place}, last checked {day}. Add what you have on <a>My apps</a> and every game says whether you can watch it.':
     'Canales en {place}, revisados el {day}. Agrega lo que tienes en <a>Mis apps</a> y cada partido te dirá si puedes verlo.',
 
@@ -234,8 +234,8 @@ const phrases = {
   'Find highlights on YouTube': 'Buscar el resumen en YouTube',
   '{matchup} highlights {date}': '{matchup} resumen {date}',
   'This is taking longer than usual.': 'Está tardando más de lo normal.',
-  'This game is covered': 'Este partido está tapado',
-  'You saved it to watch later. The score, goals and stats stay covered until then.': 'Lo guardaste para verlo después. El marcador, los goles y las estadísticas siguen tapados hasta entonces.',
+  'This game is covered': 'Este partido está oculto',
+  'You saved it to watch later. The score, goals and stats stay covered until then.': 'Lo guardaste para verlo después. El marcador, los goles y las estadísticas siguen ocultos hasta entonces.',
   'You have scores hidden. The goals, cards and stats would give this one away.': 'Tienes los marcadores ocultos. Los goles, las tarjetas y las estadísticas te contarían el resultado.',
   'Show this game': 'Mostrar este partido',
   'Loading what happened…': 'Cargando lo que pasó…',
@@ -313,7 +313,7 @@ const phrases = {
   "This competition has no table, or its first games haven't been played yet.": 'Esta competencia no tiene tabla, o todavía no se juegan sus primeros partidos.',
   "{competition} has no table: either it is a knockout competition, or its first games haven't been played yet.":
     '{competition} no tiene tabla: o es de eliminación directa, o todavía no se juegan sus primeros partidos.',
-  'The table is covered': 'La tabla está tapada',
+  'The table is covered': 'La tabla está oculta',
   'Show the table': 'Mostrar la tabla',
   'Points and recent form can give results away, and you have scores hidden.': 'Los puntos y la racha pueden contar los resultados, y tienes los marcadores ocultos.',
   'You saved this game for later. The table can give the result away.': 'Guardaste este partido para después. La tabla puede contarte el resultado.',
@@ -477,10 +477,10 @@ const phrases = {
   'All soccer': 'Todo el fútbol',
   'Loading headlines…': 'Cargando titulares…',
   "Headlines didn't load. Check your connection and try again.": 'Los titulares no cargaron. Revisa tu conexión e intenta de nuevo.',
-  'Headlines are covered': 'Los titulares están tapados',
+  'Headlines are covered': 'Los titulares están ocultos',
   'You have scores hidden, and headlines give results away.': 'Tienes los marcadores ocultos, y los titulares cuentan los resultados.',
   'Show headlines': 'Mostrar titulares',
-  '{n} headlines held back': ['{n} titular apartado', '{n} titulares apartados'],
+  '{n} headlines held back': ['{n} titular oculto', '{n} titulares ocultos'],
   'They name a club in a game you saved for later.': ['Menciona a un club de un partido que guardaste para después.', 'Mencionan a un club de un partido que guardaste para después.'],
   'Show them': ['Mostrarlo', 'Mostrarlos'],
   'Nothing about your teams in the latest headlines. Try All soccer.': 'Nada de tus equipos en los últimos titulares. Prueba en Todo el fútbol.',
@@ -515,7 +515,7 @@ const phrases = {
   'On other services': 'En otros servicios',
   '{service} has {n}': '{service} tiene {n}',
   "Channels come from each game's own listing, or from the competition's usual home when there is none yet. They can change, so check before kickoff.":
-    'Los canales vienen de la guía de cada partido o, si todavía no hay, de donde suele pasar la competencia. Pueden cambiar: revisa antes de que empiece.',
+    'Los canales vienen de la guía de cada partido o, si todavía no hay, de donde se transmite normalmente esa competencia. Pueden cambiar: revisa antes de que empiece.',
   'Shown by who has each competition in {place}. Channels can change, so check before kickoff.':
     'Se muestran según quién tiene cada competencia en {place}. Los canales pueden cambiar: revisa antes de que empiece.',
 
@@ -535,9 +535,9 @@ const phrases = {
   'For an antenna, or a channel you get some other way': 'Si tienes antena, o un canal que te llega de otra forma',
   'Each game shows its own channel once one is announced.': 'Cada partido muestra su canal en cuanto lo anuncian.',
   'Until then you see where that competition is usually shown in {place} in the {season} season, last checked on {day}.':
-    'Mientras tanto ves dónde suele pasar esa competencia en {place} en la temporada {season}, según lo revisado el {day}.',
+    'Mientras tanto ves dónde se transmite normalmente esa competencia en {place} en la temporada {season}, según lo revisado el {day}.',
   'Each game shows where that competition is usually shown in {place} in the {season} season, last checked on {day}.':
-    'Cada partido muestra dónde suele pasar esa competencia en {place} en la temporada {season}, según lo revisado el {day}.',
+    'Cada partido muestra dónde se transmite normalmente esa competencia en {place} en la temporada {season}, según lo revisado el {day}.',
 
   /* ---------- Sharing ---------- */
   'Share this game': 'Compartir este partido',
@@ -559,7 +559,7 @@ const phrases = {
   'Sharing was cancelled.': 'No se compartió.',
   'See it in your own time zone: {link}': 'Míralo en tu hora local: {link}',
   'Shows in your time zone at the link': 'En el enlace lo ves en tu hora',
-  'Your games as plain text, ready for a message or an email. Times are in your time zone.': 'Tus partidos en texto, listos para un mensaje o un correo. Las horas son las tuyas.',
+  'Your games as plain text, ready for a message or an email. Times are in your time zone.': 'Tus partidos en texto, listos para un mensaje o un correo, con los horarios en tu hora local.',
   'Say which games are in my apps': 'Decir qué partidos están en mis apps',
   'Turn off when your friend has different apps.': 'Apágalo si tu amigo tiene otras apps.',
   'Copy text': 'Copiar texto',
@@ -590,10 +590,10 @@ const phrases = {
   'The calendar you added still has the old list. Add it again here, then delete the old “Pitchside” calendar.':
     'El calendario que agregaste todavía tiene la lista anterior. Agrégalo aquí de nuevo y luego borra el calendario “Pitchside” viejo.',
   'One calendar holds {max} teams and competitions, so {n} of yours are not in it.': 'En un calendario caben {max} equipos y competencias, así que {n} de los tuyos se quedaron fuera.',
-  'Good to know': 'Bueno saberlo',
+  'Good to know': 'Para tener en cuenta',
   'Your calendar app decides how often it looks for changes: an iPhone a few times a day, Google about once a day.':
-    'Tu app de calendario decide cada cuánto busca cambios: el iPhone, unas veces al día; Google, más o menos una vez al día.',
-  'Scores are never included, and games do not mark you as busy.': 'Nunca lleva marcadores, y los partidos no te ponen como ocupado.',
+    'Tu app de calendario decide cada cuánto busca cambios: el iPhone, varias veces al día; Google, más o menos una vez al día.',
+  'Scores are never included, and games do not mark you as busy.': 'Nunca lleva marcadores, y los partidos no te marcan como ocupado.',
   'The address holds the teams and competitions you follow and your country. It has no name in it and nothing about the apps you pay for.':
     'La dirección lleva los equipos y competencias que sigues y tu país. No lleva tu nombre ni nada sobre las apps que pagas.',
   'Just this week, once': 'Solo esta semana, una vez',
@@ -601,14 +601,14 @@ const phrases = {
   'Download {games}': 'Descargar {games}',
   'No games left this week': 'Ya no quedan partidos esta semana',
   'This calendar follows kickoff and channel changes by itself.': 'Este calendario sigue solo los cambios de hora y de canal.',
-  'Channels and kickoffs can change. Check before the game.': 'Los canales y las horas pueden cambiar. Revisa antes del partido.',
+  'Channels and kickoffs can change. Check before the game.': 'Los canales y los horarios pueden cambiar. Revisa antes del partido.',
   'time to be confirmed': 'hora por confirmar',
 
   /* ---------- Games that overlap ---------- */
   Overlaps: 'Partidos a la vez',
   'Games that overlap': 'Partidos a la vez',
   'Games you follow that are on at the same time. We suggest one to watch live and the rest to catch up on.':
-    'Partidos de los que sigues que se juegan al mismo tiempo. Te sugerimos uno para ver en vivo y los demás para después.',
+    'Partidos que sigues y se juegan al mismo tiempo. Te sugerimos uno para ver en vivo y los demás para después.',
   'Nothing overlaps this week': 'Esta semana no hay partidos a la vez',
   'When two of your games are on at the same time, they show up here.': 'Cuando dos de tus partidos se jueguen al mismo tiempo, aparecerán aquí.',
   '{n} games at once': '{n} partidos a la vez',
@@ -640,7 +640,7 @@ const phrases = {
   '{n} minutes before each of your games, with where to watch.': '{n} minutos antes de cada uno de tus partidos, con dónde verlo.',
   'If a kickoff moves while the app is closed, the alert moves with it and you are told.': 'Si un partido cambia de hora con la app cerrada, el aviso cambia también y te lo decimos.',
   'Open the app every few days so moved kickoffs are picked up.': 'Abre la app cada pocos días para que se entere de los cambios de hora.',
-  'Kickoffs last checked {ago}.': 'Horas revisadas {ago}.',
+  'Kickoffs last checked {ago}.': 'Horarios revisados {ago}.',
   'Notifications are off for Pitchside in your phone settings.': 'Las notificaciones de Pitchside están apagadas en la configuración de tu teléfono.',
   Viewing: 'Preferencias',
   'Channels are different in each country. Pick yours, then check your apps.': 'Los canales son distintos en cada país. Elige el tuyo y luego revisa tus apps.',
@@ -650,14 +650,14 @@ const phrases = {
   Mexico: 'México',
   'the U.S.': 'Estados Unidos',
   'Time zone': 'Zona horaria',
-  'Kickoffs follow your phone, wherever you are. Pick a place to see every game in its time instead.': 'Las horas siguen a tu teléfono, estés donde estés. Si prefieres otra, elige un lugar y verás todo en su hora.',
+  'Kickoffs follow your phone, wherever you are. Pick a place to see every game in its time instead.': 'Los horarios siguen la hora de tu teléfono, estés donde estés. Si prefieres otra, elige un lugar y verás todo en su hora.',
   'Match phone ({city})': 'La de tu teléfono ({city})',
   'It is {weekday} {time} in {city}.': 'Hora en {city}: {weekday} {time}.',
   Appearance: 'Apariencia',
   'Light, dark for night games, or the same as your phone.': 'Clara, oscura para los partidos de noche, o igual que tu teléfono.',
   Light: 'Clara',
   Dark: 'Oscura',
-  'Scores, tables and headlines stay covered until you ask to see them.': 'Los marcadores, las tablas y los titulares quedan tapados hasta que pidas verlos.',
+  'Scores, tables and headlines stay covered until you ask to see them.': 'Los marcadores, las tablas y los titulares quedan ocultos hasta que pidas verlos.',
   Pictures: 'Imágenes',
   'Club crests, player photos and news pictures. Off shows text badges only.': 'Escudos, fotos de jugadores e imágenes de noticias. Si las apagas, solo ves letras.',
   'Your teams and apps': 'Tus equipos y tus apps',

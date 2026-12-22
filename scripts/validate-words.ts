@@ -153,7 +153,7 @@ expect(longDay('2026-12-21') === '21 de diciembre de 2026' && monthAndDay('2026-
 expect(zoneName(noon, NY) === 'hora del Este' && zoneName(noon, 'America/Los_Angeles') === 'hora del Pacífico' && zoneName(noon, 'Europe/Madrid') === 'hora de Madrid' && zoneName(noon, 'America/Mexico_City') === 'hora del centro de México', 'whose clock it is')
 expect(untilLabel('2026-12-21T20:00:00Z', noon) === 'En 3 h' && untilLabel('2026-12-26T17:30:00Z', noon) === 'En 5 días' && agoLabel('2026-12-21T16:55:00Z', noon) === 'hace 5 min', 'how long until, and since')
 expect(count(1, 'game') === '1 partido' && count(3, 'team') === '3 equipos' && count(1, 'season') === '1 temporada', '"1 partido", "3 equipos"')
-expect(tn(1, '{n} headline held back', '{n} headlines held back') === '1 titular apartado' && tn(4, '{n} headline held back', '{n} headlines held back') === '4 titulares apartados', 'one, or several')
+expect(tn(1, '{n} headline held back', '{n} headlines held back') === '1 titular oculto' && tn(4, '{n} headline held back', '{n} headlines held back') === '4 titulares ocultos', 'one, or several')
 expect(t('first at {time}', { time: '1:45 p.m.' }) === 'el primero a la 1:45 p.m.' && t('first at {time}', { time: '2:45 p.m.' }) === 'el primero a las 2:45 p.m.', '"a la 1:45", "a las 2:45"')
 expect(t('It is {weekday} {time} in {city}.', { weekday: 'lun', time: '10:01 p.m.', city: 'Miami' }) === 'Hora en Miami: lun 10:01 p.m.', 'never two full stops')
 expect(orList(['ViX', 'OneFootball']) === 'ViX u OneFootball' && orList(['HBO Max', 'FOX One']) === 'HBO Max o FOX One' && andList(['Sky', 'izzi']) === 'Sky e izzi' && andList(['A', 'B', 'Peacock']) === 'A, B y Peacock', '"o" and "u", "y" and "e"')
