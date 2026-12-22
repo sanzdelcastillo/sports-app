@@ -1,6 +1,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import type { DestinationId, Fixture } from '../domain/types'
 import { ALERT_LEAD_MINUTES, alertTime, alertWords, notificationId } from '../lib/alertText'
+import { t } from '../lib/words'
 import { isNative } from './platform'
 
 export { ALERT_LEAD_MINUTES, notificationId }
@@ -23,8 +24,8 @@ export async function scheduleKickoffAlerts(fixtures: Fixture[], subscribed: Des
   try {
     await LocalNotifications.createChannel({
       id: CHANNEL_ID,
-      name: 'Kickoff alerts',
-      description: '15 minutes before your clubs play',
+      name: t('Kickoff alerts'),
+      description: t('15 minutes before your teams play'),
       importance: 4,
     })
   } catch {

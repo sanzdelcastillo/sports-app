@@ -21,8 +21,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Privacy policy + Terms of Service (drafts by Claude, lawyer review)
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
 - [ ] Kickoff alerts that follow moved games while the app is closed: they ring and announce a move on a simulated iPhone; still to be tried on a real one. Android does not have it yet
-- [ ] "Add to Apple Calendar" on a real iPhone: the simulated one ignores calendar links, even from outside the app
-- [ ] Spanish, because Mexico is in the first launch
+- [ ] Spanish: a fan in Mexico reads it through once
 - [ ] Decide crest/photo policy for the store build (text badges toggle exists)
 - [ ] Store listing: screenshots, description, age rating, data-sources page
 
@@ -45,6 +44,12 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-21 — Version 1.8, in Spanish:
+  - Every screen, message, alert, calendar and shared picture, with a choice in Settings and on the first screen. A phone set to Spanish gets it by itself
+  - Spanish-language headlines (AS México, AS, ESPN Deportes), and broadcasts in Spanish first where there are both
+  - Search takes Spanish names: "Alemania", "Copa Oro", "Suiza". Clubs carry their accents: León, Querétaro, Peñarol
+  - The clock stands still during a penalty shootout instead of counting on from 120
+- 2026-12-21 — "Add to Apple Calendar" works on a real iPhone (Julio's)
 - 2026-12-21 — Version 1.7.1: the chosen league stays in sight from the first moment, and after a search
 - 2026-12-21 — Version 1.7:
   - Time zone: Settings can show every kickoff in another place's time; "Match phone" stays the normal choice. Shared texts, alerts, the evening guide and the setup code follow it

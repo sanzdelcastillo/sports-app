@@ -1,7 +1,7 @@
 {
   "name": "Pitchside",
   "short_name": "Pitchside",
-  "description": "Every game your teams play this week, in your time zone, and where to watch each one in the U.S.",
+  "description": "Every game your teams play this week, in your time zone, and where to watch each one in the U.S., Canada and Mexico. También en español.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

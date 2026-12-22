@@ -4,6 +4,8 @@ import { ClubPicker } from '../components/ClubPicker'
 import { CountryChoice } from '../components/CountryChoice'
 import { PitchsideMark } from '../components/icons'
 import { providers } from '../data/watch'
+import { chooseLanguage, LANGUAGES } from '../lib/language'
+import { language, said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 
 type Step = 'clubs' | 'apps'
@@ -20,6 +22,7 @@ export function Welcome() {
 
   const subs = providers().filter((p) => p.kind === 'subscription')
   const bundles = providers().filter((p) => p.kind === 'bundle')
+  const other = LANGUAGES.find((one) => one.id !== language())!
 
   function done() {
     finishOnboarding()
@@ -34,30 +37,31 @@ export function Welcome() {
           <span className="wm-watch">Pitch</span>
           <span className="wm-plan">side</span>
         </span>
-        <span className="masthead-sub mono-label">Step {step === 'clubs' ? 1 : 2} of 2</span>
+        {/* In its own language: whoever needs it cannot read the rest. */}
+        <button type="button" className="text-btn tap" lang={other.id} onClick={() => chooseLanguage(other.id)}>
+          {other.name}
+        </button>
       </header>
+      <p className="mono-label welcome-step">{t('Step {n} of 2', { n: step === 'clubs' ? 1 : 2 })}</p>
 
       {step === 'clubs' ? (
         <>
-          <h1 className="page-title">Who do you follow?</h1>
-          <p className="disclaimer">
-            Pick any clubs, countries and competitions, as many as you like. You get every game they play, in your time zone, and where to watch it.
-          </p>
+          <h1 className="page-title">{t('Who do you follow?')}</h1>
+          <p className="disclaimer">{t('Pick any clubs, countries and competitions, as many as you like. You get every game they play, in your time zone, and where to watch it.')}</p>
           <ClubPicker />
           <div className="welcome-foot">
             <button type="button" className="cta wide" disabled={follows.length === 0} onClick={() => setStep('apps')}>
-              {follows.length === 0 ? 'Pick at least one' : `Continue (${follows.length} picked)`}
+              {follows.length === 0 ? t('Pick at least one') : t('Continue ({n} picked)', { n: follows.length })}
             </button>
           </div>
         </>
       ) : (
         <>
-          <h1 className="page-title">Which apps do you pay for?</h1>
-          <h2 className="date-head">Where do you watch?</h2>
+          <h1 className="page-title">{t('Which apps do you pay for?')}</h1>
+          <h2 className="date-head">{t('Where do you watch?')}</h2>
           <CountryChoice />
           <p className="disclaimer">
-            Tap what you already have, including any TV package. Every game then says whether it is in your apps, free, or needs something else. This never
-            leaves your phone.
+            {t('Tap what you already have, including any TV package. Every game then says whether it is in your apps, free, or needs something else. This never leaves your phone.')}
           </p>
           <div className="stack">
             {[...subs, ...bundles].map((p, i) => {
@@ -72,20 +76,20 @@ export function Welcome() {
                   onClick={() => toggleSubscription(p.id)}
                 >
                   <span className="meta">
-                    <span className="app-name">{p.name}</span>
-                    <span className="app-blurb">{p.blurb}</span>
+                    <span className="app-name">{said(p.name)}</span>
+                    <span className="app-blurb">{said(p.blurb)}</span>
                   </span>
-                  <span className={`toggle${on ? ' on' : ''}`}>{on ? 'Added' : 'Add'}</span>
+                  <span className={`toggle${on ? ' on' : ''}`}>{on ? t('Added') : t('Add')}</span>
                 </button>
               )
             })}
           </div>
           <div className="welcome-foot">
             <button type="button" className="cta wide" onClick={done}>
-              {subscribed.length === 0 ? 'Skip for now' : 'Build my week'}
+              {subscribed.length === 0 ? t('Skip for now') : t('Build my week')}
             </button>
             <button type="button" className="text-btn tap welcome-back" onClick={() => setStep('clubs')}>
-              Back to teams
+              {t('Back to teams')}
             </button>
           </div>
         </>

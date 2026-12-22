@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getTeam } from '../data/teams'
 import type { Team } from '../domain/types'
+import { countryLabel, positionName, sideName, teamName } from '../lib/names'
+import { t } from '../lib/words'
 import { fetchSquad, MAX_PLAYERS, searchPlayers, type FollowedPlayer } from '../services/players'
 import { useAppState } from '../stores/AppState'
 import { PlayerFace } from './PlayerFace'
@@ -19,10 +21,10 @@ function FollowButton({ player }: { player: FollowedPlayer }) {
       className={`toggle${on ? ' on' : ''}`}
       aria-pressed={on}
       disabled={full}
-      title={full ? `Up to ${MAX_PLAYERS} players` : undefined}
+      title={full ? t('Up to {n} players', { n: MAX_PLAYERS }) : undefined}
       onClick={() => (on ? unfollowPlayer(player.id) : followPlayer(player))}
     >
-      {on ? 'Following' : full ? 'Full' : 'Follow'}
+      {on ? t('Following') : full ? t('Full') : t('Follow')}
     </button>
   )
 }
@@ -43,7 +45,7 @@ function PlayerRow({ player, showTeam = true }: { player: FollowedPlayer; showTe
       <span className="player-meta">
         <span className="player-name">{player.name}</span>
         <span className="player-sub">
-          {[player.position, player.number ? `#${player.number}` : null, showTeam ? player.teamName : null, player.nationality].filter(Boolean).join(' · ')}
+          {[positionName(player.position), player.number ? `#${player.number}` : null, showTeam && player.teamName ? sideName(player.teamName) : null, player.nationality ? countryLabel(player.nationality) : null].filter(Boolean).join(' · ')}
         </span>
       </span>
       <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
@@ -62,7 +64,7 @@ export function PlayerPicker() {
   const [openClub, setOpenClub] = useState<string | null>(null)
   const [squads, setSquads] = useState<Record<string, FollowedPlayer[]>>({})
 
-  const clubs = useMemo(() => follows.map((id) => getTeam(id)).filter((t): t is Team => Boolean(t && t.providerId)), [follows])
+  const clubs = useMemo(() => follows.map((id) => getTeam(id)).filter((team): team is Team => Boolean(team && team.providerId)), [follows])
   const q = query.trim()
 
   useEffect(() => {
@@ -106,12 +108,12 @@ export function PlayerPicker() {
   return (
     <div className="player-picker">
       <p className="disclaimer">
-        Up to {MAX_PLAYERS} players. You'll get their season numbers, injury news and headlines. {players.length}/{MAX_PLAYERS} so far.
+        {t("Up to {max} players. You'll get their season numbers, injury news and headlines. {n}/{max} so far.", { max: MAX_PLAYERS, n: players.length })}
       </p>
 
       {players.length > 0 ? (
         <>
-          <div className="date-head">Your players</div>
+          <div className="date-head">{t('Your players')}</div>
           <div className="stack">
             {players.map((p) => (
               <PlayerRow key={p.id} player={p} />
@@ -121,22 +123,22 @@ export function PlayerPicker() {
       ) : null}
 
       <SearchBox
-        placeholder="Search a player (4+ letters)"
+        placeholder={t('Search a player (4+ letters)')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        aria-label="Search players"
+        aria-label={t('Search players')}
       />
       {q.length >= 4 ? (
         <div className="stack">
-          {searching && !results ? <p className="disclaimer">Searching…</p> : null}
-          {results?.q === q && results.players.length === 0 && !searching ? <p className="disclaimer">No player found. Try the full name.</p> : null}
+          {searching && !results ? <p className="disclaimer">{t('Searching…')}</p> : null}
+          {results?.q === q && results.players.length === 0 && !searching ? <p className="disclaimer">{t('No player found. Try the full name.')}</p> : null}
           {results?.q === q ? results.players.map((p) => <PlayerRow key={p.id} player={p} />) : null}
         </div>
       ) : null}
 
       {q.length < 4 && clubs.length > 0 ? (
         <>
-          <div className="date-head">From your clubs</div>
+          <div className="date-head">{t('From your clubs')}</div>
           <div className="stack">
             {clubs.map((club) => {
               const open = openClub === club.providerId
@@ -144,12 +146,12 @@ export function PlayerPicker() {
               return (
                 <div key={club.id} className="squad-block">
                   <button type="button" className="card squad-head" aria-expanded={open} onClick={() => setOpenClub(open ? null : club.providerId)}>
-                    <span className="club-name">{club.name}</span>
-                    <span className="mono-label">{open ? 'Hide' : 'Squad ›'}</span>
+                    <span className="club-name">{teamName(club)}</span>
+                    <span className="mono-label">{open ? t('Hide') : `${t('Squad')} ›`}</span>
                   </button>
                   {open ? (
                     <div className="stack squad-list">
-                      {squad.length === 0 ? <p className="disclaimer">Loading squad…</p> : null}
+                      {squad.length === 0 ? <p className="disclaimer">{t('Loading squad…')}</p> : null}
                       {[...squad]
                         .sort((a, b) => (POSITION_ORDER[a.position ?? ''] ?? 9) - (POSITION_ORDER[b.position ?? ''] ?? 9) || (a.number ?? 99) - (b.number ?? 99))
                         .map((p) => (

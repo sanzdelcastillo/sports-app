@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AppStateProvider } from './stores/AppState'
+import { initLanguage } from './lib/language'
 import { hydrate, migrateProvider } from './lib/storage'
 import { initTheme } from './lib/theme'
 import { initNative } from './native/init'
@@ -13,9 +14,10 @@ import './styles/global.css'
 // Paint in the right theme straight away; the native shell re-applies after restoring saved settings.
 initTheme()
 
-void hydrate().then(() => {
+void hydrate().then(async () => {
   migrateProvider()
   initTheme()
+  await initLanguage()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <BrowserRouter>

@@ -1,5 +1,6 @@
 import type { Fixture } from '../domain/types'
 import { MATCH_LENGTH_MS, overlapMs, parseUtc } from './time'
+import { t } from './words'
 
 const CLASH_MS = 30 * 60 * 1000
 
@@ -38,10 +39,10 @@ export function findClashes(fixtures: Fixture[], canWatch: (f: Fixture) => boole
     const later = left.filter((f) => f !== live && clash(live, f))
     const reason =
       live.mustWatch && !later.every((f) => f.mustWatch)
-        ? 'Two of your teams'
+        ? t('Two of your teams')
         : canWatch(live) && !later.every(canWatch)
-          ? 'In your apps'
-          : 'Starts first'
+          ? t('In your apps')
+          : t('Starts first')
     found.push({ live, later, reason })
     left = left.filter((f) => f !== live && !later.includes(f))
   }

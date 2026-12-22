@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../lib/words'
 import { openExternal } from '../native/external'
 import type { Headline } from '../services/news'
 import { useAppState } from '../stores/AppState'
@@ -6,10 +7,9 @@ import { useAppState } from '../stores/AppState'
 function ago(iso: string | null): string {
   if (!iso) return ''
   const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000))
-  if (mins < 60) return `${mins}m`
+  if (mins < 60) return t('{n}m', { n: mins })
   const h = Math.round(mins / 60)
-  if (h < 24) return `${h}h`
-  return `${Math.round(h / 24)}d`
+  return h < 24 ? t('{n}h', { n: h }) : t('{n}d', { n: Math.round(h / 24) })
 }
 
 /**

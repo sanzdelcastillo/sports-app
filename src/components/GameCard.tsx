@@ -1,24 +1,23 @@
 import { Link } from 'react-router-dom'
-import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture, Team } from '../domain/types'
+import { leagueShort, matchupOf, teamName } from '../lib/names'
 import { scoreLabel } from '../lib/status'
-import { dayLabel, formatKickoff, relativeLabel } from '../lib/time'
+import { dayLabel, formatKickoff, untilLabel } from '../lib/time'
+import { said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 import { BookmarkIcon } from './icons'
 import { LiveClock } from './LiveClock'
 import { TeamCrest } from './TeamCrest'
 import { AccessChip, OpenButton, WatchCta } from './WatchCta'
 
-/** "3:00 PM EDT" → { clock: "3:00", rest: "PM EDT" } */
 /** "6:30" and "PM EST". An offset like "GMT+1" is left off: the top of the page says whose clock it is, and the column is narrow. */
 function splitTime(time: string): { clock: string; rest: string } {
   const i = time.indexOf(' ')
   if (i === -1) return { clock: time, rest: '' }
   return { clock: time.slice(0, i), rest: time.slice(i + 1).replace(/ (GMT|UTC)[+-].*$/, '') }
 }
-
 
 function useMasked(fixture: Fixture): boolean {
   const { hideScores, isRevealed, isSavedForLater } = useAppState()
@@ -29,28 +28,28 @@ function useMasked(fixture: Fixture): boolean {
 /** What the big card is showing, in a word: a finished game is a result, never "next up". */
 export function featuredKicker(fixture: Fixture, masked = false): string {
   const day = dayLabel(fixture.kickoffUtc)
-  const league = getLeague(fixture.leagueId).shortName
-  if (fixture.status === 'live') return `Live · ${league}`
-  if (fixture.status === 'final') return `${masked ? 'Played' : 'Last result'} · ${day} · ${league}`
-  if (fixture.status === 'postponed') return `${fixture.statusDetail ?? 'Postponed'} · ${league}`
-  return `Next up · ${day} · ${league}`
+  const league = leagueShort(fixture.leagueId)
+  if (fixture.status === 'live') return `${t('Live')} · ${league}`
+  if (fixture.status === 'final') return `${masked ? t('Played') : t('Last result')} · ${day} · ${league}`
+  if (fixture.status === 'postponed') return `${said(fixture.statusDetail ?? 'Postponed')} · ${league}`
+  return `${t('Next up')} · ${day} · ${league}`
 }
 
 /** "Full time" in the short form the game earned: after extra time and penalties say so. */
 function fullTime(fixture: Fixture, masked: boolean): string {
-  if (masked) return 'Played'
-  return fixture.statusDetail === 'AET' || fixture.statusDetail === 'Pens' ? fixture.statusDetail : 'FT'
+  if (masked) return t('Played')
+  return said(fixture.statusDetail === 'AET' || fixture.statusDetail === 'Pens' ? fixture.statusDetail : 'FT')
 }
 
 export function ChangeBadge({ fixtureId }: { fixtureId: string }) {
   const { changeFor } = useAppState()
   const change = changeFor(fixtureId)
   if (!change) return null
-  if (change.kind === 'postponed') return <span className="badge warn">Postponed</span>
+  if (change.kind === 'postponed') return <span className="badge warn">{t('Postponed')}</span>
   const was = change.from ? formatKickoff(change.from) : null
   return (
-    <span className="badge moved" title={was ? `Was ${was.day} ${was.time}` : undefined}>
-      Moved{was ? `, was ${was.time}` : ''}
+    <span className="badge moved" title={was ? t('Was {day} {time}', { day: was.day, time: was.time }) : undefined}>
+      {was ? t('Moved, was {time}', { time: was.time }) : t('Moved')}
     </span>
   )
 }
@@ -62,9 +61,9 @@ export function SaveLaterButton({ fixtureId, compact = false }: { fixtureId: str
     <button
       type="button"
       className={`icon-btn${compact ? ' compact' : ''}`}
-      aria-label={saved ? 'Remove from catch up later' : 'Save to catch up later'}
+      aria-label={saved ? t('Remove from catch up later') : t('Save to catch up later')}
       aria-pressed={saved}
-      title={saved ? 'Saved. The score stays hidden until you mark it watched' : 'Save for later and hide the score'}
+      title={saved ? t('Saved. The score stays hidden until you mark it watched') : t('Save for later and hide the score')}
       onClick={(event) => {
         event.preventDefault()
         event.stopPropagation()
@@ -82,7 +81,7 @@ function When({ fixture, masked }: { fixture: Fixture; masked: boolean }) {
   if (fixture.status === 'postponed') {
     return (
       <div className="when when-off">
-        <span className="when-clock">{fixture.statusDetail ?? 'Off'}</span>
+        <span className="when-clock">{said(fixture.statusDetail ?? 'Postponed')}</span>
         <span className="when-rest">{kick.weekday}</span>
       </div>
     )
@@ -91,7 +90,7 @@ function When({ fixture, masked }: { fixture: Fixture; masked: boolean }) {
     return (
       <div className="when when-live">
         <LiveClock fixture={fixture} className="when-clock" />
-        <span className="when-rest">live</span>
+        <span className="when-rest">{t('live')}</span>
       </div>
     )
   }
@@ -129,9 +128,9 @@ function TeamLine({
   return (
     <div className="team-line">
       <TeamCrest team={team} size={size === 'md' ? 'md' : 'sm'} />
-      <span className="team-name">{team?.name ?? '—'}</span>
+      <span className="team-name">{teamName(team) || '—'}</span>
       {showScore ? (
-        <span className={`team-score${masked ? ' masked' : ''}`} aria-label={masked ? 'Score hidden' : undefined}>
+        <span className={`team-score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
           {masked ? '·' : scoreLabel(score, status)}
         </span>
       ) : null}
@@ -140,14 +139,13 @@ function TeamLine({
 }
 
 function Rail({ fixture, subscribed }: { fixture: Fixture; subscribed: DestinationId[] }) {
-  const league = getLeague(fixture.leagueId)
   return (
     <div className="fixture-rail">
-      <span className="mono-label">{league.shortName}</span>
+      <span className="mono-label">{leagueShort(fixture.leagueId)}</span>
       <AccessChip fixture={fixture} subscribed={subscribed} />
       <ChangeBadge fixtureId={fixture.id} />
       {fixture.mustWatch ? (
-        <span className="badge must star" role="img" aria-label="Must-watch" title="Must-watch">
+        <span className="badge must star" role="img" aria-label={t('Must-watch')} title={t('Must-watch')}>
           ★
         </span>
       ) : null}
@@ -172,7 +170,7 @@ export function GameRow({ fixture, subscribed }: { fixture: Fixture; subscribed:
 
   return (
     <article className="fixture">
-      <Link to={`/game/${fixture.id}`} className="fixture-main" aria-label={`${home?.name} vs ${away?.name}`}>
+      <Link to={`/game/${fixture.id}`} className="fixture-main" aria-label={matchupOf(home, away)}>
         <When fixture={fixture} masked={masked} />
         <div className="fixture-body">
           <Rail fixture={fixture} subscribed={subscribed} />
@@ -198,16 +196,16 @@ export function GuideRow({ fixture, subscribed, from }: { fixture: Fixture; subs
   const masked = useMasked(fixture)
   const access = accessFor(fixture, subscribed)
   // The button names the app to open; the line above the clubs adds the channel inside it, or the other possible app.
-  const where = / or /.test(access.where) ? access.where : access.destination.shortName
+  const where = access.either ? access.where : access.destination.shortName
   const channel = where === access.openName ? '' : ` · ${where}`
 
   return (
     <article className="fixture guide-row">
-      <Link to={`/game/${fixture.id}`} state={from ? { from } : undefined} className="fixture-main" aria-label={`${home?.name} vs ${away?.name}`}>
+      <Link to={`/game/${fixture.id}`} state={from ? { from } : undefined} className="fixture-main" aria-label={matchupOf(home, away)}>
         <When fixture={fixture} masked={masked} />
         <div className="fixture-body">
           <span className="mono-label guide-league">
-            {getLeague(fixture.leagueId).shortName}
+            {leagueShort(fixture.leagueId)}
             {channel}
           </span>
           <TeamLine team={home} score={fixture.homeScore} status={fixture.status} masked={masked} />
@@ -229,13 +227,13 @@ export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscr
 
   return (
     <article className={`featured${fixture.status === 'live' ? '' : ' on-paper'}`}>
-      <Link to={`/game/${fixture.id}`} className="featured-main" aria-label={`${home?.name} vs ${away?.name}`}>
+      <Link to={`/game/${fixture.id}`} className="featured-main" aria-label={matchupOf(home, away)}>
         <div className="featured-top">
           <span className="featured-kicker">{featuredKicker(fixture, masked)}</span>
           <div className="badges">
             <AccessChip fixture={fixture} subscribed={subscribed} />
             <ChangeBadge fixtureId={fixture.id} />
-            {fixture.mustWatch ? <span className="badge must">★ Must-watch</span> : null}
+            {fixture.mustWatch ? <span className="badge must">★ {t('Must-watch')}</span> : null}
           </div>
         </div>
         <div className="featured-grid">
@@ -248,7 +246,7 @@ export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscr
               <>
                 <span className="featured-clock">{clock}</span>
                 <span className="featured-rest">{rest}</span>
-                {fixture.status === 'scheduled' ? <span className="featured-rest">{relativeLabel(fixture.kickoffUtc)}</span> : null}
+                {fixture.status === 'scheduled' ? <span className="featured-rest">{untilLabel(fixture.kickoffUtc)}</span> : null}
               </>
             )}
           </div>
@@ -285,9 +283,9 @@ export function Scoreboard({
     fixture.status === 'live' ? (
       <LiveClock fixture={fixture} />
     ) : fixture.status === 'final' ? (
-      masked ? 'Played' : fixture.statusDetail === 'AET' ? 'After extra time' : fixture.statusDetail === 'Pens' ? 'After penalties' : 'Full time'
+      masked ? t('Played') : fixture.statusDetail === 'AET' ? t('After extra time') : fixture.statusDetail === 'Pens' ? t('After penalties') : t('Full time')
     ) : fixture.status === 'postponed' ? (
-      fixture.statusDetail ?? 'Postponed'
+      said(fixture.statusDetail ?? 'Postponed')
     ) : (
       kick.time
     )
@@ -295,23 +293,23 @@ export function Scoreboard({
   return (
     <div className={`scoreboard ${size}`}>
       <div className="scoreboard-clock-row">
-        <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? 'Score hidden' : undefined}>
+        <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
           {masked ? '·' : scoreLabel(fixture.homeScore, fixture.status)}
         </span>
         <span className="clock">{centre}</span>
-        <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? 'Score hidden' : undefined}>
+        <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
           {masked ? '·' : scoreLabel(fixture.awayScore, fixture.status)}
         </span>
       </div>
       <div className="scoreboard-teams">
         <div className="side">
           <TeamCrest team={home} size={crestSize} />
-          <div className={names === 'full' ? 'name' : 'abbr'}>{names === 'full' ? home?.name : home?.shortName}</div>
+          <div className={names === 'full' ? 'name' : 'abbr'}>{names === 'full' ? teamName(home) : home?.shortName}</div>
           {showRecords && fixture.homeRecord ? <div className="record">{fixture.homeRecord}</div> : null}
         </div>
         <div className="side">
           <TeamCrest team={away} size={crestSize} />
-          <div className={names === 'full' ? 'name' : 'abbr'}>{names === 'full' ? away?.name : away?.shortName}</div>
+          <div className={names === 'full' ? 'name' : 'abbr'}>{names === 'full' ? teamName(away) : away?.shortName}</div>
           {showRecords && fixture.awayRecord ? <div className="record">{fixture.awayRecord}</div> : null}
         </div>
       </div>

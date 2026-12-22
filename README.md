@@ -26,13 +26,13 @@ On a computer without a terminal habit, double-click `start-pitchside.command` (
 ## Check it
 
 ```bash
-npm test         # the app's rules, the server's rules and the iPhone-only parts, without a connection
+npm test         # the app's rules, the server's rules, the iPhone-only parts and the Spanish, without a connection
 npm run lint
 npm run build    # type check and bundle
 npm run check:doors   # which "Open in…" buttons open the service's own iPhone app (needs a connection)
 ```
 
-`scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. A new repair gets a new check.
+`scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. `scripts/validate-words.ts` reads the code for phrases without Spanish, words on a screen that skip the list, and Spanish nobody uses. A new repair gets a new check.
 
 ## Screens
 
@@ -44,12 +44,12 @@ npm run check:doors   # which "Open in…" buttons open the service's own iPhone
 | Game | Running score, where to watch, lineups, table and form, share card, calendar |
 | Following | Search or browse any club, country, competition or player. Men's and women's |
 | My apps | The country the fan watches in, and the streaming apps and TV packages they pay for |
-| News | BBC Sport and Sky Sports headlines about your teams |
+| News | Headlines about your teams: BBC Sport and Sky Sports, or AS México, AS and ESPN Deportes in Spanish |
 | Player | This season, every past season, career goals |
 | Games that overlap | One to watch live, the rest to catch up on |
 | Your games in your calendar | One calendar that keeps itself up to date, for Apple, Google or any other |
 | Share my week | The week as text |
-| Settings | Country, time zone, appearance, hidden scores, pictures, move to another phone, privacy, erase |
+| Settings | Language, country, time zone, appearance, hidden scores, pictures, move to another phone, privacy, erase |
 
 ## How the data flows
 
@@ -101,13 +101,25 @@ Raise `reviewedOn` in a book whenever it is checked. Canada and Mexico have no l
 
 Every day and time goes through `src/lib/time.ts`, which follows the phone, or the place picked in Settings (`src/lib/zones.ts`). Nothing else may format a date by itself.
 
+## Words
+
+The app speaks English and Spanish: whichever comes first on the phone's own list, or the one picked in Settings. Choosing the other one starts the page again.
+
+- English is written where it is used, `t('Hide scores')`, and doubles as the name its Spanish is kept under in `src/words/es.ts`. A phrase without Spanish does not build.
+- `{blanks}` are filled in by the caller. `tn()` is for phrases that change with a number, `count()` for "3 teams", `<Rich>` for a link inside a sentence. A bar tells two meanings of the same English apart: `'Watch|tab'` reads "Watch" and has a Spanish of its own.
+- Names from the data source (countries, clubs, competitions, injuries, time zones) are in `src/words/es-names.ts` and read through `src/lib/names.ts`. One that is missing shows in English instead of breaking anything. Search takes both languages.
+- Dates, times and numbers follow the language too, in `src/lib/time.ts`.
+- With both to choose from, a broadcast in Spanish comes first for someone reading in Spanish.
+- The server writes calendars, alerts and headlines in the language the address asks for (`&lang=es`).
+- The Spanish is for Mexico and for Spanish speakers in the U.S. and Canada: "tú", and the words of Mexican soccer. Computers are not fans; have someone who grew up with it read new phrases.
+
 ## Hidden scores
 
 With scores hidden, or for a game saved to watch later, `useSpoilers` covers everything a result could be read from: scores, goals and stats, tables and form, headlines. Each cover has a way past it.
 
 ## Privacy
 
-There is no account. Teams, players, apps and settings are saved on the phone. The server is told which teams, players and competitions to look up, never a name. The apps a fan pays for never leave the phone, which is why calendars do not mention them. A calendar's address holds the teams, competitions and country, and nothing is stored. Fonts are part of the app. Pictures load from API-Football, the BBC and Sky Sports, and can be switched off. Settings says all of this to fans; keep the two in step.
+There is no account. Teams, players, apps and settings are saved on the phone. The server is told which teams, players and competitions to look up, never a name. The apps a fan pays for never leave the phone, which is why calendars do not mention them. A calendar's address holds the teams, competitions, country and language, and nothing is stored. Fonts are part of the app. Pictures load from API-Football and the news sites, and can be switched off. Settings says all of this to fans; keep the two in step.
 
 ## Phone apps
 

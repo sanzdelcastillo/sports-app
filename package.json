@@ -1,7 +1,7 @@
 {
   "name": "pitchside",
   "private": true,
-  "version": "1.7.1",
+  "version": "1.8.0",
   "type": "module",
   "description": "Every game your teams play this week, in your time zone, and where to watch each one. Never streams video.",
   "scripts": {
@@ -10,7 +10,7 @@
     "build:server": "node scripts/build-server.mjs",
     "lint": "oxlint",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
-    "test": "tsx scripts/validate-access.ts && tsx scripts/validate-phone.ts",
+    "test": "tsx scripts/validate-access.ts && tsx scripts/validate-phone.ts && tsx scripts/validate-words.ts",
     "check:access": "npm test",
     "check:doors": "tsx scripts/check-doors.ts",
     "cap:sync": "npm run build && node scripts/match-version.mjs && cap sync",

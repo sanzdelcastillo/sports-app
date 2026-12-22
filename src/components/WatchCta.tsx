@@ -1,5 +1,6 @@
 import { accessFor, openTarget, type Access } from '../data/watch'
 import type { AccessState, DestinationId, Fixture, WatchAvailability, WatchDestination } from '../domain/types'
+import { t } from '../lib/words'
 import { openService } from '../native/external'
 import { useAppState } from '../stores/AppState'
 import { CheckIcon } from './icons'
@@ -26,14 +27,14 @@ export function WatchCta({
   const url = useDoor(fixture, { url: access.openUrl, page: access.gameUrl })
   const label =
     access.state === 'unknown'
-      ? 'Find where to watch ↗'
+      ? t('Find where to watch')
       : access.state === 'free'
-        ? `Watch free on ${access.openName} ↗`
+        ? t('Watch free on {service}', { service: access.openName })
         : access.state === 'missing'
-          ? `Check ${access.openName} ↗`
+          ? t('Check {service}', { service: access.openName })
           : access.state === 'pending'
-            ? 'See the options ↗'
-            : `Open in ${access.openName} ↗`
+            ? t('See the options')
+            : t('Open in {service}', { service: access.openName })
 
   const size = wide ? ' wide' : compact ? ' compact' : ''
 
@@ -48,7 +49,7 @@ export function WatchCta({
         openService(event, url)
       }}
     >
-      {label}
+      {label} ↗
     </a>
   )
 }
@@ -63,11 +64,11 @@ export function OpenButton({ fixture, access }: { fixture: Fixture; access: Acce
       href={url}
       target="_blank"
       rel="noreferrer"
-      aria-label={mine ? `Open in ${access.openName}` : `Check ${access.openName}`}
+      aria-label={mine ? t('Open in {service}', { service: access.openName }) : t('Check {service}', { service: access.openName })}
       onClick={(event) => openService(event, url)}
     >
       <span>{access.openName}</span>
-      {access.state === 'free' ? <span className="guide-free">Free</span> : null}
+      {access.state === 'free' ? <span className="guide-free">{t('Free')}</span> : null}
     </a>
   )
 }
@@ -79,12 +80,12 @@ export function AvailabilityBadge({
 }) {
   const label =
     availability === 'live'
-      ? 'LIVE'
+      ? t('LIVE')
       : availability === 'replay'
-        ? 'Replay'
+        ? t('Replay')
         : availability === 'upcoming'
-          ? 'Upcoming'
-          : 'Unknown'
+          ? t('Upcoming')
+          : t('Unknown')
   const tone =
     availability === 'live' ? 'live' : availability === 'unknown' || availability === 'upcoming' ? 'ghost' : ''
   return (
@@ -100,13 +101,13 @@ export function MatchStatusBadge({ status }: { status: Fixture['status'] }) {
     return (
       <span className="badge live">
         <span className="pulse-dot" aria-hidden="true" />
-        LIVE
+        {t('LIVE')}
       </span>
     )
   }
-  if (status === 'final') return <span className="badge">Final</span>
-  if (status === 'scheduled') return <span className="badge ghost">Upcoming</span>
-  return <span className="badge ghost">Unknown</span>
+  if (status === 'final') return <span className="badge">{t('Final')}</span>
+  if (status === 'scheduled') return <span className="badge ghost">{t('Upcoming')}</span>
+  return <span className="badge ghost">{t('Unknown')}</span>
 }
 
 /**
@@ -140,7 +141,7 @@ export function OwnedChip({ owned }: { owned: boolean }) {
   return (
     <span className="badge chip-owned">
       {owned ? <CheckIcon width={12} height={12} aria-hidden="true" /> : null}
-      {owned ? 'In your apps' : 'Not in your apps'}
+      {owned ? t('In your apps') : t('Not in your apps')}
     </span>
   )
 }
@@ -154,18 +155,18 @@ export function RouteChips({ dest }: { dest: WatchDestination }) {
   return (
     <>
       {dest.kind === 'free' ? (
-        <span className="badge access-free">Free</span>
+        <span className="badge access-free">{t('Free')}</span>
       ) : dest.some ? (
-        <span className="badge ghost">Selected games</span>
+        <span className="badge ghost">{t('Selected games')}</span>
       ) : dest.owned ? (
         <span className="badge chip-owned">
           <CheckIcon width={12} height={12} aria-hidden="true" />
-          {dest.via ? `With your ${dest.via.shortName}` : 'In your apps'}
+          {dest.via ? t('With your {package}', { package: dest.via.shortName }) : t('In your apps')}
         </span>
       ) : (
-        <span className="badge chip-owned">Not in your apps</span>
+        <span className="badge chip-owned">{t('Not in your apps')}</span>
       )}
-      {dest.es ? <span className="badge ghost">Spanish</span> : null}
+      {dest.es ? <span className="badge ghost">{t('Spanish')}</span> : null}
     </>
   )
 }
@@ -176,7 +177,7 @@ export function OutletLink({ fixture, dest }: { fixture: Fixture; dest: WatchDes
   const url = useDoor(fixture, open)
   return (
     <a className="deep-link" href={url} target="_blank" rel="noreferrer" onClick={(event) => openService(event, url)}>
-      {dest.id === 'unknown' ? 'Search for it ↗' : `Open ${open.shortName} ↗`}
+      {dest.id === 'unknown' ? t('Search for it') : t('Open {service}', { service: open.shortName })} ↗
     </a>
   )
 }

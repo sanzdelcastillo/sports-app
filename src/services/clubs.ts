@@ -1,6 +1,7 @@
 import { getLeague, isDynamicLeagueId, leagueIdFromFollow, registerLeagues, restoreLeagues } from '../data/leagues'
 import { getTeam, registerTeams, restoreRegistry, teamByProviderId } from '../data/teams'
 import type { League, LeagueId, Team } from '../domain/types'
+import { sourceWords } from '../lib/names'
 import { readJson, writeJson } from '../lib/storage'
 import { fetchLeagueTeams, fetchNationalTeams, fetchTeamsByIds, searchTeams as providerSearch } from './apiFootball'
 
@@ -52,7 +53,7 @@ export async function loadNationalTeams(women = false): Promise<Team[]> {
 
 /** Search clubs anywhere in the world by name (three letters minimum). */
 export async function searchClubs(query: string): Promise<Team[]> {
-  return providerSearch(query)
+  return providerSearch(sourceWords(query))
 }
 
 /**

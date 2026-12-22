@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { t } from '../lib/words'
 
 interface Props {
   /** Changing this (the page address) clears the problem, so one bad page never traps the fan. */
@@ -34,15 +35,15 @@ export class SafetyNet extends Component<Props, State> {
     if (!this.state.broken) return this.props.children
     return (
       <div className="card empty safety-net" role="alert">
-        <h2>Something went wrong here</h2>
-        <p>Your teams and apps are safe. Try this page again, or go back to your week.</p>
+        <h2>{t('Something went wrong here')}</h2>
+        <p>{t('Your teams and apps are safe. Try this page again, or go back to your week.')}</p>
         <div className="row-gap">
           <button type="button" className="cta wide" onClick={() => this.setState({ broken: false })}>
-            Try again
+            {t('Try again')}
           </button>
           {/* A full load, not a link: whatever broke is left behind. */}
           <a className="cta secondary wide" href="/">
-            My Week
+            {t('My Week')}
           </a>
         </div>
       </div>

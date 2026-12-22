@@ -3,6 +3,7 @@ import type { Country } from '../data/rights'
 import { getTeam } from '../data/teams'
 import { readJson, writeJson } from './storage'
 import { SITE_URL } from './site'
+import { language } from './words'
 
 /** The server takes this many clubs and competitions in one calendar. */
 export const MAX_IN_CALENDAR = 60
@@ -16,11 +17,13 @@ export interface CalendarLink {
   google: string
   /** Changes when who the fan follows, or where they watch, changes. */
   key: string
+  /** The question itself: the same, and the language to answer in when that is not English. */
+  query: string
   /** Followed, but beyond what one calendar holds. */
   left: number
 }
 
-/** The fan's own calendar address: the clubs and competitions they follow and whose channels to name. Nothing else. */
+/** The fan's own calendar address: the clubs and competitions they follow, whose channels to name and in what language. Nothing else. */
 export function calendarLink(follows: string[], country: Country, site = SITE_URL): CalendarLink | null {
   const teams: string[] = []
   const leagues: string[] = []
@@ -35,14 +38,16 @@ export function calendarLink(follows: string[], country: Country, site = SITE_UR
   // Competitions first: one of them is worth hundreds of games.
   const keptLeagues = numeric(leagues).slice(0, MAX_IN_CALENDAR)
   const keptTeams = numeric(teams).slice(0, MAX_IN_CALENDAR - keptLeagues.length)
-  const query = [keptTeams.length ? `teams=${keptTeams.join(',')}` : '', keptLeagues.length ? `leagues=${keptLeagues.join(',')}` : '', `country=${country}`].filter(Boolean).join('&')
+  const key = [keptTeams.length ? `teams=${keptTeams.join(',')}` : '', keptLeagues.length ? `leagues=${keptLeagues.join(',')}` : '', `country=${country}`].filter(Boolean).join('&')
+  const query = language() === 'es' ? `${key}&lang=es` : key
   const https = `${site}/calendar.ics?${query}`
   const webcal = https.replace(/^https?:/, 'webcal:')
   return {
     https,
     webcal,
     google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
-    key: query,
+    key,
+    query,
     left: total - keptTeams.length - keptLeagues.length,
   }
 }

@@ -1,8 +1,9 @@
-import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
+import { leagueName, matchupOf } from './names'
 import { parseUtc } from './time'
+import { t } from './words'
 
 export const ALERT_LEAD_MINUTES = 15
 
@@ -23,10 +24,10 @@ export function alertWords(fixture: Fixture, subscribed: DestinationId[]): { tit
   const home = getTeam(fixture.homeTeamId)
   const away = getTeam(fixture.awayTeamId)
   const access = accessFor(fixture, subscribed)
-  const where = access.state === 'unknown' ? 'Check where to watch' : `On ${access.where}`
+  const where = access.state === 'unknown' ? t('Check where to watch') : t('On {channel}', { channel: access.where })
   return {
-    title: `${home?.shortName ?? 'Home'} vs ${away?.shortName ?? 'Away'} in ${ALERT_LEAD_MINUTES} min`,
-    body: `${getLeague(fixture.leagueId).name}. ${where}.`,
-    matchup: `${home?.name ?? 'Home'} vs ${away?.name ?? 'Away'}`,
+    title: t('{home} vs {away} in {minutes} min', { home: home?.shortName ?? t('Home'), away: away?.shortName ?? t('Away'), minutes: ALERT_LEAD_MINUTES }),
+    body: `${leagueName(fixture.leagueId)}. ${where}.`,
+    matchup: matchupOf(home, away),
   }
 }

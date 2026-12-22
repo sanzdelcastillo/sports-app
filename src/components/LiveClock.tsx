@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Fixture } from '../domain/types'
+import { t } from '../lib/words'
 
 const HALF_END: Record<string, number> = { '1H': 45, '2H': 90, ET: 120 }
 
@@ -9,9 +10,11 @@ const HALF_END: Record<string, number> = { '1H': 45, '2H': 90, ET: 120 }
  */
 export function liveClockLabel(fixture: Fixture, now = Date.now()): { text: string; running: boolean } {
   const period = (fixture.livePeriod ?? '').toUpperCase()
-  if (period === 'HT') return { text: 'HT', running: false }
-  if (period === 'PEN') return { text: 'PENS', running: false }
-  if (period === 'BT') return { text: 'BREAK', running: false }
+  if (period === 'HT') return { text: t('HT'), running: false }
+  if (period === 'P') return { text: t('PENS'), running: false }
+  if (period === 'BT') return { text: t('BREAK'), running: false }
+  // Stopped by the referee: the minute it stopped at.
+  if ((period === 'INT' || period === 'SUSP') && fixture.liveMinute !== undefined) return { text: `${fixture.liveMinute}'`, running: false }
   let baseMinute = fixture.liveMinute
   let baseAt = fixture.liveMinuteAt ? new Date(fixture.liveMinuteAt).getTime() : undefined
   if (baseMinute === undefined || baseAt === undefined) {
@@ -19,7 +22,7 @@ export function liveClockLabel(fixture: Fixture, now = Date.now()): { text: stri
     const kick = new Date(fixture.kickoffUtc).getTime()
     if (!Number.isFinite(kick) || (period !== '1H' && period !== '2H')) {
       const d = fixture.statusDetail
-      return { text: d && d.toLowerCase() !== 'live' ? d : 'LIVE', running: false }
+      return { text: d && d.toLowerCase() !== 'live' ? d : t('LIVE|clock'), running: false }
     }
     baseMinute = 0
     baseAt = period === '2H' ? kick + 60 * 60_000 : kick

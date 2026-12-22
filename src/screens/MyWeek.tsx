@@ -6,16 +6,16 @@ import { EmptyState } from '../components/EmptyState'
 import { FeaturedGame, GameCardSkeleton, GameRow } from '../components/GameCard'
 import { PlayerStrip } from '../components/PlayerStrip'
 import { TonightCard } from '../components/TonightCard'
-import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
-import { accessFor, coverageFor, currentBook } from '../data/watch'
+import { accessFor, coverageFor, currentBook, placeName } from '../data/watch'
 import type { DestinationId, Fixture, FixtureChange, LeagueId } from '../domain/types'
 import { currentChanges } from '../lib/changes'
 import { findClashes } from '../lib/conflicts'
+import { leagueShort, matchupOf } from '../lib/names'
 import { involvesTeam } from '../lib/status'
-import { count } from '../lib/text'
-import { dayLabel, formatKickoff, relativeLabel, RESULTS_DAYS, zoneName } from '../lib/time'
+import { agoLabel, dayLabel, formatKickoff, RESULTS_DAYS, zoneName } from '../lib/time'
 import { useNextGames } from '../lib/useNextGames'
+import { count, t, tn } from '../lib/words'
 import { fixtureById } from '../services/fixtures'
 import { useAppState } from '../stores/AppState'
 
@@ -23,32 +23,28 @@ import { useAppState } from '../stores/AppState'
 function gapsLine(c: ReturnType<typeof coverageFor>): string | null {
   const parts: string[] = []
   if (c.gaps.length) {
-    parts.push(c.gaps.slice(0, 4).map((g) => (g.id === 'other-tv' ? `${g.games} on ${g.shortName}` : `${g.games} need${g.games === 1 ? 's' : ''} ${g.shortName}`)).join(', '))
+    parts.push(c.gaps.slice(0, 4).map((g) => (g.id === 'other-tv' ? t('{n} on {service}', { n: g.games, service: g.shortName }) : tn(g.games, '{n} needs {service}', '{n} need {service}', { service: g.shortName }))).join(', '))
   }
-  if (c.pending) parts.push(currentBook().perGame ? `${c.pending} with the channel not set yet` : `${c.pending} on one of two services`)
-  if (c.unknown) parts.push(currentBook().perGame ? `${c.unknown} with no U.S. listing yet` : `${c.unknown} not listed for ${currentBook().place} yet`)
+  if (c.pending) parts.push(currentBook().perGame ? t('{n} with the channel not set yet', { n: c.pending }) : t('{n} on one of two services', { n: c.pending }))
+  if (c.unknown) parts.push(currentBook().perGame ? t('{n} with no U.S. listing yet', { n: c.unknown }) : t('{n} not listed for {place} yet', { n: c.unknown, place: placeName() }))
   return parts.length ? parts.join('. ') + '.' : null
-}
-
-function ago(iso: string): string {
-  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
-  return mins < 2 ? 'just now' : relativeLabel(iso)
 }
 
 function changeSentence(change: FixtureChange, fixtures: Fixture[]): string | null {
   const fixture = fixtureById(change.fixtureId, fixtures)
-  const name = (id?: string) => (id ? getTeam(id)?.name : undefined)
-  const home = name(change.homeTeamId ?? fixture?.homeTeamId)
-  const away = name(change.awayTeamId ?? fixture?.awayTeamId)
+  const home = getTeam(change.homeTeamId ?? fixture?.homeTeamId ?? '')
+  const away = getTeam(change.awayTeamId ?? fixture?.awayTeamId ?? '')
   if (!home || !away) return null
-  const matchup = `${home} vs ${away}`
-  if (change.kind === 'postponed') return `${matchup} is postponed`
+  const matchup = matchupOf(home, away)
+  if (change.kind === 'postponed') return t('{matchup} is postponed', { matchup })
   if (change.from && change.to) {
     const was = formatKickoff(change.from)
     const now = formatKickoff(change.to)
-    return was.dateKey === now.dateKey ? `${matchup} moved to ${now.time} (was ${was.time})` : `${matchup} moved to ${now.day} at ${now.time} (was ${was.day})`
+    return was.dateKey === now.dateKey
+      ? t('{matchup} moved to {time} (was {before})', { matchup, time: now.time, before: was.time })
+      : t('{matchup} moved to {day} at {time} (was {before})', { matchup, day: now.day, time: now.time, before: was.day })
   }
-  return `${matchup} changed`
+  return t('{matchup} changed', { matchup })
 }
 
 /** Live games first by how much they matter to this fan: two of their clubs, one of their clubs, a followed competition. */
@@ -165,10 +161,10 @@ export function MyWeek() {
     week.source === 'none'
       ? null
       : week.source === 'live'
-        ? `Updated ${ago(week.fetchedAt)}`
+        ? t('Updated {ago}', { ago: agoLabel(week.fetchedAt) })
         : week.source === 'mixed'
-          ? `Updated ${ago(week.fetchedAt)}, except a few games`
-          : `Saved ${ago(week.fetchedAt)}`
+          ? t('Updated {ago}, except a few games', { ago: agoLabel(week.fetchedAt) })
+          : t('Saved {ago}', { ago: agoLabel(week.fetchedAt) })
   const empty = week.fixtures.length === 0
 
   return (
@@ -176,21 +172,22 @@ export function MyWeek() {
       <AppHeader />
       <div className="week-head">
         <div>
-          <h1 className="week-title">Your week in soccer</h1>
-          <p className="week-sub mono-label">Kickoffs in {zoneName()}</p>
+          <h1 className="week-title">{t('Your week in soccer')}</h1>
+          <p className="week-sub mono-label">{t('Kickoffs in {zone}', { zone: zoneName() })}</p>
         </div>
         <button type="button" className={`pill-btn${hideScores ? ' on' : ''}`} onClick={toggleHideScores}>
-          {hideScores ? 'Show scores' : 'Hide scores'}
+          {hideScores ? t('Show scores') : t('Hide scores')}
         </button>
       </div>
 
       <div className="week-body">
         <div className="week-top">
           {liveNow.length > 0 ? (
-            <section aria-label="Live now">
+            <section aria-label={t('Live now')}>
               <div className="date-head live-head">
                 <span className="pulse-dot" aria-hidden="true" />
-                Live now{liveNow.length > 1 ? ` · ${liveNow.length}` : ''}
+                {t('Live now')}
+                {liveNow.length > 1 ? ` · ${liveNow.length}` : ''}
               </div>
               {liveNow.slice(0, BIG_CARDS).map((fixture) => (
                 <FeaturedGame key={fixture.id} fixture={fixture} subscribed={subscribed} />
@@ -200,26 +197,30 @@ export function MyWeek() {
               ))}
             </section>
           ) : nextUp ? (
-            <section aria-label="Next up">
+            <section aria-label={t('Next up')}>
               <FeaturedGame fixture={nextUp} subscribed={subscribed} />
             </section>
           ) : follows.length > 0 && settled && !week.error ? (
-            <section className="card quiet-week" aria-label="No games in the next seven days">
-              <h2>{empty ? 'No games this week' : 'Nothing else this week'}</h2>
+            <section className="card quiet-week" aria-label={t('No games this week')}>
+              <h2>{empty ? t('No games this week') : t('Nothing else this week')}</h2>
               <p>
                 {comingUp
-                  ? `Next: ${getTeam(comingUp.homeTeamId)?.name} vs ${getTeam(comingUp.awayTeamId)?.name}, ${formatKickoff(comingUp.kickoffUtc).day}, ${getLeague(comingUp.leagueId).shortName}.`
-                  : 'Nothing you follow plays in the next seven days.'}
+                  ? t('Next: {game}, {day}, {competition}.', {
+                      game: matchupOf(getTeam(comingUp.homeTeamId), getTeam(comingUp.awayTeamId)),
+                      day: formatKickoff(comingUp.kickoffUtc).day,
+                      competition: leagueShort(comingUp.leagueId),
+                    })
+                  : t('Nothing you follow plays in the next seven days.')}
               </p>
             </section>
           ) : null}
 
           {changeLines.length > 0 ? (
-            <section className="card changes-strip" aria-label="Schedule changes since your last visit">
+            <section className="card changes-strip" aria-label={t('Since your last visit')}>
               <div className="changes-head">
-                <strong>Since your last visit</strong>
+                <strong>{t('Since your last visit')}</strong>
                 <button type="button" className="text-btn tap" onClick={dismissChanges}>
-                  Got it
+                  {t('Got it')}
                 </button>
               </div>
               <ul className="changes-list">
@@ -235,8 +236,8 @@ export function MyWeek() {
 
         <aside className="week-side">
           {follows.length > 0 ? (
-            <section aria-label="What you follow">
-              <div className="date-head">You follow</div>
+            <section aria-label={t('What you follow')}>
+              <div className="date-head">{t('You follow')}</div>
               <ClubStrip follows={follows} fixtures={week.fixtures} subscribed={subscribed} later={later} />
             </section>
           ) : null}
@@ -245,44 +246,44 @@ export function MyWeek() {
 
         <div className="week-main">
           {coverage.total > 0 ? (
-            <section className="hero" aria-label="Your week in numbers">
+            <section className="hero" aria-label={t('Your week in numbers')}>
               <dl className="hero-stats">
                 <div>
-                  <dt>Games</dt>
+                  <dt>{t('Games')}</dt>
                   <dd>{coverage.total}</dd>
                 </div>
                 <div>
-                  <dt>In your apps</dt>
+                  <dt>{t('In your apps')}</dt>
                   <dd>{coverage.owned + coverage.free}</dd>
                 </div>
                 <div>
-                  <dt>Overlapping</dt>
+                  <dt>{t('Overlapping')}</dt>
                   <dd>{overlaps > 0 ? <Link to="/conflicts">{overlaps}</Link> : 0}</dd>
                 </div>
               </dl>
               {gapsLine(coverage) ? <p className="hero-gaps">{gapsLine(coverage)}</p> : null}
               <div className="hero-actions">
                 <Link className="hero-link" to="/share">
-                  Share my week
+                  {t('Share my week|button')}
                 </Link>
                 <Link className="hero-link" to="/calendar">
-                  Calendar
+                  {t('Calendar')}
                 </Link>
                 <Link className="hero-link" to="/watch">
-                  My apps
+                  {t('My apps')}
                 </Link>
               </div>
             </section>
           ) : null}
 
           {laterFixtures.length > 0 ? (
-            <section aria-label="Catch up later">
-              <div className="date-head">Catch up later</div>
+            <section aria-label={t('Catch up later')}>
+              <div className="date-head">{t('Catch up later')}</div>
               {laterFixtures.map((fixture) => (
                 <div key={`later-${fixture.id}`} className="later-item">
                   <GameRow fixture={fixture} subscribed={subscribed} />
                   <button type="button" className="cta later-done" onClick={() => markWatched(fixture.id)}>
-                    Watched it. Show the score
+                    {t('Watched it. Show the score')}
                   </button>
                 </div>
               ))}
@@ -292,46 +293,48 @@ export function MyWeek() {
           {week.error ? <p className="source-note week-error">{week.error}</p> : null}
 
           {follows.length === 0 ? (
-            <EmptyState title="Who do you follow?" body="Pick your clubs, countries or whole competitions, and their games fill this page." actionTo="/clubs" actionLabel="Choose teams" />
+            <EmptyState title={t('Who do you follow?')} body={t('Pick your clubs, countries or whole competitions, and their games fill this page.')} actionTo="/clubs" actionLabel={t('Choose teams')} />
           ) : loading && empty ? (
-            <div className="stack" aria-busy="true" aria-label="Loading this week">
+            <div className="stack" aria-busy="true" aria-label={t('Loading the games…')}>
               <GameCardSkeleton />
               <GameCardSkeleton />
               <GameCardSkeleton />
             </div>
           ) : (
             <>
-              <div className="view-toggle two" role="tablist" aria-label="This week or results">
+              <div className="view-toggle two" role="tablist" aria-label={t('This week or results')}>
                 <button type="button" role="tab" aria-selected={view === 'week'} className={`view-tab${view === 'week' ? ' on' : ''}`} onClick={() => setView('week')}>
-                  This week
+                  {t('This week')}
                 </button>
                 <button type="button" role="tab" aria-selected={view === 'results'} className={`view-tab${view === 'results' ? ' on' : ''}`} onClick={() => setView('results')}>
-                  Results
+                  {t('Results')}
                 </button>
               </div>
 
               {leaguesThisWeek.length > 1 ? (
-                <div className="league-chips week-filter" role="tablist" aria-label="Filter by competition">
+                <div className="league-chips week-filter" role="tablist" aria-label={t('Filter by competition')}>
                   <button type="button" role="tab" aria-selected={activeFilter === 'all'} className={`league-chip${activeFilter === 'all' ? ' on' : ''}`} onClick={() => setLeagueFilter('all')}>
-                    All
+                    {t('All')}
                   </button>
                   {leaguesThisWeek.map((id) => (
                     <button key={id} type="button" role="tab" aria-selected={activeFilter === id} className={`league-chip${activeFilter === id ? ' on' : ''}`} onClick={() => setLeagueFilter(id)}>
-                      {getLeague(id).shortName}
+                      {leagueShort(id)}
                     </button>
                   ))}
                 </div>
               ) : null}
 
               {view === 'results' ? (
-                <section aria-label="Results">
+                <section aria-label={t('Results')}>
                   {resultGroups.length === 0 ? (
                     <p className="disclaimer">
-                      No {activeFilter === 'all' ? '' : `${getLeague(activeFilter).shortName} `}results in the last {RESULTS_DAYS} days.
+                      {activeFilter === 'all'
+                        ? t('No results in the last {n} days.', { n: RESULTS_DAYS })
+                        : t('No {competition} results in the last {n} days.', { competition: leagueShort(activeFilter), n: RESULTS_DAYS })}
                     </p>
                   ) : null}
                   <DayList prefix="res" groups={resultGroups} subscribed={subscribed} />
-                  {resultGroups.length > 0 ? <p className="source-note">Results from the last {RESULTS_DAYS} days.</p> : null}
+                  {resultGroups.length > 0 ? <p className="source-note">{t('Results from the last {n} days.', { n: RESULTS_DAYS })}</p> : null}
                 </section>
               ) : null}
 
@@ -339,13 +342,13 @@ export function MyWeek() {
                 <>
                   {upcomingGroups.length === 0 && (activeFilter !== 'all' || (!nextUp && liveNow.length === 0 && recentGroups.length > 0)) ? (
                     <p className="disclaimer">
-                      No {activeFilter === 'all' ? '' : `${getLeague(activeFilter).shortName} `}games in the next seven days.
+                      {activeFilter === 'all' ? t('No games in the next seven days.') : t('No {competition} games in the next seven days.', { competition: leagueShort(activeFilter) })}
                     </p>
                   ) : null}
                   <DayList prefix="up" groups={upcomingGroups} subscribed={subscribed} />
                   {recentGroups.length > 0 ? (
                     <>
-                      <div className="date-head strong earlier">Earlier this week</div>
+                      <div className="date-head strong earlier">{t('Earlier this week')}</div>
                       <DayList prefix="re" groups={recentGroups} subscribed={subscribed} />
                     </>
                   ) : null}
@@ -361,11 +364,11 @@ export function MyWeek() {
           {[clubs.length ? count(clubs.length, 'team') : null, follows.length > clubs.length ? count(follows.length - clubs.length, 'competition') : null, howFresh].filter(Boolean).join(' · ')}{' '}
           ·{' '}
           <button className="text-btn tap" type="button" disabled={loading} onClick={() => void refresh(true)}>
-            {loading ? 'Refreshing…' : 'Refresh'}
+            {loading ? t('Refreshing…') : t('Refresh')}
           </button>
         </p>
       ) : null}
-      <p className="lock-note">Pitchside shows no video itself. Buttons open the app or channel.</p>
+      <p className="lock-note">{t('Pitchside shows no video itself. Buttons open the app or channel.')}</p>
     </div>
   )
 }

@@ -1,4 +1,5 @@
-import { cityOf } from './zones'
+import { capital, language, locale, nameFor, t } from './words'
+import { cityOf, hasShortName } from './zones'
 
 /** The phone's own zone, asked each time because phones travel. U.S. Eastern where a phone will not say. */
 export function phoneZone(): string {
@@ -21,11 +22,18 @@ export function setZone(picked: string | null): void {
   zone = picked ?? phoneZone()
 }
 
-/** Whose clock the times follow, for a sentence: "EST", or "Madrid time" where a zone has no short name people know. */
+/** "EST" where a zone has letters people know it by. In Spanish only the U.S. and Canada: Mexico does not say "CST". */
+function letters(at: Date, timeZone: string): string {
+  const parts = formatter(timeZone, 'letters', { timeZoneName: 'short' }, 'en-US').formatToParts(at)
+  const short = parts.find((p) => p.type === 'timeZoneName')?.value ?? ''
+  return /^(GMT|UTC)[+-]/.test(short) || (language() === 'es' && !hasShortName(timeZone)) ? '' : short
+}
+
+/** Whose clock the times follow, for a sentence: "EST" or "Madrid time", "hora del Este" or "hora de Madrid". */
 export function zoneName(now = new Date(), timeZone = zone): string {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' }).formatToParts(now)
-  const short = parts.find((p) => p.type === 'timeZoneName')?.value
-  return !short || /^(GMT|UTC)[+-]/.test(short) ? `${cityOf(timeZone)} time` : short
+  const short = letters(now, timeZone)
+  const words = nameFor('zones', short || `time ${timeZone}`)
+  return words ?? (short || t('{city} time', { city: cityOf(timeZone) }))
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -36,30 +44,41 @@ export function parseUtc(iso: string): Date {
 
 /** Building a date formatter is slow and a week needs hundreds, so each kind is made once and kept. */
 const formatters = new Map<string, Intl.DateTimeFormat>()
-function formatter(timeZone: string, kind: string, options: Intl.DateTimeFormatOptions, locale = 'en-US'): Intl.DateTimeFormat {
-  const key = `${kind}|${timeZone}`
+function formatter(timeZone: string, kind: string, options: Intl.DateTimeFormatOptions, tongue = locale()): Intl.DateTimeFormat {
+  const key = `${kind}|${timeZone}|${tongue}`
   let made = formatters.get(key)
   if (!made) {
-    made = new Intl.DateTimeFormat(locale, { timeZone, ...options })
+    made = new Intl.DateTimeFormat(tongue, { timeZone, ...options })
     formatters.set(key, made)
   }
   return made
 }
 
+/** Phones differ in small things: a space that does not break, "a. m.", a full stop after "sáb". One way everywhere. */
+const tidy = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ').replace(/([ap])\. ?m\./, '$1.m.')
+const bare = (text: string) => tidy(text).replace(/\./g, '')
+
 export function formatKickoff(
   iso: string,
   timeZone = zone,
-): { time: string; clock: string; time24: string; day: string; dateKey: string; weekday: string } {
+): { time: string; clock: string; time24: string; day: string; monthDay: string; dateKey: string; weekday: string } {
   const date = parseUtc(iso)
-  const weekday = formatter(timeZone, 'weekday', { weekday: 'short' }).format(date)
-  const monthDay = formatter(timeZone, 'monthDay', { month: 'short', day: 'numeric' }).format(date)
+  const weekday = bare(formatter(timeZone, 'weekday', { weekday: 'short' }).format(date))
+  const monthDay = bare(formatter(timeZone, 'monthDay', { month: 'short', day: 'numeric' }).format(date))
+  const clock = tidy(formatter(timeZone, 'clock', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date))
   return {
-    time: formatter(timeZone, 'time', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date),
+    /** "7:30 AM EST". */
+    time:
+      language() === 'es'
+        ? [clock, letters(date, timeZone)].filter(Boolean).join(' ')
+        : tidy(formatter(timeZone, 'time', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date)),
     /** The same without the time zone, for tight spots. */
-    clock: formatter(timeZone, 'clock', { hour: 'numeric', minute: '2-digit' }).format(date),
+    clock,
     /** "19:30", for sorting and for the parts of a day. */
     time24: formatter(timeZone, 'time24', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'en-GB').format(date),
-    day: `${weekday}, ${monthDay}`,
+    /** "Sat, Dec 26", or "sáb 26 dic", small so it fits inside a sentence. */
+    day: language() === 'es' ? `${weekday} ${monthDay}` : `${weekday}, ${monthDay}`,
+    monthDay,
     dateKey: formatter(timeZone, 'dateKey', { year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA').format(date),
     weekday,
   }
@@ -70,21 +89,29 @@ export function dayLabel(iso: string, now = new Date(), timeZone = zone): string
   const { dateKey, day } = formatKickoff(iso, timeZone)
   const today = Date.parse(`${formatKickoff(now.toISOString(), timeZone).dateKey}T00:00:00Z`)
   const away = Math.round((Date.parse(`${dateKey}T00:00:00Z`) - today) / DAY_MS)
-  return away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : away === -1 ? 'Yesterday' : day
-}
-
-export function formatVenueDate(iso: string, timeZone = zone): string {
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  }).format(parseUtc(iso))
+  return away === 0 ? t('Today') : away === 1 ? t('Tomorrow') : away === -1 ? t('Yesterday') : capital(day)
 }
 
 /** A calendar day (YYYY-MM-DD) in words: "December 21, 2026". */
 export function longDay(day: string): string {
-  return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+  return formatter('UTC', 'longDay', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${day}T12:00:00Z`))
+}
+
+/** The day out of Wikipedia's own note, "19:42, 20 December 2026 (UTC)" or "match played 20 December 2026", as the app writes days. */
+export function wikiDay(note: string | null | undefined): string {
+  const found = /(\d{1,2}) ([A-Z][a-z]+) (\d{4})/.exec(note ?? '')
+  const at = found ? Date.parse(`${found[2]} ${found[1]}, ${found[3]} 12:00 UTC`) : NaN
+  return Number.isNaN(at) ? '' : longDay(new Date(at).toISOString().slice(0, 10))
+}
+
+/** The same without the year: "December 21". */
+export function monthAndDay(day: string): string {
+  return formatter('UTC', 'monthAndDay', { month: 'long', day: 'numeric' }).format(new Date(`${day}T12:00:00Z`))
+}
+
+/** The name of a calendar day: "Saturday", or "Sat" for a small button. */
+export function weekdayOf(day: string, width: 'long' | 'short'): string {
+  return capital(bare(formatter('UTC', `weekday-${width}`, { weekday: width }).format(new Date(`${day}T12:00:00Z`))))
 }
 
 /** How far back results are kept. */
@@ -138,14 +165,24 @@ export function overlapMs(
 
 export const MATCH_LENGTH_MS = 2.5 * 60 * 60 * 1000
 
-export function relativeLabel(iso: string, now = new Date()): string {
-  const diff = parseUtc(iso).getTime() - now.getTime()
-  const abs = Math.abs(diff)
-  const mins = Math.round(abs / 60000)
-  if (mins < 2) return diff >= 0 ? 'Starting now' : 'Just now'
-  if (mins < 60) return diff >= 0 ? `In ${mins} min` : `${mins} min ago`
+/** How long until something, or since: whole minutes, then hours, then days. */
+function distance(ms: number): { n: number; unit: 'min' | 'hr' | 'days' } {
+  const mins = Math.round(ms / 60000)
+  if (mins < 60) return { n: mins, unit: 'min' }
   const hours = Math.round(mins / 60)
-  if (hours < 36) return diff >= 0 ? `In ${hours} hr` : `${hours} hr ago`
-  const days = Math.round(hours / 24)
-  return diff >= 0 ? `In ${days} days` : `${days} days ago`
+  return hours < 36 ? { n: hours, unit: 'hr' } : { n: Math.round(hours / 24), unit: 'days' }
+}
+
+/** Under the time of the next game: "In 3 hr". */
+export function untilLabel(iso: string, now = new Date()): string {
+  const { n, unit } = distance(Math.max(0, parseUtc(iso).getTime() - now.getTime()))
+  if (unit === 'min') return n < 2 ? t('Starting now') : t('In {n} min', { n })
+  return unit === 'hr' ? t('In {n} hr', { n }) : t('In {n} days', { n })
+}
+
+/** For the middle of a sentence: "just now", "5 min ago". */
+export function agoLabel(iso: string, now = new Date()): string {
+  const { n, unit } = distance(Math.max(0, now.getTime() - parseUtc(iso).getTime()))
+  if (unit === 'min') return n < 2 ? t('just now') : t('{n} min ago', { n })
+  return unit === 'hr' ? t('{n} hr ago', { n }) : t('{n} days ago', { n })
 }

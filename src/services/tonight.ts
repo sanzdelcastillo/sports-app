@@ -9,7 +9,8 @@ import { getTeam } from '../data/teams'
 import { accessFor, currentBook } from '../data/watch'
 import type { DestinationId, Fixture, LeagueId } from '../domain/types'
 import { involvesTeam, withInferredStatus } from '../lib/status'
-import { currentZone, formatKickoff, startOfDay } from '../lib/time'
+import { currentZone, formatKickoff, startOfDay, weekdayOf } from '../lib/time'
+import { language, t } from '../lib/words'
 import { fetchWeek } from './apiFootball'
 import { attachBroadcasts, listedCompetitions, loadBroadcasts } from './broadcasts'
 import { applyLive, fetchLiveSoccer } from './livescores'
@@ -22,17 +23,30 @@ export function dayFromNow(offset: number, now = new Date(), timeZone = currentZ
   return new Date(today + offset * DAY_MS).toISOString().slice(0, 10)
 }
 
-const named = (offset: number, now: Date, how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...how, timeZone: 'UTC' }).format(new Date(`${dayFromNow(offset, now)}T12:00:00Z`))
+const isEvening = (now: Date) => Number(formatKickoff(now.toISOString()).time24.slice(0, 2)) >= 16
 
 /** "Tonight" once the afternoon is well under way, "Today" before that, then "Tomorrow" and "Saturday". */
 export function dayWord(offset: number, now = new Date()): string {
-  if (offset === 0) return Number(formatKickoff(now.toISOString()).time24.slice(0, 2)) >= 16 ? 'Tonight' : 'Today'
-  return offset === 1 ? 'Tomorrow' : named(offset, now, { weekday: 'long' })
+  if (offset === 0) return isEvening(now) ? t('Tonight') : t('Today')
+  return offset === 1 ? t('Tomorrow') : weekdayOf(dayFromNow(offset, now), 'long')
 }
 
 /** The same for a small button: "Sat 26". */
 export function dayChip(offset: number, now = new Date()): string {
-  return offset < 2 ? dayWord(offset, now) : `${named(offset, now, { weekday: 'short' })} ${named(offset, now, { day: 'numeric' })}`
+  const day = dayFromNow(offset, now)
+  return offset < 2 ? dayWord(offset, now) : `${weekdayOf(day, 'short')} ${Number(day.slice(8))}`
+}
+
+/** For the middle of a sentence: "tonight", "today", "tomorrow", "on Saturday". */
+export function whenWord(offset: number, now = new Date()): string {
+  if (offset === 0) return isEvening(now) ? t('tonight') : t('today')
+  return offset === 1 ? t('tomorrow') : t('on {weekday}', { weekday: dayName(offset, now) })
+}
+
+/** The day alone, as it is written inside a sentence: "Saturday", "sábado". */
+export function dayName(offset: number, now = new Date()): string {
+  const day = weekdayOf(dayFromNow(offset, now), 'long')
+  return language() === 'es' ? day.toLowerCase() : day
 }
 
 /** Every competition somebody shows in the fan's country, by the data source's number. */

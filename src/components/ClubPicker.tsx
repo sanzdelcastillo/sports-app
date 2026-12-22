@@ -4,7 +4,8 @@ import { FOLLOWABLE_COMPETITIONS, getLeague, leagueFollowId, leagueIdFromFollow 
 import { followableTeams, getTeam, registryVersion, shortLabel } from '../data/teams'
 import type { LeagueId, Team } from '../domain/types'
 import { searchLocal } from '../lib/teamSearch'
-import { countryName } from '../lib/text'
+import { countryLabel, leagueName, leagueShort, teamName } from '../lib/names'
+import { number, said, t } from '../lib/words'
 import { BROWSABLE_LEAGUES, loadLeagueClubs, loadNationalTeams, searchClubs } from '../services/clubs'
 import { entryTitle, leagueForEntry, loadLeagueDirectory, popularLeagues, searchLeagues, type DirectoryEntry } from '../services/leagues'
 import { useAppState } from '../stores/AppState'
@@ -111,10 +112,10 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
     const all = followableTeams()
     // Whatever the source finds joins the clubs on the phone, and the same rules decide what comes first.
     if (q) return searchLocal([...new Map([...all, ...(remote && remote.q === q ? remote.teams : [])].map((t) => [t.id, t])).values()], q)
-    if (league === 'national') return nationals?.women === womensNationals ? nationals.teams : []
+    if (league === 'national') return nationals?.women === womensNationals ? [...nationals.teams].sort((a, b) => teamName(a).localeCompare(teamName(b))) : []
     if (!isLeague) return []
     const listed = members?.league === league ? members.ids : null
-    return all.filter((t) => (listed ? listed.has(t.providerId) : t.leagueId === league)).sort((a, b) => a.name.localeCompare(b.name))
+    return all.filter((t) => (listed ? listed.has(t.providerId) : t.leagueId === league)).sort((a, b) => teamName(a).localeCompare(teamName(b)))
   }, [league, isLeague, q, tick, remote, nationals, womensNationals, members])
 
   const followed = useMemo(
@@ -129,32 +130,32 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
   return (
     <div className="club-picker">
       {followed.length > 0 || followedCompetitions.length > 0 ? (
-        <div className="followed-strip" aria-label="What you follow">
+        <div className="followed-strip" aria-label={t('What you follow')}>
           {followedCompetitions.map((id) => (
             <button
               key={id}
               type="button"
               className="followed-chip comp"
               onClick={() => toggleFollow(leagueFollowId(id))}
-              aria-label={`Unfollow ${getLeague(id).name}`}
-              title="Tap to unfollow"
+              aria-label={t('Unfollow {name}', { name: leagueName(id) })}
+              title={t('Tap to unfollow')}
             >
               <span className="chip-dot" style={{ background: getLeague(id).accent }} aria-hidden="true" />
-              <span>{getLeague(id).shortName}</span>
+              <span>{leagueShort(id)}</span>
               <span aria-hidden="true">×</span>
             </button>
           ))}
-          {followed.map((t) => (
+          {followed.map((team) => (
             <button
-              key={t.id}
+              key={team.id}
               type="button"
               className="followed-chip"
-              onClick={() => toggleFollow(t.id)}
-              aria-label={`Unfollow ${t.name}`}
-              title="Tap to unfollow"
+              onClick={() => toggleFollow(team.id)}
+              aria-label={t('Unfollow {name}', { name: teamName(team) })}
+              title={t('Tap to unfollow')}
             >
-              <TeamCrest team={t} size="sm" />
-              <span>{shortLabel(t)}</span>
+              <TeamCrest team={team} size="sm" />
+              <span>{shortLabel(team)}</span>
               <span aria-hidden="true">×</span>
             </button>
           ))}
@@ -162,14 +163,14 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
       ) : null}
 
       <SearchBox
-        placeholder="Search any club, country or league"
+        placeholder={t('Search any club, country or league')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        aria-label="Search clubs, countries and leagues"
+        aria-label={t('Search any club, country or league')}
       />
 
       {!q ? (
-        <div className="league-chips" role="tablist" aria-label="Leagues" ref={leagueRow}>
+        <div className="league-chips" role="tablist" aria-label={t('Leagues')} ref={leagueRow}>
           <button
             type="button"
             role="tab"
@@ -177,7 +178,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             className={`league-chip${league === 'competitions' ? ' on' : ''}`}
             onClick={() => setLeague('competitions')}
           >
-            Competitions
+            {t('Competitions')}
           </button>
           <button
             type="button"
@@ -186,7 +187,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             className={`league-chip${league === 'players' ? ' on' : ''}`}
             onClick={() => setLeague('players')}
           >
-            Players
+            {t('Players')}
           </button>
           <button
             type="button"
@@ -195,7 +196,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             className={`league-chip${league === 'national' ? ' on' : ''}`}
             onClick={() => setLeague('national')}
           >
-            National teams
+            {t('National teams')}
           </button>
           {BROWSABLE_LEAGUES.map((id) => (
             <button
@@ -206,12 +207,12 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
               className={`league-chip${league === id ? ' on' : ''}`}
               onClick={() => setLeague(id)}
             >
-              {getLeague(id).shortName}
+              {leagueShort(id)}
             </button>
           ))}
           {league !== 'competitions' && league !== 'leagues' && league !== 'players' && league !== 'national' && !BROWSABLE_LEAGUES.includes(league) ? (
             <button type="button" role="tab" aria-selected className="league-chip on">
-              {getLeague(league).shortName}
+              {leagueShort(league)}
             </button>
           ) : null}
           <button
@@ -221,27 +222,27 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
             className={`league-chip${league === 'leagues' ? ' on' : ''}`}
             onClick={() => setLeague('leagues')}
           >
-            All leagues
+            {t('All leagues')}
           </button>
         </div>
       ) : null}
 
       {league === 'competitions' && !q ? (
         <div className="competitions">
-          <p className="disclaimer">Follow a whole competition and every game in it lands in your week.</p>
+          <p className="disclaimer">{t('Follow a whole competition and every game in it lands in your week.')}</p>
           {FOLLOWABLE_COMPETITIONS.map((group) => (
             <div key={group.group}>
-              <div className="date-head">{group.group}</div>
+              <div className="date-head">{said(group.group)}</div>
               <div className="stack">
                 {group.ids.map((id) => {
                   const on = followSet.has(leagueFollowId(id))
                   return (
                     <div key={id} className={`card comp-row static${on ? ' on' : ''}`}>
                       <span className="comp-swatch" style={{ background: getLeague(id).accent }} aria-hidden="true" />
-                      <span className="comp-name">{getLeague(id).name}</span>
+                      <span className="comp-name">{leagueName(id)}</span>
                       <span className="league-actions">
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(leagueFollowId(id))}>
-                          {on ? 'Following' : 'Follow'}
+                          {on ? t('Following') : t('Follow')}
                         </button>
                       </span>
                     </div>
@@ -258,15 +259,15 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
       {league === 'leagues' && !q ? (
         <div className="league-finder">
           <SearchBox
-            placeholder="Country or league: Argentina, Saudi, Denmark…"
+            placeholder={t('Country or league: Argentina, Saudi, Denmark…')}
             value={leagueQuery}
             onChange={(e) => setLeagueQuery(e.target.value)}
-            aria-label="Search leagues"
+            aria-label={t('Search leagues')}
           />
-          {!directory ? <p className="disclaimer">Loading every league…</p> : null}
+          {!directory ? <p className="disclaimer">{t('Loading every league…')}</p> : null}
           {directory ? (
             <>
-              <div className="date-head">{leagueQuery.trim() ? 'Matches' : 'Popular'}</div>
+              <div className="date-head">{leagueQuery.trim() ? t('Found') : t('Popular')}</div>
               <div className="stack">
                 {(leagueQuery.trim() ? searchLeagues(directory, leagueQuery) : popularLeagues(directory)).map((entry) => {
                   const l = leagueForEntry(entry)
@@ -277,14 +278,14 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                       <span className="comp-swatch" style={{ background: l.accent }} aria-hidden="true" />
                       <span className="comp-name">
                         {entryTitle(entry)}
-                        {entry.country && entry.country !== 'World' ? <span className="comp-country">{entry.country}</span> : null}
+                        {entry.country && entry.country !== 'World' ? <span className="comp-country">{countryLabel(entry.country)}</span> : null}
                       </span>
                       <span className="league-actions">
                         <button type="button" className="text-btn tap" onClick={() => setLeague(l.id)}>
-                          Clubs ›
+                          {t('Clubs')} ›
                         </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(followId)}>
-                          {on ? 'Following' : 'Follow all'}
+                          {on ? t('Following') : t('Follow all')}
                         </button>
                       </span>
                     </div>
@@ -292,17 +293,17 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                 })}
               </div>
               {leagueQuery.trim() && searchLeagues(directory, leagueQuery).length === 0 ? (
-                <p className="disclaimer">No league found. Try the country's name in English.</p>
+                <p className="disclaimer">{t("No league found. Try the country's name.")}</p>
               ) : null}
-              <p className="source-note">{directory.length} leagues and cups, men's and women's. “Follow all” adds every game; “Clubs” lets you pick teams.</p>
+              <p className="source-note">{t("{n} leagues and cups, men's and women's. “Follow all” adds every game; “Clubs” lets you pick teams.", { n: number(directory.length) })}</p>
             </>
           ) : null}
         </div>
       ) : null}
 
-      {status === 'loading' && clubs.length === 0 && league !== 'competitions' && league !== 'leagues' && league !== 'players' ? <p className="disclaimer">{league === 'national' ? 'Loading national teams…' : 'Loading clubs…'}</p> : null}
+      {status === 'loading' && clubs.length === 0 && league !== 'competitions' && league !== 'leagues' && league !== 'players' ? <p className="disclaimer">{league === 'national' ? t('Loading national teams…') : t('Loading clubs…')}</p> : null}
       {status === 'partial' && !q ? (
-        <p className="disclaimer">These are the clubs saved on this phone. The full list needs a connection.</p>
+        <p className="disclaimer">{t('These are the clubs saved on this phone. The full list needs a connection.')}</p>
       ) : null}
 
       {q.length >= 3 && directory ? (
@@ -310,7 +311,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
           const found = searchLeagues(directory, q, 5)
           return found.length ? (
             <div className="search-leagues">
-              <div className="date-head">Competitions</div>
+              <div className="date-head">{t('Competitions')}</div>
               <div className="stack">
                 {found.map((entry) => {
                   const l = leagueForEntry(entry)
@@ -321,7 +322,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                       <span className="comp-swatch" style={{ background: l.accent }} aria-hidden="true" />
                       <span className="comp-name">
                         {entryTitle(entry)}
-                        {entry.country && entry.country !== 'World' ? <span className="comp-country">{entry.country}</span> : null}
+                        {entry.country && entry.country !== 'World' ? <span className="comp-country">{countryLabel(entry.country)}</span> : null}
                       </span>
                       <span className="league-actions">
                         <button
@@ -332,17 +333,17 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                             setLeague(l.id)
                           }}
                         >
-                          Clubs ›
+                          {t('Clubs')} ›
                         </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(followId)}>
-                          {on ? 'Following' : 'Follow all'}
+                          {on ? t('Following') : t('Follow all')}
                         </button>
                       </span>
                     </div>
                   )
                 })}
               </div>
-              <div className="date-head">Clubs</div>
+              <div className="date-head">{t('Clubs')}</div>
             </div>
           ) : null
         })()
@@ -350,22 +351,22 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
 
       {isLeague && !q ? (
         <div className="date-head with-link">
-          {getLeague(league).name}
+          {leagueName(league)}
           {/* The welcome flow has nowhere to send a fan yet. */}
           {onboarded ? (
-            <Link className="text-btn tap" to={`/tables?league=${league}`} aria-label={`${getLeague(league).name} table`}>
-              Table ›
+            <Link className="text-btn tap" to={`/tables?league=${league}`} aria-label={t('{competition} table', { competition: leagueName(league) })}>
+              {t('Table')} ›
             </Link>
           ) : null}
         </div>
       ) : null}
       {league === 'national' && !q ? (
-        <div className="view-toggle picker-view" role="tablist" aria-label="Men's or women's national teams">
+        <div className="view-toggle picker-view" role="tablist" aria-label={t("Men's or women's national teams")}>
           <button type="button" role="tab" aria-selected={!womensNationals} className={`view-tab${womensNationals ? '' : ' on'}`} onClick={() => setWomensNationals(false)}>
-            Men
+            {t('Men')}
           </button>
           <button type="button" role="tab" aria-selected={womensNationals} className={`view-tab${womensNationals ? ' on' : ''}`} onClick={() => setWomensNationals(true)}>
-            Women
+            {t('Women')}
           </button>
         </div>
       ) : null}
@@ -382,15 +383,15 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
               onClick={() => toggleFollow(team.id)}
             >
               <TeamCrest team={team} size="md" />
-              <span className="club-card-name">{team.name}</span>
-              {q && (team.country || team.women) ? <span className="club-card-sub">{[team.women ? 'Women' : null, countryName(team.country) !== team.name ? countryName(team.country) : null].filter(Boolean).join(' · ')}</span> : null}
-              <span className="club-card-state">{on ? 'Following' : 'Follow'}</span>
+              <span className="club-card-name">{teamName(team)}</span>
+              {q && (team.country || team.women) ? <span className="club-card-sub">{[team.women ? t('Women') : null, countryLabel(team.country) !== teamName(team) ? countryLabel(team.country) : null].filter(Boolean).join(' · ')}</span> : null}
+              <span className="club-card-state">{on ? t('Following') : t('Follow')}</span>
             </button>
           )
         })}
       </div>
       {clubs.length === 0 && status !== 'loading' && (q || (league !== 'competitions' && league !== 'leagues' && league !== 'players')) ? (
-        <p className="disclaimer">{q ? `Nothing found for “${query.trim()}”. Try the city, the country or the full name.` : 'No clubs to show yet. Check your connection and try again.'}</p>
+        <p className="disclaimer">{q ? t('Nothing found for “{words}”. Try the city, the country or the full name.', { words: query.trim() }) : t('No clubs to show yet. Check your connection and try again.')}</p>
       ) : null}
     </div>
   )

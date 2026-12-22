@@ -313,6 +313,10 @@ h3 {
   color: var(--ink-muted);
 }
 
+.quiet-week .cta {
+  margin-top: 12px;
+}
+
 .week-error {
   margin: 0 2px 14px;
 }
@@ -1244,8 +1248,15 @@ h3 {
 
 .row-gap {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+/* Side by side while the words fit, on a line of their own when they do not. */
+.row-gap > .cta {
+  flex: 1 1 auto;
+  width: auto;
 }
 
 .follow-row,
@@ -1663,6 +1674,11 @@ h3 {
   text-align: center;
   scroll-snap-align: start;
   transition: border-color var(--t-fast) var(--ease);
+}
+
+/* "Sáb 12:30 p.m." is two letters longer than "Sat 12:30 PM". */
+:lang(es) .club-tile {
+  width: 118px;
 }
 
 .club-tile:hover,
@@ -3115,6 +3131,14 @@ html {
   padding-right: 10px;
 }
 
+/* The smallest phones do without the minutes, so the competition has room for its name. */
+@media (max-width: 349px) {
+  .player-table th:nth-child(5),
+  .player-table td:nth-child(5) {
+    display: none;
+  }
+}
+
 .standings .form-dots {
   gap: 2px;
 }
@@ -3929,10 +3953,9 @@ html {
   height: 15px;
 }
 
+/* Holds the services too when the channel is not set yet: "Premier League · HBO Max or FOX One". */
 .guide-league {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .guide-open {
