@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatKickoff, phoneZone } from '../lib/time'
+import { t } from '../lib/words'
 import { cityOf, zoneGroups } from '../lib/zones'
 import { useAppState } from '../stores/AppState'
 
@@ -14,12 +15,13 @@ export function ZoneChoice() {
   const groups = useMemo(() => zoneGroups(country, timeZone), [country, timeZone])
   const phone = phoneZone()
   const shown = timeZone ?? phone
+  const here = formatKickoff(now.toISOString(), shown)
 
   return (
     <div className="zone-choice">
       <span className="picker">
-        <select aria-label="Time zone" value={timeZone ?? ''} onChange={(event) => chooseTimeZone(event.target.value || null)}>
-          <option value="">Match phone ({cityOf(phone)})</option>
+        <select aria-label={t('Time zone')} value={timeZone ?? ''} onChange={(event) => chooseTimeZone(event.target.value || null)}>
+          <option value="">{t('Match phone ({city})', { city: cityOf(phone) })}</option>
           {groups.map((group) => (
             <optgroup key={group.name} label={group.name}>
               {group.zones.map((zone) => (
@@ -32,7 +34,7 @@ export function ZoneChoice() {
         </select>
       </span>
       <span className="option-sub">
-        It is {formatKickoff(now.toISOString(), shown).weekday} {formatKickoff(now.toISOString(), shown).clock} in {cityOf(shown)}.
+        {t('It is {weekday} {time} in {city}.', { weekday: here.weekday, time: here.clock, city: cityOf(shown) })}
       </span>
     </div>
   )

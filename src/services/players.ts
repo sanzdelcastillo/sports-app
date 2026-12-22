@@ -2,7 +2,9 @@
 import { getLeague } from '../data/leagues'
 import { teamByProviderId } from '../data/teams'
 import { readJson, writeJson } from '../lib/storage'
-import { currentZone } from '../lib/time'
+import { injuryName } from '../lib/names'
+import { formatKickoff } from '../lib/time'
+import { t } from '../lib/words'
 import { AF, API_ORIGIN, getJson, PLAYER_PHOTO, seasonGuess, seasonOf } from './apiFootball'
 
 export const MAX_PLAYERS = 10
@@ -64,12 +66,11 @@ export interface PlayerInjury {
 
 /** "Missed the Dec 20 game: knee injury." The source lists players game by game. */
 export function injuryLine(i: PlayerInjury, now = new Date()): string {
-  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: currentZone() }).format(new Date(i.date))
   const over = new Date(i.date).getTime() < now.getTime()
-  const word = /question/i.test(i.type) ? (over ? 'Was doubtful for' : 'Doubtful for') : over ? 'Missed' : 'Out of'
-  // "Knee Injury" reads as "knee injury"; "ACL" stays as it is.
-  const reason = i.reason ? `: ${i.reason.replace(/[A-Z][a-z][A-Za-z]*/g, (w) => w.toLowerCase())}` : ''
-  return `${word} the ${day} game${reason}.`
+  const why = injuryName(i.reason)
+  const blanks = { day: formatKickoff(i.date).monthDay, reason: why ? `: ${why}` : '' }
+  if (/question/i.test(i.type)) return over ? t('Was doubtful for the {day} game{reason}.', blanks) : t('Doubtful for the {day} game{reason}.', blanks)
+  return over ? t('Missed the {day} game{reason}.', blanks) : t('Out of the {day} game{reason}.', blanks)
 }
 
 interface RawProfile {

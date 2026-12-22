@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
+import { matchupOf } from '../lib/names'
 import { gameShareText, gameShareUrl, renderGameCard } from '../lib/shareGame'
+import { t } from '../lib/words'
 import { shareGame } from '../native/external'
 import { useAppState } from '../stores/AppState'
 
@@ -10,11 +12,11 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
     <div className="stepper">
       <span className="stepper-label">{label}</span>
       <div className="stepper-controls">
-        <button type="button" className="stepper-btn" aria-label={`${label} minus one`} onClick={() => onChange(Math.max(0, value - 1))}>
+        <button type="button" className="stepper-btn" aria-label={t('{team}: one goal less', { team: label })} onClick={() => onChange(Math.max(0, value - 1))}>
           −
         </button>
         <span className="stepper-value">{value}</span>
-        <button type="button" className="stepper-btn" aria-label={`${label} plus one`} onClick={() => onChange(Math.min(15, value + 1))}>
+        <button type="button" className="stepper-btn" aria-label={t('{team}: one goal more', { team: label })} onClick={() => onChange(Math.min(15, value + 1))}>
           +
         </button>
       </div>
@@ -55,9 +57,11 @@ export function SharePanel({ fixture }: { fixture: Fixture }) {
     }
   }, [fixture, subscribed, calling, saved, draft])
 
+  const scoreOf = (call: { home: number; away: number }) => `${home?.shortName} ${call.home}–${call.away} ${away?.shortName}`
+
   function keepCall() {
     setPrediction(fixture.id, draft)
-    setNote(`Locked: ${home?.shortName} ${draft.home}–${draft.away} ${away?.shortName}.`)
+    setNote(t('Locked: {score}.', { score: scoreOf(draft) }))
   }
 
   async function share() {
@@ -73,56 +77,55 @@ export function SharePanel({ fixture }: { fixture: Fixture }) {
       image = null
     }
     const result = await shareGame({
-      title: `${home?.name ?? 'Home'} vs ${away?.name ?? 'Away'}`,
+      title: matchupOf(home, away),
       text,
       url: gameShareUrl(fixture),
       image,
       filename: `pitchside-${home?.shortName ?? 'home'}-${away?.shortName ?? 'away'}.png`.toLowerCase(),
     })
     setBusy(false)
-    if (result === 'copied') setNote('Copied. Paste it into any chat.')
-    else if (result === 'failed') setNote('Sharing was cancelled.')
+    if (result === 'copied') setNote(t('Copied. Paste it into any chat.'))
+    else if (result === 'failed') setNote(t('Sharing was cancelled.'))
   }
 
   return (
     <section className="card share-panel">
-      <h2 className="display-head">Share this game</h2>
+      <h2 className="display-head">{t('Share this game')}</h2>
       <p className="disclaimer">
-        Sends a card with kickoff, where to watch and your call to any chat. The link shows the game in your friend's
-        time zone, no app needed.
+        {t("Sends a card with kickoff, where to watch and your call to any chat. The link shows the game in your friend's time zone, no app needed.")}
       </p>
 
       {canCall ? (
         <div className="call-block">
           <label className="option-row inline">
             <span>
-              <strong>Add my call</strong>
-              <span className="option-sub">Your score prediction, kept on this phone.</span>
+              <strong>{t('Add my call')}</strong>
+              <span className="option-sub">{t('Your score prediction, kept on this phone.')}</span>
             </span>
             <button type="button" className={`toggle${calling ? ' on' : ''}`} aria-pressed={calling} onClick={() => setCalling((v) => !v)}>
-              {calling ? 'On' : 'Off'}
+              {calling ? t('On') : t('Off')}
             </button>
           </label>
           {calling ? (
             <div className="steppers">
-              <Stepper label={home?.shortName ?? 'Home'} value={draft.home} onChange={(n) => setDraft({ ...draft, home: n })} />
+              <Stepper label={home?.shortName ?? t('Home')} value={draft.home} onChange={(n) => setDraft({ ...draft, home: n })} />
               <span className="stepper-dash">–</span>
-              <Stepper label={away?.shortName ?? 'Away'} value={draft.away} onChange={(n) => setDraft({ ...draft, away: n })} />
+              <Stepper label={away?.shortName ?? t('Away')} value={draft.away} onChange={(n) => setDraft({ ...draft, away: n })} />
               <button type="button" className="cta secondary" onClick={keepCall}>
-                {saved ? 'Update' : 'Lock it'}
+                {saved ? t('Update') : t('Lock it')}
               </button>
             </div>
           ) : null}
         </div>
       ) : saved ? (
         <p className="source-note">
-          Your call was {home?.shortName} {saved.home}–{saved.away} {away?.shortName}.
+          {t('Your call was {score}.', { score: scoreOf(saved) })}
         </p>
       ) : null}
 
-      {preview ? <img className="share-preview" src={preview} alt="Preview of the card you will share" /> : null}
+      {preview ? <img className="share-preview" src={preview} alt={t('Preview of the card you will share')} /> : null}
       <button type="button" className="cta wide" disabled={busy} onClick={() => void share()}>
-        {busy ? 'Preparing…' : 'Share'}
+        {busy ? t('Preparing…') : t('Share')}
       </button>
       {note ? <p className="source-note">{note}</p> : null}
     </section>

@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { EmptyState } from '../components/EmptyState'
 import { TeamCrest } from '../components/TeamCrest'
-import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { findClashes } from '../lib/conflicts'
+import { leagueShort, matchupOf } from '../lib/names'
 import { dayLabel, formatKickoff } from '../lib/time'
+import { t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 
 /** Beyond this many a card says how many more there are. */
@@ -29,28 +30,28 @@ export function Conflicts() {
     <div>
       <AppHeader />
       <Link className="back" to="/">
-        ← My Week
+        ← {t('My Week')}
       </Link>
-      <h1 className="page-title">Games that overlap</h1>
-      <p className="disclaimer">Games you follow that are on at the same time. We suggest one to watch live and the rest to catch up on.</p>
+      <h1 className="page-title">{t('Games that overlap')}</h1>
+      <p className="disclaimer">{t('Games you follow that are on at the same time. We suggest one to watch live and the rest to catch up on.')}</p>
       {clashes.length === 0 ? (
-        <EmptyState title="Nothing overlaps this week" body="When two of your games are on at the same time, they show up here." />
+        <EmptyState title={t('Nothing overlaps this week')} body={t('When two of your games are on at the same time, they show up here.')} />
       ) : (
         <div className="stack">
           {clashes.map(({ live, later, reason }) => (
             <article key={live.id} className="card clash">
               <p className="clash-when">
-                {dayLabel(live.kickoffUtc)} · {later.length + 1} games at once
+                {dayLabel(live.kickoffUtc)} · {t('{n} games at once', { n: later.length + 1 })}
               </p>
               <h2 className="clash-role">
-                Watch live <span className="badge ghost">{reason}</span>
+                {t('Watch live')} <span className="badge ghost">{reason}</span>
               </h2>
               <ClashLine fixture={live} subscribed={subscribed} />
-              <h2 className="clash-role">Catch up later</h2>
+              <h2 className="clash-role">{t('Catch up later')}</h2>
               {later.slice(0, SHOWN).map((fixture) => (
                 <ClashLine key={fixture.id} fixture={fixture} subscribed={subscribed} />
               ))}
-              {later.length > SHOWN ? <p className="source-note">And {later.length - SHOWN} more, all on My Week.</p> : null}
+              {later.length > SHOWN ? <p className="source-note">{t('And {n} more, all on My Week.', { n: later.length - SHOWN })}</p> : null}
             </article>
           ))}
         </div>
@@ -68,11 +69,9 @@ function ClashLine({ fixture, subscribed }: { fixture: Fixture; subscribed: Dest
       <TeamCrest team={home} size="sm" />
       <TeamCrest team={away} size="sm" />
       <div className="meta">
-        <h3>
-          {home?.name} vs {away?.name}
-        </h3>
+        <h3>{matchupOf(home, away)}</h3>
         <p>
-          {formatKickoff(fixture.kickoffUtc).time} · {getLeague(fixture.leagueId).shortName} · {access.label}
+          {formatKickoff(fixture.kickoffUtc).time} · {leagueShort(fixture.leagueId)} · {access.label}
         </p>
       </div>
     </Link>

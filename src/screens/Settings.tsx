@@ -4,11 +4,12 @@ import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
 import { SearchBox } from '../components/SearchBox'
 import { ZoneChoice } from '../components/ZoneChoice'
-import { currentBook, servicesHere } from '../data/watch'
+import { currentBook, placeName, servicesHere } from '../data/watch'
+import { chooseLanguage, LANGUAGES, readLanguage, type LanguageChoice } from '../lib/language'
 import { decodeSetup, encodeSetup, type Setup } from '../lib/setupCode'
-import { count } from '../lib/text'
 import { readTheme, setTheme, type ThemeChoice } from '../lib/theme'
-import { currentZone, longDay, relativeLabel } from '../lib/time'
+import { agoLabel, currentZone, longDay } from '../lib/time'
+import { andList, count, t, type Phrase } from '../lib/words'
 import { ALERT_LEAD_MINUTES } from '../native/alerts'
 import { followsMoves, lastChecked } from '../native/alertsFeed'
 import { isNative } from '../native/platform'
@@ -26,7 +27,7 @@ function whatIsIn(setup: Setup): string {
     ...(setup.players?.length ? [count(setup.players.length, 'player')] : []),
     count(setup.subscribed.length, 'app'),
   ]
-  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
+  return andList(parts)
 }
 
 export function Settings() {
@@ -52,91 +53,115 @@ export function Settings() {
     void lastChecked().then(setChecked)
   }, [])
   const [theme, setThemeChoice] = useState<ThemeChoice>(() => readTheme())
+  const [tongue, setTongue] = useState<LanguageChoice>(() => readLanguage())
   const [pasted, setPasted] = useState('')
   const [note, setNote] = useState<string | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
 
   async function toggleAlerts() {
     const ok = await setKickoffAlerts(!kickoffAlerts)
-    if (!kickoffAlerts && !ok) setAlertNote('Notifications are off for Pitchside in your phone settings.')
+    if (!kickoffAlerts && !ok) setAlertNote(t('Notifications are off for Pitchside in your phone settings.'))
     else setAlertNote(null)
   }
 
+  const blanks = { place: placeName(), season: currentBook().season, day: longDay(currentBook().reviewedOn) }
   const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players, country, timeZone: timeZone ?? undefined }), [follows, subscribed, watchLater, hideScores, players, country, timeZone])
   const code = useMemo(() => encodeSetup(setup), [setup])
 
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(code)
-      setNote(`Copied: ${whatIsIn(setup)}. Paste it into Settings on your other phone.`)
+      setNote(t('Copied: {things}. Paste it into Settings on your other phone.', { things: whatIsIn(setup) }))
     } catch {
-      setNote('Copying did not work. Press and hold the code to select it.')
+      setNote(t('Copying did not work. Press and hold the code to select it.'))
     }
   }
 
   function restore() {
     const found = decodeSetup(pasted)
     if (!found) {
-      setNote('That code did not work. Check that all of it was copied.')
+      setNote(t('That code did not work. Check that all of it was copied.'))
       return
     }
     applySetup(found)
     setPasted('')
-    setNote(`Done. This phone now has ${whatIsIn(found)}.`)
+    setNote(t('Done. This phone now has {things}.', { things: whatIsIn(found) }))
   }
 
   return (
     <div>
       <AppHeader />
-      <h1 className="page-title">Settings</h1>
+      <h1 className="page-title">{t('Settings')}</h1>
+
+      <h2 className="date-head">{t('Language')}</h2>
+      <div className="card option-row option-stack">
+        <span className="option-sub">{t('The same as your phone, or the one you pick.')}</span>
+        <div className="view-toggle theme-toggle" role="group" aria-label={t('Language')}>
+          {[{ id: 'system' as const, name: t('Match phone') }, ...LANGUAGES].map(({ id, name }) => (
+            <button
+              key={id}
+              type="button"
+              lang={id === 'system' ? undefined : id}
+              className={`view-tab${tongue === id ? ' on' : ''}`}
+              aria-pressed={tongue === id}
+              onClick={() => {
+                setTongue(id)
+                chooseLanguage(id)
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {isNative() ? (
         <>
-          <h2 className="date-head">Alerts</h2>
+          <h2 className="date-head">{t('Alerts')}</h2>
           <div className="card option-row">
             <span>
-              <strong>Kickoff alerts</strong>
+              <strong>{t('Kickoff alerts')}</strong>
               <span className="option-sub">
-                {ALERT_LEAD_MINUTES} minutes before each of your games, with where to watch.{' '}
-                {followsMoves() ? 'If a kickoff moves while the app is closed, the alert moves with it and you are told.' : 'Open the app every few days so moved kickoffs are picked up.'}
-                {kickoffAlerts && checked ? <span className="checked-at"> Kickoffs last checked {relativeLabel(checked).toLowerCase()}.</span> : null}
+                {t('{n} minutes before each of your games, with where to watch.', { n: ALERT_LEAD_MINUTES })}{' '}
+                {followsMoves() ? t('If a kickoff moves while the app is closed, the alert moves with it and you are told.') : t('Open the app every few days so moved kickoffs are picked up.')}
+                {kickoffAlerts && checked ? <span className="checked-at"> {t('Kickoffs last checked {ago}.', { ago: agoLabel(checked) })}</span> : null}
               </span>
             </span>
-            <button type="button" className={`toggle${kickoffAlerts ? ' on' : ''}`} aria-label="Kickoff alerts" aria-pressed={kickoffAlerts} onClick={() => void toggleAlerts()}>
-              {kickoffAlerts ? 'On' : 'Off'}
+            <button type="button" className={`toggle${kickoffAlerts ? ' on' : ''}`} aria-label={t('Kickoff alerts')} aria-pressed={kickoffAlerts} onClick={() => void toggleAlerts()}>
+              {kickoffAlerts ? t('On') : t('Off')}
             </button>
           </div>
           {alertNote ? <p className="source-note">{alertNote}</p> : null}
         </>
       ) : null}
 
-      <h2 className="date-head">Viewing</h2>
+      <h2 className="date-head">{t('Viewing')}</h2>
       <div className="card option-row option-stack">
         <span>
-          <strong>Where you watch</strong>
-          <span className="option-sub">Channels are different in each country. Pick yours, then check your apps.</span>
+          <strong>{t('Where you watch')}</strong>
+          <span className="option-sub">{t('Channels are different in each country. Pick yours, then check your apps.')}</span>
         </span>
         <CountryChoice />
       </div>
       <div className="card option-row option-stack">
         <span>
-          <strong>Time zone</strong>
-          <span className="option-sub">Kickoffs follow your phone, wherever you are. Pick a place to see every game in its time instead.</span>
+          <strong>{t('Time zone')}</strong>
+          <span className="option-sub">{t('Kickoffs follow your phone, wherever you are. Pick a place to see every game in its time instead.')}</span>
         </span>
         <ZoneChoice />
       </div>
       <div className="card option-row option-stack">
         <span>
-          <strong>Appearance</strong>
-          <span className="option-sub">Light, dark for night games, or the same as your phone.</span>
+          <strong>{t('Appearance')}</strong>
+          <span className="option-sub">{t('Light, dark for night games, or the same as your phone.')}</span>
         </span>
-        <div className="view-toggle theme-toggle" role="group" aria-label="Appearance">
+        <div className="view-toggle theme-toggle" role="group" aria-label={t('Appearance')}>
           {(
             [
               ['system', 'Match phone'],
               ['light', 'Light'],
               ['dark', 'Dark'],
-            ] as const
+            ] as [ThemeChoice, Phrase][]
           ).map(([value, label]) => (
             <button
               key={value}
@@ -148,129 +173,122 @@ export function Settings() {
                 setThemeChoice(value)
               }}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
       </div>
       <div className="card option-row">
         <span>
-          <strong>Hide scores</strong>
-          <span className="option-sub">Scores, tables and headlines stay covered until you ask to see them.</span>
+          <strong>{t('Hide scores')}</strong>
+          <span className="option-sub">{t('Scores, tables and headlines stay covered until you ask to see them.')}</span>
         </span>
-        <button type="button" className={`toggle${hideScores ? ' on' : ''}`} aria-label="Hide scores" aria-pressed={hideScores} onClick={toggleHideScores}>
-          {hideScores ? 'On' : 'Off'}
+        <button type="button" className={`toggle${hideScores ? ' on' : ''}`} aria-label={t('Hide scores')} aria-pressed={hideScores} onClick={toggleHideScores}>
+          {hideScores ? t('On') : t('Off')}
         </button>
       </div>
       <div className="card option-row">
         <span>
-          <strong>Pictures</strong>
-          <span className="option-sub">Club crests, player photos and news pictures. Off shows text badges only.</span>
+          <strong>{t('Pictures')}</strong>
+          <span className="option-sub">{t('Club crests, player photos and news pictures. Off shows text badges only.')}</span>
         </span>
-        <button type="button" className={`toggle${showCrests ? ' on' : ''}`} aria-label="Pictures" aria-pressed={showCrests} onClick={toggleShowCrests}>
-          {showCrests ? 'On' : 'Off'}
+        <button type="button" className={`toggle${showCrests ? ' on' : ''}`} aria-label={t('Pictures')} aria-pressed={showCrests} onClick={toggleShowCrests}>
+          {showCrests ? t('On') : t('Off')}
         </button>
       </div>
 
-      <h2 className="date-head">Your teams and apps</h2>
+      <h2 className="date-head">{t('Your teams and apps')}</h2>
       <div className="row-gap">
         <Link className="cta secondary wide" to="/clubs">
-          Following ({follows.length + players.length})
+          {t('Following')} ({follows.length + players.length})
         </Link>
         <Link className="cta secondary wide" to="/watch">
-          Apps ({servicesHere(subscribed).length})
+          {t('Apps')} ({servicesHere(subscribed).length})
         </Link>
         <Link className="cta secondary wide" to="/calendar">
-          Calendar
+          {t('Calendar')}
         </Link>
         <Link className="cta secondary wide" to="/conflicts">
-          Overlaps
+          {t('Overlaps')}
         </Link>
       </div>
 
-      <h2 className="date-head">Move to another phone</h2>
-      <p className="disclaimer">No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.</p>
-      <pre className="share-text setup-code" aria-label="Setup code">
+      <h2 className="date-head">{t('Move to another phone')}</h2>
+      <p className="disclaimer">{t('No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.')}</p>
+      <pre className="share-text setup-code" aria-label={t('Setup code')}>
         {code}
       </pre>
       <button type="button" className="cta wide" onClick={() => void copyCode()}>
-        Copy my code
+        {t('Copy my code')}
       </button>
       <div className="paste-row">
         <SearchBox
           type="text"
-          placeholder="Paste a code here"
+          placeholder={t('Paste a code here')}
           value={pasted}
           onChange={(e) => setPasted(e.target.value)}
-          aria-label="Code from another phone"
+          aria-label={t('Paste a code here')}
         />
         <button type="button" className="cta secondary" disabled={!pasted.trim()} onClick={restore}>
-          Restore
+          {t('Restore')}
         </button>
       </div>
       <p className="source-note" role="status">
         {note}
       </p>
 
-      <h2 className="date-head">Your privacy</h2>
+      <h2 className="date-head">{t('Your privacy')}</h2>
       <div className="card about">
-        <p>There is no account. Your teams, players, apps and settings are saved on this phone.</p>
-        <p>
-          To fetch your games, the app sends our server the teams, players and competitions you follow, never your name. The list of apps you pay for never
-          leaves this phone. If you add the calendar, your calendar app asks our server for the same teams and competitions.
-        </p>
-        <p>
-          Pictures load straight from API-Football, the BBC and Sky Sports, so those sites can see that a phone asked for one. Turn Pictures off above to stop
-          that.
-        </p>
+        <p>{t('There is no account. Your teams, players, apps and settings are saved on this phone.')}</p>
+        <p>{t('To fetch your games, the app sends our server the teams, players and competitions you follow, never your name. The list of apps you pay for never leaves this phone. If you add the calendar, your calendar app asks our server for the same teams and competitions.')}</p>
+        <p>{t('Pictures load straight from API-Football and the news sites, so those sites can see that a phone asked for one. Turn Pictures off above to stop that.')}</p>
       </div>
 
-      <h2 className="date-head">About</h2>
+      <h2 className="date-head">{t('About')}</h2>
       <div className="card about">
         <p>
-          <strong>Pitchside</strong> {__APP_VERSION__}. Every game your teams play this week, in your time zone, and where to watch it in the U.S., Canada and Mexico.
+          <strong>Pitchside</strong> {__APP_VERSION__}. {t('Every game your teams play this week, in your time zone, and where to watch it in the U.S., Canada and Mexico.')}
         </p>
         <p>
-          Schedules, scores, lineups and tables come from API-Football.{' '}
-          {currentBook().perGame ? 'Channels come from each game’s own listing once there is one. Until then you see' : 'For channels you see'} where that competition is usually
-          shown in {currentBook().place} in the {currentBook().season} season, last checked on {longDay(currentBook().reviewedOn)}. Channels change, so check before kickoff.
+          {t('Schedules, scores, lineups and tables come from API-Football.')} {currentBook().perGame ? `${t('Each game shows its own channel once one is announced.')} ` : ''}
+          {currentBook().perGame
+            ? t('Until then you see where that competition is usually shown in {place} in the {season} season, last checked on {day}.', blanks)
+            : t('Each game shows where that competition is usually shown in {place} in the {season} season, last checked on {day}.', blanks)}{' '}
+          {t('Channels can change, so check before kickoff.')}
         </p>
-        <p>
-          Pitchside shows no video itself; its buttons open the app or channel. It is not connected with any league, club or broadcaster. Club crests and
-          player pictures belong to their owners and are shown only to tell teams and players apart.
-        </p>
+        <p>{t('Pitchside shows no video itself. Buttons open the app or channel. It is not connected with any league, club or broadcaster. Club crests and player pictures belong to their owners and are shown only to tell teams and players apart.')}</p>
       </div>
 
       {FEEDBACK_EMAIL ? (
         <>
-          <h2 className="date-head">Feedback</h2>
+          <h2 className="date-head">{t('Feedback')}</h2>
           <a
             className="cta secondary wide"
-            href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Pitchside ${__APP_VERSION__} feedback`)}&body=${encodeURIComponent(
-              `What I was doing:\n\nWhat I expected:\n\nWhat happened:\n\n(${count(follows.length, 'team')}, ${count(subscribed.length, 'app')}, ${currentZone()})`,
+            href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Pitchside ${__APP_VERSION__}`)}&body=${encodeURIComponent(
+              `${[t('What I was doing:'), t('What I expected:'), t('What happened:')].join('\n\n')}\n\n(${count(follows.length, 'team')}, ${count(subscribed.length, 'app')}, ${currentZone()})`,
             )}`}
           >
-            Send feedback
+            {t('Send feedback')}
           </a>
         </>
       ) : null}
 
-      <h2 className="date-head">Start over</h2>
+      <h2 className="date-head">{t('Start over')}</h2>
       {confirmClear ? (
         <>
-          <p className="disclaimer">This removes your teams, players, apps and saved games from this phone. It cannot be undone.</p>
+          <p className="disclaimer">{t('This removes your teams, players, apps and saved games from this phone. It cannot be undone.')}</p>
           <div className="row-gap">
             <button type="button" className="cta wide" onClick={() => void clearAll()}>
-              Yes, erase everything
+              {t('Yes, erase everything')}
             </button>
             <button type="button" className="cta secondary wide" onClick={() => setConfirmClear(false)}>
-              Keep it
+              {t('Keep it')}
             </button>
           </div>
         </>
       ) : (
         <button type="button" className="cta secondary wide" onClick={() => setConfirmClear(true)}>
-          Erase my data on this phone
+          {t('Erase my data on this phone')}
         </button>
       )}
     </div>

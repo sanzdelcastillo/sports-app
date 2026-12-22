@@ -4,14 +4,11 @@ import { getTeam, shortLabel } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { inkOn } from '../lib/color'
+import { leagueShort } from '../lib/names'
 import { involvesTeam } from '../lib/status'
-import { count } from '../lib/text'
-import { currentZone, dayLabel, formatKickoff } from '../lib/time'
+import { formatKickoff } from '../lib/time'
+import { capital, count, t } from '../lib/words'
 import { TeamCrest } from './TeamCrest'
-
-function shortDate(iso: string): string {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: currentZone() }).format(new Date(iso))
-}
 
 /** One tile per club and competition you follow: its next game, this week or whenever it is, and whether you can watch. */
 export function ClubStrip({
@@ -38,10 +35,11 @@ export function ClubStrip({
     .filter((id) => leagueIdFromFollow(id))
     .sort(soonest)
     .map((id) => leagueIdFromFollow(id)!)
-  const whenLater = (id: string) => (later[id] ? `Next ${shortDate(later[id].kickoffUtc)}` : id in later ? 'No date yet' : 'No game')
+  const whenLater = (id: string) => (later[id] ? t('Next {date}', { date: formatKickoff(later[id].kickoffUtc).monthDay }) : id in later ? t('No date yet') : t('No game'))
+  const today = formatKickoff(new Date().toISOString()).dateKey
 
   return (
-    <div className="club-strip" role="list" aria-label="Next game for everything you follow">
+    <div className="club-strip" role="list" aria-label={t('Next game for everything you follow')}>
       {clubs.map((teamId) => {
         const team = getTeam(teamId)
         if (!team) return null
@@ -65,10 +63,10 @@ export function ClubStrip({
             <TeamCrest team={team} size="sm" />
             <span className="club-abbr">{shortLabel(team)}</span>
             <span className="club-when">
-              {next.status === 'live' ? 'Live now' : `${dayLabel(next.kickoffUtc) === 'Today' ? 'Today' : kick.weekday} ${kick.clock}`}
+              {next.status === 'live' ? t('Live now') : `${kick.dateKey === today ? t('Today') : capital(kick.weekday)} ${kick.clock}`}
             </span>
             <span className="club-opp">
-              {away ? '@' : 'v'} {opponent?.shortName ?? '—'}
+              {away ? '@' : t('v')} {opponent?.shortName ?? '—'}
             </span>
           </Link>
         )
@@ -82,7 +80,7 @@ export function ClubStrip({
             <span className="comp-badge" style={{ background: league.accent, color: inkOn(league.accent) }} aria-hidden="true">
               {(league.code ?? league.shortName.slice(0, 3)).toUpperCase()}
             </span>
-            <span className="club-abbr">{league.shortName}</span>
+            <span className="club-abbr">{leagueShort(league)}</span>
             <span className="club-when">
               {inWeek ? count(thisWeek.length, 'game') : whenLater(leagueFollowId(leagueId))}
             </span>

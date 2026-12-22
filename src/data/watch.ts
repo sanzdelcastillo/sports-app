@@ -1,4 +1,6 @@
 import type { AccessState, DestinationId, Fixture, FixtureBroadcast, WatchAvailability, WatchDestination } from '../domain/types'
+import { monthAndDay } from '../lib/time'
+import { andList, language, orList, said, t } from '../lib/words'
 import { BOOKS, COUNTRIES, type Country, type Provider, type RightsBook, type Route } from './rights'
 
 export type { Country, Provider } from './rights'
@@ -17,6 +19,11 @@ export function setCountry(country: Country): void {
 
 export function currentBook(): RightsBook {
   return book
+}
+
+/** The country, for the middle of a sentence: "the U.S.". */
+export function placeName(): string {
+  return said(book.place)
 }
 
 /** Services in this country, apps first. */
@@ -126,12 +133,6 @@ export function availabilityFor(status: Fixture['status']): WatchAvailability {
   return 'unknown'
 }
 
-function listNames(ids: DestinationId[], max = 5): string {
-  const names = ids.slice(0, max).map((id) => providerOf(id)?.name ?? id)
-  if (names.length <= 1) return names.join('')
-  return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`
-}
-
 interface Reach {
   owned: boolean
   via?: Provider
@@ -140,10 +141,20 @@ interface Reach {
 /** A channel is watched inside the TV package that carries it; a service that came included keeps its own app. */
 const inOwnApp = (id: DestinationId) => book.ownApp.includes(id)
 
-/** The outlet's language, when it is not the one most outlets here use. */
-function tongue(d: { es?: boolean; fr?: boolean }): string {
-  return d.es ? ' (Spanish)' : d.fr ? ' (French)' : ''
+interface Tongue {
+  es?: boolean
+  fr?: boolean
 }
+
+/** The outlet's language when it is not the one most outlets here use, for texts someone else will read. */
+export function tongueOf(d: Tongue): string {
+  return d.es ? ` (${t('Spanish|audio')})` : d.fr ? ` (${t('French|audio')})` : ''
+}
+/** Coverage in Spanish, for a fan who reads the app in Spanish: it comes first, and needs no note. */
+const inTheirs = (d: Tongue) => Boolean(d.es) && language() === 'es'
+/** Coverage in a language the fan did not ask for: offered after the rest. */
+const foreign = (d: Tongue) => Boolean(d.fr) || (Boolean(d.es) && !inTheirs(d))
+const tongue = (d: Tongue) => (inTheirs(d) ? '' : tongueOf(d))
 
 /** Can the user reach this outlet — ticked directly, or through an app or TV package that carries it? */
 function reach(id: DestinationId, owned: Set<DestinationId>): Reach {
@@ -153,21 +164,25 @@ function reach(id: DestinationId, owned: Set<DestinationId>): Reach {
 }
 
 function noteFor(d: WatchDestination): string {
-  const lead = d.es ? 'Spanish-language. ' : d.fr ? 'French-language. ' : ''
-  if (d.some) return `${lead}Shows some games of this competition. Not confirmed for this one.`
-  if (d.kind === 'free') return `${lead}No subscription needed.`
+  const lead = d.es ? `${t('Spanish-language.')} ` : d.fr ? `${t('French-language.')} ` : ''
+  return lead + whatItTakes(d)
+}
+
+/** What a fan needs to watch there, as far as we can know. */
+function whatItTakes(d: WatchDestination): string {
+  if (d.some) return t('Shows some games of this competition. Not confirmed for this one.')
+  if (d.kind === 'free') return t('No subscription needed.')
   if (d.owned && d.via && inOwnApp(d.id)) {
-    return `${lead}Included with ${d.via.shortName}, which you marked as yours. Watch in the ${d.shortName.replace('+', '')} app, signed in with ${d.via.shortName}.`
+    return t('Included with {package}, which you marked as yours. Watch in the {app} app, signed in with {package}.', { package: d.via.shortName, app: d.shortName.replace('+', '') })
   }
-  if (d.owned && d.via) return `${lead}On ${d.via.shortName}, which you marked as yours. We can't check your account.`
-  if (d.owned) return `${lead}On a service you marked as yours. We can't check your account.`
+  if (d.owned && d.via) return t("On {package}, which you marked as yours. We can't check your account.", { package: d.via.shortName })
+  if (d.owned) return t("On a service you marked as yours. We can't check your account.")
   if (d.carriers?.length) {
-    return d.kind === 'linear'
-      ? `${lead}A TV channel. Carried by ${d.carriers.join(', ')}.`
-      : `${lead}Not in your apps. Also inside ${d.carriers.join(', ')}.`
+    const list = andList(d.carriers)
+    return d.kind === 'linear' ? t('A TV channel. Carried by {list}.', { list }) : t('Not in your apps. Also inside {list}.', { list })
   }
-  if (d.id === 'other-tv') return `${lead}Named in the listing for this game. We don't know this outlet well enough to say what it costs.`
-  return d.kind === 'linear' ? `${lead}A TV channel. Needs an antenna or a TV package.` : `${lead}Not in your apps.`
+  if (d.id === 'other-tv') return t("Named in the listing for this game. We don't know this outlet well enough to say what it costs.")
+  return d.kind === 'linear' ? t('A TV channel. Needs an antenna or a TV package.') : t('Not in your apps.')
 }
 
 interface Plan {
@@ -208,8 +223,8 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
     const how = route.id === 'other-tv' ? { owned: false } : reach(route.id, owned)
     const dest: WatchDestination = {
       id: route.id,
-      name: provider?.name ?? route.name ?? 'TV',
-      shortName: provider?.shortName ?? route.name ?? 'TV',
+      name: said(provider?.name ?? route.name ?? 'TV'),
+      shortName: said(provider?.shortName ?? route.name ?? 'TV'),
       url: provider?.url ?? 'https://www.google.com/search?q=' + encodeURIComponent(`${route.name ?? ''} live stream`),
       app: provider?.app,
       page: route.page,
@@ -217,8 +232,8 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
       availability,
       note: '',
       owned: how.owned && !route.some,
-      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: how.via.shortName, url: how.via.url, app: how.via.app, channelApps: how.via.channelApps } : undefined,
-      carriers: carriersOf(route.id).map((c) => providerOf(c)?.shortName ?? c),
+      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: said(how.via.shortName), url: how.via.url, app: how.via.app, channelApps: how.via.channelApps } : undefined,
+      carriers: carriersOf(route.id).map((c) => said(providerOf(c)?.shortName ?? c)),
       es: provider?.es,
       fr: provider?.fr,
       some: route.some,
@@ -228,10 +243,11 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
     destinations.push(dest)
   }
 
-  // Order: yours in the usual language (an app before a TV channel), free, yours in another language, the rest as
-  // mapped, and outlets with selected games last.
+  // Order: yours (an app before a TV channel), free, yours in another language, the rest as mapped, and outlets with
+  // selected games last. Within each, coverage in the fan's own Spanish before the rest.
   const rank = (d: WatchDestination) =>
-    d.some ? 6 : d.owned && !tongue(d) ? (d.kind === 'linear' ? 1 : 0) : d.kind === 'free' && !tongue(d) ? 2 : d.owned ? 3 : tongue(d) ? 5 : 4
+    (d.some ? 6 : d.owned && !foreign(d) ? (d.kind === 'linear' ? 1 : 0) : d.kind === 'free' && !foreign(d) ? 2 : d.owned ? 3 : foreign(d) ? 5 : 4) -
+    (inTheirs(d) ? (d.owned ? 2 : 0.5) : 0)
   const ordered = destinations.map((d, i) => ({ d, i })).sort((a, b) => rank(a.d) - rank(b.d) || a.i - b.i).map((x) => x.d)
 
   const splitIds = listed ? [] : routes.filter((r) => r.split).map((r) => r.id)
@@ -240,12 +256,12 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
 
 const UNKNOWN = (fixture: Fixture): WatchDestination => ({
   id: 'unknown',
-  name: 'Unknown',
-  shortName: 'Unknown',
-  url: 'https://www.google.com/search?q=' + encodeURIComponent(`${fixture.leagueName} where to watch`),
+  name: t('Unknown'),
+  shortName: t('Unknown'),
+  url: 'https://www.google.com/search?q=' + encodeURIComponent(t('{competition} where to watch', { competition: fixture.leagueName })),
   kind: 'subscription',
   availability: 'unknown',
-  note: `No channel or app in ${book.place} has been listed for this game yet.`,
+  note: t('No channel or app in {place} has been listed for this game yet.', { place: placeName() }),
 })
 
 export function destinationsForFixture(fixture: Fixture, subscribed: DestinationId[]): WatchDestination[] {
@@ -266,6 +282,8 @@ export interface Access {
   gameUrl?: string
   /** Plain words for share text and alerts, e.g. "USA Network (on YouTube TV)". */
   where: string
+  /** True when `where` names several outlets and only one of them will have the game. */
+  either: boolean
 }
 
 /**
@@ -278,10 +296,13 @@ function doorOf(d: WatchDestination, mine: boolean): { shortName: string; url: s
   return inside ? { shortName: inside.shortName, url: inside.app ?? inside.url } : { shortName: d.shortName, url: d.app ?? d.url, page: d.page }
 }
 
-function access(state: AccessState, destination: WatchDestination, label: string, where = destination.shortName): Access {
+function access(state: AccessState, destination: WatchDestination, label: string, where = destination.shortName, either = false): Access {
   const door = doorOf(destination, state === 'owned' || state === 'free')
-  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where }
+  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where, either }
 }
+
+const mineLabel = (service: string) => t('In your apps · {service}', { service })
+const freeLabel = (service: string) => t('Free on {service}', { service })
 
 /**
  * What the user's own service list says about this fixture.
@@ -290,7 +311,7 @@ function access(state: AccessState, destination: WatchDestination, label: string
 export function accessFor(fixture: Fixture, subscribed: DestinationId[]): Access {
   const { destinations, splitIds } = plan(fixture, subscribed)
   if (destinations.length === 0) {
-    return access('unknown', UNKNOWN(fixture), book.noListing, 'not confirmed yet')
+    return access('unknown', UNKNOWN(fixture), said(book.noListing), t('not confirmed yet'))
   }
   const full = destinations.filter((d) => !d.some)
 
@@ -298,76 +319,77 @@ export function accessFor(fixture: Fixture, subscribed: DestinationId[]): Access
   const options = full.filter((d) => splitIds.includes(d.id))
   if (options.length) {
     const names = options.map((d) => d.shortName)
-    const either = names.length > 2 ? `${names.slice(0, 2).join(', ')} or ${names[2]}` : names.join(' or ')
+    const either = orList(names.slice(0, 3))
+    const two = orList(names.slice(0, 2))
     if (options.every((d) => d.owned)) {
       // One app or package covering every outlet (FOX One for FS1/FS2/FOX) reads better than the channel list.
       const carrier = options[0].via?.shortName
       const sameCarrier = Boolean(carrier) && options.every((d) => d.via?.shortName === carrier)
-      const label = sameCarrier ? carrier! : names.slice(0, 2).join(' or ')
-      return access('owned', options[0], `In your apps · ${label}`, sameCarrier ? `${either} (on ${carrier})` : either)
+      return access('owned', options[0], mineLabel(sameCarrier ? carrier! : two), sameCarrier ? t('{channel} (on {package})', { channel: either, package: carrier! }) : either, true)
     }
     const first = options.find((d) => d.owned) ?? options[0]
-    if (!book.perGame) return access('pending', first, `${names.slice(0, 2).join(' or ')}`, either)
-    return access('pending', first, `${names.slice(0, 2).join(' or ')} · not set yet`, `${either} (channel not set yet)`)
+    if (!book.perGame) return access('pending', first, two, either, true)
+    return access('pending', first, t('{either} · not set yet', { either: two }), t('{either} (channel not set yet)', { either }), true)
   }
 
-  const whereOf = (d: WatchDestination) =>
-    (d.via ? `${d.shortName} (${inOwnApp(d.id) ? 'with' : 'on'} ${d.via.shortName})` : d.shortName) + tongue(d)
+  const whereOf = (d: WatchDestination) => {
+    const blanks = { channel: d.shortName, package: d.via?.shortName ?? '' }
+    return (d.via ? (inOwnApp(d.id) ? t('{channel} (with {package})', blanks) : t('{channel} (on {package})', blanks)) : d.shortName) + tongue(d)
+  }
 
-  const mine = full.find((d) => d.owned && !tongue(d)) ?? null
-  if (mine) return access('owned', mine, `In your apps · ${mine.shortName}`, whereOf(mine))
-  const free = full.find((d) => d.kind === 'free' && !tongue(d))
-  if (free) return access('free', free, `Free on ${free.shortName}`, free.shortName)
+  // The list is in order of what suits this fan best, so the first of each kind is the one to name.
+  const mine = full.find((d) => d.owned && !foreign(d)) ?? null
+  if (mine) return access('owned', mine, mineLabel(mine.shortName), whereOf(mine))
+  const free = full.find((d) => d.kind === 'free' && !foreign(d))
+  if (free) return access('free', free, freeLabel(free.shortName), free.shortName)
   const mineOther = full.find((d) => d.owned)
-  if (mineOther) return access('owned', mineOther, `In your apps · ${mineOther.shortName}${tongue(mineOther)}`, whereOf(mineOther))
+  if (mineOther) return access('owned', mineOther, mineLabel(mineOther.shortName + tongue(mineOther)), whereOf(mineOther))
   const freeOther = full.find((d) => d.kind === 'free')
-  if (freeOther) return access('free', freeOther, `Free on ${freeOther.shortName}${tongue(freeOther)}`, whereOf(freeOther))
+  if (freeOther) return access('free', freeOther, freeLabel(freeOther.shortName + tongue(freeOther)), whereOf(freeOther))
 
-  // Nothing of theirs: name what they'd need, a streaming app in the usual language first, then a channel.
-  const need = full.find((d) => !tongue(d) && d.kind !== 'linear') ?? full.find((d) => !tongue(d)) ?? full[0]
+  // Nothing of theirs: name what they'd need. In their own language first, then a streaming app, then a channel.
+  const need = full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== 'linear') ?? full.find((d) => !foreign(d)) ?? full[0]
   if (!need) {
     // Only "selected games" outlets are known and none is listed for this game.
-    return access('unknown', UNKNOWN(fixture), book.noListing, 'not confirmed yet')
+    return access('unknown', UNKNOWN(fixture), said(book.noListing), t('not confirmed yet'))
   }
-  if (need.id === 'other-tv') return access('missing', need, `On ${need.shortName}`, whereOf(need))
-  return access('missing', need, `Needs ${need.shortName}${tongue(need)}`, whereOf(need))
+  if (need.id === 'other-tv') return access('missing', need, t('On {channel}', { channel: need.shortName }), whereOf(need))
+  return access('missing', need, t('Needs {service}', { service: need.shortName + tongue(need) }), whereOf(need))
 }
 
 export function primaryDestination(fixture: Fixture, subscribed: DestinationId[]): WatchDestination {
   return accessFor(fixture, subscribed).destination
 }
 
-const shortDay = (day: string) => new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
-
 /** One line for the Watch tab: how sure the list is. */
 export function listingNote(fixture: Fixture): string {
   if (book.perGame) {
     const read = fixture.broadcasts?.find((b) => b.by)
-    if (read) return `From ${read.by}'s own schedule${read.checked ? `, read on ${shortDay(read.checked)}` : ''}.`
-    if (fixture.broadcasts?.length) return 'Listed for this game.'
+    if (read) {
+      const who = read.by!
+      return read.checked ? t("From {who}'s own schedule, read on {day}.", { who, day: monthAndDay(read.checked) }) : t("From {who}'s own schedule.", { who })
+    }
+    if (fixture.broadcasts?.length) return t('Listed for this game.')
   }
   const routes = book.routes(fixture)
   if (!routes.length) return ''
+  const place = placeName()
+  const usual = said(book.usual)
   if (!book.perGame) {
-    if (routes.some((r) => r.split)) return `These two share the competition in ${book.place}, so check which one has this game.`
-    if (routes.every((r) => r.some)) return `Only some games of this competition are shown in ${book.place}. Check whether this is one of them.`
-    return `${book.usual} There is no list of channels game by game here yet, so check before kickoff.`
+    if (routes.some((r) => r.split)) return t('These two share the competition in {place}, so check which one has this game.', { place })
+    if (routes.every((r) => r.some)) return t('Only some games of this competition are shown in {place}. Check whether this is one of them.', { place })
+    return `${usual} ${t('There is no list of channels game by game here yet, so check before kickoff.')}`
   }
   if (routes.some((r) => r.split) && fixture.status === 'scheduled') {
-    return 'The broadcaster has not said which of these gets this game yet. That usually comes about a week ahead.'
+    return t('The broadcaster has not said which of these gets this game yet. That usually comes about a week ahead.')
   }
-  if (routes.every((r) => r.some)) return `Only some games of this competition are shown in ${book.place}, and this one is not listed yet.`
-  return `${book.usual} ${fixture.status === 'scheduled' ? 'The listing for this game is not out yet.' : 'No listing named a channel for this game.'}`
+  if (routes.every((r) => r.some)) return t('Only some games of this competition are shown in {place}, and this one is not listed yet.', { place })
+  return `${usual} ${fixture.status === 'scheduled' ? t('The listing for this game is not out yet.') : t('No listing named a channel for this game.')}`
 }
 
 /** Where the Watch tab's button should go for one outlet: the package carrying a channel, else the outlet itself. */
 export function openTarget(d: WatchDestination): { shortName: string; url: string; page?: string } {
   return doorOf(d, Boolean(d.owned) || (d.kind === 'free' && !d.some))
-}
-
-/** Apps and TV packages that carry a channel, as a sentence fragment ("YouTube TV, Fubo or cable"). */
-export function carriersText(id: DestinationId): string {
-  return listNames(carriersOf(id), 6)
 }
 
 export interface Coverage {

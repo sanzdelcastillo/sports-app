@@ -1,12 +1,14 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { servicesHere } from '../data/watch'
-import { count } from '../lib/text'
 import { formatKickoff } from '../lib/time'
 import { useDay } from '../lib/useDay'
+import { count, t } from '../lib/words'
 import { dayFromNow, dayWord, evening } from '../services/tonight'
 import { useAppState } from '../stores/AppState'
 import { TvIcon } from './icons'
+
+const whenFirst = (games: number, time: string) => (games === 1 ? t('at {time}', { time }) : t('first at {time}', { time }))
 
 /**
  * The way into "Tonight on your apps" from My Week, saying what is there before the fan taps. Loads after the week
@@ -25,18 +27,18 @@ export function TonightCard({ ready }: { ready: boolean }) {
   const live = plan?.yours.filter((f) => f.status === 'live').length ?? 0
   const first = plan?.yours.find((f) => f.status === 'scheduled')
   const line = !servicesHere(subscribed).length
-    ? 'Tell it what you pay for, and it lists every game you can watch'
+    ? t('Tell it what you pay for, and it lists every game you can watch')
     : !plan
-      ? 'Every game you can watch with what you have'
+      ? t('Every game you can watch with what you have')
       : plan.yours.length === 0
-        ? 'Nothing more today. See the days ahead'
-        : [count(plan.yours.length, 'game'), live ? `${live} on now` : null, !live && first ? `${plan.yours.length === 1 ? 'at' : 'first at'} ${formatKickoff(first.kickoffUtc).clock}` : null].filter(Boolean).join(', ')
+        ? t('Nothing more today. See the days ahead')
+        : [count(plan.yours.length, 'game'), live ? t('{n} on now', { n: live }) : null, !live && first ? whenFirst(plan.yours.length, formatKickoff(first.kickoffUtc).clock) : null].filter(Boolean).join(', ')
 
   return (
     <Link className="card tonight-card" to={useTomorrow ? '/tonight?day=1' : '/tonight'}>
       <TvIcon width={22} height={22} aria-hidden="true" />
       <span className="tonight-words">
-        <strong>{dayWord(useTomorrow ? 1 : 0)} on your apps</strong>
+        <strong>{t('{day} on your apps', { day: dayWord(useTomorrow ? 1 : 0) })}</strong>
         <span className="option-sub">{line}</span>
       </span>
       <span className="tonight-go" aria-hidden="true">

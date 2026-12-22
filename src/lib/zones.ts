@@ -1,4 +1,5 @@
 import type { Country } from '../data/rights'
+import { nameFor } from './words'
 
 /**
  * The places a fan can pick when they want kickoffs in another time than their phone's. One place for each clock that
@@ -145,12 +146,25 @@ export function isZone(value: unknown): value is string {
 
 const LISTED = new Map<string, string>([...UNITED_STATES, ...CANADA, ...MEXICO, ...ELSEWHERE.flatMap(([, rows]) => rows)])
 
+/** "Eastern · New York, Miami", in the fan's language. */
+const labelOf = (id: string, label: string) => nameFor('zones', id) ?? label
+/** The headings of the list, and the parts of the world at the end of it. */
+const regionOf = (name: string) => nameFor('zones', name) ?? name
+
 /** One place to call a zone by: "Madrid", "Santo Domingo", "New York". */
 export function cityOf(zone: string): string {
-  const label = LISTED.get(SAME[zone] ?? zone)
-  if (label) return label.replace(/^.* · /, '').replace(/, .*$/, '')
+  const id = SAME[zone] ?? zone
+  const label = LISTED.get(id)
+  if (label) return labelOf(id, label).replace(/^.* · /, '').replace(/, .*$/, '')
   return zone.slice(zone.lastIndexOf('/') + 1).replace(/_/g, ' ')
 }
+
+/** Zones of the U.S. and Canada, where people know their clock by its letters: EST, PT. */
+export function hasShortName(zone: string): boolean {
+  return [...UNITED_STATES, ...CANADA].some(([id]) => id === zone) || SHORT_NAMES.test(zone)
+}
+const SHORT_NAMES =
+  /^(US|Canada)\/|^America\/(Detroit|Kentucky\/|Indiana\/|Indianapolis|Louisville|Menominee|North_Dakota\/|Boise|Juneau|Sitka|Metlakatla|Yakutat|Nome|Montreal|Moncton|Glace_Bay|Goose_Bay|Iqaluit|Thunder_Bay|Nipigon|Rainy_River|Rankin_Inlet|Resolute|Yellowknife|Inuvik|Cambridge_Bay)/
 
 let rest: ZoneGroup['zones'] | null = null
 /** Zones the phone knows that are not in the lists above: "Kathmandu (Asia)". */
@@ -164,7 +178,7 @@ function otherZones(): ZoneGroup['zones'] {
   }
   rest = all
     .filter((id) => id.includes('/') && !/^(Etc|Antarctica)\//.test(id) && !LISTED.has(SAME[id] ?? id))
-    .map((id) => ({ id, label: `${cityOf(id)} (${id.slice(0, id.indexOf('/'))})` }))
+    .map((id) => ({ id, label: `${cityOf(id)} (${regionOf(id.slice(0, id.indexOf('/')))})` }))
     .sort((a, b) => a.label.localeCompare(b.label))
   return rest
 }
@@ -174,10 +188,10 @@ export function zoneGroups(country: Country, keep: string | null = null): ZoneGr
   const home: Record<Country, [string, Row[]]> = { us: ['United States', UNITED_STATES], ca: ['Canada', CANADA], mx: ['Mexico', MEXICO] }
   const order = [country, ...(['us', 'ca', 'mx'] as const).filter((c) => c !== country)]
   const groups = [...order.map((c) => home[c]), ...ELSEWHERE].map(([name, rows]) => ({
-    name,
-    zones: rows.filter(([id]) => isZone(id)).map(([id, label]) => ({ id, label })),
+    name: regionOf(name),
+    zones: rows.filter(([id]) => isZone(id)).map(([id, label]) => ({ id, label: labelOf(id, label) })),
   }))
   const more = otherZones()
   const missing = keep && !LISTED.has(keep) && !more.some((z) => z.id === keep) ? [{ id: keep, label: cityOf(keep) }] : []
-  return [...groups, { name: 'More places', zones: [...missing, ...more] }].filter((g) => g.zones.length)
+  return [...groups, { name: regionOf('More places'), zones: [...missing, ...more] }].filter((g) => g.zones.length)
 }

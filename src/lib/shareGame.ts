@@ -1,10 +1,10 @@
-import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
-import { accessFor, currentBook } from '../data/watch'
+import { accessFor, currentBook, tongueOf } from '../data/watch'
 import type { DestinationId, Fixture, Prediction, Team } from '../domain/types'
+import { leagueName, matchupOf, teamName } from './names'
 import { SITE_URL } from './site'
 import { formatKickoff, zoneName } from './time'
-
+import { capital, said, t } from './words'
 
 export function gameShareUrl(fixture: Fixture): string {
   return `${SITE_URL}/game/${fixture.id}`
@@ -12,11 +12,10 @@ export function gameShareUrl(fixture: Fixture): string {
 
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
-  if (access.state === 'unknown') return currentBook().noListing
-  if (access.state === 'pending') return `On ${access.where}`
-  const name = access.destination.shortName + (access.destination.es ? ' (Spanish)' : access.destination.fr ? ' (French)' : '')
-  if (access.state === 'free') return `Free on ${name}`
-  return `On ${name}`
+  if (access.state === 'unknown') return said(currentBook().noListing)
+  if (access.state === 'pending') return t('On {channel}', { channel: access.where })
+  const name = access.destination.shortName + tongueOf(access.destination)
+  return access.state === 'free' ? t('Free on {service}', { service: name }) : t('On {channel}', { channel: name })
 }
 
 /** Plain text for WhatsApp / iMessage: kickoff in the sender's zone, where to watch, the call, a link. */
@@ -24,14 +23,13 @@ export function gameShareText(fixture: Fixture, subscribed: DestinationId[], pre
   const home = getTeam(fixture.homeTeamId)
   const away = getTeam(fixture.awayTeamId)
   const kick = formatKickoff(fixture.kickoffUtc)
-  const league = getLeague(fixture.leagueId)
   const lines = [
-    `${home?.name ?? 'Home'} vs ${away?.name ?? 'Away'} · ${league.name}`,
-    `${kick.day} · ${kick.clock} ${zoneName(new Date(fixture.kickoffUtc))}`,
+    `${matchupOf(home, away)} · ${leagueName(fixture.leagueId)}`,
+    `${capital(kick.day)} · ${kick.clock} ${zoneName(new Date(fixture.kickoffUtc))}`,
     whereLine(fixture, subscribed),
   ]
-  if (prediction) lines.push(`My call: ${home?.shortName ?? 'Home'} ${prediction.home}–${prediction.away} ${away?.shortName ?? 'Away'}`)
-  lines.push('', `See it in your own time zone: ${gameShareUrl(fixture)}`)
+  if (prediction) lines.push(t('My call: {score}', { score: `${home?.shortName ?? t('Home')} ${prediction.home}–${prediction.away} ${away?.shortName ?? t('Away')}` }))
+  lines.push('', t('See it in your own time zone: {link}', { link: gameShareUrl(fixture) }))
   return lines.join('\n')
 }
 
@@ -68,17 +66,17 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, 
   }
 }
 
-function team(ctx: CanvasRenderingContext2D, t: Team | undefined, x: number, y: number, score?: number) {
-  const color = t?.color ?? '#17643F'
+function team(ctx: CanvasRenderingContext2D, side: Team | undefined, x: number, y: number, score?: number) {
+  const color = side?.color ?? '#17643F'
   circle(ctx, x, y, 96, color, PAPER)
   ctx.fillStyle = PAPER
   ctx.font = '700 64px "Barlow Condensed", "Arial Narrow", sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText((t?.shortName ?? '?').slice(0, 4), x, y + 2)
+  ctx.fillText((side?.shortName ?? '?').slice(0, 4), x, y + 2)
   ctx.font = '600 44px "Barlow Condensed", "Arial Narrow", sans-serif'
   ctx.textBaseline = 'alphabetic'
-  const name = t?.name ?? ''
+  const name = teamName(side)
   ctx.fillText(name.length > 18 ? `${name.slice(0, 17)}…` : name, x, y + 150)
   if (score !== undefined) {
     ctx.font = '700 104px "Barlow Condensed", "Arial Narrow", sans-serif'
@@ -98,7 +96,6 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   const home = getTeam(fixture.homeTeamId)
   const away = getTeam(fixture.awayTeamId)
   const kick = formatKickoff(fixture.kickoffUtc)
-  const league = getLeague(fixture.leagueId)
 
   // Background: deep pitch with a faint centre circle and halfway line
   ctx.fillStyle = PITCH_DEEP
@@ -127,7 +124,7 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   ctx.textAlign = 'right'
   ctx.font = '500 30px "IBM Plex Mono", monospace'
   ctx.fillStyle = MUTED
-  ctx.fillText(league.name.toUpperCase().slice(0, 34), W - 72, 84)
+  ctx.fillText(leagueName(fixture.leagueId).toUpperCase().slice(0, 34), W - 72, 84)
   ctx.fillText(kick.day.toUpperCase(), W - 72, 126)
 
   // Teams
@@ -136,7 +133,7 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   ctx.textAlign = 'center'
   ctx.fillStyle = MUTED
   ctx.font = '600 44px "Barlow Condensed", "Arial Narrow", sans-serif'
-  ctx.fillText(prediction ? 'MY CALL' : 'VS', W / 2, prediction ? 676 : 415)
+  ctx.fillText(prediction ? t('My call').toUpperCase() : 'VS', W / 2, prediction ? 676 : 415)
 
   // Kickoff time, big
   ctx.fillStyle = PAPER
@@ -144,7 +141,7 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   ctx.fillText(kick.clock, W / 2, 850)
   ctx.font = '500 30px "IBM Plex Mono", monospace'
   ctx.fillStyle = MUTED
-  ctx.fillText(`${zoneName(new Date(fixture.kickoffUtc)).toUpperCase()} · SHOWS IN YOUR TIME ZONE AT THE LINK`, W / 2, 896)
+  ctx.fillText(`${zoneName(new Date(fixture.kickoffUtc))} · ${t('Shows in your time zone at the link')}`.toUpperCase(), W / 2, 896)
 
   // Where to watch band
   ctx.fillStyle = 'rgba(251, 248, 240, 0.08)'

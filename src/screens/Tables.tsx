@@ -4,11 +4,13 @@ import { AppHeader } from '../components/AppHeader'
 import { SearchBox } from '../components/SearchBox'
 import { LeagueTableView } from '../components/MatchExtras'
 import { TeamCrest } from '../components/TeamCrest'
-import { getLeague, leagueDisplayName } from '../data/leagues'
+import { getLeague } from '../data/leagues'
 import { followableTeams } from '../data/teams'
 import type { LeagueId } from '../domain/types'
+import { countryLabel, leagueShort, leagueTitle, teamName } from '../lib/names'
 import { readJson, writeJson } from '../lib/storage'
 import { searchClubTables, searchTables, tableButtons } from '../lib/tableSearch'
+import { t } from '../lib/words'
 import { entryTitle, leagueForEntry, loadLeagueDirectory, type DirectoryEntry } from '../services/leagues'
 import { useAppState } from '../stores/AppState'
 
@@ -69,26 +71,26 @@ export function Tables() {
 
   const button = (id: LeagueId) => (
     <button key={id} type="button" role="tab" aria-selected={league === id} className={`league-chip${league === id ? ' on' : ''}`} onClick={() => show(id)}>
-      {getLeague(id).shortName}
+      {leagueShort(id)}
     </button>
   )
 
   return (
     <div>
       <AppHeader />
-      <h1 className="page-title">Tables</h1>
+      <h1 className="page-title">{t('Tables')}</h1>
       <SearchBox
-        placeholder="Search a league, country or club"
+        placeholder={t('Search a league, country or club')}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        aria-label="Search tables by league, country or club"
+        aria-label={t('Search a league, country or club')}
       />
 
       {q ? (
         <div className="table-results">
           {leagues.length ? (
             <>
-              <div className="date-head">Leagues and cups</div>
+              <div className="date-head">{t('Leagues and cups')}</div>
               <div className="stack">
                 {leagues.map((entry) => {
                   const l = leagueForEntry(entry)
@@ -97,7 +99,7 @@ export function Tables() {
                       <span className="comp-swatch" style={{ background: l.accent }} aria-hidden="true" />
                       <span className="comp-name">
                         {entryTitle(entry)}
-                        {entry.country && entry.country !== 'World' ? <span className="comp-country">{entry.country}</span> : null}
+                        {entry.country && entry.country !== 'World' ? <span className="comp-country">{countryLabel(entry.country)}</span> : null}
                       </span>
                       <span className="comp-go" aria-hidden="true">
                         ›
@@ -110,14 +112,14 @@ export function Tables() {
           ) : null}
           {clubs.length ? (
             <>
-              <div className="date-head">Clubs</div>
+              <div className="date-head">{t('Clubs')}</div>
               <div className="stack">
                 {clubs.map((team) => (
                   <button key={team.id} type="button" className="card comp-row" onClick={() => show(team.leagueId, team.providerId)}>
                     <TeamCrest team={team} size="sm" />
                     <span className="comp-name">
-                      {team.name}
-                      <span className="comp-country">{getLeague(team.leagueId).shortName}</span>
+                      {teamName(team)}
+                      <span className="comp-country">{leagueShort(team.leagueId)}</span>
                     </span>
                     <span className="comp-go" aria-hidden="true">
                       ›
@@ -127,18 +129,18 @@ export function Tables() {
               </div>
             </>
           ) : null}
-          {!directory ? <p className="disclaimer">Looking through every league…</p> : null}
-          {directory?.length === 0 ? <p className="disclaimer">The full list of leagues needs a connection. Clubs saved on this phone can still be found.</p> : null}
-          {directory?.length && !leagues.length && !clubs.length ? <p className="disclaimer">No table found for “{q}”. Try the league's name, or its country in English.</p> : null}
+          {!directory ? <p className="disclaimer">{t('Looking through every league…')}</p> : null}
+          {directory?.length === 0 ? <p className="disclaimer">{t('The full list of leagues needs a connection. Clubs saved on this phone can still be found.')}</p> : null}
+          {directory?.length && !leagues.length && !clubs.length ? <p className="disclaimer">{t("No table found for “{words}”. Try the league's name, or its country.", { words: q })}</p> : null}
         </div>
       ) : (
         <>
-          <div ref={row} className="league-chips table-chips" role="tablist" aria-label="Choose a table">
+          <div ref={row} className="league-chips table-chips" role="tablist" aria-label={t('Choose a table')}>
             {yours.map(button)}
             {yours.length ? <span className="chip-rule" aria-hidden="true" /> : null}
             {others.map(button)}
           </div>
-          <div className="date-head">{leagueDisplayName(getLeague(league))}</div>
+          <div className="date-head">{leagueTitle(getLeague(league))}</div>
           <LeagueTableView key={league} leagueId={league} club={club} />
         </>
       )}

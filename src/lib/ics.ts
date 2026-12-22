@@ -1,11 +1,13 @@
-import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
-import { accessFor, currentBook, destinationsForFixture } from '../data/watch'
-import type { DestinationId, Fixture, WatchDestination } from '../domain/types'
+import { accessFor, destinationsForFixture, tongueOf } from '../data/watch'
+import type { DestinationId, Fixture } from '../domain/types'
 import { shareFile } from '../native/external'
+import { leagueShort, matchupOf } from './names'
 import { gameShareUrl } from './shareGame'
+import { notListed } from './shareWeek'
 import { SITE_URL } from './site'
 import { parseUtc } from './time'
+import { said, t } from './words'
 
 const PRODID = '-//Pitchside//Week//EN'
 const UID_DOMAIN = 'pitchside.app'
@@ -40,15 +42,13 @@ function fold(line: string): string {
   return out.join('\r\n')
 }
 
-const tongue = (d: Pick<WatchDestination, 'es' | 'fr'>) => (d.es ? ' (Spanish)' : d.fr ? ' (French)' : '')
-
 /** Every sure outlet of a game, for a calendar that does not know which apps its owner has. */
 function outletsLine(fixture: Fixture): string {
   const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== 'unknown' && !d.some)
   const access = accessFor(fixture, [])
   if (access.state === 'unknown') return whereLine(fixture, [])
-  if (access.state === 'pending') return `Watch: ${access.where}`
-  return `Watch: ${[...new Set(sure.map((d) => d.shortName + tongue(d)))].slice(0, 4).join(', ')}`
+  if (access.state === 'pending') return t('Watch: {channel}', { channel: access.where })
+  return t('Watch: {channel}', { channel: [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, 4).join(', ') })
 }
 
 /**
@@ -57,9 +57,9 @@ function outletsLine(fixture: Fixture): string {
  */
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
-  if (access.state === 'unknown') return `Watch: ${currentBook().noListing.replace(/^N/, 'n')}`
-  if (access.state === 'pending') return `Watch: ${access.where}`
-  return `Watch: ${access.destination.shortName}${tongue(access.destination)}`
+  if (access.state === 'unknown') return t('Watch: {channel}', { channel: notListed() })
+  if (access.state === 'pending') return t('Watch: {channel}', { channel: access.where })
+  return t('Watch: {channel}', { channel: access.destination.shortName + tongueOf(access.destination) })
 }
 
 /** How a calendar that updates itself differs from a file that is added once. */
@@ -71,17 +71,15 @@ export interface LiveCalendar {
 }
 
 export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], now = new Date(), live?: LiveCalendar): string {
-  const home = getTeam(fixture.homeTeamId)?.name ?? fixture.homeTeamId
-  const away = getTeam(fixture.awayTeamId)?.name ?? fixture.awayTeamId
-  const league = getLeague(fixture.leagueId).shortName ?? fixture.leagueName
+  const matchup = matchupOf(getTeam(fixture.homeTeamId), getTeam(fixture.awayTeamId))
   const start = parseUtc(fixture.kickoffUtc)
   const link = live ? `${live.site}/game/${fixture.id}` : SITE_URL ? gameShareUrl(fixture) : ''
   const description = [
     live ? outletsLine(fixture) : whereLine(fixture, subscribed),
-    live ? 'This calendar follows kickoff and channel changes by itself.' : 'Channels and kickoffs can change. Check before the game.',
+    live ? t('This calendar follows kickoff and channel changes by itself.') : t('Channels and kickoffs can change. Check before the game.'),
     ...(link ? [link] : []),
   ].join('\n')
-  const off = fixture.status === 'postponed' ? `${fixture.statusDetail ?? 'Postponed'}: ` : ''
+  const off = fixture.status === 'postponed' ? `${said(fixture.statusDetail ?? 'Postponed')}: ` : ''
   // The day is known before the hour: a whole-day entry, instead of a time that was never announced.
   const noTime = fixture.statusDetail === 'Time TBD'
   const lines = [
@@ -89,7 +87,7 @@ export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], n
     `UID:${fixture.id}@${UID_DOMAIN}`,
     `DTSTAMP:${stamp(now)}`,
     ...(noTime ? [`DTSTART;VALUE=DATE:${stamp(start).slice(0, 8)}`] : [`DTSTART:${stamp(start)}`, 'DURATION:PT2H']),
-    `SUMMARY:${escapeIcs(`${off}${home} vs ${away} · ${league}${noTime ? ' · time to be confirmed' : ''}`)}`,
+    `SUMMARY:${escapeIcs(`${off}${matchup} · ${leagueShort(fixture.leagueId)}${noTime ? ` · ${t('time to be confirmed')}` : ''}`)}`,
     ...(fixture.venue ? [`LOCATION:${escapeIcs(fixture.venue)}`] : []),
     `DESCRIPTION:${escapeIcs(description)}`,
     ...(link ? [`URL:${link}`] : []),
@@ -104,7 +102,7 @@ export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], n
  * re-importing after a kickoff moves updates the existing event in most calendar apps
  * instead of creating a duplicate.
  */
-export function buildIcs(fixtures: Fixture[], subscribed: DestinationId[], name = 'My Week', now = new Date(), live?: LiveCalendar): string {
+export function buildIcs(fixtures: Fixture[], subscribed: DestinationId[], name = t('My Week'), now = new Date(), live?: LiveCalendar): string {
   const head = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',

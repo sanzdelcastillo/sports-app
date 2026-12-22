@@ -3,6 +3,7 @@ import { getTeam } from '../data/teams'
 import type { Team } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
 import { foldText } from '../lib/text'
+import { language } from '../lib/words'
 import { API_ORIGIN } from './apiFootball'
 
 export interface Headline {
@@ -20,6 +21,8 @@ export interface Headline {
 
 interface NewsPayload {
   items: Headline[]
+  /** Whose headlines these are. */
+  sources?: string[]
   fetchedAt: string
   /** Shape of the saved copy: 2 = headlines carry pictures. An older copy is fetched again straight away. */
   v?: number
@@ -27,13 +30,15 @@ interface NewsPayload {
 
 const SHAPE = 2
 
-const KEY = 'sfp.news.v1'
+/** Each language has papers of its own. */
+const keyOf = () => (language() === 'es' ? 'sfp.news.es.v1' : 'sfp.news.v1')
 const TTL_MS = 15 * 60 * 1000
 
 export async function fetchHeadlines(force = false): Promise<NewsPayload> {
-  const cached = readJson<NewsPayload | null>(KEY, null)
+  const key = keyOf()
+  const cached = readJson<NewsPayload | null>(key, null)
   if (!force && cached && cached.v === SHAPE && Date.now() - new Date(cached.fetchedAt).getTime() < TTL_MS) return cached
-  const res = await fetch(`${API_ORIGIN}/api/news`)
+  const res = await fetch(`${API_ORIGIN}/api/news${language() === 'es' ? '?lang=es' : ''}`)
   if (!res.ok) {
     if (cached) return cached
     throw new Error(`News ${res.status}`)
@@ -42,13 +47,13 @@ export async function fetchHeadlines(force = false): Promise<NewsPayload> {
   // The feeds sometimes carry the same story twice (home page and section page).
   const seen = new Set<string>()
   const items = (raw.items ?? []).filter((h) => {
-    const key = foldText(h.title).replace(/[^a-z0-9]+/g, ' ').trim()
-    if (seen.has(key)) return false
-    seen.add(key)
+    const words = foldText(h.title).replace(/[^a-z0-9]+/g, ' ').trim()
+    if (seen.has(words)) return false
+    seen.add(words)
     return true
   })
   const data = { ...raw, items, v: SHAPE }
-  writeJson(KEY, data)
+  writeJson(key, data)
   return data
 }
 

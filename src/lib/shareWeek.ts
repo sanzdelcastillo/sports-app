@@ -1,28 +1,28 @@
 import { getTeam } from '../data/teams'
-import { accessFor, currentBook } from '../data/watch'
+import { accessFor, currentBook, tongueOf } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
+import { leagueName, matchupOf } from './names'
 import { SITE_URL } from './site'
-import { currentZone, formatKickoff, zoneName } from './time'
+import { formatKickoff, zoneName } from './time'
+import { said, t } from './words'
 
 export interface ShareOptions {
   /** Add "(in your apps)" / "(free)" / "(needs X)" after each destination. */
   includeAccess: boolean
 }
 
-function longDate(iso: string): string {
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone: currentZone(),
-    month: 'short',
-    day: 'numeric',
-  }).format(new Date(iso))
-}
-
 function accessSuffix(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
-  if (access.state === 'owned') return ' (in your apps)'
-  if (access.state === 'free') return ' (free)'
-  if (access.state === 'missing') return ' (not in your apps)'
+  if (access.state === 'owned') return ` (${t('in your apps')})`
+  if (access.state === 'free') return ` (${t('free')})`
+  if (access.state === 'missing') return ` (${t('not in your apps')})`
   return ''
+}
+
+/** "no U.S. listing yet", for after a colon. */
+export function notListed(): string {
+  const text = said(currentBook().noListing)
+  return text.charAt(0).toLowerCase() + text.slice(1)
 }
 
 /**
@@ -40,14 +40,14 @@ export function buildWeekText(
     .sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc))
 
   if (upcoming.length === 0) {
-    return 'None of my teams plays in the next seven days.'
+    return t('None of my teams plays in the next seven days.')
   }
 
-  const first = upcoming[0].kickoffUtc
-  const last = upcoming[upcoming.length - 1].kickoffUtc
-  const range = longDate(first) === longDate(last) ? longDate(first) : `${longDate(first)} to ${longDate(last)}`
+  const first = formatKickoff(upcoming[0].kickoffUtc).monthDay
+  const last = formatKickoff(upcoming[upcoming.length - 1].kickoffUtc).monthDay
+  const range = first === last ? first : t('{first} to {last}', { first, last })
 
-  const lines: string[] = [`My games this week, ${range} (kickoffs in ${zoneName(now)})`, '']
+  const lines: string[] = [t('My games this week, {range} (kickoffs in {zone})', { range, zone: zoneName(now) }), '']
 
   let currentDay = ''
   for (const fixture of upcoming) {
@@ -57,22 +57,20 @@ export function buildWeekText(
       currentDay = kick.day
       lines.push(kick.day.toUpperCase())
     }
-    const home = getTeam(fixture.homeTeamId)?.name ?? fixture.homeTeamId
-    const away = getTeam(fixture.awayTeamId)?.name ?? fixture.awayTeamId
     const access = accessFor(fixture, subscribed)
     // With "my apps" on, say how the sender reaches it; otherwise just the channel, which is the same for everyone.
     const where =
       access.state === 'unknown'
-        ? currentBook().noListing.replace(/^N/, 'n')
+        ? notListed()
         : access.state === 'pending'
           ? access.where
           : options.includeAccess
             ? access.where + accessSuffix(fixture, subscribed)
-            : access.destination.shortName + (access.destination.es ? ' (Spanish)' : access.destination.fr ? ' (French)' : '')
-    lines.push(`${kick.time} · ${home} vs ${away} · ${fixture.leagueName}`)
-    lines.push(`   Watch: ${where}`)
+            : access.destination.shortName + tongueOf(access.destination)
+    lines.push(`${kick.time} · ${matchupOf(getTeam(fixture.homeTeamId), getTeam(fixture.awayTeamId))} · ${leagueName(fixture.leagueId)}`)
+    lines.push(`   ${t('Watch: {channel}', { channel: where })}`)
   }
 
-  lines.push('', `Channels can change, so check before kickoff.${SITE_URL ? ` Make your own list: ${SITE_URL}` : ''}`)
+  lines.push('', t('Channels can change, so check before kickoff.') + (SITE_URL ? ` ${t('Make your own list: {link}', { link: SITE_URL })}` : ''))
   return lines.join('\n')
 }
