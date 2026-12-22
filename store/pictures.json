@@ -1,0 +1,52 @@
+{
+  "about": "What each App Store picture says and shows. `at` pretends it is that moment, so the games are ones we choose. Make them again shortly before the app goes to Apple: new games, new dates, same words.",
+  "fans": {
+    "en": {
+      "country": "us", "zone": "America/New_York",
+      "follows": ["ars", "liv", "rma", "bar", "mia", "t3003", "t2384", "t1718", "league:ucl"],
+      "apps": ["peacock", "paramount-plus", "espn-plus"]
+    },
+    "es": {
+      "country": "mx", "zone": "America/Mexico_City",
+      "follows": ["t2287", "t2278", "bar", "rma", "t16", "t14884", "t2279"],
+      "apps": ["prime-video", "sky-mx", "disney-plus", "hbo-max", "fox", "univision"]
+    }
+  },
+  "pictures": [
+    {
+      "name": "1-where-to-watch", "look": "pitch",
+      "en": { "title": ["KNOW *WHERE*", "TO WATCH"], "line": "Your teams, the hour and the right app", "path": "/", "at": "2026-12-26T07:00:00-05:00" },
+      "es": { "title": ["*DÓNDE* VER", "A TU EQUIPO"], "line": "El día, la hora y la app de cada partido", "path": "/", "at": "2027-01-16T08:30:00-06:00" }
+    },
+    {
+      "name": "2-today-on-your-apps", "look": "paper",
+      "en": { "title": ["TODAY, ON APPS", "*YOU ALREADY PAY FOR*"], "line": "Every game you can watch, whoever is playing", "path": "/tonight", "at": "2026-12-26T07:00:00-05:00" },
+      "es": { "title": ["HOY, EN LAS APPS", "*QUE YA PAGAS*"], "line": "Todo lo que puedes ver, juegue quien juegue", "path": "/tonight", "at": "2027-01-08T12:00:00-06:00" }
+    },
+    {
+      "name": "3-no-spoilers", "look": "pitch",
+      "en": { "title": ["*NO SPOILERS*", "UNTIL YOU’RE READY"], "line": "The score stays covered. Ask if it’s worth your time", "path": "/game/1557517", "at": "2026-12-21T09:00:00-05:00", "saved": ["1557517"], "hide": true, "press": "Worth my time?" },
+      "es": { "title": ["*SIN SPOILERS*", "HASTA QUE QUIERAS"], "line": "El marcador sigue oculto. Pregunta si vale la pena", "path": "/game/1557517", "at": "2026-12-21T09:00:00-06:00", "saved": ["1557517"], "hide": true, "press": "¿Vale la pena verlo?" }
+    },
+    {
+      "name": "4-your-clubs", "look": "paper",
+      "en": { "title": ["YOUR CLUBS,", "*MEN’S AND WOMEN’S*"], "line": "Follow as many as you like, from any country", "path": "/clubs", "at": "2027-01-15T14:00:00-05:00" },
+      "es": { "title": ["TUS EQUIPOS,", "*VARONIL Y FEMENIL*"], "line": "Sigue todos los que quieras, de cualquier país", "path": "/clubs", "at": "2027-01-15T14:00:00-06:00" }
+    },
+    {
+      "name": "5-free-games", "look": "pitch",
+      "en": { "title": ["*FREE GAMES*", "THIS WEEKEND"], "line": "On free apps, and on TV with an antenna", "path": "/on/free?when=weekend", "at": "2027-01-15T14:00:00-05:00" },
+      "es": { "title": ["PARTIDOS *GRATIS*", "ESTE FIN DE SEMANA"], "line": "En apps gratis y en TV abierta", "path": "/on/free?when=weekend", "at": "2027-01-22T14:00:00-06:00" }
+    },
+    {
+      "name": "6-before-kickoff", "look": "paper",
+      "en": { "title": ["*WHO’S OUT,*", "BEFORE KICKOFF"], "line": "Injuries and past meetings", "path": "/game/1557535", "tab": "Preview" },
+      "es": { "title": ["*QUIÉN NO JUEGA,*", "ANTES DEL PARTIDO"], "line": "Lesionados y enfrentamientos anteriores", "path": "/game/1557535", "tab": "Previa" }
+    },
+    {
+      "name": "7-tables", "look": "pitch",
+      "en": { "title": ["*TABLES* AND", "TOP SCORERS"], "line": "With your own clubs marked", "path": "/tables?league=epl" },
+      "es": { "title": ["*TABLAS*", "Y GOLEADORES"], "line": "Con tus equipos marcados", "path": "/tables?league=ligamx" }
+    }
+  ]
+}

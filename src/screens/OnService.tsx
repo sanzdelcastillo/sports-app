@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
 import { GameCardSkeleton, GuideRow, type CameFrom } from '../components/GameCard'
+import { ServiceChip } from '../components/ServiceChip'
 import { Sign } from '../components/Sign'
 import { accessVia, currentBook, placeName, providerOf, providers, servicesHere, type Access, type Provider } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
@@ -144,13 +145,9 @@ export function OnService() {
         <>
           {groups.length > 1 ? (
             <div className="league-chips service-chips" role="tablist" aria-label={free ? t('Filter by app') : t('Filter by competition')}>
-              <button type="button" role="tab" aria-selected={!chosen} className={`league-chip${chosen ? '' : ' on'}`} onClick={() => setGroup('')}>
-                {t('All')} {plan.lines.length}
-              </button>
+              <ServiceChip name={t('All')} games={plan.lines.length} on={!chosen} onPick={() => setGroup('')} />
               {groups.map(([one, n]) => (
-                <button key={one} type="button" role="tab" aria-selected={chosen === one} className={`league-chip${chosen === one ? ' on' : ''}`} onClick={() => setGroup(one)}>
-                  {one} {n}
-                </button>
+                <ServiceChip key={one} name={one} games={n} on={chosen === one} onPick={() => setGroup(one)} />
               ))}
             </div>
           ) : null}

@@ -7,7 +7,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
 - [ ] Channels ahead of time: add each new week of NBC's schedule to `api/_listings.js` (covers December 26 to January 3 today)
-- [ ] Outage alarm: a daily check of the data plan and the feeds. None is running (checked December 21)
+- [ ] The daily check writes to the owner when scores or channels stop: make sure its email arrives
 - [ ] Clear out the oldest deployments in Vercel (Julio)
 - [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV packages (`carriedBy` in src/data/rights) every couple of months
 - [ ] Canada and Mexico: read Liga MX's list again when the Clausura starts (January 8), find a source that names the channel of each game, and check both lists with a fan in each country
@@ -19,12 +19,13 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Vercel Pro ($20/mo) — Hobby plan is not allowed for commercial use
 - [ ] News license or licensed news API (~$50/mo) — free RSS is for personal use only
 - [ ] Privacy policy: a first draft is written. It needs the owner's details and a lawyer's reading, then Spanish, a web page and a link in Settings
-- [ ] Terms of Service (draft by Claude, lawyer review)
+- [ ] Terms of service: a first draft is written. It needs the owner's details and a lawyer's reading, then Spanish, a web page and a link in Settings
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
 - [ ] Kickoff alerts that follow moved games while the app is closed: they ring and announce a move on a simulated iPhone; still to be tried on a real one. Android does not have it yet
 - [ ] Spanish: a fan in Mexico reads it through once
 - [ ] Decide crest/photo policy for the store build (text badges toggle exists)
-- [ ] Store listing: screenshots, description, age rating, data-sources page
+- [ ] Store listing: words and pictures are drafted in English and Spanish. Make the pictures again in April (`store/pictures.py`), and add a data-sources page
+- [ ] The Home Screen widget and the largest text sizes: tried on simulated iPhones, still to be tried on a real one
 
 ## Launch (v1 in stores)
 - [ ] Free / Plus split — agreed: Free = up to 3 clubs, week view, where to watch, calendar export. Plus ≈ $19.99/yr or $2.99/mo = unlimited clubs + competitions, live scores/clock, Match tab, lineups/tables, alerts, catch-up mode
@@ -38,13 +39,18 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - Never: public posting, public chat, comments on games or news
 
 ## Later
-- [ ] Lock-screen Live Activities and home-screen widgets (native, Swift/Kotlin)
+- [ ] Lock-screen Live Activities (iPhone), and the widget for Android
 - [ ] Accounts + sync across devices (replaces the setup code)
 - [ ] Full-history player statistics (career assists, minutes, cards, penalties; deeper pre-2015 seasons) — needs Opta/Stats Perform or Sportradar, a contract at four figures a month; do it once there are paying users. Until then the career card shows only games and goals (Wikipedia) and per-season detail from 2015
 - [ ] xG momentum, text commentary — same paid data tier
-- [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-22 — Version 1.12: letters grow with the phone's own text size; a screen reader hears each game in one sentence and lands on the right place after a tap. Every well-known club wears its own color wherever there is no crest, letters can be read on white and yellow shirts, and the clock of a live game fits its column
+- 2026-12-22 — A daily check of the live app writes to the owner when scores, channels or anything else stops
+- 2026-12-22 — Version 1.11: the weekend as a picture for the group chat; a picture of its own for every shared game link, without the score
+- 2026-12-22 — Version 1.10: before a game, who is out and past meetings; top scorers and assists beside the tables; "Worth my time?" for a saved game, without the score
+- 2026-12-22 — Version 1.9: free games this weekend; everything on one app; who shows what in the three countries; English or Spanish commentary
+- 2026-12-22 — A Home Screen widget for the iPhone: the next game, its hour and its app, in three sizes
 - 2026-12-21 — Version 1.8.3: a second reading of the Spanish, twenty phrases smoother
 - 2026-12-21 — Version 1.8.2: with Pictures switched off, the tables show no crests either, so no other company is contacted
 - 2026-12-21 — Version 1.8.1: the one-time calendar file from the website names every channel of a game, so it no longer hints at which apps a fan pays for. The server forgets an internet address after a day

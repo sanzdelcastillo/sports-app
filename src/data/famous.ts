@@ -36,6 +36,8 @@ const CODES: Record<number, string> = {
   2285: 'SAN', 2280: 'TIJ', 2288: 'NEC', 2290: 'QRO', 2291: 'PUE', 2314: 'ASL', 2298: 'JUA', 2312: 'ATE',
   // England
   66: 'AVL', 51: 'BHA', 65: 'NFO', 39: 'WOL', 48: 'WHU', 60: 'WBA', 62: 'SHU', 72: 'QPR', 1837: 'WXM',
+  // Germany
+  163: 'BMG', 173: 'RBL', 169: 'SGE', 192: 'KOE',
   // Women's national teams
   1718: 'USA', 1729: 'MEX', 1717: 'CAN', 1721: 'ENG', 1736: 'ESP', 1726: 'BRA',
 }

@@ -2429,6 +2429,11 @@ var CODES = {
   62: "SHU",
   72: "QPR",
   1837: "WXM",
+  // Germany
+  163: "BMG",
+  173: "RBL",
+  169: "SGE",
+  192: "KOE",
   // Women's national teams
   1718: "USA",
   1729: "MEX",

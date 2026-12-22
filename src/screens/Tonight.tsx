@@ -4,6 +4,7 @@ import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
 import { GameCardSkeleton, GuideRow } from '../components/GameCard'
 import { GuideLinks } from '../components/GuideLinks'
+import { ServiceChip } from '../components/ServiceChip'
 import { Sign } from '../components/Sign'
 import { coverageFor, currentBook, placeName, servicesHere } from '../data/watch'
 import type { Fixture } from '../domain/types'
@@ -92,13 +93,9 @@ export function Tonight() {
         <>
           {plan.services.length > 1 ? (
             <div className="league-chips service-chips" role="tablist" aria-label={t('Filter by app')}>
-              <button type="button" role="tab" aria-selected={chosen === 'all'} className={`league-chip${chosen === 'all' ? ' on' : ''}`} onClick={() => setService('all')}>
-                {t('All')} {plan.yours.length}
-              </button>
+              <ServiceChip name={t('All')} games={plan.yours.length} on={chosen === 'all'} onPick={() => setService('all')} />
               {plan.services.map((s) => (
-                <button key={s.name} type="button" role="tab" aria-selected={chosen === s.name} className={`league-chip${chosen === s.name ? ' on' : ''}`} onClick={() => setService(s.name)}>
-                  {s.name} {s.games}
-                </button>
+                <ServiceChip key={s.name} name={s.name} games={s.games} on={chosen === s.name} onPick={() => setService(s.name)} />
               ))}
             </div>
           ) : null}

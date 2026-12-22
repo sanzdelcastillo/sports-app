@@ -40,15 +40,17 @@ npm run check:doors   # which "Open in…" buttons open the service's own iPhone
 | --- | --- |
 | My Week | The live game or the next one on top, then what you follow, then the week. Results, catch-up list, schedule changes |
 | Tonight on your apps | Every game of a day the fan can watch with what they have, whoever plays. Seven days, one button per app |
-| Tables | Every league table: yours first, any other by league, country or club |
-| Game | Running score, where to watch, lineups, table and form, share card, calendar |
+| Free this weekend, and everything on one app | One service at a time, or everything free, for the weekend or seven days |
+| Who shows what | Where each competition is shown in each of the three countries |
+| Tables | Every league table, its top scorers and its assists: yours first, any other by league, country or club |
+| Game | Before: who is out and past meetings. During and after: running score, lineups, table and form. Always: where to watch, share card, calendar |
 | Following | Search or browse any club, country, competition or player. Men's and women's |
-| My apps | The country the fan watches in, and the streaming apps and TV packages they pay for |
+| My apps | The country the fan watches in, English or Spanish commentary, and the streaming apps and TV packages they pay for |
 | News | Headlines about your teams: BBC Sport and Sky Sports, or AS México, AS and ESPN Deportes in Spanish |
 | Player | This season, every past season, career goals |
 | Games that overlap | One to watch live, the rest to catch up on |
 | Your games in your calendar | One calendar that keeps itself up to date, for Apple, Google or any other |
-| Share my week | The week as text |
+| Share my week | The weekend as a picture, the week as text |
 | Settings | Language, country, time zone, appearance, hidden scores, pictures, move to another phone, privacy, erase |
 
 ## How the data flows
@@ -63,16 +65,21 @@ The phone never talks to the data source. It asks Pitchside's own server files i
 | `/api/broadcasts` | The channels listed for each game, a whole day in one trip |
 | `/calendar.ics` (`/api/calendar`) | A fan's calendar, read again by their phone every few hours |
 | `/api/kickoffs` | The next two weeks of kickoff alerts, read by the iPhone app while it is closed |
+| `/api/game` | What a chat shows for a shared game: a picture and a line of text. `vercel.json` sends only the chats' own readers there; people get the app |
 | `/api/news`, `/api/career`, `/api/ics` | Headlines, career totals from Wikipedia, calendar files |
 
 - `_source.js` is the only file that spends the data plan. It reuses answers, never keeps an error, and stops the less important questions when the day's allowance runs low.
-- `_app.js` is app code packed for the server (club names, channels, the calendar format), so both say the same thing. It is made from `src/server`: after changing anything it uses, run `npm run build:server`. `npm test` fails when it is out of date.
+- `_app.js` is app code packed for the server (club names, channels, the calendar format, the link pictures), so both say the same thing. It is made from `src/server/index.ts`: after changing anything it uses, run `npm run build:server`. `npm test` fails when it is out of date.
 - The calendar answers "try later" when the data source is in trouble. Calendar apps then keep the copy they have; a half answer would erase games.
 - `_guard.js` refuses other websites and slows down any visitor who asks far more than a fan would. If the site moves to its own domain, list it in `PITCHSIDE_ORIGINS` in Vercel.
 - Live scores refresh every 30 seconds, only while the app is on screen and one of the fan's games could be in play. One request covers every live game for everybody.
 - The last week that arrived is saved on the phone and shown when there is no connection.
 
 Match data is API-Football, Ultra plan (75,000 requests a day).
+
+## The daily check
+
+`.github/workflows/daily-check.yml` asks the live app the questions a fan's phone asks, every morning: games, scores, tables, channels, headlines, the calendar (`scripts/daily-check.mjs`). When something is wrong it opens an issue named "Pitchside needs a look", which GitHub emails to the owner, and closes it when all is well again. Running it by hand with "rehearse" sends a test message. GitHub stops timetables in a repository nobody has changed for 60 days; its email about that has a button to start them again.
 
 ## Where to watch
 
@@ -95,6 +102,8 @@ Each country has a book of its own in `src/data/rights`: its services, which TV 
 | No U.S. listing yet | Nobody has named a U.S. channel |
 | HBO Max or FOX One | Mexico: two services share the competition, and no list says which has this game |
 
+`voices` in a book says which channels speak Spanish, or both languages. A fan who asked for one language gets it first, and a channel in the other is named as such. `guide.ts` puts the three books side by side for "Who shows what".
+
 Raise `reviewedOn` in a book whenever it is checked. Canada and Mexico have no list of channels game by game (`perGame: false`), so there the app says who shows the competition and never claims more. Competitions nobody could be named for are left out rather than guessed.
 
 ## Whose clock
@@ -115,7 +124,7 @@ The app speaks English and Spanish: whichever comes first on the phone's own lis
 
 ## Hidden scores
 
-With scores hidden, or for a game saved to watch later, `useSpoilers` covers everything a result could be read from: scores, goals and stats, tables and form, headlines. Each cover has a way past it.
+With scores hidden, or for a game saved to watch later, `useSpoilers` covers everything a result could be read from: scores, goals and stats, tables and form, headlines. Each cover has a way past it. "Worth my time?" (`src/lib/worth.ts`) gives one of three answers from the goals and chances, and never says why.
 
 ## Privacy
 
@@ -127,6 +136,10 @@ There is no account. Teams, players, apps and settings are saved on the phone. T
 
 Pushing to a branch named `iphone/…` builds the iPhone app on a cloud Mac and walks a new fan through it on a simulated iPhone (`.github/workflows/iphone.yml`, `.github/iphone/Walk.swift`). The pictures land on the branches `iphone-pictures` and `iphone-pictures-small`. `walk.sh` also turns the phone dark and lets a kickoff alert ring and a game move while the app is closed. No Apple account needed.
 
+Two shorter runs exist: a branch with `only-widget` in its name tries the widget, one with `only-new` the widget, the newest screens and the largest letters. A run is cancelled when no Mac is free within 15 minutes; start it again from the Actions page.
+
+`ios/App/Widget/` is the Home Screen widget. The app leaves it a plan of the week (`src/lib/widgetPlan.ts`), and between visits it asks `/api/kickoffs` for the next two weeks.
+
 `src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. `ios/App/App/KickoffRefresh.swift` keeps the alerts right between visits, at moments iOS chooses. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
 
 ## Design
@@ -137,6 +150,13 @@ Matchday Editorial: paper for planning, deep green for live games, amber for pri
 - No gradients, glass or drop shadows. Uncertainty is written in words, never by color alone.
 - Nothing smaller than 12 px, except letters inside round badges. Every control has a touch area of at least 44 px.
 - U.S. words: soccer, not football; games, not fixtures. No builder's words on screen.
+
+- A club without a crest on screen (Pictures off, shared pictures, the widget) is a circle in its own color with its letters. The colors are in `COLORS` in `src/data/famous.ts`; `inkOn` picks letters that can be read on them.
+- Letters grow with the phone's own text size (`src/lib/textSize.ts`, and "Larger letters" at the end of `global.css`). A screen reader hears a game as one sentence (`src/lib/spoken.ts`).
+
+## Store pictures
+
+`store/pictures.py` makes the App Store pictures from the app itself, in both languages, for iPhone and iPad. What each says and shows is in `store/pictures.json`.
 
 ## Rights to settle before the store
 
