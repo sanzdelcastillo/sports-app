@@ -41,7 +41,8 @@ function visitorOf(req) {
  * True when one visitor asks for far more than a fan ever would. Replies that come from the shared copy at the
  * edge never get here, so only new questions count. The tally lives in the memory of one running copy of this
  * function: it stops a runaway script, it is not a wall. Many phones can share one address (a bar's wifi, a
- * mobile carrier), so the limits are generous.
+ * mobile carrier), so the limits are generous. An address that has not been back for a day is forgotten, as the
+ * privacy policy says.
  */
 export function overLimit(req, name, limits, now = Date.now()) {
   const key = `${name}|${visitorOf(req)}`
@@ -52,12 +53,19 @@ export function overLimit(req, name, limits, now = Date.now()) {
   row.inMinute += 1
   row.inHour += 1
   row.inDay += 1
-  // Most recent visitor last, so the oldest is the one dropped when the list is full.
+  row.seen = now
+  // Most recent visitor last, so the oldest are the ones dropped: after a day, or when the list is full.
   visitors.delete(key)
   visitors.set(key, row)
-  if (visitors.size > MAX_VISITORS) visitors.delete(visitors.keys().next().value)
+  for (const [oldest, { seen }] of visitors) {
+    if (now - seen < DAY && visitors.size <= MAX_VISITORS) break
+    visitors.delete(oldest)
+  }
   return row.inMinute > limits.perMinute || row.inHour > limits.perHour || row.inDay > limits.perDay
 }
+
+/** For tests: how many addresses are remembered. */
+export const remembered = () => visitors.size
 
 /** For tests: forget everyone. */
 export function forgetVisitors() {

@@ -27,6 +27,14 @@ xcrun simctl keychain "$UDID" add-root-cert tls/ca.pem
 python3 .github/iphone/server.py tls > server.log 2>&1 &
 server=$!
 part 3 test4AlertsRing
+
+# The whole phone in Spanish, as a fan in Mexico has it. It needs a restart to take that in.
+xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array es-MX en-US
+xcrun simctl spawn "$UDID" defaults write -g AppleLocale es_MX
+xcrun simctl shutdown "$UDID"
+xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b >/dev/null
+xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+part 4 test5Spanish
 kill $server 2>/dev/null
 
 # What the app itself wrote down about its alerts, and what the phone made of the calendar link.

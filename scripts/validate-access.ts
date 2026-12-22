@@ -36,7 +36,7 @@ import { followInterests, isForYou, isWomensStory, mentionsClub, playerWords, ty
 // @ts-expect-error plain JS function module
 import { mergeFeeds, parseRss, sizedPictures } from '../api/news.js'
 // @ts-expect-error plain JS function module
-import { originAllowed, overLimit } from '../api/_guard.js'
+import { forgetVisitors, originAllowed, overLimit, remembered } from '../api/_guard.js'
 // @ts-expect-error plain JS function module
 import { CHECKED, fillFromChecked } from '../api/_listings.js'
 // @ts-expect-error plain JS function module
@@ -654,6 +654,17 @@ expect(from1('capacitor://localhost') && from1('https://localhost') && from1('ht
 let refused = 0
 for (let i = 0; i < 40; i += 1) if (overLimit({ headers: { 'x-real-ip': '203.0.113.9' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000 + i)) refused += 1
 expect(refused === 10 && !overLimit({ headers: { 'x-real-ip': '203.0.113.10' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000), 'one greedy visitor is slowed down, the next one is not')
+{
+  const visit = (address: string, now: number) => overLimit({ headers: { 'x-real-ip': address } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, now)
+  forgetVisitors()
+  visit('203.0.113.1', 0)
+  visit('203.0.113.2', 3_600_000)
+  visit('203.0.113.3', 86_400_000 + 60_000)
+  expect(remembered() === 2, 'an internet address that has not been back for a day is forgotten')
+  for (let i = 0; i < 5100; i += 1) visit(`198.51.${i >> 8}.${i & 255}`, 86_400_000 + 120_000)
+  expect(remembered() === 5000, 'and there is never a long list of them')
+  forgetVisitors()
+}
 expect(daysBetween('2026-12-26', '2026-12-28').length === 3 && daysBetween('2026-12-28', '2026-12-26').length === 0 && daysBetween('2026-01-01', '2026-12-31').length <= 21, 'a stretch of days, never a whole year')
 const world = [{ fixture: { id: 1, status: { short: 'NS' } }, league: { id: 39 }, teams: { home: { id: 40 }, away: { id: 42 } }, goals: {} }, { fixture: { id: 2, status: { short: 'NS' } }, league: { id: 140 }, teams: { home: { id: 529 }, away: { id: 541 } }, goals: {}, extra: 'x' }]
 expect(pick(world, new Set([42]), new Set()).length === 1 && pick(world, new Set(), new Set([140]))[0].fixture.id === 2 && pick(world, new Set([1]), new Set()).length === 0, "one fan's games are cut out of the shared list")
