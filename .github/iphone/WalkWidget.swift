@@ -7,12 +7,12 @@ import XCTest
 extension Walk {
     // MARK: - Pictures of every face
 
-    private func plan(_ language: String, games: [WidgetPlan.Game], follows: Bool = true) -> WidgetPlan {
+    private func plan(_ language: String, games: [WidgetPlan.Game], follows: Bool = true, zone: String = "America/New_York") -> WidgetPlan {
         let words = language == "es"
             ? WidgetPlan.Words(live: "En vivo", today: "Hoy", tomorrow: "Mañana", next: "Tus próximos partidos", unset: "Canal por definir", none: "Sin partidos en las próximas dos semanas", pick: "Elige tus equipos en Pitchside")
             : WidgetPlan.Words(live: "Live now", today: "Today", tomorrow: "Tomorrow", next: "Your next games", unset: "Channel not set yet", none: "No games in the next two weeks", pick: "Pick your teams in Pitchside")
         let feed = follows ? WidgetPlan.Feed(url: "https://localhost", whole: true) : nil
-        return WidgetPlan(locale: language == "es" ? "es-MX" : "en-US", zone: "America/New_York", feed: feed, words: words, games: games)
+        return WidgetPlan(locale: language == "es" ? "es-MX" : "en-US", zone: zone, feed: feed, words: words, games: games)
     }
 
     private func sheet(_ moment: Moment, _ light: ColorScheme, tinted: Bool = false) -> some View {
@@ -84,6 +84,44 @@ extension Walk {
         XCTAssertEqual(left.map(\.id), ["a", "d", "z"], "Moved, called off and new games")
         XCTAssertEqual(left.first?.channel, "USA Network", "The app's own words stay")
         XCTAssertEqual(left[1].channel, "NBC", "A channel announced since is filled in")
+    }
+
+    // MARK: - For the App Store
+
+    /// The large widget by itself, for the store picture that store/pictures.py puts together. Real games of those days.
+    @MainActor
+    func test0StoreWidget() throws {
+        for font in ["BarlowCondensed-Bold", "BarlowCondensed-SemiBold", "IBMPlexMono-Medium"] {
+            let file = try XCTUnwrap(Bundle(for: Walk.self).url(forResource: font, withExtension: "ttf"), "No \(font)")
+            CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
+        }
+        func game(_ kickoff: String, _ league: String, _ home: String, _ away: String, _ channel: String, _ colors: [String]) -> WidgetPlan.Game {
+            WidgetPlan.Game(id: kickoff + home, kickoff: kickoff, home: home, away: away, league: league, channel: channel, mine: true, colors: colors)
+        }
+        let english = [
+            game("2026-12-26T17:30:00Z", "Premier League", "Hull City", "Liverpool", "Peacock", ["#F5A12D", "#C8102E"]),
+            game("2026-12-27T19:00:00Z", "Premier League", "Crystal Palace", "Arsenal", "Peacock", ["#1B458F", "#EF0107"]),
+            game("2027-01-02T20:00:00Z", "La Liga", "Espanyol", "Barcelona", "ESPN+", ["#007FC8", "#004D98"]),
+            game("2027-01-03T15:15:00Z", "La Liga", "Real Madrid", "Getafe", "ESPN+", ["#FFFFFF", "#005999"]),
+        ]
+        let spanish = [
+            game("2027-01-16T23:00:00Z", "Liga MX", "Chivas", "Atlético San Luis", "Prime Video", ["#CD1731", "#D4002A"]),
+            game("2027-01-17T16:00:00Z", "La Liga", "Barcelona", "Elche", "Sky Sports", ["#004D98", "#00974A"]),
+            game("2027-01-17T16:00:00Z", "La Liga", "Málaga", "Real Madrid", "Sky Sports", ["#0A5DA6", "#FFFFFF"]),
+            game("2027-01-24T03:00:00Z", "Liga MX", "Tigres", "Chivas", "Azteca 7", ["#F9B233", "#CD1731"]),
+        ]
+        for (name, language, now, games, zone) in [
+            ("store-widget-en", "en", "2026-12-26T14:41:00Z", english, "America/New_York"),
+            ("store-widget-es", "es", "2027-01-16T15:41:00Z", spanish, "America/Mexico_City"),
+        ] {
+            let moment = Moment(date: try XCTUnwrap(Dates.moment(now)), plan: plan(language, games: games, zone: zone))
+            let renderer = ImageRenderer(content: GamesFace(moment: moment, family: .systemLarge).padding(16).frame(width: 364, height: 382).background(Ink.paper).environment(\.colorScheme, .light))
+            renderer.scale = 3
+            let picture = XCTAttachment(image: try XCTUnwrap(renderer.uiImage, "Could not draw \(name)"))
+            picture.name = name
+            picture.lifetime = .keepAlways
+            add(picture)
+        }
     }
 
     // MARK: - The real one

@@ -77,6 +77,8 @@ jobs:
                   for a in test['attachments']:
                       name = re.sub(r'_\d+_[0-9A-F-]{36}', '', a.get('suggestedHumanReadableName', ''))
                       source = os.path.join(os.path.dirname(manifest), a['exportedFileName'])
+                      if name.startswith('store-'):
+                          shutil.copy(source, 'out/shots/' + re.sub(r'[^\w.-]+', '-', name))
                       if name.startswith('tree-'):
                           shutil.copy(source, 'out/' + re.sub(r'[^\w.-]+', '-', name))
                       if name.endswith('.png') and re.match(r'\d\d-|missing-|unseen-', name):

@@ -16,6 +16,11 @@ if [[ "$GITHUB_REF_NAME" == *only-widget* ]]; then
   part 1 test6WidgetPictures test7WidgetOnTheHomeScreen
   exit $failed
 fi
+# iphone/only-store… draws the widget for the App Store picture, and nothing else.
+if [[ "$GITHUB_REF_NAME" == *only-store* ]]; then
+  part 1 test0StoreWidget
+  exit $failed
+fi
 if [[ "$GITHUB_REF_NAME" == *only-new* ]]; then
   part 1 test6WidgetPictures test7WidgetOnTheHomeScreen
   part 6 test8NewPages
@@ -46,7 +51,7 @@ xcrun simctl keychain "$UDID" add-root-cert tls/ca.pem
 python3 .github/iphone/server.py tls > server.log 2>&1 &
 server=$!
 part 3 test4AlertsRing
-part 5 test6WidgetPictures test7WidgetOnTheHomeScreen
+part 5 test0StoreWidget test6WidgetPictures test7WidgetOnTheHomeScreen
 
 # The whole phone in Spanish, as a fan in Mexico has it. It needs a restart to take that in.
 xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array es-MX en-US
