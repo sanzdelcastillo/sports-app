@@ -4,7 +4,7 @@ import XCTest
 /// It presses things by the names VoiceOver reads out, so a control without a name fails here.
 /// walk.sh runs the parts in turn; each one goes on from where the last one left the phone.
 final class Walk: XCTestCase {
-    private let app = XCUIApplication()
+    let app = XCUIApplication()
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -12,7 +12,7 @@ final class Walk: XCTestCase {
 
     // MARK: - Hands and eyes
 
-    private func shot(_ name: String) {
+    func shot(_ name: String) {
         let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         picture.name = name
         picture.lifetime = .keepAlways
@@ -20,7 +20,7 @@ final class Walk: XCTestCase {
     }
 
     /// The first thing of a kind whose name is, or begins with, these words. Capitals do not matter.
-    private func find(_ words: String, _ kind: XCUIElement.ElementType = .any) -> XCUIElement {
+    func find(_ words: String, _ kind: XCUIElement.ElementType = .any) -> XCUIElement {
         app.webViews.descendants(matching: kind).matching(NSPredicate(format: "label ==[c] %@ OR label BEGINSWITH[c] %@", words, words)).firstMatch
     }
 
@@ -54,7 +54,7 @@ final class Walk: XCTestCase {
     }
 
     @discardableResult
-    private func press(_ thing: XCUIElement, _ name: String, wait: TimeInterval = 20) -> Bool {
+    func press(_ thing: XCUIElement, _ name: String, wait: TimeInterval = 20) -> Bool {
         guard thing.waitForExistence(timeout: wait) else {
             XCTFail("Could not find “\(name)”")
             shot("missing-\(name)")
@@ -66,7 +66,7 @@ final class Walk: XCTestCase {
         return true
     }
 
-    private func see(_ words: String, wait: TimeInterval = 25, _ complaint: String? = nil) {
+    func see(_ words: String, wait: TimeInterval = 25, _ complaint: String? = nil) {
         if !find(words).waitForExistence(timeout: wait) {
             XCTFail(complaint ?? "Could not see “\(words)”")
             shot("unseen-\(words)")

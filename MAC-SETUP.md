@@ -20,7 +20,7 @@ npm run ios             # opens the project in Xcode
 ```
 
 In Xcode:
-1. Click the blue "App" at the top of the left sidebar → **Signing & Capabilities** → Team: pick your Apple account. Xcode creates the signing certificate for you.
+1. Click the blue "App" at the top of the left sidebar → **Signing & Capabilities** → Team: pick your Apple account. Xcode creates the signing certificate for you. Then pick **PitchsideWidget** in the list of targets beside it and choose the same Team. That is the widget for the Home Screen.
 2. Bundle Identifier is `com.pitchside.app` — change it only if Apple says it's taken.
 3. Plug in your iPhone with a cable. At the top, pick your iPhone as the destination.
 4. Press the ▶ Play button. First time: on the phone, Settings → General → VPN & Device Management → trust your developer certificate. Press ▶ again.
@@ -38,12 +38,13 @@ In Xcode:
 ```
 git pull
 npm install
+npm run next-build   # Apple wants a new build number for every upload
 npm run cap:sync
 npm run ios          # then Product → Archive → Distribute
 ```
 
 The version number comes from `package.json` and is copied into both phone projects by `npm run cap:sync`.
-Apple also wants a new build number for every upload: in Xcode, click "App" → General → Build, and add 1.
+`npm run next-build` raises the build number of the app and its widget together. Raising it by hand in Xcode would leave the widget behind.
 
 ## Android (when you're ready)
 
@@ -55,6 +56,7 @@ Apple also wants a new build number for every upload: in Xcode, click "App" → 
 ## Things that only work in the phone app (not the website)
 
 - **Kickoff alerts** — Settings (the gear at the top) → Alerts. A notification 15 minutes before each of your games, with where to watch. Tap it to open the game. If a kickoff moves while the app is closed, the iPhone moves the alert and tells you (iOS decides when it looks, usually a few times a day). On Android, open the app every few days instead.
+- **The widget** — hold an empty spot on the Home Screen → Edit → Add Widget → Pitchside. Your next games, their time and the app each one is on; there is one for the Lock Screen too. It needs iOS 17 or later, and shows your games after you have opened the app once.
 - **Add to calendar** — opens the share sheet so you can send the file straight to Calendar.
 - Links open in an in-app browser sheet; sharing uses the phone's share sheet.
 - Your clubs and settings are stored durably (iOS can purge a plain web app's storage; the shell backs it up).

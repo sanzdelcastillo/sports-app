@@ -1,5 +1,5 @@
 /* Writes the version number in package.json into the iPhone and Android projects, so all three always agree.
-   Runs as part of `npm run cap:sync`. The build number (1, 2, 3…) is raised in Xcode for each upload. */
+   Runs as part of `npm run cap:sync`. The build number (1, 2, 3…) goes up with `npm run next-build` before each upload. */
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))

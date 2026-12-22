@@ -13,6 +13,7 @@
     "test": "tsx scripts/validate-access.ts && tsx scripts/validate-phone.ts && tsx scripts/validate-words.ts",
     "check:access": "npm test",
     "check:doors": "tsx scripts/check-doors.ts",
+    "next-build": "node scripts/next-build.mjs",
     "cap:sync": "npm run build && node scripts/match-version.mjs && cap sync",
     "ios": "cap open ios",
     "android": "cap open android",

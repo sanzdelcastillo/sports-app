@@ -1,0 +1,11 @@
+/* The words the widget needs before the app has been opened once. The rest arrive with the games (src/lib/widgetPlan.ts). */
+"Next games" = "Next games";
+"Your next games, their time and the app each one is on." = "Your next games, their time and the app each one is on.";
+"Open Pitchside and pick your teams" = "Open Pitchside and pick your teams";
+"Live now" = "Live now";
+"Today" = "Today";
+"Tomorrow" = "Tomorrow";
+"Your next games" = "Your next games";
+"Your team" = "Your team";
+"The visitors" = "The visitors";
+"Your country" = "Your country";

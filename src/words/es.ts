@@ -631,6 +631,12 @@ const phrases = {
   'Build my week': 'Armar mi semana',
   'Back to teams': 'Volver a los equipos',
 
+  /* ---------- The widget on the Home Screen ---------- */
+  'Your next games': 'Tus próximos partidos',
+  'Channel not set yet': 'Canal por definir',
+  'No games in the next two weeks': 'Sin partidos en las próximas dos semanas',
+  'Pick your teams in Pitchside': 'Elige tus equipos en Pitchside',
+
   /* ---------- Settings ---------- */
   Language: 'Idioma',
   'The same as your phone, or the one you pick.': 'El de tu teléfono, o el que elijas.',

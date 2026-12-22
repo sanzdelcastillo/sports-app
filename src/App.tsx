@@ -16,6 +16,7 @@ import { Tonight } from './screens/Tonight'
 import { Watch } from './screens/Watch'
 import { Welcome } from './screens/Welcome'
 import { onAlertTap } from './native/alerts'
+import { onWidgetTap } from './native/widget'
 import { useAppState } from './stores/AppState'
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
 
   useEffect(() => {
     onAlertTap((fixtureId) => navigate(`/game/${fixtureId}`))
+    onWidgetTap((fixtureId) => navigate(`/game/${fixtureId}`))
   }, [navigate])
 
   // Shared game links open for anyone; everything else waits for the welcome flow.

@@ -20,6 +20,7 @@ import { isZone } from '../lib/zones'
 import { bootTeams, learnUnknownClubs, rememberFollowed } from '../services/clubs'
 import { alertsPermitted, cancelAllAlerts, scheduleKickoffAlerts } from '../native/alerts'
 import { setAlertsFeed } from '../native/alertsFeed'
+import { setWidget } from '../native/widget'
 import { isNative } from '../native/platform'
 import { loadFollowedWeek, readLastGood, rememberWeek, savedWeek, staleTeams, type WeekResult } from '../services/fixtures'
 import { fetchFixturesByIds, loadSeasons } from '../services/apiFootball'
@@ -203,6 +204,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void setAlertsFeed(kickoffAlerts, follows, country, timeZone).catch(() => undefined)
   }, [kickoffAlerts, follows, country, timeZone])
+  // The same games for the widget on the Home Screen, alerts or not.
+  useEffect(() => {
+    void setWidget(forAlerts.current, subscribed, follows, country, timeZone).catch(() => undefined)
+  }, [alertKey, subscribed, follows, country, timeZone])
   useEffect(() => writeJson(SEEN_KEY, seen), [seen])
   useEffect(() => writeJson(CHANGES_KEY, changes), [changes])
   useEffect(() => writeJson(LATER_KEY, watchLater), [watchLater])

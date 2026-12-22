@@ -1,5 +1,5 @@
 # Builds the iPhone app with Apple's own tools on a cloud Mac and walks a new fan through it on simulated iPhones.
-# No Apple account and no signing needed. The pictures land on branches named "iphone-pictures…", replaced each time.
+# No Apple account needed: the app signs itself, which a simulated iPhone accepts and the widget's shared shelf needs. The pictures land on branches named "iphone-pictures…", replaced each time.
 # It runs for branches named iphone/…, so an ordinary change to the web app does not start it.
 name: iPhone app
 
@@ -47,7 +47,7 @@ jobs:
           ruby .github/iphone/add_walk.rb
           xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Walk -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E "error:|BUILD" build.log | sort -u | tail -60 | tee out/build.txt; exit 1; }
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= AD_HOC_CODE_SIGNING_ALLOWED=YES > build.log 2>&1 || { grep -E "error:|BUILD" build.log | sort -u | tail -60 | tee out/build.txt; exit 1; }
           grep -E "\.swift:[0-9]+:[0-9]+: warning:|BUILD" build.log | sort -u | tail -40 | tee out/build.txt
 
       - name: Start a simulated iPhone
@@ -70,12 +70,14 @@ jobs:
           grep -E "error:|passed|failed|WALK|\*\*" walk.log | sed 's#.*/Walk.swift#Walk.swift#' | awk '!seen[$0]++' | tail -80 > out/walk.txt || true
           for walk in walk*.xcresult; do xcrun xcresulttool export attachments --path "$walk" --output-path "raw/$walk" || true; done
           python3 - <<'PY' || true
-          import glob, json, os, re, subprocess
+          import glob, json, os, re, shutil, subprocess
           for manifest in sorted(glob.glob('raw/*/manifest.json')):
               for test in json.load(open(manifest)):
                   for a in test['attachments']:
                       name = re.sub(r'_\d+_[0-9A-F-]{36}', '', a.get('suggestedHumanReadableName', ''))
                       source = os.path.join(os.path.dirname(manifest), a['exportedFileName'])
+                      if name.startswith('tree-'):
+                          shutil.copy(source, 'out/' + re.sub(r'[^\w.-]+', '-', name))
                       if name.endswith('.png') and re.match(r'\d\d-|missing-|unseen-', name):
                           target = 'out/shots/' + re.sub(r'[^\w.-]+', '-', name[:-4]) + '.jpg'
                           subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '1400', source, '--out', target], stdout=subprocess.DEVNULL)

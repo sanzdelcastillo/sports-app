@@ -7,6 +7,7 @@ import { setCountry } from '../data/watch'
 import type { Fixture } from '../domain/types'
 import { alertTime, alertWords, notificationId } from '../lib/alertText'
 import { buildIcs } from '../lib/ics'
+import { widgetGame, type WidgetGame } from '../lib/widgetPlan'
 import { locale, speak, t, type Language } from '../lib/words'
 import { isWanted, mapFixture, type AfFixture } from '../services/apiFootball'
 import { attachBroadcasts, listingsNeeded, type ListingEvent } from '../services/broadcasts'
@@ -63,13 +64,12 @@ export function planCalendar(rows: AfFixture[], clubs: string[], country: Countr
   }
 }
 
-export interface KickoffAlert {
-  id: string
+/** One game for the phone to keep right by itself: its alert, and how the widget shows it. */
+export interface KickoffAlert extends WidgetGame {
   /** The number the phone files the alert under: the same one the app itself uses. */
   note: number
   /** When it rings. */
   at: string
-  kickoff: string
   title: string
   body: string
   matchup: string
@@ -100,10 +100,9 @@ export function planKickoffs(rows: AfFixture[], clubs: string[], country: Countr
     write: (listings: Record<string, ListingEvent[]>): { games: KickoffAlert[]; moved: MovedWords } => {
       setFan(country, tongue)
       const alerts = attachBroadcasts(games, wanted.read(listings)).map((g) => ({
-        id: g.id,
+        ...widgetGame(g, []),
         note: notificationId(g.id),
         at: alertTime(g).toISOString(),
-        kickoff: g.kickoffUtc,
         ...alertWords(g, []),
         // A day without an hour has nothing to ring for yet.
         off: g.status === 'postponed' || g.statusDetail === 'Time TBD',

@@ -3,10 +3,13 @@ require 'xcodeproj'
 
 project = Xcodeproj::Project.open('ios/App/App.xcodeproj')
 app = project.targets.find { |t| t.name == 'App' }
-walk = project.new_target(:ui_test_bundle, 'Walk', :ios, '15.0')
+walk = project.new_target(:ui_test_bundle, 'Walk', :ios, '17.0')
 walk.add_dependency(app)
-file = project.main_group.new_group('Walk').new_file(File.expand_path('.github/iphone/Walk.swift'))
-walk.add_file_references([file])
+group = project.main_group.new_group('Walk')
+# The widget's own drawing code too, so its pictures can be made in every size at once.
+code = ['.github/iphone/Walk.swift', '.github/iphone/WalkWidget.swift', 'ios/App/Widget/WidgetPlan.swift', 'ios/App/Widget/WidgetFaces.swift']
+walk.add_file_references(code.map { |file| group.new_file(File.expand_path(file)) })
+Dir['ios/App/Widget/Fonts/*.ttf'].each { |font| walk.resources_build_phase.add_file_reference(group.new_file(File.expand_path(font))) }
 walk.build_configurations.each do |c|
   c.build_settings.merge!(
     'TEST_TARGET_NAME' => 'App',

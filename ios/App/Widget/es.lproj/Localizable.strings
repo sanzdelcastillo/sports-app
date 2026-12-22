@@ -1,0 +1,11 @@
+/* The words the widget needs before the app has been opened once. The rest arrive with the games (src/lib/widgetPlan.ts). */
+"Next games" = "Próximos partidos";
+"Your next games, their time and the app each one is on." = "Tus próximos partidos, a qué hora son y en qué app verlos.";
+"Open Pitchside and pick your teams" = "Abre Pitchside y elige tus equipos";
+"Live now" = "En vivo";
+"Today" = "Hoy";
+"Tomorrow" = "Mañana";
+"Your next games" = "Tus próximos partidos";
+"Your team" = "Tu equipo";
+"The visitors" = "El visitante";
+"Your country" = "Tu selección";

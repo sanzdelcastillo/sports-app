@@ -1,8 +1,10 @@
 /**
  * Checks what only happens inside the iPhone and Android apps, with a pretend phone: the fan's choices survive the
- * phone clearing the app's storage, "erase everything" erases both copies, and kickoff alerts follow the schedule.
+ * phone clearing the app's storage, "erase everything" erases both copies, kickoff alerts follow the schedule, and the
+ * widget is left the right games.
  * Run: npm test
  */
+import { readFileSync } from 'node:fs'
 import type { Fixture } from '../src/domain/types'
 
 /** The phone's own settings store, which survives when an iPhone clears the app's web storage. */
@@ -129,6 +131,30 @@ store.set('sfp.alertsChecked.v1', '"2026-12-21T12:00:00.000Z"')
 expect((await feed.lastChecked()) === '2026-12-21T12:00:00.000Z', 'and Settings can say when it last did')
 await feed.setAlertsFeed(false, ['liv'], 'us')
 expect(!store.has('sfp.alertsFeed.v1'), 'alerts off: nothing left to read')
+
+console.log('The widget on the Home Screen')
+{
+  const { gameInLink, setWidget } = await import('../src/native/widget')
+  type Plan = import('../src/lib/widgetPlan').WidgetPlan
+  const plan = () => JSON.parse(store.get('sfp.widget.v1') ?? '{}') as Plan
+  const listed = (f: Fixture, id: 'peacock' | 'usa-network'): Fixture => ({ ...f, broadcasts: [{ id }] })
+  await setWidget([game('1', -1, 'live'), listed(game('2', 5), 'peacock'), game('3', 30), game('4', -9, 'final'), game('5', 40, 'postponed')], ['peacock'], ['ars'], 'us', 'Europe/Madrid')
+  const { games, feed: look, zone, locale } = plan()
+  expect(games.map((g) => g.id).join() === '1,2,3', 'the game under way and the ones to come, not the finished or postponed ones')
+  expect(games[1].home === 'Arsenal' && games[1].channel === 'Peacock' && games[1].mine && !games[2].mine && games[2].channel === 'USA Network', 'each with its channel, and whether the fan has it')
+  expect(zone === 'Europe/Madrid' && locale === 'en-US' && /\/api\/kickoffs\?teams=42&country=us$/.test(look?.url ?? '') && look?.whole === true, "on the fan's clock, with the address to ask for moved kickoffs")
+  expect(!/score/i.test(store.get('sfp.widget.v1') ?? ''), 'and never a score')
+  await setWidget([game('2', 5)], [], [], 'us', null)
+  expect(plan().games.length === 0 && plan().feed === undefined && plan().words.pick.includes('Pitchside'), 'a fan with no teams is asked to pick some')
+  expect(gameInLink('pitchside://game/f1557517') === 'f1557517' && gameInLink('https://example.com/game/f1') === null, 'a tap on the widget opens that game')
+
+  // The widget is written in another language, so the two halves can only agree by name.
+  const swift = readFileSync(new URL('../ios/App/Widget/WidgetPlan.swift', import.meta.url), 'utf8')
+  const names = (struct: string) => [...(new RegExp(`struct ${struct}: [^{]*\\{([\\s\\S]*?)\\n {4,8}\\}`).exec(swift)?.[1] ?? '').matchAll(/^\s*(?:let|var) (\w+): (?:String|Bool|\[String\])$/gm)].map((m) => m[1]).sort().join()
+  await setWidget([game('2', 5)], [], ['ars'], 'us', null)
+  const { words, games: [one] } = plan()
+  expect(names('Game') === Object.keys(one).sort().join() && names('Words') === Object.keys(words).sort().join(), 'the app and the widget call everything by the same names')
+}
 
 console.log('Erase everything')
 await feed.setAlertsFeed(true, ['liv'], 'us')

@@ -3806,6 +3806,26 @@ function buildIcs(fixtures, subscribed, name = t("My Week"), now = /* @__PURE__ 
   return [...head.map(fold), ...body, "END:VCALENDAR", ""].join("\r\n");
 }
 
+// src/lib/widgetPlan.ts
+init_define_import_meta_env();
+function widgetGame(fixture, subscribed) {
+  const home = getTeam(fixture.homeTeamId);
+  const away = getTeam(fixture.awayTeamId);
+  const access2 = accessFor(fixture, subscribed);
+  const channel = access2.state === "unknown" ? "" : access2.either ? access2.where.replace(/ \(.*\)$/, "") : access2.destination.shortName;
+  return {
+    id: fixture.id,
+    kickoff: fixture.kickoffUtc,
+    home: teamName(home) || t("Home"),
+    away: teamName(away) || t("Away"),
+    league: leagueShort(fixture.leagueId),
+    channel,
+    mine: access2.state === "owned" || access2.state === "free",
+    colors: [home?.color ?? "", away?.color ?? ""]
+  };
+}
+var STILL_ON_MS = 3 * 60 * 60 * 1e3;
+
 // src/services/apiFootball.ts
 init_define_import_meta_env();
 
@@ -5545,6 +5565,11 @@ var phrases = {
   "Skip for now": "Omitir por ahora",
   "Build my week": "Armar mi semana",
   "Back to teams": "Volver a los equipos",
+  /* ---------- The widget on the Home Screen ---------- */
+  "Your next games": "Tus pr\xF3ximos partidos",
+  "Channel not set yet": "Canal por definir",
+  "No games in the next two weeks": "Sin partidos en las pr\xF3ximas dos semanas",
+  "Pick your teams in Pitchside": "Elige tus equipos en Pitchside",
   /* ---------- Settings ---------- */
   Language: "Idioma",
   "The same as your phone, or the one you pick.": "El de tu tel\xE9fono, o el que elijas.",
@@ -5746,10 +5771,9 @@ function planKickoffs(rows, clubs, country, tongue2 = "en", now = /* @__PURE__ *
     write: (listings) => {
       setFan(country, tongue2);
       const alerts = attachBroadcasts(games, wanted.read(listings)).map((g) => ({
-        id: g.id,
+        ...widgetGame(g, []),
         note: notificationId(g.id),
         at: alertTime(g).toISOString(),
-        kickoff: g.kickoffUtc,
         ...alertWords(g, []),
         // A day without an hour has nothing to ring for yet.
         off: g.status === "postponed" || g.statusDetail === "Time TBD"

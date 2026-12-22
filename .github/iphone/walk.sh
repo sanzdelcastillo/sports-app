@@ -7,9 +7,15 @@ part() { # part <number> <test>…
   local number=$1
   shift
   xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Walk -destination "id=$UDID" -derivedDataPath build \
-    -resultBundlePath "walk$number.xcresult" "${@/#/-only-testing:Walk/Walk/}" CODE_SIGNING_ALLOWED=NO 2>&1 \
+    -resultBundlePath "walk$number.xcresult" "${@/#/-only-testing:Walk/Walk/}" 2>&1 \
     | tee -a walk.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -40 || failed=1
 }
+
+# A branch named iphone/only-widget… walks through the widget alone, which takes half the time.
+if [[ "$GITHUB_REF_NAME" == *only-widget* ]]; then
+  part 1 test6WidgetPictures test7WidgetOnTheHomeScreen
+  exit $failed
+fi
 
 part 1 test1NewFan test2AlertsAndMemory
 
@@ -27,6 +33,7 @@ xcrun simctl keychain "$UDID" add-root-cert tls/ca.pem
 python3 .github/iphone/server.py tls > server.log 2>&1 &
 server=$!
 part 3 test4AlertsRing
+part 5 test6WidgetPictures test7WidgetOnTheHomeScreen
 
 # The whole phone in Spanish, as a fan in Mexico has it. It needs a restart to take that in.
 xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array es-MX en-US

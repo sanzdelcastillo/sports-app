@@ -1,0 +1,170 @@
+import CoreText
+import SwiftUI
+import WidgetKit
+import XCTest
+
+/// The widget: its faces drawn in every size, light and language, then the real one put on the Home Screen and tapped.
+extension Walk {
+    // MARK: - Pictures of every face
+
+    private func plan(_ language: String, games: [WidgetPlan.Game], follows: Bool = true) -> WidgetPlan {
+        let words = language == "es"
+            ? WidgetPlan.Words(live: "En vivo", today: "Hoy", tomorrow: "Mañana", next: "Tus próximos partidos", unset: "Canal por definir", none: "Sin partidos en las próximas dos semanas", pick: "Elige tus equipos en Pitchside")
+            : WidgetPlan.Words(live: "Live now", today: "Today", tomorrow: "Tomorrow", next: "Your next games", unset: "Channel not set yet", none: "No games in the next two weeks", pick: "Pick your teams in Pitchside")
+        let feed = follows ? WidgetPlan.Feed(url: "https://localhost", whole: true) : nil
+        return WidgetPlan(locale: language == "es" ? "es-MX" : "en-US", zone: "America/New_York", feed: feed, words: words, games: games)
+    }
+
+    private func sheet(_ moment: Moment, _ light: ColorScheme, tinted: Bool = false) -> some View {
+        func tile(_ family: WidgetFamily, _ width: CGFloat, _ height: CGFloat) -> some View {
+            GamesFace(moment: moment, family: family).padding(14).frame(width: width, height: height)
+                .background(tinted ? Color.black : Ink.paper).clipShape(RoundedRectangle(cornerRadius: 22))
+        }
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                tile(.systemSmall, 158, 158)
+                tile(.systemSmall, 148, 148)
+            }
+            tile(.systemMedium, 338, 158)
+            tile(.systemMedium, 321, 148)
+            tile(.systemLarge, 338, 354)
+            GamesFace(moment: moment, family: .accessoryRectangular).frame(width: 160, height: 72).foregroundStyle(.white).padding(8).background(.black)
+        }
+        .padding(16)
+        .background(Color(white: light == .dark ? 0.3 : 0.75))
+        .environment(\.colorScheme, light)
+        .environment(\.widgetRenderingMode, tinted ? .accented : .fullColor)
+    }
+
+    @MainActor
+    func test6WidgetPictures() throws {
+        for font in ["BarlowCondensed-Bold", "BarlowCondensed-SemiBold", "IBMPlexMono-Medium"] {
+            let file = try XCTUnwrap(Bundle(for: Walk.self).url(forResource: font, withExtension: "ttf"), "No \(font)")
+            CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
+        }
+        let now = try XCTUnwrap(Dates.moment("2026-12-26T14:00:00Z")) // Saturday, 9 in the morning in New York
+        func game(_ id: String, _ hours: Double, _ home: String, _ away: String, _ channel: String, _ mine: Bool, _ colors: [String]) -> WidgetPlan.Game {
+            WidgetPlan.Game(id: id, kickoff: Dates.text(now.addingTimeInterval(hours * 3600)), home: home, away: away, league: "Premier League", channel: channel, mine: mine, colors: colors)
+        }
+        let busy = [
+            game("a", 3.5, "Brighton & Hove Albion", "Wolverhampton Wanderers", "USA Network", false, ["#0057B8", "#FDB913"]),
+            game("b", 6, "Real Madrid", "Girona", "ESPN+", true, ["#FFFFFF", "#CD2534"]),
+            game("c", 26, "Inter Miami", "Nashville SC", "MLS Season Pass", true, ["#F7B5CD", "#ECE83A"]),
+            game("d", 50, "Chelsea", "Arsenal", "", false, ["#034694", "#EF0107"]),
+            game("e", 98, "Querétaro", "América", "Peacock or USA Network", true, ["#0A2A5E", "#F2E500"]),
+            game("f", 200, "United States", "Mexico", "TNT", true, ["#0A3161", "#006847"]),
+        ]
+        let scenes: [(String, Moment, ColorScheme, Bool)] = [
+            ("70-widget-light", Moment(date: now, plan: plan("en", games: busy)), .light, false),
+            ("71-widget-es-dark", Moment(date: now, plan: plan("es", games: busy)), .dark, false),
+            ("72-widget-live-one-game", Moment(date: now.addingTimeInterval(4 * 3600), plan: plan("es", games: [busy[0]])), .light, false),
+            ("73-widget-tinted", Moment(date: now, plan: plan("en", games: Array(busy.dropFirst()))), .dark, true),
+            ("74-widget-no-teams", Moment(date: now, plan: plan("en", games: [], follows: false)), .light, false),
+            ("75-widget-no-games", Moment(date: now, plan: plan("es", games: [])), .dark, false),
+        ]
+        for (name, moment, light, tinted) in scenes {
+            let renderer = ImageRenderer(content: sheet(moment, light, tinted: tinted))
+            renderer.scale = 2
+            let picture = XCTAttachment(image: try XCTUnwrap(renderer.uiImage, "Could not draw \(name)"))
+            picture.name = name
+            picture.lifetime = .keepAlways
+            add(picture)
+        }
+
+        // What it does as the days go by, and when the server says a game has moved.
+        let start = plan("en", games: busy)
+        let moments = start.moments(from: now)
+        XCTAssertEqual(moments.first?.games.first?.id, "a")
+        XCTAssertEqual(moments.first(where: { $0.date > now.addingTimeInterval(5.7 * 3600) })?.games.first?.id, "b", "A game that is over makes way for the next")
+        let row = { (id: String, hours: Double, off: Bool) in
+            WidgetPlan.Answer.Row(id: id, kickoff: Dates.text(now.addingTimeInterval(hours * 3600)), home: "H", away: "A", league: "L", channel: "NBC", mine: false, colors: ["", ""], off: off)
+        }
+        let after = start.updated(by: WidgetPlan.Answer(games: [row("a", 8, false), row("b", 6, true), row("d", 50, false), row("z", 70, false)]), now: now)
+        let left = Moment(date: now, plan: after).games
+        XCTAssertEqual(left.map(\.id), ["a", "d", "z"], "Moved, called off and new games")
+        XCTAssertEqual(left.first?.channel, "USA Network", "The app's own words stay")
+        XCTAssertEqual(left[1].channel, "NBC", "A channel announced since is filled in")
+    }
+
+    // MARK: - The real one
+
+    /// A fan with two clubs and one app, however the last part left the phone.
+    private func becomeAFan() {
+        app.launch()
+        if find("Who do you follow?").waitForExistence(timeout: 25) {
+            press(find("Chelsea", .switch), "Chelsea")
+            press(find("Liverpool", .switch), "Liverpool")
+            press(find("Continue", .button), "Continue")
+            press(find("Peacock", .switch), "Peacock")
+            press(find("Build my week", .button), "Build my week")
+        }
+        see("Your week in soccer", wait: 40)
+        sleep(8)
+    }
+
+    /// Everything on the screen, in words, for when something is not where it was expected.
+    private func tree(_ name: String, _ screen: XCUIApplication) {
+        let words = XCTAttachment(string: screen.debugDescription)
+        words.name = "tree-\(name).txt"
+        words.lifetime = .keepAlways
+        add(words)
+    }
+
+    func test7WidgetOnTheHomeScreen() throws {
+        becomeAFan()
+        XCUIDevice.shared.press(.home)
+        sleep(4)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func named(_ words: String, _ kind: XCUIElement.ElementType = .any) -> XCUIElement {
+            home.descendants(matching: kind).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
+        }
+        // An empty spot, held until the icons shake.
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.66)).press(forDuration: 3)
+        sleep(2)
+        shot("80-icons-shake")
+        let edit = named("Edit", .button)
+        guard edit.waitForExistence(timeout: 10) else { tree("shake", home); return XCTFail("No Edit button on the Home Screen") }
+        edit.tap()
+        sleep(2)
+        let addWidget = named("Add Widget")
+        guard addWidget.waitForExistence(timeout: 10) else { tree("edit", home); shot("missing-add-widget"); return XCTFail("No Add Widget") }
+        addWidget.tap()
+        sleep(4)
+        let search = home.searchFields.firstMatch
+        guard search.waitForExistence(timeout: 20) else { tree("gallery", home); shot("missing-gallery"); return XCTFail("No widget gallery") }
+        search.tap()
+        sleep(2)
+        search.typeText("Pitchside")
+        sleep(4)
+        shot("81-gallery-search")
+        let results = home.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] 'Pitchside' AND elementType != %d", XCUIElement.ElementType.icon.rawValue)).allElementsBoundByIndex.last { $0.isHittable }
+        guard let ours = results else { tree("search", home); return XCTFail("The gallery does not know Pitchside") }
+        ours.tap()
+        sleep(5)
+        shot("82-gallery-small")
+        home.swipeLeft()
+        sleep(3)
+        shot("83-gallery-medium")
+        home.swipeLeft()
+        sleep(3)
+        shot("84-gallery-large")
+        home.swipeRight()
+        sleep(2)
+        let buttons = home.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Add Widget'")).allElementsBoundByIndex.last { $0.isHittable }
+        guard let put = buttons else { tree("detail", home); return XCTFail("No button to add the widget") }
+        put.tap()
+        sleep(3)
+        XCUIDevice.shared.press(.home)
+        sleep(20) // it asks the server for the latest kickoffs
+        shot("85-on-the-home-screen")
+
+        let widget = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] ' vs '")).firstMatch
+        guard widget.waitForExistence(timeout: 15) else { tree("home", home); return XCTFail("The widget shows no game") }
+        print("WALK the widget says: \(widget.label)")
+        widget.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), "A tap on the widget did not open the app")
+        sleep(5)
+        shot("86-tapped")
+        XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'My Week'")).firstMatch.waitForExistence(timeout: 20), "A tap on the widget did not open the game")
+    }
+}
