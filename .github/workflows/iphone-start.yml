@@ -1,0 +1,22 @@
+# Starts the iPhone walk (iphone.yml) for a branch named iphone/….
+# The walk then belongs to GitHub's robot and not to whoever pushed. GitHub emails people about each run of their own
+# that fails, and a walk that found no free Mac counts as failed.
+name: Start the iPhone walk
+
+on:
+  push:
+    branches: ['iphone/**']
+
+permissions:
+  actions: write
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hand it to the robot
+        run: gh workflow run iphone.yml --ref "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

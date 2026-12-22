@@ -1,12 +1,10 @@
 # Builds the iPhone app with Apple's own tools on a cloud Mac and walks a new fan through it on simulated iPhones.
 # No Apple account needed: the app signs itself, which a simulated iPhone accepts and the widget's shared shelf needs. The pictures land on branches named "iphone-pictures…", replaced each time.
-# It runs for branches named iphone/…, so an ordinary change to the web app does not start it.
+# It runs for branches named iphone/… (iphone-start.yml), so an ordinary change to the web app does not start it.
 name: iPhone app
 
 on:
   workflow_dispatch:
-  push:
-    branches: ['iphone/**']
 
 permissions:
   contents: write
