@@ -32,6 +32,8 @@ import { inferStatus, involvesTeam, scoreLabel } from '../src/lib/status'
 import { liveClockLabel } from '../src/components/LiveClock'
 import { mapEvents, mapStats, type MatchEvent } from '../src/services/matchExtras'
 import { worthOf } from '../src/lib/worth'
+import { spokenGame } from '../src/lib/spoken'
+import { scaleFor, stepFor } from '../src/lib/textSize'
 import { mapLeaders, type RawLeader } from '../src/services/leaders'
 import { absentees, mapMeetings, tally, type RawAbsence } from '../src/services/preview'
 import { anythingFree, freeOn, shownOn, weekendDays } from '../src/services/tonight'
@@ -344,6 +346,20 @@ console.log('Before a game, and top scorers')
   const raw = [scorer(1, 'E. Haaland', [50, 'Manchester City', 15, 0, 16, 1]), scorer(2, 'A. Edward', [66, 'Aston Villa', 8, 0, 15, 0]), scorer(3, 'H. Barnes', [34, 'Newcastle', 8, 3, 16, 1]), scorer(4, 'M. Moved', [40, 'Liverpool', 4, 1, 9, 0], [35, 'Bournemouth', 3, 2, 6, 0]), scorer(5, 'N. Obody', [40, 'Liverpool', 0, 9, 9, 0])]
   expect(mapLeaders(raw, 'goals').map((r) => `${r.place}:${r.total}`).join() === '1:15,2:8,2:8,4:7', 'top scorers: level players share a place, and a move inside the league adds up')
   expect(mapLeaders(raw, 'goals')[3].team === 'Bournemouth' && mapLeaders(raw, 'assists')[0].name === 'N. Obody', 'under the club they play for now, and assists have a list of their own')
+}
+
+console.log('Larger letters, and what a screen reader hears')
+{
+  expect(scaleFor(17) === 1 && scaleFor(14) === 1 && scaleFor(23) === 1.35 && scaleFor(53) === 2 && scaleFor(Number.NaN) === 1, "the phone's text size: never smaller than ours, and up to twice")
+  expect(stepFor(1) === null && stepFor(1.12) === null && stepFor(1.35) === 'large' && stepFor(1.65) === 'larger', 'and two steps at which the pages take another shape')
+  const now = new Date('2026-09-19T12:00:00Z')
+  const heard = (f: Fixture, masked = false, where?: string) => spokenGame(f, { masked, where, now })
+  expect(/^Arsenal vs Chelsea, Today, \d{1,2}:00 [AP]M, Premier League, In your apps, Peacock$/.test(heard(epl, false, 'In your apps · Peacock')), 'a game to come: who, when, which competition and where')
+  expect(heard({ ...epl, status: 'live', homeScore: 2, awayScore: 1 }) === 'Arsenal vs Chelsea, Live now, Arsenal 2, Chelsea 1, Premier League', 'a live one: the score')
+  expect(heard({ ...epl, status: 'final', homeScore: 2, awayScore: 1 }, true) === 'Arsenal vs Chelsea, Played, Score hidden, Premier League', 'a covered one: that it is covered, and nothing more')
+  const pages = readdirSync(new URL('../src', import.meta.url), { recursive: true }).map(String).filter((f) => f.endsWith('.tsx'))
+  const loose = pages.flatMap((file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').split('\n').map((line, i) => [file, i + 1, line] as const)).filter(([, , line]) => /[←→↗›★]/.test(line) && !/<Sign>|^\s*(\*|\/\/|\/\*)|^\s*[←→↗›★]\s*$/.test(line))
+  expect(loose.length === 0, `no arrow or star that would be read aloud${loose.length ? `: ${loose.map(([file, n]) => `${file}:${n}`).join(', ')}` : ''}`)
 }
 
 console.log('The daily check')

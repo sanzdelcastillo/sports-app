@@ -85,10 +85,22 @@ body,
   min-height: 100%;
 }
 
-/* An iPhone held sideways enlarges some lines of text and not others, unless told not to. */
+/* An iPhone held sideways enlarges some lines of text and not others, unless told not to. For a fan who has larger
+   letters on the whole phone, src/lib/textSize.ts puts the phone's own number here. */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* Signs rather than reading matter, in places with room for one size only. --grow tells the tests. */
+.bottom-nav,
+.wordmark,
+.pitch,
+.crest,
+.club-abbr {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  --grow: 0;
 }
 
 body {
@@ -134,6 +146,11 @@ abbr[title] {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* A heading is where a screen reader starts on a new page (App.tsx). Nobody else needs to see that. */
+h1:focus {
+  outline: none;
 }
 
 /* Small-looking controls with a full-size touch area: 44 px, the size Apple asks for. */
@@ -4402,4 +4419,212 @@ section > .display-head:not(:first-child) {
     padding: 4px 7px;
     font-size: 12px;
   }
+}
+
+/* ---------- Larger letters ----------
+   A fan can set larger text for the whole phone; src/lib/textSize.ts then enlarges ours, up to twice the size, and marks
+   the page: "large" from a fifth more, "larger" from three fifths more. Words may then need a line of their own.
+   Letters that are big already grow less, the way the phone's own headings do. --grow tells the tests how much. */
+
+[data-text] :is(.page-title, .week-title, .display-head, .featured-clock, .when-clock, .scoreboard .score, .hero-stats dd, .meet-tally dd, .leader-total, .stepper-value) {
+  -webkit-text-size-adjust: 115%;
+  text-size-adjust: 115%;
+  --grow: 1.15;
+}
+
+[data-text='larger'] :is(.page-title, .week-title, .display-head, .featured-clock, .when-clock, .scoreboard .score, .hero-stats dd, .meet-tally dd, .leader-total, .stepper-value) {
+  -webkit-text-size-adjust: 130%;
+  text-size-adjust: 130%;
+  --grow: 1.3;
+}
+
+/* A label may take two lines instead of losing its end. */
+[data-text] :is(.badges .badge, .fixture-rail .badge, .badge) {
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.35;
+}
+
+[data-text] .team-name {
+  white-space: normal;
+}
+
+[data-text] .hero-actions {
+  flex-wrap: wrap;
+}
+
+[data-text] .hero-stats {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+[data-text] .hero-stats div {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+[data-text] .when-rest,
+[data-text] .guide-open {
+  overflow-wrap: anywhere;
+}
+
+/* Tabs that no longer fit side by side slide under the finger, like the rows of buttons do. */
+[data-text] .tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+[data-text] .tabs::-webkit-scrollbar {
+  display: none;
+}
+
+[data-text] .tabs .tab {
+  flex: 1 0 auto;
+  margin-bottom: 0;
+  padding: 0 12px;
+}
+
+/* From here on everything stands under each other. */
+[data-text='larger'] :is(.fixture-main, .featured-grid, .guide-row, .out-sides, .form-row, .guide-links, .view-toggle, .view-toggle.two, .view-toggle.theme-toggle, .view-toggle.country-toggle, .view-toggle.table-toggle, .view-toggle.picker-view, .meet-tally) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-text='larger'] .when {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+[data-text='larger'] .featured-when {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 0 0 10px;
+  border-right: 0;
+  border-bottom: 1px solid currentcolor;
+}
+
+[data-text='larger'] .guide-row {
+  padding-right: 0;
+}
+
+[data-text='larger'] .guide-row .guide-open {
+  max-width: none;
+  margin: 0 12px 12px;
+}
+
+[data-text='larger'] :is(.week-head, .option-row, .follow-row, .conflict-row, .app-row, .steppers, .paste-row, .scoreboard-clock-row) {
+  flex-wrap: wrap;
+}
+
+[data-text='larger'] :is(.option-row, .follow-row, .app-row) > :first-child {
+  flex: 1 1 100%;
+}
+
+[data-text='larger'] .meet-tally div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+[data-text='larger'] .meet-tally dt {
+  text-align: left;
+}
+
+/* A table keeps what a fan looks for first: the place, the club, the games played, the difference and the points. */
+[data-text='larger'] .standings:not(.player-table, .with-form) :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) {
+  display: none;
+}
+
+[data-text='larger'] .standings.with-form:not(.player-table) :is(th, td):nth-child(3) {
+  display: none;
+}
+
+[data-text='larger'] .standings {
+  -webkit-text-size-adjust: 150%;
+  text-size-adjust: 150%;
+  --grow: 1.5;
+}
+
+[data-text='large'] .standings {
+  -webkit-text-size-adjust: 118%;
+  text-size-adjust: 118%;
+  --grow: 1.18;
+}
+
+[data-text='large'] .player-table {
+  -webkit-text-size-adjust: 110%;
+  text-size-adjust: 110%;
+  --grow: 1.1;
+}
+
+[data-text] .date-head.with-link {
+  flex-wrap: wrap;
+}
+
+[data-text='larger'] .standings:not(.player-table) :is(th, td):nth-child(3) {
+  width: 38px;
+}
+
+[data-text='larger'] .standings:not(.player-table, .with-form) :is(th, td):nth-child(7) {
+  width: 50px;
+}
+
+[data-text='larger'] .standings:not(.player-table) :is(th, td):last-child {
+  width: 50px;
+}
+
+[data-text] :is(.club-tile, .player-tile) {
+  width: 132px;
+}
+
+[data-text='larger'] :is(.club-tile, .player-tile) {
+  width: 176px;
+}
+
+[data-text='larger'] :is(.club-grid, .player-stats-strip, .career-totals) {
+  grid-template-columns: 1fr 1fr;
+}
+
+[data-text] :is(.player-hero-name, .career-headline-num, .player-stats-strip dd, .career-totals dd) {
+  -webkit-text-size-adjust: 120%;
+  text-size-adjust: 120%;
+  --grow: 1.2;
+}
+
+[data-text='larger'] :is(.player-hero-top, .career-headline, .career-row, .date-head.with-link, .league-actions) {
+  flex-wrap: wrap;
+}
+
+[data-text='larger'] .player-hero-meta {
+  flex: 1 1 60%;
+}
+
+[data-text='larger'] .player-table {
+  -webkit-text-size-adjust: 130%;
+  text-size-adjust: 130%;
+  --grow: 1.3;
+}
+
+[data-text='larger'] :is(.club-cell-name, .player-table .left, .meeting-side, .scoreboard .name) {
+  overflow-wrap: anywhere;
+}
+
+/* The smallest phone with the largest letters: the place, the club, the games and the points. */
+@media (max-width: 349px) {
+  [data-text='larger'] .standings:not(.player-table, .with-form) :is(th, td):nth-child(7) {
+    display: none;
+  }
+}
+
+[data-text='larger'] :is(.player-hero-meta .mono-label, .trophy-row > *) {
+  overflow-wrap: anywhere;
 }

@@ -11,9 +11,16 @@ part() { # part <number> <test>…
     | tee -a walk.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -40 || failed=1
 }
 
-# A branch named iphone/only-widget… walks through the widget alone, which takes half the time.
+# A branch named iphone/only-widget… walks through the widget alone, and iphone/only-new… through the newest pages.
 if [[ "$GITHUB_REF_NAME" == *only-widget* ]]; then
   part 1 test6WidgetPictures test7WidgetOnTheHomeScreen
+  exit $failed
+fi
+if [[ "$GITHUB_REF_NAME" == *only-new* ]]; then
+  part 1 test6WidgetPictures test7WidgetOnTheHomeScreen
+  part 6 test8NewPages
+  xcrun simctl ui "$UDID" content_size accessibility-medium
+  part 7 test9LargerLetters
   exit $failed
 fi
 
@@ -22,6 +29,12 @@ part 1 test1NewFan test2AlertsAndMemory
 xcrun simctl ui "$UDID" appearance dark
 part 2 test3Dark
 xcrun simctl ui "$UDID" appearance light
+
+part 6 test8NewPages
+# As a fan who reads with larger letters has the phone.
+xcrun simctl ui "$UDID" content_size accessibility-medium
+part 7 test9LargerLetters
+xcrun simctl ui "$UDID" content_size large
 
 # A certificate that only this simulated iPhone trusts, for a server that only this Mac can reach.
 mkdir -p tls

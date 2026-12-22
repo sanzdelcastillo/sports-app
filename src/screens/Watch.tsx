@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { BackLink } from '../components/BackLink'
 import { CountryChoice } from '../components/CountryChoice'
 import { GuideLinks } from '../components/GuideLinks'
+import { Sign } from '../components/Sign'
 import { TonightCard } from '../components/TonightCard'
 import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { currentBook, placeName, providers, type Provider } from '../data/watch'
@@ -23,9 +25,7 @@ export function Watch() {
   return (
     <div>
       <AppHeader />
-      <Link className="back" to="/">
-        ← {t('My Week')}
-      </Link>
+      <BackLink from={{ to: '/', name: t('My Week') }} />
       <h1 className="page-title">{t('My apps')}</h1>
       <p className="disclaimer">
         {t("Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.")}
@@ -129,13 +129,13 @@ function ProviderRow({
         <h3>{said(provider.name)}</h3>
         <p>{said(provider.blurb)}</p>
         <Link className="text-btn row-link" to={`/on/${provider.id}`} state={{ from: { to: '/watch', name: t('Apps') } }}>
-          {t("This week's games")} ›
+          {t("This week's games")} <Sign>›</Sign>
         </Link>
       </div>
       {locked ? (
         <span className="badge access-free">{t('Always free')}</span>
       ) : (
-        <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label={said(provider.name)} aria-pressed={on} onClick={onToggle}>
+        <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label={on ? `${t('Added')}: ${said(provider.name)}` : `${t('Add')} ${said(provider.name)}`} aria-pressed={on} onClick={onToggle}>
           {on ? t('Added') : t('Add')}
         </button>
       )}

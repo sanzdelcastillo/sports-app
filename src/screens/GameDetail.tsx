@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { BackLink } from '../components/BackLink'
 import { EmptyState } from '../components/EmptyState'
 import { ChangeBadge, SaveLaterButton, Scoreboard, type CameFrom } from '../components/GameCard'
 import { CalendarPlusIcon } from '../components/icons'
@@ -16,6 +17,7 @@ import { formatKickoff, longDay } from '../lib/time'
 import { useGame } from '../lib/useGame'
 import { t, type Phrase } from '../lib/words'
 import { Rich } from '../components/Rich'
+import { Sign } from '../components/Sign'
 import { SharePanel } from '../components/SharePanel'
 import { useAppState } from '../stores/AppState'
 
@@ -52,9 +54,7 @@ export function GameDetail() {
     return (
       <div>
         <AppHeader />
-        <Link className="back" to="/">
-          ← {t('My Week')}
-        </Link>
+        <BackLink from={{ to: '/', name: t('My Week') }} />
         {state === 'loading' ? (
           <p className="disclaimer">{t('Loading this game…')}</p>
         ) : state === 'error' ? (
@@ -81,19 +81,20 @@ export function GameDetail() {
     <div>
       <AppHeader />
       {onboarded ? (
-        <Link className="back" to={from.to}>
-          ← {from.name}
-        </Link>
+        <BackLink from={from} />
       ) : (
         <Link className="guest-banner" to="/welcome">
           <span>
             <strong>Pitchside</strong>: {t("your teams' games, in your time zone, with where to watch.")}
           </span>
-          <span className="guest-cta">{t('Get started')} →</span>
+          <span className="guest-cta">
+            {t('Get started')} <Sign>→</Sign>
+          </span>
         </Link>
       )}
 
       <article className="card card-featured">
+        <h1 className="sr-only">{matchupOf(home, away)}</h1>
         <div className="match-head">
           {leagueName(fixture.leagueId)}
         </div>
@@ -101,13 +102,13 @@ export function GameDetail() {
         <p className="venue">{[fixture.venue, formatKickoff(fixture.kickoffUtc).day].filter(Boolean).join(' · ')}</p>
         <div className="row-gap">
           <WatchCta fixture={fixture} subscribed={subscribed} wide />
-          <SaveLaterButton fixtureId={fixture.id} />
+          <SaveLaterButton fixture={fixture} />
         </div>
         <div className="badges" style={{ marginTop: 12 }}>
           {primary.availability === 'unknown' ? null : <AvailabilityBadge availability={primary.availability} />}
           <AccessChip fixture={fixture} subscribed={subscribed} />
           <ChangeBadge fixtureId={fixture.id} />
-          {fixture.mustWatch ? <span className="badge must">★ {t('Must-watch')}</span> : null}
+          {fixture.mustWatch ? <span className="badge must"><Sign>★</Sign> {t('Must-watch')}</span> : null}
         </div>
         <HighlightLink fixture={fixture} />
       </article>

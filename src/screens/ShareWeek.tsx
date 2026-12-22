@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { BackLink } from '../components/BackLink'
 import { CalendarPlusIcon } from '../components/icons'
 import { WeekendPicture } from '../components/WeekendPicture'
 import { buildWeekText } from '../lib/shareWeek'
@@ -45,9 +46,7 @@ export function ShareWeek() {
   return (
     <div>
       <AppHeader />
-      <Link className="back" to="/">
-        ← {t('My Week')}
-      </Link>
+      <BackLink from={{ to: '/', name: t('My Week') }} />
       <h1 className="page-title">{t('Share my week')}</h1>
 
       <div className="card option-row">

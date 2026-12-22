@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { BackLink } from '../components/BackLink'
 import { EmptyState } from '../components/EmptyState'
 import { addedCalendar, calendarLink, MAX_IN_CALENDAR, rememberCalendar } from '../lib/calendarLink'
 import { downloadGames } from '../lib/ics'
@@ -72,9 +72,7 @@ export function MyCalendar() {
   return (
     <div>
       <AppHeader />
-      <Link className="back" to="/">
-        ← {t('My Week')}
-      </Link>
+      <BackLink from={{ to: '/', name: t('My Week') }} />
       <h1 className="page-title">{t('Your games in your calendar')}</h1>
       <p className="disclaimer">
         {t('Add it once. Every game of the {things} you follow shows up for the rest of the season, with where to watch. When a kickoff moves or a channel is announced, your calendar changes by itself.', {

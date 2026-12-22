@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
 import { GameCardSkeleton, GuideRow, type CameFrom } from '../components/GameCard'
+import { Sign } from '../components/Sign'
 import { accessVia, currentBook, placeName, providerOf, providers, servicesHere, type Access, type Provider } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { leagueShort } from '../lib/names'
@@ -160,7 +161,7 @@ export function OnService() {
               <p>{plan.maybe.length ? t('Some games below could still land there.') : t('Channels are often named only a few days before the game.')}</p>
               {weekend ? (
                 <button type="button" className="cta secondary" onClick={() => show('week')}>
-                  {t('See the next 7 days')} ›
+                  {t('See the next 7 days')} <Sign>›</Sign>
                 </button>
               ) : null}
             </div>
@@ -197,7 +198,7 @@ export function OnService() {
                 <strong>{t('Do you have {service}?', { service: name })}</strong>
                 <span className="option-sub">{t('Add it, and its games count as yours all over the app.')}</span>
               </span>
-              <button type="button" className="toggle" aria-label={said(service.name)} aria-pressed={false} onClick={() => toggleSubscription(service.id)}>
+              <button type="button" className="toggle" aria-label={`${t('Add')} ${said(service.name)}`} aria-pressed={false} onClick={() => toggleSubscription(service.id)}>
                 {t('Add')}
               </button>
             </div>

@@ -33,13 +33,13 @@ export function PlayerStrip() {
   return (
     <section aria-label={t('Your players')}>
       <div className="date-head">{t('Your players')}</div>
-      <div className="club-strip" role="list">
+      <div className="club-strip" role="group" aria-label={t('Your players')}>
         {players.map((p) => {
           const season = seasons[p.id]
           const sum = season ? totals(season.rows, true) : null
           const injured = season?.player.injured
           return (
-            <Link key={p.id} to={`/player/${p.id}`} className={`club-tile player-tile${injured ? ' injured' : ''}`} role="listitem">
+            <Link key={p.id} to={`/player/${p.id}`} className={`club-tile player-tile${injured ? ' injured' : ''}`}>
               <PlayerFace player={season?.player ?? p} size="sm" />
               <span className="club-abbr">{p.name.split(' ').slice(-1)[0]}</span>
               {sum ? (

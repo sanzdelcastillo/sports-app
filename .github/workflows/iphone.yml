@@ -21,7 +21,7 @@ jobs:
           - { phone: 'iPhone SE (3rd generation)', branch: iphone-pictures-small }
     name: ${{ matrix.phone }}
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

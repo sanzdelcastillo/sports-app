@@ -29,6 +29,7 @@ import { openExternal } from '../native/external'
 import { useAppState } from '../stores/AppState'
 import { Covered } from './Covered'
 import { WhoIsOut } from './Preview'
+import { Sign } from './Sign'
 import { TeamCrest } from './TeamCrest'
 import { WorthIt } from './WorthIt'
 
@@ -337,7 +338,7 @@ export function HighlightLink({ fixture }: { fixture: Fixture }) {
         void openExternal(url)
       }}
     >
-      {t('Find highlights on YouTube')} ↗
+      {t('Find highlights on YouTube')} <Sign>↗</Sign>
     </a>
   )
 }

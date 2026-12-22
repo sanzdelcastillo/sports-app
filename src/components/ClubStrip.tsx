@@ -4,7 +4,8 @@ import { getTeam, shortLabel } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { inkOn } from '../lib/color'
-import { leagueShort } from '../lib/names'
+import { leagueShort, teamName } from '../lib/names'
+import { spokenGame } from '../lib/spoken'
 import { involvesTeam } from '../lib/status'
 import { formatKickoff } from '../lib/time'
 import { capital, count, t } from '../lib/words'
@@ -39,16 +40,19 @@ export function ClubStrip({
   const today = formatKickoff(new Date().toISOString()).dateKey
 
   return (
-    <div className="club-strip" role="list" aria-label={t('Next game for everything you follow')}>
+    <div className="club-strip" role="group" aria-label={t('Next game for everything you follow')}>
       {clubs.map((teamId) => {
         const team = getTeam(teamId)
         if (!team) return null
         const next = nextFor(teamId)
         if (!next) {
           return (
-            <div key={teamId} className="club-tile idle" role="listitem">
+            <div key={teamId} className="club-tile idle">
               <TeamCrest team={team} size="sm" />
-              <span className="club-abbr">{shortLabel(team)}</span>
+              <span className="club-abbr" aria-hidden="true">
+                {shortLabel(team)}
+              </span>
+              <span className="sr-only">{teamName(team)}</span>
               <span className="club-when">{whenLater(teamId)}</span>
             </div>
           )
@@ -58,7 +62,7 @@ export function ClubStrip({
         const away = next.awayTeamId === teamId
         const access = accessFor(next, subscribed)
         return (
-          <Link key={teamId} to={`/game/${next.id}`} className="club-tile" role="listitem">
+          <Link key={teamId} to={`/game/${next.id}`} className="club-tile" aria-label={`${teamName(team)}. ${spokenGame(next, { masked: true, where: access.label })}`}>
             <span className={`club-dot ${access.state}`} aria-hidden="true" />
             <TeamCrest team={team} size="sm" />
             <span className="club-abbr">{shortLabel(team)}</span>
@@ -87,11 +91,11 @@ export function ClubStrip({
           </>
         )
         return inWeek ? (
-          <Link key={leagueId} to={`/game/${thisWeek[0].id}`} className="club-tile" role="listitem">
+          <Link key={leagueId} to={`/game/${thisWeek[0].id}`} className="club-tile">
             {body}
           </Link>
         ) : (
-          <div key={leagueId} className="club-tile idle" role="listitem">
+          <div key={leagueId} className="club-tile idle">
             {body}
           </div>
         )

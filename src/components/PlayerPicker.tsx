@@ -8,6 +8,7 @@ import { fetchSquad, MAX_PLAYERS, searchPlayers, type FollowedPlayer } from '../
 import { useAppState } from '../stores/AppState'
 import { PlayerFace } from './PlayerFace'
 import { SearchBox } from './SearchBox'
+import { Sign } from './Sign'
 
 const POSITION_ORDER: Record<string, number> = { Goalkeeper: 0, Defender: 1, Midfielder: 2, Attacker: 3 }
 
@@ -147,7 +148,7 @@ export function PlayerPicker() {
                 <div key={club.id} className="squad-block">
                   <button type="button" className="card squad-head" aria-expanded={open} onClick={() => setOpenClub(open ? null : club.providerId)}>
                     <span className="club-name">{teamName(club)}</span>
-                    <span className="mono-label">{open ? t('Hide') : `${t('Squad')} ›`}</span>
+                    <span className="mono-label">{open ? t('Hide') : t('Squad')} {open ? null : <Sign>›</Sign>}</span>
                   </button>
                   {open ? (
                     <div className="stack squad-list">

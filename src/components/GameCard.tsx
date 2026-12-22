@@ -3,12 +3,14 @@ import { getTeam } from '../data/teams'
 import { accessFor, type Access } from '../data/watch'
 import type { DestinationId, Fixture, Team } from '../domain/types'
 import { leagueShort, matchupOf, teamName } from '../lib/names'
+import { spokenGame } from '../lib/spoken'
 import { scoreLabel } from '../lib/status'
 import { dayLabel, formatKickoff, untilLabel } from '../lib/time'
 import { said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 import { BookmarkIcon } from './icons'
 import { LiveClock } from './LiveClock'
+import { Sign } from './Sign'
 import { TeamCrest } from './TeamCrest'
 import { AccessChip, OpenButton, WatchCta } from './WatchCta'
 
@@ -54,14 +56,16 @@ export function ChangeBadge({ fixtureId }: { fixtureId: string }) {
   )
 }
 
-export function SaveLaterButton({ fixtureId, compact = false }: { fixtureId: string; compact?: boolean }) {
+export function SaveLaterButton({ fixture, compact = false }: { fixture: Fixture; compact?: boolean }) {
   const { isSavedForLater, toggleWatchLater } = useAppState()
+  const fixtureId = fixture.id
   const saved = isSavedForLater(fixtureId)
+  const game = matchupOf(getTeam(fixture.homeTeamId), getTeam(fixture.awayTeamId))
   return (
     <button
       type="button"
       className={`icon-btn${compact ? ' compact' : ''}`}
-      aria-label={saved ? t('Remove from catch up later') : t('Save to catch up later')}
+      aria-label={`${saved ? t('Remove from catch up later') : t('Save to catch up later')}: ${game}`}
       aria-pressed={saved}
       title={saved ? t('Saved. The score stays hidden until you mark it watched') : t('Save for later and hide the score')}
       onClick={(event) => {
@@ -156,7 +160,7 @@ function Rail({ fixture, subscribed }: { fixture: Fixture; subscribed: Destinati
 function Actions({ fixture, subscribed }: { fixture: Fixture; subscribed: DestinationId[] }) {
   return (
     <div className="fixture-actions">
-      <SaveLaterButton fixtureId={fixture.id} compact />
+      <SaveLaterButton fixture={fixture} compact />
       <WatchCta fixture={fixture} subscribed={subscribed} compact />
     </div>
   )
@@ -170,7 +174,7 @@ export function GameRow({ fixture, subscribed }: { fixture: Fixture; subscribed:
 
   return (
     <article className="fixture">
-      <Link to={`/game/${fixture.id}`} className="fixture-main" aria-label={matchupOf(home, away)}>
+      <Link to={`/game/${fixture.id}`} className="fixture-main" aria-label={spokenGame(fixture, { masked, where: accessFor(fixture, subscribed).label })}>
         <When fixture={fixture} masked={masked} />
         <div className="fixture-body">
           <Rail fixture={fixture} subscribed={subscribed} />
@@ -212,7 +216,7 @@ export function GuideRow({
 
   return (
     <article className="fixture guide-row">
-      <Link to={`/game/${fixture.id}`} state={from ? { from } : undefined} className="fixture-main" aria-label={matchupOf(home, away)}>
+      <Link to={`/game/${fixture.id}`} state={from ? { from } : undefined} className="fixture-main" aria-label={spokenGame(fixture, { masked, where: via ? via.label : access.label })}>
         <When fixture={fixture} masked={masked} />
         <div className="fixture-body">
           <span className="mono-label guide-league">
@@ -245,13 +249,13 @@ export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscr
 
   return (
     <article className={`featured${fixture.status === 'live' ? '' : ' on-paper'}`}>
-      <Link to={`/game/${fixture.id}`} className="featured-main" aria-label={matchupOf(home, away)}>
+      <Link to={`/game/${fixture.id}`} className="featured-main" aria-label={spokenGame(fixture, { masked, where: accessFor(fixture, subscribed).label })}>
         <div className="featured-top">
           <span className="featured-kicker">{featuredKicker(fixture, masked)}</span>
           <div className="badges">
             <AccessChip fixture={fixture} subscribed={subscribed} />
             <ChangeBadge fixtureId={fixture.id} />
-            {fixture.mustWatch ? <span className="badge must">★ {t('Must-watch')}</span> : null}
+            {fixture.mustWatch ? <span className="badge must"><Sign>★</Sign> {t('Must-watch')}</span> : null}
           </div>
         </div>
         <div className="featured-grid">
@@ -309,7 +313,7 @@ export function Scoreboard({
     )
 
   return (
-    <div className={`scoreboard ${size}`}>
+    <div className={`scoreboard ${size}`} role="img" aria-label={spokenGame(fixture, { masked })}>
       <div className="scoreboard-clock-row">
         <span className={`score${masked ? ' masked' : ''}`} aria-label={masked ? t('Score hidden') : undefined}>
           {masked ? '·' : scoreLabel(fixture.homeScore, fixture.status)}

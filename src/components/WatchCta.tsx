@@ -4,6 +4,7 @@ import { t } from '../lib/words'
 import { openService } from '../native/external'
 import { useAppState } from '../stores/AppState'
 import { CheckIcon } from './icons'
+import { Sign } from './Sign'
 
 /** The game's own page on the service, when there is one. That page shows the score, so not while the fan is hiding it. */
 function useDoor(fixture: Fixture, door: { url: string; page?: string }): string {
@@ -49,7 +50,7 @@ export function WatchCta({
         openService(event, url)
       }}
     >
-      {label} ↗
+      {label} <Sign>↗</Sign>
     </a>
   )
 }
@@ -177,7 +178,7 @@ export function OutletLink({ fixture, dest }: { fixture: Fixture; dest: WatchDes
   const url = useDoor(fixture, open)
   return (
     <a className="deep-link" href={url} target="_blank" rel="noreferrer" onClick={(event) => openService(event, url)}>
-      {dest.id === 'unknown' ? t('Search for it') : t('Open {service}', { service: open.shortName })} ↗
+      {dest.id === 'unknown' ? t('Search for it') : t('Open {service}', { service: open.shortName })} <Sign>↗</Sign>
     </a>
   )
 }

@@ -5,6 +5,7 @@ import App from './App'
 import { AppStateProvider } from './stores/AppState'
 import { initLanguage } from './lib/language'
 import { hydrate, migrateProvider } from './lib/storage'
+import { followTextSize } from './lib/textSize'
 import { initTheme } from './lib/theme'
 import { initNative } from './native/init'
 import { isNative } from './native/platform'
@@ -13,6 +14,7 @@ import './styles/global.css'
 
 // Paint in the right theme straight away; the native shell re-applies after restoring saved settings.
 initTheme()
+followTextSize()
 
 void hydrate().then(async () => {
   migrateProvider()

@@ -11,6 +11,7 @@ import { entryTitle, leagueForEntry, loadLeagueDirectory, popularLeagues, search
 import { useAppState } from '../stores/AppState'
 import { PlayerPicker } from './PlayerPicker'
 import { SearchBox } from './SearchBox'
+import { Sign } from './Sign'
 import { useChosenInView } from '../lib/useChosenInView'
 import { TeamCrest } from './TeamCrest'
 
@@ -282,7 +283,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                       </span>
                       <span className="league-actions">
                         <button type="button" className="text-btn tap" onClick={() => setLeague(l.id)}>
-                          {t('Clubs')} ›
+                          {t('Clubs')} <Sign>›</Sign>
                         </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(followId)}>
                           {on ? t('Following') : t('Follow all')}
@@ -333,7 +334,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                             setLeague(l.id)
                           }}
                         >
-                          {t('Clubs')} ›
+                          {t('Clubs')} <Sign>›</Sign>
                         </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(followId)}>
                           {on ? t('Following') : t('Follow all')}
@@ -355,7 +356,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
           {/* The welcome flow has nowhere to send a fan yet. */}
           {onboarded ? (
             <Link className="text-btn tap" to={`/tables?league=${league}`} aria-label={t('{competition} table', { competition: leagueName(league) })}>
-              {t('Table')} ›
+              {t('Table')} <Sign>›</Sign>
             </Link>
           ) : null}
         </div>

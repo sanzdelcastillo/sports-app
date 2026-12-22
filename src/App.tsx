@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
 import { SafetyNet } from './components/SafetyNet'
@@ -26,8 +26,17 @@ export default function App() {
   const navigate = useNavigate()
   const { onboarded } = useAppState()
 
+  // A new page starts at its top, and a screen reader starts at its heading instead of wherever the last one ended.
+  const arrived = useRef(location.pathname)
   useEffect(() => {
+    if (arrived.current === location.pathname) return
+    arrived.current = location.pathname
     window.scrollTo(0, 0)
+    const heading = document.querySelector<HTMLElement>('.app-shell h1')
+    if (heading) {
+      heading.tabIndex = -1
+      heading.focus({ preventScroll: true })
+    }
   }, [location.pathname])
 
   useEffect(() => {
@@ -47,27 +56,29 @@ export default function App() {
 
   return (
     <div className={`app-shell${wide ? ' route-wide' : ' route-narrow'}`}>
-      <SafetyNet resetKey={location.pathname}>
-        <Routes>
-          <Route path="/welcome" element={<Welcome />} />
-          <Route path="/" element={<MyWeek />} />
-          <Route path="/game/:id" element={<GameDetail />} />
-          <Route path="/conflicts" element={<Conflicts />} />
-          <Route path="/tonight" element={<Tonight />} />
-          <Route path="/on/:id" element={<OnService />} />
-          <Route path="/who-shows-what" element={<WhoShows />} />
-          <Route path="/tables" element={<Tables />} />
-          <Route path="/news" element={<News />} />
-          <Route path="/player/:id" element={<Player key={location.pathname} />} />
-          <Route path="/clubs" element={<Clubs />} />
-          <Route path="/follows" element={<Navigate to="/clubs" replace />} />
-          <Route path="/watch" element={<Watch />} />
-          <Route path="/share" element={<ShareWeek />} />
-          <Route path="/calendar" element={<MyCalendar />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </SafetyNet>
+      <main>
+        <SafetyNet resetKey={location.pathname}>
+          <Routes>
+            <Route path="/welcome" element={<Welcome />} />
+            <Route path="/" element={<MyWeek />} />
+            <Route path="/game/:id" element={<GameDetail />} />
+            <Route path="/conflicts" element={<Conflicts />} />
+            <Route path="/tonight" element={<Tonight />} />
+            <Route path="/on/:id" element={<OnService />} />
+            <Route path="/who-shows-what" element={<WhoShows />} />
+            <Route path="/tables" element={<Tables />} />
+            <Route path="/news" element={<News />} />
+            <Route path="/player/:id" element={<Player key={location.pathname} />} />
+            <Route path="/clubs" element={<Clubs />} />
+            <Route path="/follows" element={<Navigate to="/clubs" replace />} />
+            <Route path="/watch" element={<Watch />} />
+            <Route path="/share" element={<ShareWeek />} />
+            <Route path="/calendar" element={<MyCalendar />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </SafetyNet>
+      </main>
       {inWelcome || !onboarded ? null : <BottomNav />}
     </div>
   )

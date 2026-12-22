@@ -28,6 +28,12 @@ final class Walk: XCTestCase {
         app.webViews.descendants(matching: kind).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
     }
 
+    /// The big button on a game's page, whatever it says for this game.
+    private var toTheService: XCUIElement {
+        let words = ["Open in ", "Check ", "Watch free on "].map { "label BEGINSWITH '\($0)'" }.joined(separator: " OR ")
+        return app.webViews.links.matching(NSPredicate(format: words)).firstMatch
+    }
+
     private func drag(from: CGFloat, to: CGFloat) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from))
         start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
@@ -170,7 +176,7 @@ final class Walk: XCTestCase {
             sleep(6)
             shot("14-game")
             // No streaming app is installed here, so the phone hands the service to Safari. What matters is that it leaves our app.
-            press(findWith("↗", .link), "the button to the service")
+            press(toTheService, "the button to the service")
             let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
             XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 25), "The service did not open outside the app")
             // No picture here: a heavy page in Safari can hold up the camera on a small simulated phone.

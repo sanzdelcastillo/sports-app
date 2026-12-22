@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { BackLink } from '../components/BackLink'
 import { EmptyState } from '../components/EmptyState'
 import { TeamCrest } from '../components/TeamCrest'
 import { getTeam } from '../data/teams'
@@ -29,9 +30,7 @@ export function Conflicts() {
   return (
     <div>
       <AppHeader />
-      <Link className="back" to="/">
-        ← {t('My Week')}
-      </Link>
+      <BackLink from={{ to: '/', name: t('My Week') }} />
       <h1 className="page-title">{t('Games that overlap')}</h1>
       <p className="disclaimer">{t('Games you follow that are on at the same time. We suggest one to watch live and the rest to catch up on.')}</p>
       {clashes.length === 0 ? (

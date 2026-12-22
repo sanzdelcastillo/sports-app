@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { BackLink } from '../components/BackLink'
 import { GameCardSkeleton, GuideRow } from '../components/GameCard'
 import { GuideLinks } from '../components/GuideLinks'
+import { Sign } from '../components/Sign'
 import { coverageFor, currentBook, placeName, servicesHere } from '../data/watch'
 import type { Fixture } from '../domain/types'
 import { formatKickoff, zoneName } from '../lib/time'
@@ -47,9 +49,7 @@ export function Tonight() {
   return (
     <div>
       <AppHeader />
-      <Link className="back" to="/">
-        ← {t('My Week')}
-      </Link>
+      <BackLink from={{ to: '/', name: t('My Week') }} />
       <h1 className="page-title">{title}</h1>
       <p className="disclaimer">
         {t('Every game you can watch with what you already have, whoever is playing.')}
@@ -70,7 +70,7 @@ export function Tonight() {
             <strong>{t('Tell Pitchside what you pay for')}</strong>
             <span className="option-sub">{t('Until then this page can only show the free games.')}</span>
           </span>
-          <span className="add-apps-go">{t('Add my apps')} ›</span>
+          <span className="add-apps-go">{t('Add my apps')} <Sign>›</Sign></span>
         </Link>
       ) : null}
 
@@ -105,7 +105,7 @@ export function Tonight() {
 
           {chosenId ? (
             <Link className="text-btn row-link" to={`/on/${chosenId}`} state={{ from: { to: here, name: title } }}>
-              {t('Everything on {service} this week', { service: chosen })} ›
+              {t('Everything on {service} this week', { service: chosen })} <Sign>›</Sign>
             </Link>
           ) : null}
 
@@ -115,7 +115,7 @@ export function Tonight() {
               <p>{plan.elsewhere.length ? t('{games} on other services, below.', { games: count(plan.elsewhere.length, 'game') }) : t('We know of no other games to watch then.')}</p>
               {offset + 1 < DAYS_AHEAD ? (
                 <button type="button" className="cta secondary" onClick={() => setOffset(offset + 1)}>
-                  {offset === 0 ? t('See tomorrow') : t('See {weekday}', { weekday: dayName(offset + 1) })} ›
+                  {offset === 0 ? t('See tomorrow') : t('See {weekday}', { weekday: dayName(offset + 1) })} <Sign>›</Sign>
                 </button>
               ) : null}
             </div>
