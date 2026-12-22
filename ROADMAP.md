@@ -20,7 +20,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] News license or licensed news API (~$50/mo) — free RSS is for personal use only
 - [ ] Privacy policy + Terms of Service (drafts by Claude, lawyer review)
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
-- [ ] Refresh kickoff alerts in the background, so a moved game never rings at its old time (needs testing on a real iPhone)
+- [ ] Kickoff alerts that follow moved games while the app is closed: written for the iPhone, still to be tried on a real one. Android does not have it yet
 - [ ] Spanish, because Mexico is in the first launch
 - [ ] Decide crest/photo policy for the store build (text badges toggle exists)
 - [ ] Store listing: screenshots, description, age rating, data-sources page
@@ -44,6 +44,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-21 — Version 1.6.1, for the iPhone app: kickoff alerts follow a game that moves while the app is closed, and say that it moved; alerts make a sound (they would have been silent)
 - 2026-12-21 — Version 1.6:
   - Tonight on your apps: every game of a day on a service the fan has, or free, whoever plays; seven days ahead, one button per app, and what the others have
   - A calendar that keeps itself up to date: added once to Apple, Google or any other, with the rest of the season, kickoffs that move and channels as they are announced

@@ -14,14 +14,15 @@ import { currentChanges, diffWeek, mergeChanges, snapshotWeek } from '../src/lib
 import { inkOn, isLightColor } from '../src/lib/color'
 import { findClashes } from '../src/lib/conflicts'
 import { buildIcs, escapeIcs } from '../src/lib/ics'
+import { notificationId } from '../src/lib/alertText'
 import { calendarLink } from '../src/lib/calendarLink'
 import { buildWeekText } from '../src/lib/shareWeek'
 import { dayChip, dayWord, evening } from '../src/services/tonight'
-import { planCalendar } from '../src/server/calendar'
+import { planCalendar, planKickoffs } from '../src/server/calendar'
 // @ts-expect-error plain JS function module
 import { isUpToDate } from './build-server.mjs'
 // @ts-expect-error plain JS function module
-import { questions } from '../api/calendar.js'
+import { questions } from '../api/_fan.js'
 import { buildWeek } from '../src/services/fixtures'
 import { anyInPlay, applyLive, carryClocks, type LiveUpdate } from '../src/services/livescores'
 import { mapLineups, mapStandings, placeOf, seasonFor, shapeOf } from '../src/services/matchExtras'
@@ -596,8 +597,12 @@ console.log('A calendar that keeps itself up to date')
   expect(link.webcal.startsWith('webcal://site.test/') && link.google.includes(encodeURIComponent(link.webcal)), 'one link for Apple, one for Google')
   expect(calendarLink(['ars', 'league:ucl', 'liv'], 'ca', 'https://site.test')!.key === link.key, 'the order of following does not matter')
   expect(calendarLink([], 'us') === null, 'nobody followed, no calendar')
-  const asked = questions(['40'], ['2'], now.getTime()) as { query: URLSearchParams; cut?: boolean }[]
+  const asked = questions(['40'], ['2'], { now: now.getTime() }) as { query: URLSearchParams; cut?: boolean }[]
   expect(asked.length === 11 && asked.filter((q) => q.cut).length === 9 && asked.slice(-1)[0].query.get('date') === '2026-12-22', 'one question per club and competition, plus nine shared days ending tomorrow')
+  const alerts = planKickoffs([...rows, row(6, '2027-01-20T20:00:00+00:00', [40, 'Liverpool'], [50, 'Manchester City'])], ['40'], 'us', now).write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC'] }] })
+  expect(alerts.map((a) => a.id).join() === '1,5' && alerts[0].at === '2026-12-27T13:45:00.000Z' && !alerts[0].off, 'alerts for two weeks, a quarter of an hour before the new kickoff')
+  expect(alerts[1].off, 'a postponed game takes its alert away')
+  expect(alerts[0].note === notificationId('1') && /On Peacock|On NBC/.test(alerts[0].body) && alerts[0].title === 'HUL vs LIV in 15 min', 'filed under the number the app uses, in the words the app uses')
   expect((await isUpToDate()) as boolean, 'the packed copy the server runs is up to date (npm run build:server)')
 }
 

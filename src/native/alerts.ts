@@ -1,19 +1,10 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
-import { getTeam } from '../data/teams'
-import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
-import { parseUtc } from '../lib/time'
+import { ALERT_LEAD_MINUTES, alertTime, alertWords, notificationId } from '../lib/alertText'
 import { isNative } from './platform'
 
-export const ALERT_LEAD_MINUTES = 15
+export { ALERT_LEAD_MINUTES, notificationId }
 const CHANNEL_ID = 'kickoffs'
-
-/** Stable positive int id per fixture so re-scheduling replaces rather than duplicates. */
-export function notificationId(fixtureId: string): number {
-  let h = 0
-  for (const ch of fixtureId) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return (h % 2_000_000_000) + 1
-}
 
 export async function alertsPermitted(): Promise<boolean> {
   if (!isNative()) return false
@@ -42,7 +33,7 @@ export async function scheduleKickoffAlerts(fixtures: Fixture[], subscribed: Des
 
   const now = Date.now()
   const wanted = fixtures
-    .filter((f) => f.status === 'scheduled' && parseUtc(f.kickoffUtc).getTime() - ALERT_LEAD_MINUTES * 60_000 > now)
+    .filter((f) => f.status === 'scheduled' && alertTime(f).getTime() > now)
     .slice(0, 60)
 
   const pending = await LocalNotifications.getPending()
@@ -53,17 +44,18 @@ export async function scheduleKickoffAlerts(fixtures: Fixture[], subscribed: Des
   if (wanted.length === 0) return 0
   await LocalNotifications.schedule({
     notifications: wanted.map((f) => {
-      const home = getTeam(f.homeTeamId)?.shortName ?? 'Home'
-      const away = getTeam(f.awayTeamId)?.shortName ?? 'Away'
-      const access = accessFor(f, subscribed)
-      const where = access.state === 'unknown' ? 'Check where to watch' : `On ${access.where}`
+      const { title, body, matchup } = alertWords(f, subscribed)
+      const at = alertTime(f)
       return {
         id: notificationId(f.id),
-        title: `${home} vs ${away} in ${ALERT_LEAD_MINUTES} min`,
-        body: `${f.leagueName}. ${where}.`,
-        schedule: { at: new Date(parseUtc(f.kickoffUtc).getTime() - ALERT_LEAD_MINUTES * 60_000), allowWhileIdle: true },
+        title,
+        body,
+        schedule: { at, allowWhileIdle: true },
         channelId: CHANNEL_ID,
-        extra: { fixtureId: f.id },
+        // Without a name here an iPhone shows the alert in silence; an unknown name plays its usual sound.
+        sound: 'default',
+        // `at` and `matchup` let the iPhone tell, while the app is closed, that a game has moved (KickoffRefresh.swift).
+        extra: { fixtureId: f.id, at: at.toISOString(), matchup },
       }
     }),
   })

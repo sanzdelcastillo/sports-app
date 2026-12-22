@@ -61,6 +61,7 @@ The phone never talks to the data source. It asks Pitchside's own server files i
 | `/api/seasons` | Which season each competition is in, so no year is typed into the app |
 | `/api/broadcasts` | The channels listed for each game, a whole day in one trip |
 | `/calendar.ics` (`/api/calendar`) | A fan's calendar, read again by their phone every few hours |
+| `/api/kickoffs` | The next two weeks of kickoff alerts, read by the iPhone app while it is closed |
 | `/api/news`, `/api/career`, `/api/ics` | Headlines, career totals from Wikipedia, calendar files |
 
 - `_source.js` is the only file that spends the data plan. It reuses answers, never keeps an error, and stops the less important questions when the day's allowance runs low.
@@ -107,7 +108,7 @@ There is no account. Teams, players, apps and settings are saved on the phone. T
 
 Pushing to a branch named `iphone/…` builds the iPhone app on a cloud Mac and walks a new fan through it on a simulated iPhone (`.github/workflows/iphone.yml`, `.github/iphone/Walk.swift`). The pictures land on the branch `iphone-pictures`. No Apple account needed.
 
-`src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
+`src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. `ios/App/App/KickoffRefresh.swift` keeps the alerts right between visits, at moments iOS chooses. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
 
 ## Design
 

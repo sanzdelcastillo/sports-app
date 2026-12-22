@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
@@ -6,8 +6,9 @@ import { currentBook, servicesHere } from '../data/watch'
 import { decodeSetup, encodeSetup, type Setup } from '../lib/setupCode'
 import { count } from '../lib/text'
 import { readTheme, setTheme, type ThemeChoice } from '../lib/theme'
-import { DEFAULT_TIME_ZONE, longDay } from '../lib/time'
+import { DEFAULT_TIME_ZONE, longDay, relativeLabel } from '../lib/time'
 import { ALERT_LEAD_MINUTES } from '../native/alerts'
+import { followsMoves, lastChecked } from '../native/alertsFeed'
 import { isNative } from '../native/platform'
 import { useAppState } from '../stores/AppState'
 
@@ -43,6 +44,10 @@ export function Settings() {
     setKickoffAlerts,
   } = useAppState()
   const [alertNote, setAlertNote] = useState<string | null>(null)
+  const [checked, setChecked] = useState<string | null>(null)
+  useEffect(() => {
+    void lastChecked().then(setChecked)
+  }, [])
   const [theme, setThemeChoice] = useState<ThemeChoice>(() => readTheme())
   const [pasted, setPasted] = useState('')
   const [note, setNote] = useState<string | null>(null)
@@ -89,7 +94,9 @@ export function Settings() {
             <span>
               <strong>Kickoff alerts</strong>
               <span className="option-sub">
-                {ALERT_LEAD_MINUTES} minutes before each of your games, with where to watch. Open the app every few days so moved kickoffs are picked up.
+                {ALERT_LEAD_MINUTES} minutes before each of your games, with where to watch.{' '}
+                {followsMoves() ? 'If a kickoff moves while the app is closed, the alert moves with it and you are told.' : 'Open the app every few days so moved kickoffs are picked up.'}
+                {kickoffAlerts && checked ? <span className="checked-at"> Kickoffs last checked {relativeLabel(checked).toLowerCase()}.</span> : null}
               </span>
             </span>
             <button type="button" className={`toggle${kickoffAlerts ? ' on' : ''}`} aria-label="Kickoff alerts" aria-pressed={kickoffAlerts} onClick={() => void toggleAlerts()}>

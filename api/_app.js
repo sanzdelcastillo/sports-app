@@ -3374,6 +3374,46 @@ function accessFor(fixture, subscribed) {
   return access("missing", need, `Needs ${need.shortName}${tongue(need)}`, whereOf(need));
 }
 
+// src/lib/alertText.ts
+init_define_import_meta_env();
+
+// src/lib/time.ts
+init_define_import_meta_env();
+var DEFAULT_TIME_ZONE = (() => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+  } catch {
+    return "America/New_York";
+  }
+})();
+var DAY_MS = 24 * 60 * 60 * 1e3;
+function parseUtc(iso) {
+  return new Date(iso);
+}
+var MATCH_LENGTH_MS = 2.5 * 60 * 60 * 1e3;
+
+// src/lib/alertText.ts
+var ALERT_LEAD_MINUTES = 15;
+function notificationId(fixtureId) {
+  let h = 0;
+  for (const ch of fixtureId) h = h * 31 + ch.charCodeAt(0) >>> 0;
+  return h % 2e9 + 1;
+}
+function alertTime(fixture) {
+  return new Date(parseUtc(fixture.kickoffUtc).getTime() - ALERT_LEAD_MINUTES * 6e4);
+}
+function alertWords(fixture, subscribed) {
+  const home = getTeam(fixture.homeTeamId);
+  const away = getTeam(fixture.awayTeamId);
+  const access2 = accessFor(fixture, subscribed);
+  const where = access2.state === "unknown" ? "Check where to watch" : `On ${access2.where}`;
+  return {
+    title: `${home?.shortName ?? "Home"} vs ${away?.shortName ?? "Away"} in ${ALERT_LEAD_MINUTES} min`,
+    body: `${getLeague(fixture.leagueId).name}. ${where}.`,
+    matchup: `${home?.name ?? "Home"} vs ${away?.name ?? "Away"}`
+  };
+}
+
 // src/lib/ics.ts
 init_define_import_meta_env();
 
@@ -3401,23 +3441,6 @@ var SITE_URL = chosen || (isNative() ? LIVE_SITE : typeof window !== "undefined"
 
 // src/lib/shareGame.ts
 init_define_import_meta_env();
-
-// src/lib/time.ts
-init_define_import_meta_env();
-var DEFAULT_TIME_ZONE = (() => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
-  } catch {
-    return "America/New_York";
-  }
-})();
-var DAY_MS = 24 * 60 * 60 * 1e3;
-function parseUtc(iso) {
-  return new Date(iso);
-}
-var MATCH_LENGTH_MS = 2.5 * 60 * 60 * 1e3;
-
-// src/lib/shareGame.ts
 function gameShareUrl(fixture) {
   return `${SITE_URL}/game/${fixture.id}`;
 }
@@ -3820,15 +3843,18 @@ function attachBroadcasts(fixtures, tv) {
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var LISTED_AHEAD_MS = 14 * DAY_MS2;
 var LISTED_BEHIND_MS = 3 * DAY_MS2;
-function planCalendar(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
-  setCountry(country);
+function gamesOf(rows, clubs) {
   const mine = new Set(clubs);
   const byId3 = /* @__PURE__ */ new Map();
   for (const row of rows) {
     const game = isWanted(row, mine) ? mapFixture(row) : null;
     if (game) byId3.set(game.id, game);
   }
-  const games = [...byId3.values()].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || a.id.localeCompare(b.id));
+  return [...byId3.values()].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || a.id.localeCompare(b.id));
+}
+function planCalendar(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
+  setCountry(country);
+  const games = gamesOf(rows, clubs);
   const near = games.filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime();
     return away < LISTED_AHEAD_MS && away > -LISTED_BEHIND_MS;
@@ -3843,7 +3869,32 @@ function planCalendar(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
     }
   };
 }
+var ALERTS_AHEAD_MS = 14 * DAY_MS2;
+function planKickoffs(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
+  setCountry(country);
+  const games = gamesOf(rows, clubs).filter((g) => {
+    const away = new Date(g.kickoffUtc).getTime() - now.getTime();
+    return away > 0 && away < ALERTS_AHEAD_MS && (g.status === "scheduled" || g.status === "postponed");
+  });
+  const wanted = country === "us" ? listingsNeeded(games) : { days: [], read: () => ({}) };
+  return {
+    listings: wanted.days,
+    write: (listings) => {
+      setCountry(country);
+      return attachBroadcasts(games, wanted.read(listings)).map((g) => ({
+        id: g.id,
+        note: notificationId(g.id),
+        at: alertTime(g).toISOString(),
+        kickoff: g.kickoffUtc,
+        ...alertWords(g, []),
+        // A day without an hour has nothing to ring for yet.
+        off: g.status === "postponed" || g.statusDetail === "Time TBD"
+      }));
+    }
+  };
+}
 export {
   isCountry,
-  planCalendar
+  planCalendar,
+  planKickoffs
 };

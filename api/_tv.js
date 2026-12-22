@@ -93,7 +93,10 @@ export async function listingsFor(leagues, date) {
   const missing = []
   answers.forEach((a, i) => {
     if (a.status === 'fulfilled') found[leagues[i]] = a.value
-    else missing.push(leagues[i])
+    else {
+      missing.push(leagues[i])
+      console.error(`[channels] no answer for ${leagues[i]} on ${date}: ${a.reason?.message ?? a.reason}`)
+    }
   })
   return { found, missing }
 }

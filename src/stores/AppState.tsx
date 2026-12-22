@@ -18,6 +18,7 @@ import { forgetEverything, readJson, writeJson } from '../lib/storage'
 import { DEFAULT_TIME_ZONE } from '../lib/time'
 import { bootTeams, learnUnknownClubs, rememberFollowed } from '../services/clubs'
 import { alertsPermitted, cancelAllAlerts, scheduleKickoffAlerts } from '../native/alerts'
+import { setAlertsFeed } from '../native/alertsFeed'
 import { isNative } from '../native/platform'
 import { loadFollowedWeek, readLastGood, rememberWeek, savedWeek, staleTeams, type WeekResult } from '../services/fixtures'
 import { fetchFixturesByIds, loadSeasons } from '../services/apiFootball'
@@ -181,6 +182,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     if (!isNative() || !kickoffAlerts) return
     void scheduleKickoffAlerts(forAlerts.current, subscribed)
   }, [kickoffAlerts, alertKey, subscribed])
+  // And between visits: tell the iPhone where to read these games by itself.
+  useEffect(() => {
+    void setAlertsFeed(kickoffAlerts, follows, country).catch(() => undefined)
+  }, [kickoffAlerts, follows, country])
   useEffect(() => writeJson(SEEN_KEY, seen), [seen])
   useEffect(() => writeJson(CHANGES_KEY, changes), [changes])
   useEffect(() => writeJson(LATER_KEY, watchLater), [watchLater])
