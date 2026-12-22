@@ -10,10 +10,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: iphone-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   simulator:
     runs-on: macos-26
