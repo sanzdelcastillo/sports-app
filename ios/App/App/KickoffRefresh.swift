@@ -83,6 +83,10 @@ enum KickoffRefresh {
 
     /// The address to read, or nil while kickoff alerts are off.
     private static func feed() -> Feed? {
+        #if DEBUG
+        // The walk on a simulated iPhone (.github/iphone) brings two games of its own: one about to kick off, one that moves.
+        if let practice = ProcessInfo.processInfo.environment["PRACTICE_KICKOFFS"] { return Feed(url: practice, whole: false, zone: nil) }
+        #endif
         guard let saved = UserDefaults.standard.string(forKey: feedKey), let data = saved.data(using: .utf8),
               let feed = try? JSONDecoder().decode(Feed.self, from: data), !feed.url.isEmpty else { return nil }
         return feed

@@ -155,10 +155,10 @@ final class Walk: XCTestCase {
             press(findWith("↗", .link), "the button to the service")
             let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
             XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 25), "The service did not open outside the app")
-            sleep(6)
-            shot("15-service")
+            // No picture here: a heavy page in Safari can hold up the camera on a small simulated phone.
+            sleep(3)
             app.activate()
-            sleep(2)
+            sleep(3)
         }
 
         section("My Week", expect: "Your week in soccer", picture: "16-back")
@@ -235,7 +235,7 @@ final class Walk: XCTestCase {
 
     /// Two games from the practice server (server.py) stand in for real ones: one is about to kick off, the other moves.
     func test4AlertsRing() throws {
-        app.launchArguments = ["-CapacitorStorage.sfp.alertsFeed.v1", "{\"url\":\"https://localhost:8443/kickoffs\",\"whole\":false}"]
+        app.launchEnvironment["PRACTICE_KICKOFFS"] = "https://localhost:8443/kickoffs"
         app.launch()
         see("Your week in soccer", wait: 40, "The app forgot its fan")
         sleep(8)
