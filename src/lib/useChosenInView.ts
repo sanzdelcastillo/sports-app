@@ -16,5 +16,7 @@ export function useChosenInView(chosen: unknown) {
   return useCallback((row: HTMLDivElement | null) => {
     box.current = row
     show(row)
+    // The first letters drawn are a stand-in. Our own are narrower, and move the button once they arrive.
+    if (row) void document.fonts?.ready.then(() => box.current === row && show(row))
   }, [])
 }

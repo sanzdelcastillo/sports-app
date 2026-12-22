@@ -44,7 +44,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
-- 2026-12-21 — Version 1.7.1: the chosen league stays in sight after a search too
+- 2026-12-21 — Version 1.7.1: the chosen league stays in sight from the first moment, and after a search
 - 2026-12-21 — Version 1.7:
   - Time zone: Settings can show every kickoff in another place's time; "Match phone" stays the normal choice. Shared texts, alerts, the evening guide and the setup code follow it
   - "Open in Peacock" opens the Peacock app itself, already signed in, instead of a web page inside ours. The same for every service that publishes a way in, and an ESPN game opens on its own page. With cable, the button opens the channel's app
