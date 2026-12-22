@@ -17,6 +17,8 @@ const CHOICES = new Set([
   'sfp.customTeams.v1',
   'sfp.customLeagues.v1',
   'sfp.subscriptions.v1',
+  'sfp.country.v1',
+  'sfp.calendar.v1',
   'sfp.players.v1',
   'sfp.predictions.v1',
   'sfp.watchLater.v1',

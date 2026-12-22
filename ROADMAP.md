@@ -9,10 +9,9 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Channels ahead of time: add each new week of NBC's schedule to `api/_listings.js` (covers December 26 to January 3 today)
 - [ ] Outage alarm: a daily check of the data plan and the feeds. None is running (checked December 21)
 - [ ] Clear out the oldest deployments in Vercel (Julio)
-- [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV-package table (data/watch.ts → CARRIED_BY) every couple of months
-- [ ] A channel list for Canada and one for Mexico, and a choice of country in the app
+- [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV packages (`carriedBy` in src/data/rights) every couple of months
+- [ ] Canada and Mexico: read Liga MX's list again when the Clausura starts (January 8), find a source that names the channel of each game, and check both lists with a fan in each country
 - [ ] Listings source: ESPN's feed is unofficial. Try a licensed one before the store launch
-- [ ] "Tonight on your apps": every game tonight on a service the fan already has
 - [ ] Name clearance for "Pitchside": App Store, Google Play, USPTO, .app/.com, Instagram/X handles — keep a second name ready
 
 ## Before store submission
@@ -21,7 +20,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] News license or licensed news API (~$50/mo) — free RSS is for personal use only
 - [ ] Privacy policy + Terms of Service (drafts by Claude, lawyer review)
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
-- [ ] Refresh kickoff alerts in the background, so a moved game never rings at its old time (needs testing on a real iPhone)
+- [ ] Kickoff alerts that follow moved games while the app is closed: written for the iPhone, still to be tried on a real one. Android does not have it yet
 - [ ] Spanish, because Mexico is in the first launch
 - [ ] Decide crest/photo policy for the store build (text badges toggle exists)
 - [ ] Store listing: screenshots, description, age rating, data-sources page
@@ -45,6 +44,13 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-21 — Version 1.6.1, for the iPhone app: kickoff alerts follow a game that moves while the app is closed, and say that it moved; alerts make a sound (they would have been silent)
+- 2026-12-21 — Version 1.6:
+  - Tonight on your apps: every game of a day on a service the fan has, or free, whoever plays; seven days ahead, one button per app, and what the others have
+  - A calendar that keeps itself up to date: added once to Apple, Google or any other, with the rest of the season, kickoffs that move and channels as they are announced
+  - Canada and Mexico: the fan chooses a country, and each has its own services and its own list of who shows what. A new fan's country is guessed from the time zone
+  - The phone asks for a whole day of channels in one trip instead of one per competition
+  - The iPhone app is built with Apple's tools on a cloud Mac and walked through on a simulated iPhone
 - 2026-12-21 — Version 1.5: tables have a section of their own in the bottom bar, with a search by league, country or club (Julio's idea). They left Following and My Week. Settings moved to the gear at the top, because five is as many as the bar holds
 - 2026-12-21 — Version 1.4, repairs from the full audit:
   - The live or next game leads the first screen; a finished game is never "Next up"; plain words and "soccer" throughout; bigger text and touch areas; no player or club name cut short on the big card

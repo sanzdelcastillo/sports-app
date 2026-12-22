@@ -1,17 +1,17 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { EmptyState } from '../components/EmptyState'
-import { ChangeBadge, SaveLaterButton, Scoreboard } from '../components/GameCard'
+import { ChangeBadge, SaveLaterButton, Scoreboard, type CameFrom } from '../components/GameCard'
 import { CalendarPlusIcon } from '../components/icons'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
 import { AccessChip, AvailabilityBadge, RouteChips, WatchCta } from '../components/WatchCta'
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
-import { accessFor, destinationsForFixture, listingNote, openTarget, RIGHTS_REVIEWED_ON } from '../data/watch'
+import { accessFor, currentBook, destinationsForFixture, listingNote, openTarget } from '../data/watch'
 import { buildIcs, downloadIcs } from '../lib/ics'
-import { formatVenueDate } from '../lib/time'
+import { formatVenueDate, longDay } from '../lib/time'
 import { useGame } from '../lib/useGame'
 import { openExternal } from '../native/external'
 import { SharePanel } from '../components/SharePanel'
@@ -28,13 +28,10 @@ const TABS: { id: Tab; label: string; when?: (f: Fixture) => boolean }[] = [
   { id: 'calendar', label: 'Calendar', when: (f) => f.status === 'scheduled' },
 ]
 
-const reviewedShort = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(
-  new Date(`${RIGHTS_REVIEWED_ON}T12:00:00Z`),
-)
-
 export function GameDetail() {
   const { id = '' } = useParams()
   const { subscribed, onboarded } = useAppState()
+  const from = (useLocation().state as { from?: CameFrom } | null)?.from ?? { to: '/', name: 'My Week' }
   const { fixture, state, retry } = useGame(id)
   const [tab, setTab] = useState<Tab | null>(null)
 
@@ -82,8 +79,8 @@ export function GameDetail() {
     <div>
       <AppHeader />
       {onboarded ? (
-        <Link className="back" to="/">
-          ← My Week
+        <Link className="back" to={from.to}>
+          ← {from.name}
         </Link>
       ) : (
         <Link className="guest-banner" to="/welcome">
@@ -168,7 +165,7 @@ export function GameDetail() {
             })}
           </div>
           <p className="source-note">
-            Channel guide last checked {reviewedShort}. Add what you have on{' '}
+            Channels in {currentBook().place}, last checked {longDay(currentBook().reviewedOn)}. Add what you have on{' '}
             <Link to="/watch" style={{ textDecoration: 'underline' }}>
               My apps
             </Link>{' '}
@@ -197,8 +194,7 @@ export function GameDetail() {
         <section className="card">
           <h2 className="display-head">Add to your calendar</h2>
           <p className="disclaimer">
-            Adds the kickoff in your time zone, with where to watch in the notes. If the time moves, add it again: most
-            calendars update the same event instead of making a second one.
+            Adds this one game, in your time zone, with where to watch in the notes. If the time moves, add it again.
           </p>
           <button
             type="button"
@@ -206,8 +202,17 @@ export function GameDetail() {
             onClick={() => downloadIcs(`${away.shortName}-${home.shortName}`, buildIcs([fixture], subscribed, `${home.name} vs ${away.name}`))}
           >
             <CalendarPlusIcon width={18} height={18} aria-hidden="true" />
-            Add to calendar
+            Add this game
           </button>
+          {onboarded ? (
+            <p className="source-note">
+              Or get{' '}
+              <Link to="/calendar" className="inline-link">
+                every game of your teams
+              </Link>{' '}
+              in a calendar that keeps itself up to date.
+            </p>
+          ) : null}
         </section>
       ) : null}
     </div>

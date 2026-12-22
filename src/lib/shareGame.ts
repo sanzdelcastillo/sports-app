@@ -1,6 +1,6 @@
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
-import { accessFor } from '../data/watch'
+import { accessFor, currentBook } from '../data/watch'
 import type { DestinationId, Fixture, Prediction, Team } from '../domain/types'
 import { SITE_URL } from './site'
 import { formatKickoff, zoneAbbr } from './time'
@@ -12,9 +12,9 @@ export function gameShareUrl(fixture: Fixture): string {
 
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
-  if (access.state === 'unknown') return 'No U.S. listing yet'
+  if (access.state === 'unknown') return currentBook().noListing
   if (access.state === 'pending') return `On ${access.where}`
-  const name = access.destination.shortName + (access.destination.es ? ' (Spanish)' : '')
+  const name = access.destination.shortName + (access.destination.es ? ' (Spanish)' : access.destination.fr ? ' (French)' : '')
   if (access.state === 'free') return `Free on ${name}`
   return `On ${name}`
 }

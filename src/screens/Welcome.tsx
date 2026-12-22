@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ClubPicker } from '../components/ClubPicker'
+import { CountryChoice } from '../components/CountryChoice'
 import { PitchsideMark } from '../components/icons'
-import { PROVIDERS } from '../data/watch'
+import { providers } from '../data/watch'
 import { useAppState } from '../stores/AppState'
 
 type Step = 'clubs' | 'apps'
@@ -17,8 +18,8 @@ export function Welcome() {
     window.scrollTo(0, 0)
   }, [step])
 
-  const subs = PROVIDERS.filter((p) => p.kind === 'subscription')
-  const bundles = PROVIDERS.filter((p) => p.kind === 'bundle')
+  const subs = providers().filter((p) => p.kind === 'subscription')
+  const bundles = providers().filter((p) => p.kind === 'bundle')
 
   function done() {
     finishOnboarding()
@@ -40,7 +41,7 @@ export function Welcome() {
         <>
           <h1 className="page-title">Who do you follow?</h1>
           <p className="disclaimer">
-            Pick any clubs, countries and competitions, as many as you like. You get every game they play, in your time zone, and where to watch it in the U.S.
+            Pick any clubs, countries and competitions, as many as you like. You get every game they play, in your time zone, and where to watch it.
           </p>
           <ClubPicker />
           <div className="welcome-foot">
@@ -52,6 +53,8 @@ export function Welcome() {
       ) : (
         <>
           <h1 className="page-title">Which apps do you pay for?</h1>
+          <h2 className="date-head">Where do you watch?</h2>
+          <CountryChoice />
           <p className="disclaimer">
             Tap what you already have, including any TV package. Every game then says whether it is in your apps, free, or needs something else. This never
             leaves your phone.

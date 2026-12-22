@@ -5,6 +5,7 @@ import type { Team } from '../domain/types'
 import { fetchSquad, MAX_PLAYERS, searchPlayers, type FollowedPlayer } from '../services/players'
 import { useAppState } from '../stores/AppState'
 import { PlayerFace } from './PlayerFace'
+import { SearchBox } from './SearchBox'
 
 const POSITION_ORDER: Record<string, number> = { Goalkeeper: 0, Defender: 1, Midfielder: 2, Attacker: 3 }
 
@@ -119,9 +120,7 @@ export function PlayerPicker() {
         </>
       ) : null}
 
-      <input
-        className="search"
-        type="search"
+      <SearchBox
         placeholder="Search a player (4+ letters)"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
-import { buildIcs, downloadIcs } from '../lib/ics'
+import { CalendarPlusIcon } from '../components/icons'
 import { buildWeekText } from '../lib/shareWeek'
 import { canShare as canShareNative, shareText } from '../native/external'
 import { useAppState } from '../stores/AppState'
@@ -82,27 +82,16 @@ export function ShareWeek() {
         {waiting ? 'Loading your week…' : text}
       </pre>
 
-      <h2 className="display-head" style={{ marginTop: 20 }}>Or add the whole week to a calendar</h2>
-      <p className="disclaimer">
-        One file with every game still to come. If a kickoff moves, download it again: most calendars update the game instead of adding it twice.
-      </p>
-      <button
-        type="button"
-        className="cta glass-pill wide"
-        disabled={waiting}
-        onClick={() =>
-          downloadIcs(
-            'my-week',
-            buildIcs(
-              week.fixtures.filter((f) => f.status !== 'final' && f.status !== 'postponed'),
-              subscribed,
-              'My Week',
-            ),
-          )
-        }
-      >
-        Download calendar file
-      </button>
+      <Link className="card tonight-card" to="/calendar">
+        <CalendarPlusIcon width={22} height={22} aria-hidden="true" />
+        <span className="tonight-words">
+          <strong>Your games in your calendar</strong>
+          <span className="option-sub">Add it once and it keeps itself up to date</span>
+        </span>
+        <span className="tonight-go" aria-hidden="true">
+          ›
+        </span>
+      </Link>
 
       <p className="lock-note">No scores are included, so nothing is given away.</p>
     </div>

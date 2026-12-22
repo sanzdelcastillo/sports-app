@@ -1,6 +1,7 @@
 import { getLeague, isDynamicLeagueId, leagueIdFromFollow, registerLeagues, shortLeagueName } from '../data/leagues'
 import { canonicalFollow, getTeam, registerTeams } from '../data/teams'
-import { PROVIDER_BY_ID } from '../data/watch'
+import { isCountry, type Country } from '../data/rights'
+import { isKnownService } from '../data/watch'
 import type { DestinationId, League } from '../domain/types'
 import { PLAYER_PHOTO } from '../services/apiFootball'
 import type { FollowedPlayer } from '../services/players'
@@ -11,6 +12,8 @@ export interface Setup {
   watchLater: string[]
   hideScores: boolean
   players?: FollowedPlayer[]
+  /** Where the fan watches. Absent in codes from before there was a choice. */
+  country?: Country
 }
 
 const PREFIX = 'PS1.'
@@ -34,7 +37,7 @@ function fromBase64Url(code: string): string {
  * A pasteable code carrying a fan's whole setup. No account needed.
  * f follows · s apps · w saved games · h hide scores, as in the first version, plus what the other phone may never have
  * heard of: c clubs [id, name, short name, country, league] · l leagues [id, name, country, kind] · p players
- * [id, name, club id, club name]. Older versions ignore the letters they do not know.
+ * [id, name, club id, club name] · k the country whose channels to show. Older versions ignore the letters they do not know.
  */
 export function encodeSetup(setup: Setup): string {
   const follows = setup.follows.map(canonicalFollow)
@@ -57,6 +60,7 @@ export function encodeSetup(setup: Setup): string {
     ...(clubs.length ? { c: clubs } : {}),
     ...(leagues.length ? { l: leagues } : {}),
     ...(players.length ? { p: players } : {}),
+    ...(setup.country ? { k: setup.country } : {}),
   }
   return PREFIX + toBase64Url(JSON.stringify(compact))
 }
@@ -117,11 +121,12 @@ export function decodeSetup(raw: string): Setup | null {
       }))
     return {
       follows: strings(parsed.f).slice(0, MAX_FOLLOWS),
-      subscribed: strings(parsed.s).filter((id): id is DestinationId => id in PROVIDER_BY_ID),
+      subscribed: strings(parsed.s).filter((id): id is DestinationId => isKnownService(id)),
       watchLater: strings(parsed.w).slice(0, MAX_FOLLOWS),
       hideScores: parsed.h === 1 || parsed.h === true,
       // Absent in codes from older versions: leave the players on this phone alone.
       players: 'p' in parsed ? players : undefined,
+      country: isCountry(parsed.k) ? parsed.k : undefined,
     }
   } catch {
     return null

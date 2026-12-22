@@ -10,11 +10,15 @@ import {
 } from 'react'
 import type { DestinationId, Fixture, FixtureBroadcast, FixtureChange, Prediction, SeenMap } from '../domain/types'
 import { diffWeek, mergeChanges, snapshotWeek } from '../lib/changes'
+import { guessCountry, isCountry, type Country } from '../data/rights'
 import { canonicalFollow } from '../data/teams'
+import { currentBook, setCountry } from '../data/watch'
 import { type Setup } from '../lib/setupCode'
 import { forgetEverything, readJson, writeJson } from '../lib/storage'
+import { DEFAULT_TIME_ZONE } from '../lib/time'
 import { bootTeams, learnUnknownClubs, rememberFollowed } from '../services/clubs'
 import { alertsPermitted, cancelAllAlerts, scheduleKickoffAlerts } from '../native/alerts'
+import { setAlertsFeed } from '../native/alertsFeed'
 import { isNative } from '../native/platform'
 import { loadFollowedWeek, readLastGood, rememberWeek, savedWeek, staleTeams, type WeekResult } from '../services/fixtures'
 import { fetchFixturesByIds, loadSeasons } from '../services/apiFootball'
@@ -25,6 +29,7 @@ import { attachBroadcasts, cachedBroadcasts, loadBroadcasts } from '../services/
 
 const FOLLOWS_KEY = 'sfp.follows.v1'
 const SUBS_KEY = 'sfp.subscriptions.v1'
+const COUNTRY_KEY = 'sfp.country.v1'
 const SPOILER_KEY = 'sfp.hideScores.v1'
 const CRESTS_KEY = 'sfp.showCrests.v1'
 const ONBOARDED_KEY = 'sfp.onboarded.v1'
@@ -45,12 +50,22 @@ function readFollows(): string[] {
   return [...new Set(readJson<string[]>(FOLLOWS_KEY, []).map(canonicalFollow))]
 }
 
+/** Where the fan watches: their own choice, else a first guess for a new fan. Fans from before the choice have the U.S. list. */
+function readCountry(): Country {
+  const saved = readJson<unknown>(COUNTRY_KEY, null)
+  if (isCountry(saved)) return saved
+  return readJson<boolean>(ONBOARDED_KEY, false) ? 'us' : guessCountry(DEFAULT_TIME_ZONE)
+}
+
 interface AppState {
   follows: string[]
   followSet: Set<string>
   toggleFollow: (teamId: string) => void
   subscribed: DestinationId[]
   toggleSubscription: (id: DestinationId) => void
+  /** Whose channels to show: the U.S., Canada or Mexico. */
+  country: Country
+  chooseCountry: (country: Country) => void
   /** Spoiler protection: hide scores for live and finished games until revealed. */
   hideScores: boolean
   toggleHideScores: () => void
@@ -101,6 +116,11 @@ const Ctx = createContext<AppState | null>(null)
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
   bootTeams()
+  const [country, setCountryState] = useState<Country>(() => {
+    const here = readCountry()
+    setCountry(here) // before anything below asks who shows a game
+    return here
+  })
   const [follows, setFollows] = useState<string[]>(readFollows)
   const [subscribed, setSubscribed] = useState<DestinationId[]>(() =>
     readJson<DestinationId[]>(SUBS_KEY, []),
@@ -142,6 +162,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     rememberFollowed(follows)
   }, [follows])
   useEffect(() => writeJson(SUBS_KEY, subscribed), [subscribed])
+  useEffect(() => writeJson(COUNTRY_KEY, country), [country])
   useEffect(() => writeJson(SPOILER_KEY, hideScores), [hideScores])
   useEffect(() => writeJson(CRESTS_KEY, showCrests), [showCrests])
   useEffect(() => writeJson(ONBOARDED_KEY, onboarded), [onboarded])
@@ -161,6 +182,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     if (!isNative() || !kickoffAlerts) return
     void scheduleKickoffAlerts(forAlerts.current, subscribed)
   }, [kickoffAlerts, alertKey, subscribed])
+  // And between visits: tell the iPhone where to read these games by itself.
+  useEffect(() => {
+    void setAlertsFeed(kickoffAlerts, follows, country).catch(() => undefined)
+  }, [kickoffAlerts, follows, country])
   useEffect(() => writeJson(SEEN_KEY, seen), [seen])
   useEffect(() => writeJson(CHANGES_KEY, changes), [changes])
   useEffect(() => writeJson(LATER_KEY, watchLater), [watchLater])
@@ -220,6 +245,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     fixturesForTv.current = rawWeek.fixtures
   }, [rawWeek.fixtures])
   useEffect(() => {
+    // Only the U.S. has a list of channels game by game.
+    if (!currentBook().perGame) return
     let cancelled = false
     loadBroadcasts(fixturesForTv.current)
       .then((found) => {
@@ -233,7 +260,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [tvKey, tvTick])
+  }, [tvKey, tvTick, country])
 
   /** The week as it stands now, for timers that outlive a render. */
   const current = useRef<Fixture[]>(rawWeek.fixtures)
@@ -336,6 +363,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
+  const chooseCountry = useCallback((next: Country) => {
+    setCountry(next)
+    setCountryState(next)
+    // A fresh copy of the list, so every label worked out from it is worked out again.
+    setSubscribed((prev) => [...prev])
+  }, [])
+
   const setPrediction = useCallback((fixtureId: string, prediction: Prediction | null) => {
     setPredictions((prev) => {
       const next = { ...prev }
@@ -382,11 +416,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     // decodeSetup has already introduced the clubs and leagues it carried, so these follows have names and games.
     setFollows([...new Set(setup.follows.map(canonicalFollow))])
     setSubscribed(setup.subscribed)
+    if (setup.country) chooseCountry(setup.country)
     setWatchLater(setup.watchLater)
     setHideScores(setup.hideScores)
     if (setup.players) setPlayers(setup.players.slice(0, MAX_PLAYERS))
     setOnboarded(true)
-  }, [])
+  }, [chooseCountry])
 
   const clearAll = useCallback(async () => {
     await cancelAllAlerts().catch(() => undefined)
@@ -419,6 +454,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleFollow,
       subscribed,
       toggleSubscription,
+      country,
+      chooseCountry,
       hideScores,
       toggleHideScores,
       isRevealed,
@@ -456,6 +493,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleFollow,
       subscribed,
       toggleSubscription,
+      country,
+      chooseCountry,
       hideScores,
       toggleHideScores,
       isRevealed,

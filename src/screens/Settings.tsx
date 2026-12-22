@@ -1,19 +1,20 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
-import { RIGHTS_REVIEWED_ON, RIGHTS_SEASON } from '../data/watch'
+import { CountryChoice } from '../components/CountryChoice'
+import { SearchBox } from '../components/SearchBox'
+import { currentBook, servicesHere } from '../data/watch'
 import { decodeSetup, encodeSetup, type Setup } from '../lib/setupCode'
 import { count } from '../lib/text'
 import { readTheme, setTheme, type ThemeChoice } from '../lib/theme'
-import { DEFAULT_TIME_ZONE } from '../lib/time'
+import { DEFAULT_TIME_ZONE, longDay, relativeLabel } from '../lib/time'
 import { ALERT_LEAD_MINUTES } from '../native/alerts'
+import { followsMoves, lastChecked } from '../native/alertsFeed'
 import { isNative } from '../native/platform'
 import { useAppState } from '../stores/AppState'
 
 /** Where "Send feedback" writes to. Until there is an address of our own the button stays away: mail must not reach a stranger. */
 const FEEDBACK_EMAIL = import.meta.env.VITE_FEEDBACK_EMAIL ?? ''
-
-const checkedOn = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${RIGHTS_REVIEWED_ON}T12:00:00Z`))
 
 /** "3 teams, 1 competition, 2 players and 4 apps": what a setup really holds. */
 function whatIsIn(setup: Setup): string {
@@ -32,6 +33,7 @@ export function Settings() {
     follows,
     players,
     subscribed,
+    country,
     watchLater,
     hideScores,
     toggleHideScores,
@@ -43,6 +45,10 @@ export function Settings() {
     setKickoffAlerts,
   } = useAppState()
   const [alertNote, setAlertNote] = useState<string | null>(null)
+  const [checked, setChecked] = useState<string | null>(null)
+  useEffect(() => {
+    void lastChecked().then(setChecked)
+  }, [])
   const [theme, setThemeChoice] = useState<ThemeChoice>(() => readTheme())
   const [pasted, setPasted] = useState('')
   const [note, setNote] = useState<string | null>(null)
@@ -54,7 +60,7 @@ export function Settings() {
     else setAlertNote(null)
   }
 
-  const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players }), [follows, subscribed, watchLater, hideScores, players])
+  const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players, country }), [follows, subscribed, watchLater, hideScores, players, country])
   const code = useMemo(() => encodeSetup(setup), [setup])
 
   async function copyCode() {
@@ -89,7 +95,9 @@ export function Settings() {
             <span>
               <strong>Kickoff alerts</strong>
               <span className="option-sub">
-                {ALERT_LEAD_MINUTES} minutes before each of your games, with where to watch. Open the app every few days so moved kickoffs are picked up.
+                {ALERT_LEAD_MINUTES} minutes before each of your games, with where to watch.{' '}
+                {followsMoves() ? 'If a kickoff moves while the app is closed, the alert moves with it and you are told.' : 'Open the app every few days so moved kickoffs are picked up.'}
+                {kickoffAlerts && checked ? <span className="checked-at"> Kickoffs last checked {relativeLabel(checked).toLowerCase()}.</span> : null}
               </span>
             </span>
             <button type="button" className={`toggle${kickoffAlerts ? ' on' : ''}`} aria-label="Kickoff alerts" aria-pressed={kickoffAlerts} onClick={() => void toggleAlerts()}>
@@ -101,6 +109,13 @@ export function Settings() {
       ) : null}
 
       <h2 className="date-head">Viewing</h2>
+      <div className="card option-row option-stack">
+        <span>
+          <strong>Where you watch</strong>
+          <span className="option-sub">Channels are different in each country. Pick yours, then check your apps.</span>
+        </span>
+        <CountryChoice />
+      </div>
       <div className="card option-row option-stack">
         <span>
           <strong>Appearance</strong>
@@ -155,7 +170,10 @@ export function Settings() {
           Following ({follows.length + players.length})
         </Link>
         <Link className="cta secondary wide" to="/watch">
-          Apps ({subscribed.length})
+          Apps ({servicesHere(subscribed).length})
+        </Link>
+        <Link className="cta secondary wide" to="/calendar">
+          Calendar
         </Link>
         <Link className="cta secondary wide" to="/conflicts">
           Overlaps
@@ -171,16 +189,12 @@ export function Settings() {
         Copy my code
       </button>
       <div className="paste-row">
-        <input
-          className="search"
+        <SearchBox
           type="text"
           placeholder="Paste a code here"
           value={pasted}
           onChange={(e) => setPasted(e.target.value)}
           aria-label="Code from another phone"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
         />
         <button type="button" className="cta secondary" disabled={!pasted.trim()} onClick={restore}>
           Restore
@@ -195,7 +209,7 @@ export function Settings() {
         <p>There is no account. Your teams, players, apps and settings are saved on this phone.</p>
         <p>
           To fetch your games, the app sends our server the teams, players and competitions you follow, never your name. The list of apps you pay for never
-          leaves this phone.
+          leaves this phone. If you add the calendar, your calendar app asks our server for the same teams and competitions.
         </p>
         <p>
           Pictures load straight from API-Football, the BBC and Sky Sports, so those sites can see that a phone asked for one. Turn Pictures off above to stop
@@ -206,11 +220,12 @@ export function Settings() {
       <h2 className="date-head">About</h2>
       <div className="card about">
         <p>
-          <strong>Pitchside</strong> {__APP_VERSION__}. Every game your teams play this week, in your time zone, and where to watch it in the U.S.
+          <strong>Pitchside</strong> {__APP_VERSION__}. Every game your teams play this week, in your time zone, and where to watch it in the U.S., Canada and Mexico.
         </p>
         <p>
-          Schedules, scores, lineups and tables come from API-Football. Channels come from each game’s own listing once there is one. Until then you see where
-          that competition is usually shown in the {RIGHTS_SEASON} season, last checked on {checkedOn}. Channels change, so check before kickoff.
+          Schedules, scores, lineups and tables come from API-Football.{' '}
+          {currentBook().perGame ? 'Channels come from each game’s own listing once there is one. Until then you see' : 'For channels you see'} where that competition is usually
+          shown in {currentBook().place} in the {currentBook().season} season, last checked on {longDay(currentBook().reviewedOn)}. Channels change, so check before kickoff.
         </p>
         <p>
           Pitchside shows no video itself; its buttons open the app or channel. It is not connected with any league, club or broadcaster. Club crests and

@@ -34,7 +34,7 @@ function formatter(timeZone: string, kind: string, options: Intl.DateTimeFormatO
 export function formatKickoff(
   iso: string,
   timeZone = DEFAULT_TIME_ZONE,
-): { time: string; clock: string; day: string; dateKey: string; weekday: string } {
+): { time: string; clock: string; time24: string; day: string; dateKey: string; weekday: string } {
   const date = parseUtc(iso)
   const weekday = formatter(timeZone, 'weekday', { weekday: 'short' }).format(date)
   const monthDay = formatter(timeZone, 'monthDay', { month: 'short', day: 'numeric' }).format(date)
@@ -42,6 +42,8 @@ export function formatKickoff(
     time: formatter(timeZone, 'time', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date),
     /** The same without the time zone, for tight spots. */
     clock: formatter(timeZone, 'clock', { hour: 'numeric', minute: '2-digit' }).format(date),
+    /** "19:30", for sorting and for the parts of a day. */
+    time24: formatter(timeZone, 'time24', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'en-GB').format(date),
     day: `${weekday}, ${monthDay}`,
     dateKey: formatter(timeZone, 'dateKey', { year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA').format(date),
     weekday,
@@ -63,6 +65,11 @@ export function formatVenueDate(iso: string, timeZone = DEFAULT_TIME_ZONE): stri
     month: 'short',
     day: 'numeric',
   }).format(parseUtc(iso))
+}
+
+/** A calendar day (YYYY-MM-DD) in words: "December 21, 2026". */
+export function longDay(day: string): string {
+  return new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
 }
 
 /** How far back results are kept. */

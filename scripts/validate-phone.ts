@@ -12,6 +12,8 @@ interface Note {
   title: string
   body: string
   schedule: { at: Date }
+  sound?: string
+  extra?: { fixtureId?: string; at?: string; matchup?: string }
 }
 const notes = new Map<number, Note>()
 let storeWorks = true
@@ -114,7 +116,22 @@ expect(Boolean(alert?.body.includes('USA Network (on YouTube TV)')), 'and it nam
 await alerts.scheduleKickoffAlerts([game('1', 8), game('2', 30, 'postponed')], ['youtube-tv'])
 expect(notes.size === 1 && notes.get(alerts.notificationId('1'))?.schedule.at.getTime() === now + 8 * 3_600_000 - alerts.ALERT_LEAD_MINUTES * 60_000, 'a moved game rings at its new time, a postponed one not at all')
 
+const moved = notes.get(alerts.notificationId('1'))
+expect(Boolean(moved?.sound), 'the alert makes a sound: without a name for one, an iPhone stays silent')
+expect(moved?.extra?.at === moved?.schedule.at.toISOString() && moved?.extra?.matchup === 'Arsenal vs Chelsea', 'it carries its own time, so the iPhone can tell later that the game moved')
+
+console.log('Alerts that follow moved games while the app is closed')
+const feed = await import('../src/native/alertsFeed')
+await feed.setAlertsFeed(true, ['liv', 'ars', 'league:ucl'], 'us')
+const address = JSON.parse(store.get('sfp.alertsFeed.v1') ?? '{}') as { url?: string; whole?: boolean }
+expect(/^https:\/\/[^/]+\/api\/kickoffs\?teams=40,42&leagues=2&country=us$/.test(address.url ?? '') && address.whole === true, 'the iPhone knows where to read the next two weeks')
+store.set('sfp.alertsChecked.v1', '"2026-12-21T12:00:00.000Z"')
+expect((await feed.lastChecked()) === '2026-12-21T12:00:00.000Z', 'and Settings can say when it last did')
+await feed.setAlertsFeed(false, ['liv'], 'us')
+expect(!store.has('sfp.alertsFeed.v1'), 'alerts off: nothing left to read')
+
 console.log('Erase everything')
+await feed.setAlertsFeed(true, ['liv'], 'us')
 await storage.forgetEverything()
 expect(store.size === 0 && storage.readJson('sfp.follows.v1', null) === null, 'both copies are gone')
 storage.writeJson('sfp.follows.v1', [])

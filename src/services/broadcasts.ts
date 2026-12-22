@@ -86,6 +86,11 @@ const SLUGS: Partial<Record<LeagueId, string>> = {
   l1217: 'fifa.w.champions_cup',
 }
 
+/** Every competition the listings feed covers. */
+export function listedCompetitions(): LeagueId[] {
+  return Object.keys(SLUGS)
+}
+
 /** The listings feed's codes for a game's competition. Usually one; women's friendlies are split over two. */
 export function listingSlugs(fixture: Pick<Fixture, 'leagueId' | 'leagueName'>): string[] {
   const known = SLUGS[fixture.leagueId]
@@ -225,31 +230,36 @@ interface DayEntry {
 }
 type Cache = Record<string, DayEntry>
 
+/** Listings read this visit for games the fan does not follow: far too many to keep on the phone. */
+const thisVisit: Cache = {}
+
 function readCache(): Cache {
-  return readJson<Cache>(CACHE_KEY, {})
+  return { ...thisVisit, ...readJson<Cache>(CACHE_KEY, {}) }
 }
 
-function writeCache(cache: Cache): void {
+/** Keep these league-days on the phone, and drop what is older than ten days. */
+function keepOnPhone(found: Cache): void {
   const cutoff = Date.now() - KEEP_MS
-  const kept: Cache = {}
-  for (const [k, v] of Object.entries(cache)) if (new Date(v.at).getTime() >= cutoff) kept[k] = v
-  writeJson(CACHE_KEY, kept)
+  const all = { ...readJson<Cache>(CACHE_KEY, {}), ...found }
+  writeJson(CACHE_KEY, Object.fromEntries(Object.entries(all).filter(([, v]) => new Date(v.at).getTime() >= cutoff)))
 }
 
-const inflight = new Map<string, Promise<ListingEvent[] | null>>()
+const inflight = new Map<string, Promise<Record<string, ListingEvent[]>>>()
 
-async function fetchDay(slug: string, day: string): Promise<ListingEvent[] | null> {
-  const key = `${slug}|${day}`
+/** Every competition asked for on one day, in one trip. Competitions without an answer are simply absent. */
+async function fetchDay(day: string, slugs: string[]): Promise<Record<string, ListingEvent[]>> {
+  const asked = [...slugs].sort().join(',')
+  const key = `${day}|${asked}`
   const running = inflight.get(key)
   if (running) return running
   const job = (async () => {
     try {
-      const res = await fetch(`${API_ORIGIN}/api/broadcasts?league=${encodeURIComponent(slug)}&date=${day}`, { headers: { accept: 'application/json' } })
-      if (!res.ok) return null
-      const data = (await res.json()) as { events?: ListingEvent[] }
-      return Array.isArray(data.events) ? data.events : null
+      const res = await fetch(`${API_ORIGIN}/api/broadcasts?leagues=${asked}&date=${day}`, { headers: { accept: 'application/json' } })
+      if (!res.ok) return {}
+      const data = (await res.json()) as { leagues?: Record<string, ListingEvent[]> }
+      return data.leagues ?? {}
     } catch {
-      return null
+      return {}
     } finally {
       inflight.delete(key)
     }
@@ -257,6 +267,9 @@ async function fetchDay(slug: string, day: string): Promise<ListingEvent[] | nul
   inflight.set(key, job)
   return job
 }
+
+/** The server takes at most this many competitions per trip. */
+const PER_TRIP = 60
 
 function groupByDay(fixtures: Fixture[]): Map<string, { slug: string; day: string; fixtures: Fixture[] }> {
   const groups = new Map<string, { slug: string; day: string; fixtures: Fixture[] }>()
@@ -273,6 +286,7 @@ function groupByDay(fixtures: Fixture[]): Map<string, { slug: string; day: strin
   return groups
 }
 
+/** The channels of `fixtures`, read out of league-days we have. */
 function resolve(groups: ReturnType<typeof groupByDay>, cache: Cache): Record<string, FixtureBroadcast[]> {
   const out: Record<string, FixtureBroadcast[]> = {}
   for (const [key, g] of groups) {
@@ -286,13 +300,25 @@ function resolve(groups: ReturnType<typeof groupByDay>, cache: Cache): Record<st
   return out
 }
 
+/** Which league-days hold the channels of these games, and a way to read them once they are in. For the server. */
+export function listingsNeeded(fixtures: Fixture[]): { days: { slug: string; day: string }[]; read: (events: Record<string, ListingEvent[]>) => Record<string, FixtureBroadcast[]> } {
+  const groups = groupByDay(fixtures)
+  return {
+    days: [...groups.values()].map(({ slug, day }) => ({ slug, day })),
+    read: (events) => resolve(groups, Object.fromEntries(Object.entries(events).map(([key, list]) => [key, { at: '', events: list }]))),
+  }
+}
+
 /** Listings already on the device for these fixtures — instant, may be a little old. */
 export function cachedBroadcasts(fixtures: Fixture[]): Record<string, FixtureBroadcast[]> {
   return resolve(groupByDay(fixtures), readCache())
 }
 
-/** Fetch whatever is missing or older than 20 minutes, then return listings for these fixtures. */
-export async function loadBroadcasts(fixtures: Fixture[]): Promise<Record<string, FixtureBroadcast[]>> {
+/**
+ * Fetch whatever is missing or older than 20 minutes, then return listings for these fixtures.
+ * The fan's own week is kept on the phone for the next visit; anything else only for this one.
+ */
+export async function loadBroadcasts(fixtures: Fixture[], { keep = true } = {}): Promise<Record<string, FixtureBroadcast[]>> {
   const groups = groupByDay(fixtures)
   const cache = readCache()
   const now = Date.now()
@@ -304,18 +330,20 @@ export async function loadBroadcasts(fixtures: Fixture[]): Promise<Record<string
     const allDone = g.fixtures.every((f) => f.status === 'final')
     return allDone ? false : age > FRESH_MS
   })
-  if (stale.length) {
-    const results = await Promise.all(stale.map(([, g]) => fetchDay(g.slug, g.day)))
-    let changed = false
-    stale.forEach(([key], i) => {
-      const events = results[i]
-      if (!events) return
-      cache[key] = { at: new Date().toISOString(), events }
-      changed = true
-    })
-    if (changed) writeCache(cache)
-  }
-  return resolve(groups, cache)
+  const byDay = new Map<string, string[]>()
+  for (const [, g] of stale) byDay.set(g.day, [...(byDay.get(g.day) ?? []), g.slug])
+  const found: Cache = {}
+  await Promise.all(
+    [...byDay].flatMap(([day, slugs]) =>
+      Array.from({ length: Math.ceil(slugs.length / PER_TRIP) }, (_, i) => slugs.slice(i * PER_TRIP, (i + 1) * PER_TRIP)).map(async (some) => {
+        const answer = await fetchDay(day, some)
+        for (const [slug, events] of Object.entries(answer)) if (Array.isArray(events)) found[`${slug}|${day}`] = { at: new Date().toISOString(), events }
+      }),
+    ),
+  )
+  if (keep && Object.keys(found).length) keepOnPhone(found)
+  if (!keep) Object.assign(thisVisit, found)
+  return resolve(groups, { ...cache, ...found })
 }
 
 /** Attach listings to fixtures; untouched fixtures keep their identity so React can skip work. */
