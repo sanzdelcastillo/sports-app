@@ -12,7 +12,9 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   ios: {
-    contentInset: 'automatic',
+    // The page keeps its own distance from the clock and the home bar. With 'automatic' the iPhone added its share
+    // on top, and every screen sat 8 points lower or higher depending on how it was reached.
+    contentInset: 'never',
     scheme: 'Pitchside',
   },
   plugins: {

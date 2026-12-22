@@ -2,7 +2,7 @@ import { App } from '@capacitor/app'
 import { Keyboard } from '@capacitor/keyboard'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { StatusBar, Style } from '@capacitor/status-bar'
-import { onThemeChange, resolveTheme } from '../lib/theme'
+import { onThemeChange, PAPER, resolveTheme } from '../lib/theme'
 import { isNative, platform } from './platform'
 
 /** One-time native setup, called after the first render. Safe no-op in a browser. */
@@ -12,7 +12,8 @@ export async function initNative(): Promise<void> {
   const paintBar = async (theme: 'light' | 'dark') => {
     try {
       await StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light })
-      if (platform() === 'android') await StatusBar.setBackgroundColor({ color: theme === 'dark' ? '#0E1411' : '#F3EFE4' })
+      // The strip behind the clock is not part of the page, so it needs the page's color.
+      await StatusBar.setBackgroundColor({ color: PAPER[theme] })
     } catch {
       /* status bar is cosmetic */
     }

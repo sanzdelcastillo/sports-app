@@ -1,4 +1,5 @@
 import BackgroundTasks
+import os
 import UIKit
 import UserNotifications
 
@@ -17,6 +18,8 @@ enum KickoffRefresh {
     /// iOS holds at most 64 waiting alerts for one app.
     private static let most = 60
     private static let lead: TimeInterval = 15 * 60
+    /// Readable in the Console app on a Mac while the phone is plugged in. Counts only, never who the fan follows.
+    private static let log = Logger(subsystem: "com.pitchside.app", category: "kickoffs")
 
     private struct Feed: Decodable {
         let url: String
@@ -92,7 +95,10 @@ enum KickoffRefresh {
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
-              let answer = try? JSONDecoder().decode(Answer.self, from: data), !Task.isCancelled else { return false }
+              let answer = try? JSONDecoder().decode(Answer.self, from: data), !Task.isCancelled else {
+            log.error("The games could not be read; alerts stay as they were")
+            return false
+        }
 
         // The app may have been opened, and alerts switched off, while the answer was on its way.
         guard self.feed()?.url == feed.url else { return true }
@@ -102,6 +108,7 @@ enum KickoffRefresh {
         let now = Date()
         var right = Set<String>()
         var off = Set<String>()
+        var moved = 0
         for game in answer.games {
             let name = String(game.note)
             guard !game.off else {
@@ -121,12 +128,16 @@ enum KickoffRefresh {
             content.userInfo = ["cap_extra": ["fixtureId": game.id, "at": game.at, "matchup": game.matchup], "cap_schedule": ["at": game.at]]
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: rings.timeIntervalSince(now), repeats: false)
             try? await center.add(UNNotificationRequest(identifier: name, content: content, trigger: trigger))
-            if let before = before { await tellMoved(game, from: before.addingTimeInterval(lead), to: rings.addingTimeInterval(lead)) }
+            if let before = before {
+                moved += 1
+                await tellMoved(game, from: before.addingTimeInterval(lead), to: rings.addingTimeInterval(lead))
+            }
         }
 
         let ours = waiting.keys.filter { Int($0) != nil }
         center.removePendingNotificationRequests(withIdentifiers: ours.filter { off.contains($0) || (feed.whole && !right.contains($0)) })
         UserDefaults.standard.set("\"\(isoDates.string(from: now))\"", forKey: checkedKey)
+        log.notice("Read \(answer.games.count) games: \(right.count) alerts waiting, \(moved) moved, \(off.count) called off")
         return true
     }
 
