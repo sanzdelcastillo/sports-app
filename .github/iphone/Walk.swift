@@ -2,7 +2,7 @@ import XCTest
 
 /// A new fan's first minutes on a simulated iPhone, with a picture at every stop.
 /// It presses things by the names VoiceOver reads out, so a control without a name fails here.
-/// walk.sh runs the four parts in turn; each one goes on from where the last one left the phone.
+/// walk.sh runs the parts in turn; each one goes on from where the last one left the phone.
 final class Walk: XCTestCase {
     private let app = XCUIApplication()
 
@@ -71,6 +71,12 @@ final class Walk: XCTestCase {
             XCTFail(complaint ?? "Could not see “\(words)”")
             shot("unseen-\(words)")
         }
+    }
+
+    /// An alert at the top of the screen, whatever app is open.
+    private func banner(_ words: String) -> XCUIElement {
+        XCUIApplication(bundleIdentifier: "com.apple.springboard").descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
     }
 
     private func section(_ name: String, expect: String, picture: String) {
@@ -252,11 +258,6 @@ final class Walk: XCTestCase {
         app.launch()
         see("Your week in soccer", wait: 40, "The app forgot its fan")
         sleep(8)
-        let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        func banner(_ words: String) -> XCUIElement {
-            phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
-        }
-
         XCUIDevice.shared.press(.home)
         sleep(2)
         shot("40-home-screen")
@@ -275,6 +276,41 @@ final class Walk: XCTestCase {
         } else {
             XCTFail("Nobody was told that a kickoff moved")
             shot("missing-moved")
+        }
+    }
+
+    /// The phone is set to Spanish before this one starts. Nobody chose a language in the app, so it follows the phone.
+    func test5Spanish() throws {
+        app.launchEnvironment["PRACTICE_KICKOFFS"] = "https://localhost:8443/kickoffs-es"
+        app.launch()
+        see("Tu semana de fútbol", wait: 60, "The app did not follow the phone into Spanish")
+        sleep(8)
+        shot("60-es-week")
+        section("Tablas", expect: "Tablas", picture: "61-es-tables")
+        section("Noticias", expect: "Noticias", picture: "62-es-news")
+        section("Siguiendo", expect: "Siguiendo", picture: "63-es-following")
+        section("Apps", expect: "Mis apps", picture: "64-es-apps")
+        section("Mi semana", expect: "Tu semana de fútbol", picture: "65-es-week-again")
+        if press(findWith(" vs ", .link), "a game") {
+            sleep(6)
+            shot("66-es-game")
+        }
+        press(app.webViews.links["Configuración"].firstMatch, "the gear")
+        see("Idioma")
+        see("Avisos de partidos")
+        shot("67-es-settings")
+
+        // Out and back in, so the phone reads the games twice. The second time one of them has moved.
+        XCUIDevice.shared.press(.home)
+        sleep(12)
+        app.activate()
+        usleep(900_000)
+        XCUIDevice.shared.press(.home)
+        if banner("Cambio de hora").waitForExistence(timeout: 30) {
+            shot("68-es-kickoff-moved")
+        } else {
+            XCTFail("Nobody was told in Spanish that a kickoff moved")
+            shot("missing-es-moved")
         }
     }
 }

@@ -57,8 +57,8 @@ export function buildWeekText(
       currentDay = kick.day
       lines.push(kick.day.toUpperCase())
     }
-    const access = accessFor(fixture, subscribed)
-    // With "my apps" on, say how the sender reaches it; otherwise just the channel, which is the same for everyone.
+    // With "my apps" on, say how the sender reaches it; otherwise the channel anyone would be told, whoever sends it.
+    const access = accessFor(fixture, options.includeAccess ? subscribed : [])
     const where =
       access.state === 'unknown'
         ? notListed()

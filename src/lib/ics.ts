@@ -2,6 +2,7 @@ import { getTeam } from '../data/teams'
 import { accessFor, destinationsForFixture, tongueOf } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { shareFile } from '../native/external'
+import { isNative } from '../native/platform'
 import { leagueShort, matchupOf } from './names'
 import { gameShareUrl } from './shareGame'
 import { notListed } from './shareWeek'
@@ -42,7 +43,10 @@ function fold(line: string): string {
   return out.join('\r\n')
 }
 
-/** Every sure outlet of a game, for a calendar that does not know which apps its owner has. */
+/**
+ * Every sure outlet of a game, for a calendar that leaves the phone. One channel picked for this fan would give away
+ * which apps they pay for.
+ */
 function outletsLine(fixture: Fixture): string {
   const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== 'unknown' && !d.some)
   const access = accessFor(fixture, [])
@@ -51,10 +55,7 @@ function outletsLine(fixture: Fixture): string {
   return t('Watch: {channel}', { channel: [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, 4).join(', ') })
 }
 
-/**
- * Just the channel. On the web this file travels through our server on its way to the phone, so it says nothing about
- * which apps the fan pays for.
- */
+/** The one channel that suits this fan best, for a file that never leaves the phone. */
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
   const access = accessFor(fixture, subscribed)
   if (access.state === 'unknown') return t('Watch: {channel}', { channel: notListed() })
@@ -70,12 +71,13 @@ export interface LiveCalendar {
   everyHours: number
 }
 
-export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], now = new Date(), live?: LiveCalendar): string {
+/** `subscribed` is null for anything that passes through our server: it then names every outlet. */
+export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[] | null, now = new Date(), live?: LiveCalendar): string {
   const matchup = matchupOf(getTeam(fixture.homeTeamId), getTeam(fixture.awayTeamId))
   const start = parseUtc(fixture.kickoffUtc)
   const link = live ? `${live.site}/game/${fixture.id}` : SITE_URL ? gameShareUrl(fixture) : ''
   const description = [
-    live ? outletsLine(fixture) : whereLine(fixture, subscribed),
+    subscribed ? whereLine(fixture, subscribed) : outletsLine(fixture),
     live ? t('This calendar follows kickoff and channel changes by itself.') : t('Channels and kickoffs can change. Check before the game.'),
     ...(link ? [link] : []),
   ].join('\n')
@@ -102,7 +104,7 @@ export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[], n
  * re-importing after a kickoff moves updates the existing event in most calendar apps
  * instead of creating a duplicate.
  */
-export function buildIcs(fixtures: Fixture[], subscribed: DestinationId[], name = t('My Week'), now = new Date(), live?: LiveCalendar): string {
+export function buildIcs(fixtures: Fixture[], subscribed: DestinationId[] | null, name = t('My Week'), now = new Date(), live?: LiveCalendar): string {
   const head = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -116,7 +118,10 @@ export function buildIcs(fixtures: Fixture[], subscribed: DestinationId[], name 
   return [...head.map(fold), ...body, 'END:VCALENDAR', ''].join('\r\n')
 }
 
-export function downloadIcs(filename: string, content: string): void {
-  const name = filename.endsWith('.ics') ? filename : `${filename}.ics`
-  void shareFile(name, content, 'text/calendar;charset=utf-8')
+/**
+ * Hand the fan a file with these games. The phone app writes it on the phone. On the web it travels through our server
+ * on its way there, so it must not hint at the fan's apps.
+ */
+export function downloadGames(filename: string, fixtures: Fixture[], subscribed: DestinationId[], name?: string): Promise<void> {
+  return shareFile(`${filename}.ics`, buildIcs(fixtures, isNative() ? subscribed : null, name), 'text/calendar;charset=utf-8')
 }

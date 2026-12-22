@@ -13,7 +13,7 @@ import type { DestinationId, Fixture, LeagueId } from '../src/domain/types'
 import { currentChanges, diffWeek, mergeChanges, snapshotWeek } from '../src/lib/changes'
 import { inkOn, isLightColor } from '../src/lib/color'
 import { findClashes } from '../src/lib/conflicts'
-import { buildIcs, escapeIcs } from '../src/lib/ics'
+import { buildIcs, downloadGames, escapeIcs } from '../src/lib/ics'
 import { notificationId } from '../src/lib/alertText'
 import { calendarLink } from '../src/lib/calendarLink'
 import { buildWeekText } from '../src/lib/shareWeek'
@@ -36,7 +36,7 @@ import { followInterests, isForYou, isWomensStory, mentionsClub, playerWords, ty
 // @ts-expect-error plain JS function module
 import { mergeFeeds, parseRss, sizedPictures } from '../api/news.js'
 // @ts-expect-error plain JS function module
-import { originAllowed, overLimit } from '../api/_guard.js'
+import { forgetVisitors, originAllowed, overLimit, remembered } from '../api/_guard.js'
 // @ts-expect-error plain JS function module
 import { CHECKED, fillFromChecked } from '../api/_listings.js'
 // @ts-expect-error plain JS function module
@@ -175,6 +175,9 @@ expect(!text.includes('done'), 'share text skips finished games')
 expect(!/\b1\s*[–-]\s*0\b/.test(text), 'share text never includes a score')
 const plain = buildWeekText([ucl, onUsa], ['youtube-tv'], { includeAccess: false })
 expect(!plain.includes('(not in your apps)') && !plain.includes('YouTube TV'), 'includeAccess=false drops personal notes and the sender\'s TV package')
+const onThree = listed(epl, 'USA Net', 'Telemundo', 'Peacock')
+const senders: DestinationId[][] = [[], ['peacock'], ['telemundo'], ['youtube-tv']]
+expect(new Set(senders.map((apps) => buildWeekText([onThree], apps, { includeAccess: false }))).size === 1, 'and then the text is the same whichever apps the sender has')
 expect(buildWeekText([epl], ['peacock'], { includeAccess: true }).includes('Peacock or USA Network (channel not set yet)'), 'share text is honest about a game with no listing yet')
 
 console.log('News pictures')
@@ -265,6 +268,16 @@ expect(ics.split('BEGIN:VEVENT').length - 1 === 2, 'one VEVENT per fixture')
 expect(escapeIcs('a,b;c\nd') === 'a\\,b\\;c\\nd', 'escapes commas, semicolons, newlines')
 expect(ics.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75), 'no line exceeds 75 bytes, accents included')
 expect(!buildIcs([{ ...epl, venue: '' }], []).includes('LOCATION'), 'no empty place when the venue is unknown')
+{
+  // On the web the file is part of the address our server is asked for. Open that address and read what it gives away.
+  const opened: string[] = []
+  Object.assign(globalThis, { window: { location: { assign: (address: string) => opened.push(address) } } })
+  for (const apps of senders) await downloadGames('my-week', [onThree], apps)
+  Reflect.deleteProperty(globalThis, 'window')
+  const files = opened.map((address) => String(readCalendar(new URL(address, 'https://pitchside.test').searchParams.get('d'), null)).replace(/DTSTAMP:.*/g, ''))
+  expect(files.length === 4 && files[0].includes('Watch: USA Network\\, Peacock\\, Telemundo (Spanish)'), 'a file from the website names every channel')
+  expect(new Set(files).size === 1, 'and is the same whichever apps the fan has, because it passes through our server')
+}
 
 console.log('Last-good cache and merge precedence')
 const seedLike = fixture('same-id', 'epl', 'Premier League')
@@ -654,6 +667,17 @@ expect(from1('capacitor://localhost') && from1('https://localhost') && from1('ht
 let refused = 0
 for (let i = 0; i < 40; i += 1) if (overLimit({ headers: { 'x-real-ip': '203.0.113.9' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000 + i)) refused += 1
 expect(refused === 10 && !overLimit({ headers: { 'x-real-ip': '203.0.113.10' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000), 'one greedy visitor is slowed down, the next one is not')
+{
+  const visit = (address: string, now: number) => overLimit({ headers: { 'x-real-ip': address } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, now)
+  forgetVisitors()
+  visit('203.0.113.1', 0)
+  visit('203.0.113.2', 3_600_000)
+  visit('203.0.113.3', 86_400_000 + 60_000)
+  expect(remembered() === 2, 'an internet address that has not been back for a day is forgotten')
+  for (let i = 0; i < 5100; i += 1) visit(`198.51.${i >> 8}.${i & 255}`, 86_400_000 + 120_000)
+  expect(remembered() === 5000, 'and there is never a long list of them')
+  forgetVisitors()
+}
 expect(daysBetween('2026-12-26', '2026-12-28').length === 3 && daysBetween('2026-12-28', '2026-12-26').length === 0 && daysBetween('2026-01-01', '2026-12-31').length <= 21, 'a stretch of days, never a whole year')
 const world = [{ fixture: { id: 1, status: { short: 'NS' } }, league: { id: 39 }, teams: { home: { id: 40 }, away: { id: 42 } }, goals: {} }, { fixture: { id: 2, status: { short: 'NS' } }, league: { id: 140 }, teams: { home: { id: 529 }, away: { id: 541 } }, goals: {}, extra: 'x' }]
 expect(pick(world, new Set([42]), new Set()).length === 1 && pick(world, new Set(), new Set([140]))[0].fixture.id === 2 && pick(world, new Set([1]), new Set()).length === 0, "one fan's games are cut out of the shared list")

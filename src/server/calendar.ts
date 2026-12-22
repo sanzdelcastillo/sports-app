@@ -58,7 +58,7 @@ export function planCalendar(rows: AfFixture[], clubs: string[], country: Countr
     listings: wanted.days,
     write: (listings, site, everyHours) => {
       setFan(country, tongue)
-      return buildIcs(attachBroadcasts(games, wanted.read(listings)), [], 'Pitchside', now, { site, everyHours })
+      return buildIcs(attachBroadcasts(games, wanted.read(listings)), null, 'Pitchside', now, { site, everyHours })
     },
   }
 }

@@ -194,7 +194,7 @@ const share = gameShareText(listed('Peacock'), ['peacock'], { home: 2, away: 1 }
 expect(share.includes('Sáb 26 dic · 12:30 p.m. hora del Este') && share.includes('Mi pronóstico: ARS 2–1 CHE') && share.includes('Míralo en tu hora local: '), 'one game as a message')
 const alert = alertWords(listed('Peacock'), ['peacock'])
 expect(alert.title === 'ARS vs CHE en 15 min' && alert.body === 'Premier League. En Peacock.', 'a kickoff alert')
-const file = buildIcs([listed('NBC', 'Tele')], [], 'Pitchside', noon, { site: 'https://site.test', everyHours: 3 })
+const file = buildIcs([listed('NBC', 'Tele')], null, 'Pitchside', noon, { site: 'https://site.test', everyHours: 3 })
 expect(/Dónde ver: Telemundo \(en español\)\\, NBC\\, Peacock/.test(file.replace(/\r\n /g, '')) && file.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75), 'a calendar entry, accents and all')
 expect(calendarLink(['liv'], 'mx', 'https://site.test')!.https === 'https://site.test/calendar.ics?teams=40&country=mx&lang=es' && calendarLink(['liv'], 'mx', 'https://site.test')!.key === 'teams=40&country=mx', 'the calendar’s address asks for Spanish, and a change of language does not count as a change of teams')
 {
