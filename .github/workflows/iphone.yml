@@ -1,95 +1,16 @@
-# Builds the iPhone app with Apple's own tools on a cloud Mac and walks a new fan through it on simulated iPhones.
-# No Apple account needed: the app signs itself, which a simulated iPhone accepts and the widget's shared shelf needs. The pictures land on branches named "iphone-pictures…", replaced each time.
-# It runs for branches named iphone/…, so an ordinary change to the web app does not start it.
 name: iPhone app
-
 on:
-  workflow_dispatch:
   push:
     branches: ['iphone/**']
-
-permissions:
-  contents: write
-
 jobs:
-  simulator:
+  probe:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { phone: 'iPhone 17 Pro', branch: iphone-pictures }
-          - { phone: 'iPhone SE (3rd generation)', branch: iphone-pictures-small }
-    name: ${{ matrix.phone }}
-    runs-on: macos-26
-    timeout-minutes: 75
+        os: [macos-26, macos-26-intel, macos-15, macos-15-intel, macos-14]
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: What is on this Mac
-        run: |
-          mkdir -p out/shots
-          { sw_vers; xcodebuild -version; xcrun simctl list runtimes; } | tee out/mac.txt
-          # The simulated iPhone takes its clock from the Mac.
-          sudo systemsetup -settimezone America/New_York >/dev/null 2>&1 || true
-
-      - name: Install and prepare the app
-        run: |
-          npm ci
-          npm run cap:sync 2>&1 | tail -30
-
-      - name: Build for the simulator
-        run: |
-          gem list -i xcodeproj >/dev/null || gem install xcodeproj --no-document
-          ruby .github/iphone/add_walk.rb
-          xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme Walk -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= AD_HOC_CODE_SIGNING_ALLOWED=YES > build.log 2>&1 || { grep -E "error:|BUILD" build.log | sort -u | tail -60 | tee out/build.txt; exit 1; }
-          grep -E "\.swift:[0-9]+:[0-9]+: warning:|BUILD" build.log | sort -u | tail -40 | tee out/build.txt
-
-      - name: Start a simulated iPhone
-        run: |
-          RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | sort -V | tail -1)
-          UDID=$(xcrun simctl create Pitchside "${{ matrix.phone }}" "$RUNTIME")
-          echo "${{ matrix.phone }} on $RUNTIME" | tee -a out/mac.txt
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-
-      - name: Walk through the app
-        run: .github/iphone/walk.sh
-
-      - name: Collect the pictures
-        if: always()
-        run: |
-          mkdir -p out/shots
-          grep -E "error:|passed|failed|WALK|\*\*" walk.log | sed 's#.*/Walk.swift#Walk.swift#' | awk '!seen[$0]++' | tail -80 > out/walk.txt || true
-          for walk in walk*.xcresult; do xcrun xcresulttool export attachments --path "$walk" --output-path "raw/$walk" || true; done
-          python3 - <<'PY' || true
-          import glob, json, os, re, shutil, subprocess
-          for manifest in sorted(glob.glob('raw/*/manifest.json')):
-              for test in json.load(open(manifest)):
-                  for a in test['attachments']:
-                      name = re.sub(r'_\d+_[0-9A-F-]{36}', '', a.get('suggestedHumanReadableName', ''))
-                      source = os.path.join(os.path.dirname(manifest), a['exportedFileName'])
-                      if name.startswith('tree-'):
-                          shutil.copy(source, 'out/' + re.sub(r'[^\w.-]+', '-', name))
-                      if name.endswith('.png') and re.match(r'\d\d-|missing-|unseen-', name):
-                          target = 'out/shots/' + re.sub(r'[^\w.-]+', '-', name[:-4]) + '.jpg'
-                          subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '1400', source, '--out', target], stdout=subprocess.DEVNULL)
-          PY
-          ls out/shots
-
-      - name: Put them where they can be seen
-        if: always()
-        run: |
-          cp -R out /tmp/pictures && cd /tmp/pictures
-          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
-          printf '# Pitchside on a simulated %s\n\nMade from commit %s. Replaced by every new run.\n' "${{ matrix.phone }}" "$GITHUB_SHA" > README.md
-          git init -q -b ${{ matrix.branch }} && git add -A
-          git -c user.name='Claude' -c user.email='noreply@anthropic.com' commit -qm "Pictures from a simulated ${{ matrix.phone }}, ${GITHUB_SHA::7} [skip ci]"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ${{ matrix.branch }}
+      - run: |
+          sw_vers; uname -m; xcodebuild -version; ls /Applications | grep Xcode; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -E "iPhone (17|SE)"
