@@ -10,6 +10,7 @@ import { entryTitle, leagueForEntry, loadLeagueDirectory, popularLeagues, search
 import { useAppState } from '../stores/AppState'
 import { PlayerPicker } from './PlayerPicker'
 import { SearchBox } from './SearchBox'
+import { useChosenInView } from '../lib/useChosenInView'
 import { TeamCrest } from './TeamCrest'
 
 /**
@@ -17,8 +18,9 @@ import { TeamCrest } from './TeamCrest'
  * Static core clubs render instantly; the full league list arrives from the feed and is cached for a week.
  */
 export function ClubPicker({ compact = false }: { compact?: boolean }) {
-  const { follows, followSet, toggleFollow, onboarded } = useAppState()
-  const [league, setLeague] = useState<LeagueId | 'competitions' | 'leagues' | 'players' | 'national'>('epl')
+  const { follows, followSet, toggleFollow, onboarded, country } = useAppState()
+  const [league, setLeague] = useState<LeagueId | 'competitions' | 'leagues' | 'players' | 'national'>(country === 'mx' ? 'ligamx' : 'epl')
+  const leagueRow = useChosenInView(league)
   const [directory, setDirectory] = useState<DirectoryEntry[] | null>(null)
   const [leagueQuery, setLeagueQuery] = useState('')
   const [query, setQuery] = useState('')
@@ -167,7 +169,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
       />
 
       {!q ? (
-        <div className="league-chips" role="tablist" aria-label="Leagues">
+        <div className="league-chips" role="tablist" aria-label="Leagues" ref={leagueRow}>
           <button
             type="button"
             role="tab"
