@@ -1,5 +1,5 @@
 /* Pitchside → the kickoff alerts a fan's phone should have, two weeks ahead (Vercel serverless function).
-     /api/kickoffs?teams=33,541&leagues=2&country=us (and &lang=es for Spanish)
+     /api/kickoffs?teams=33,541&leagues=2&country=us (and &lang=es for Spanish, &voice=es for Spanish commentary first)
    The iPhone app reads this by itself while it is closed (ios/App/App/KickoffRefresh.swift), so a game that moves
    rings at its new time. */
 
@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   if (!admit(req, res, 'kickoffs', LIMITS)) return
   const fan = await fanGames(req, res, { back: 1 })
   if (!fan) return
-  const plan = planKickoffs(fan.rows, fan.teams, fan.country, fan.language)
+  const plan = planKickoffs(fan.rows, fan.teams, fan)
   const { found, holes } = await channelsFor(plan.listings)
   res.setHeader('content-type', 'application/json; charset=utf-8')
   res.setHeader('cache-control', holes ? 's-maxage=120' : 's-maxage=600, stale-while-revalidate=1800')

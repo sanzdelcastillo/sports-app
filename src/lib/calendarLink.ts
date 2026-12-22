@@ -1,6 +1,7 @@
 import { getLeague, leagueIdFromFollow } from '../data/leagues'
 import type { Country } from '../data/rights'
 import { getTeam } from '../data/teams'
+import { pickedVoice, voiceNow } from '../data/watch'
 import { readJson, writeJson } from './storage'
 import { SITE_URL } from './site'
 import { language } from './words'
@@ -17,13 +18,13 @@ export interface CalendarLink {
   google: string
   /** Changes when who the fan follows, or where they watch, changes. */
   key: string
-  /** The question itself: the same, and the language to answer in when that is not English. */
+  /** The question itself: the same, the language to answer in when that is not English, and the commentary the fan picked. */
   query: string
   /** Followed, but beyond what one calendar holds. */
   left: number
 }
 
-/** The fan's own calendar address: the clubs and competitions they follow, whose channels to name and in what language. Nothing else. */
+/** The fan's own calendar address: the clubs and competitions they follow, whose channels to name, which first, and in what language. Nothing else. */
 export function calendarLink(follows: string[], country: Country, site = SITE_URL): CalendarLink | null {
   const teams: string[] = []
   const leagues: string[] = []
@@ -39,7 +40,8 @@ export function calendarLink(follows: string[], country: Country, site = SITE_UR
   const keptLeagues = numeric(leagues).slice(0, MAX_IN_CALENDAR)
   const keptTeams = numeric(teams).slice(0, MAX_IN_CALENDAR - keptLeagues.length)
   const key = [keptTeams.length ? `teams=${keptTeams.join(',')}` : '', keptLeagues.length ? `leagues=${keptLeagues.join(',')}` : '', `country=${country}`].filter(Boolean).join('&')
-  const query = language() === 'es' ? `${key}&lang=es` : key
+  const voice = pickedVoice() === voiceNow() ? pickedVoice() : null
+  const query = [key, language() === 'es' ? 'lang=es' : '', voice ? `voice=${voice}` : ''].filter(Boolean).join('&')
   const https = `${site}/calendar.ics?${query}`
   const webcal = https.replace(/^https?:/, 'webcal:')
   return {

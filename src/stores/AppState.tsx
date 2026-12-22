@@ -10,9 +10,9 @@ import {
 } from 'react'
 import type { DestinationId, Fixture, FixtureBroadcast, FixtureChange, Prediction, SeenMap } from '../domain/types'
 import { diffWeek, mergeChanges, snapshotWeek } from '../lib/changes'
-import { guessCountry, isCountry, type Country } from '../data/rights'
+import { guessCountry, isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
 import { canonicalFollow } from '../data/teams'
-import { currentBook, setCountry } from '../data/watch'
+import { currentBook, setCountry, setVoice } from '../data/watch'
 import { type Setup } from '../lib/setupCode'
 import { forgetEverything, readJson, writeJson } from '../lib/storage'
 import { phoneZone, setZone } from '../lib/time'
@@ -32,6 +32,7 @@ import { attachBroadcasts, cachedBroadcasts, loadBroadcasts } from '../services/
 const FOLLOWS_KEY = 'sfp.follows.v1'
 const SUBS_KEY = 'sfp.subscriptions.v1'
 const COUNTRY_KEY = 'sfp.country.v1'
+const VOICE_KEY = 'sfp.voice.v1'
 const ZONE_KEY = 'sfp.timeZone.v1'
 const SPOILER_KEY = 'sfp.hideScores.v1'
 const CRESTS_KEY = 'sfp.showCrests.v1'
@@ -60,6 +61,12 @@ function readCountry(): Country {
   return readJson<boolean>(ONBOARDED_KEY, false) ? 'us' : guessCountry(phoneZone())
 }
 
+/** The commentary the fan picked, or null to follow the app's language. */
+function readVoice(): VoiceChoice | null {
+  const saved = readJson<unknown>(VOICE_KEY, null)
+  return isVoice(saved) ? saved : null
+}
+
 /** The place whose time the fan picked, or null to follow the phone. */
 function readZone(): string | null {
   const saved = readJson<unknown>(ZONE_KEY, null)
@@ -75,6 +82,9 @@ interface AppState {
   /** Whose channels to show: the U.S., Canada or Mexico. */
   country: Country
   chooseCountry: (country: Country) => void
+  /** The commentary to put first when a game has more than one, or null to follow the app's language. */
+  voice: VoiceChoice | null
+  chooseVoice: (voice: VoiceChoice | null) => void
   /** Kickoffs in this place's time, or null for the phone's own. */
   timeZone: string | null
   chooseTimeZone: (zone: string | null) => void
@@ -133,6 +143,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setCountry(here) // before anything below asks who shows a game
     return here
   })
+  const [voice, setVoiceState] = useState<VoiceChoice | null>(() => {
+    const picked = readVoice()
+    setVoice(picked)
+    return picked
+  })
   const [timeZone, setTimeZoneState] = useState<string | null>(() => {
     const picked = readZone()
     setZone(picked) // before anything below asks which day it is
@@ -180,6 +195,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [follows])
   useEffect(() => writeJson(SUBS_KEY, subscribed), [subscribed])
   useEffect(() => writeJson(COUNTRY_KEY, country), [country])
+  useEffect(() => writeJson(VOICE_KEY, voice), [voice])
   useEffect(() => writeJson(ZONE_KEY, timeZone), [timeZone])
   useEffect(() => writeJson(SPOILER_KEY, hideScores), [hideScores])
   useEffect(() => writeJson(CRESTS_KEY, showCrests), [showCrests])
@@ -203,11 +219,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   // And between visits: tell the iPhone where to read these games by itself.
   useEffect(() => {
     void setAlertsFeed(kickoffAlerts, follows, country, timeZone).catch(() => undefined)
-  }, [kickoffAlerts, follows, country, timeZone])
+  }, [kickoffAlerts, follows, country, timeZone, voice])
   // The same games for the widget on the Home Screen, alerts or not.
   useEffect(() => {
     void setWidget(forAlerts.current, subscribed, follows, country, timeZone).catch(() => undefined)
-  }, [alertKey, subscribed, follows, country, timeZone])
+  }, [alertKey, subscribed, follows, country, timeZone, voice])
   useEffect(() => writeJson(SEEN_KEY, seen), [seen])
   useEffect(() => writeJson(CHANGES_KEY, changes), [changes])
   useEffect(() => writeJson(LATER_KEY, watchLater), [watchLater])
@@ -404,6 +420,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setSubscribed((prev) => [...prev])
   }, [])
 
+  const chooseVoice = useCallback((next: VoiceChoice | null) => {
+    setVoice(next)
+    setVoiceState(next)
+    setSubscribed((prev) => [...prev])
+  }, [])
+
   const chooseTimeZone = useCallback((next: string | null) => {
     setZone(next)
     setTimeZoneState(next)
@@ -457,11 +479,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setSubscribed(setup.subscribed)
     if (setup.country) chooseCountry(setup.country)
     if (setup.timeZone) chooseTimeZone(setup.timeZone)
+    if (setup.voice) chooseVoice(setup.voice)
     setWatchLater(setup.watchLater)
     setHideScores(setup.hideScores)
     if (setup.players) setPlayers(setup.players.slice(0, MAX_PLAYERS))
     setOnboarded(true)
-  }, [chooseCountry, chooseTimeZone])
+  }, [chooseCountry, chooseTimeZone, chooseVoice])
 
   const clearAll = useCallback(async () => {
     await cancelAllAlerts().catch(() => undefined)
@@ -496,6 +519,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleSubscription,
       country,
       chooseCountry,
+      voice,
+      chooseVoice,
       timeZone,
       chooseTimeZone,
       hideScores,
@@ -537,6 +562,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleSubscription,
       country,
       chooseCountry,
+      voice,
+      chooseVoice,
       timeZone,
       chooseTimeZone,
       hideScores,

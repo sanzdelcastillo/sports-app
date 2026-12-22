@@ -1,5 +1,5 @@
 /* Pitchside → a calendar that keeps itself up to date (Vercel serverless function).
-     /calendar.ics?teams=33,541&leagues=2&country=us (and &lang=es for Spanish)
+     /calendar.ics?teams=33,541&leagues=2&country=us (and &lang=es for Spanish, &voice=es for Spanish commentary first)
    Phones, Google and Outlook ask this address again every few hours, so a kickoff that moves, moves in the fan's
    calendar. When it answers "try later", calendar apps keep the copy they have. See _fan.js. */
 
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   if (!admit(req, res, 'calendar', LIMITS)) return
   const fan = await fanGames(req, res, { back: DAYS_BACK })
   if (!fan) return
-  const plan = planCalendar(fan.rows, fan.teams, fan.country, fan.language)
+  const plan = planCalendar(fan.rows, fan.teams, fan)
   const { found, holes } = await channelsFor(plan.listings)
   res.setHeader('content-type', 'text/calendar; charset=utf-8')
   res.setHeader('content-disposition', 'inline; filename="pitchside.ics"')

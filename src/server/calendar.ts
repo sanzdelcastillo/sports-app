@@ -2,8 +2,8 @@
  * The parts of the app the server needs to write a fan's calendar: club names, channels and the calendar format are
  * the same code the phone runs. scripts/build-server.mjs packs this file into api/_app.js.
  */
-import { isCountry, type Country } from '../data/rights'
-import { setCountry } from '../data/watch'
+import { isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
+import { setCountry, setVoice } from '../data/watch'
 import type { Fixture } from '../domain/types'
 import { alertTime, alertWords, notificationId } from '../lib/alertText'
 import { buildIcs } from '../lib/ics'
@@ -13,17 +13,25 @@ import { isWanted, mapFixture, type AfFixture } from '../services/apiFootball'
 import { attachBroadcasts, listingsNeeded, type ListingEvent } from '../services/broadcasts'
 import { SPANISH } from '../words/es'
 
-export { isCountry }
+export { isCountry, isVoice }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 /** Channels are published about ten days ahead; further out the competition's usual home is the best anyone knows. */
 const LISTED_AHEAD_MS = 14 * DAY_MS
 const LISTED_BEHIND_MS = 3 * DAY_MS
 
-/** Whose channels to name, and in what language. Set again before writing: another fan's games may have been written in between. */
-function setFan(country: Country, tongue: Language): void {
+/** Whose channels to name, in what language, and which commentary first. */
+export interface Fan {
+  country: Country
+  language?: Language
+  voice?: VoiceChoice | null
+}
+
+/** Set again before writing: another fan's games may have been written in between. */
+function setFan({ country, language = 'en', voice = null }: Fan): void {
   setCountry(country)
-  speak(tongue, tongue === 'es' ? SPANISH : null)
+  setVoice(voice)
+  speak(language, language === 'es' ? SPANISH : null)
 }
 
 export interface CalendarPlan {
@@ -46,19 +54,19 @@ function gamesOf(rows: AfFixture[], clubs: string[]): Fixture[] {
 }
 
 /** Turn the source's rows into one fan's calendar. */
-export function planCalendar(rows: AfFixture[], clubs: string[], country: Country, tongue: Language = 'en', now = new Date()): CalendarPlan {
-  setFan(country, tongue)
+export function planCalendar(rows: AfFixture[], clubs: string[], fan: Fan, now = new Date()): CalendarPlan {
+  setFan(fan)
   const games = gamesOf(rows, clubs)
   const near = games.filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime()
     return away < LISTED_AHEAD_MS && away > -LISTED_BEHIND_MS
   })
-  const wanted = country === 'us' ? listingsNeeded(near) : { days: [], read: () => ({}) }
+  const wanted = fan.country === 'us' ? listingsNeeded(near) : { days: [], read: () => ({}) }
   return {
     games: games.length,
     listings: wanted.days,
     write: (listings, site, everyHours) => {
-      setFan(country, tongue)
+      setFan(fan)
       return buildIcs(attachBroadcasts(games, wanted.read(listings)), null, 'Pitchside', now, { site, everyHours })
     },
   }
@@ -88,17 +96,17 @@ export interface MovedWords {
 const ALERTS_AHEAD_MS = 14 * DAY_MS
 
 /** The alerts a phone should hold for the next two weeks. */
-export function planKickoffs(rows: AfFixture[], clubs: string[], country: Country, tongue: Language = 'en', now = new Date()) {
-  setFan(country, tongue)
+export function planKickoffs(rows: AfFixture[], clubs: string[], fan: Fan, now = new Date()) {
+  setFan(fan)
   const games = gamesOf(rows, clubs).filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime()
     return away > 0 && away < ALERTS_AHEAD_MS && (g.status === 'scheduled' || g.status === 'postponed')
   })
-  const wanted = country === 'us' ? listingsNeeded(games) : { days: [], read: () => ({}) }
+  const wanted = fan.country === 'us' ? listingsNeeded(games) : { days: [], read: () => ({}) }
   return {
     listings: wanted.days,
     write: (listings: Record<string, ListingEvent[]>): { games: KickoffAlert[]; moved: MovedWords } => {
-      setFan(country, tongue)
+      setFan(fan)
       const alerts = attachBroadcasts(games, wanted.read(listings)).map((g) => ({
         ...widgetGame(g, []),
         note: notificationId(g.id),

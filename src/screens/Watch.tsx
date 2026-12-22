@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
 import { TonightCard } from '../components/TonightCard'
+import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { currentBook, placeName, providers, type Provider } from '../data/watch'
 import { longDay } from '../lib/time'
 import { orList, said, t } from '../lib/words'
@@ -36,6 +37,13 @@ export function Watch() {
           {t('{country} is new here. The app knows who shows each competition, not yet the channel of every single game.', { country: said(book.name) })}
         </p>
       )}
+      {hasVoices() ? (
+        <>
+          <h2 className="date-head">{t('Commentary')}</h2>
+          <VoiceChoice />
+          <p className="disclaimer country-note">{t('When a game comes in more than one language, this one goes first.')}</p>
+        </>
+      ) : null}
       <h2 className="date-head">{t('Streaming apps')}</h2>
       <div className="stack">
         {subs.map((provider) => (

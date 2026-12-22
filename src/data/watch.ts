@@ -1,7 +1,7 @@
 import type { AccessState, DestinationId, Fixture, FixtureBroadcast, WatchAvailability, WatchDestination } from '../domain/types'
 import { monthAndDay } from '../lib/time'
 import { andList, language, orList, said, t } from '../lib/words'
-import { BOOKS, COUNTRIES, type Country, type Provider, type RightsBook, type Route } from './rights'
+import { BOOKS, COUNTRIES, type Country, type Provider, type RightsBook, type Route, type Voice, type VoiceChoice } from './rights'
 
 export type { Country, Provider } from './rights'
 
@@ -19,6 +19,25 @@ export function setCountry(country: Country): void {
 
 export function currentBook(): RightsBook {
   return book
+}
+
+/**
+ * The commentary the fan picked, set the same way. Null until they pick one: then it is the language the app speaks.
+ */
+let picked: VoiceChoice | null = null
+
+export function setVoice(choice: VoiceChoice | null): void {
+  picked = choice
+}
+
+export function pickedVoice(): VoiceChoice | null {
+  return picked
+}
+
+/** What to put first right now. A choice that does not exist in this country (French in the U.S.) is left aside. */
+export function voiceNow(): VoiceChoice {
+  if (picked && (picked === 'any' || book.voices.includes(picked))) return picked
+  return book.voices.includes(language()) ? language() : 'en'
 }
 
 /** The country, for the middle of a sentence: "the U.S.". */
@@ -144,16 +163,22 @@ const inOwnApp = (id: DestinationId) => book.ownApp.includes(id)
 interface Tongue {
   es?: boolean
   fr?: boolean
+  both?: boolean
 }
+
+const spokenIn = (d: Tongue): Voice => (d.es ? 'es' : d.fr ? 'fr' : 'en')
 
 /** The outlet's language when it is not the one most outlets here use, for texts someone else will read. */
 export function tongueOf(d: Tongue): string {
   return d.es ? ` (${t('Spanish|audio')})` : d.fr ? ` (${t('French|audio')})` : ''
 }
-/** Coverage in Spanish, for a fan who reads the app in Spanish: it comes first, and needs no note. */
-const inTheirs = (d: Tongue) => Boolean(d.es) && language() === 'es'
+/** Coverage in the language the fan wants, where most of the rest is in English: it comes first, and needs no note. */
+const inTheirs = (d: Tongue) => {
+  const voice = voiceNow()
+  return voice !== 'en' && (spokenIn(d) === voice || (voice === 'es' && Boolean(d.both)))
+}
 /** Coverage in a language the fan did not ask for: offered after the rest. */
-const foreign = (d: Tongue) => Boolean(d.fr) || (Boolean(d.es) && !inTheirs(d))
+const foreign = (d: Tongue) => spokenIn(d) !== 'en' && voiceNow() !== 'any' && !inTheirs(d)
 const tongue = (d: Tongue) => (inTheirs(d) ? '' : tongueOf(d))
 
 /** Can the user reach this outlet — ticked directly, or through an app or TV package that carries it? */
@@ -164,7 +189,7 @@ function reach(id: DestinationId, owned: Set<DestinationId>): Reach {
 }
 
 function noteFor(d: WatchDestination): string {
-  const lead = d.es ? `${t('Spanish-language.')} ` : d.fr ? `${t('French-language.')} ` : ''
+  const lead = d.both ? `${t('Commentary in English or Spanish.')} ` : d.es ? `${t('Spanish-language.')} ` : d.fr ? `${t('French-language.')} ` : ''
   return lead + whatItTakes(d)
 }
 
@@ -236,6 +261,7 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
       carriers: carriersOf(route.id).map((c) => said(providerOf(c)?.shortName ?? c)),
       es: provider?.es,
       fr: provider?.fr,
+      both: provider?.both?.includes(fixture.leagueId),
       some: route.some,
       listed: listed && !route.some,
     }
@@ -244,7 +270,7 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
   }
 
   // Order: yours (an app before a TV channel), free, yours in another language, the rest as mapped, and outlets with
-  // selected games last. Within each, coverage in the fan's own Spanish before the rest.
+  // selected games last. Within each, coverage in the Spanish or French the fan asked for before the rest.
   const rank = (d: WatchDestination) =>
     (d.some ? 6 : d.owned && !foreign(d) ? (d.kind === 'linear' ? 1 : 0) : d.kind === 'free' && !foreign(d) ? 2 : d.owned ? 3 : foreign(d) ? 5 : 4) -
     (inTheirs(d) ? (d.owned ? 2 : 0.5) : 0)
@@ -339,16 +365,16 @@ export function accessFor(fixture: Fixture, subscribed: DestinationId[]): Access
 
   // The list is in order of what suits this fan best, so the first of each kind is the one to name.
   const mine = full.find((d) => d.owned && !foreign(d)) ?? null
-  if (mine) return access('owned', mine, mineLabel(mine.shortName), whereOf(mine))
+  if (mine) return access('owned', mine, mineLabel(mine.shortName + tongue(mine)), whereOf(mine))
   const free = full.find((d) => d.kind === 'free' && !foreign(d))
-  if (free) return access('free', free, freeLabel(free.shortName), free.shortName)
+  if (free) return access('free', free, freeLabel(free.shortName + tongue(free)), free.shortName + tongue(free))
   const mineOther = full.find((d) => d.owned)
   if (mineOther) return access('owned', mineOther, mineLabel(mineOther.shortName + tongue(mineOther)), whereOf(mineOther))
   const freeOther = full.find((d) => d.kind === 'free')
   if (freeOther) return access('free', freeOther, freeLabel(freeOther.shortName + tongue(freeOther)), whereOf(freeOther))
 
   // Nothing of theirs: name what they'd need. In their own language first, then a streaming app, then a channel.
-  const need = full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== 'linear') ?? full.find((d) => !foreign(d)) ?? full[0]
+  const need = full.find((d) => inTheirs(d) && d.kind !== 'linear') ?? full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== 'linear') ?? full.find((d) => !foreign(d)) ?? full[0]
   if (!need) {
     // Only "selected games" outlets are known and none is listed for this game.
     return access('unknown', UNKNOWN(fixture), said(book.noListing), t('not confirmed yet'))

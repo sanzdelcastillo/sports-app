@@ -18,6 +18,7 @@ const CHOICES = new Set([
   'sfp.customLeagues.v1',
   'sfp.subscriptions.v1',
   'sfp.country.v1',
+  'sfp.voice.v1',
   'sfp.timeZone.v1',
   'sfp.language.v1',
   'sfp.calendar.v1',

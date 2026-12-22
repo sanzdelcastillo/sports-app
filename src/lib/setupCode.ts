@@ -1,6 +1,6 @@
 import { getLeague, isDynamicLeagueId, leagueIdFromFollow, registerLeagues, shortLeagueName } from '../data/leagues'
 import { canonicalFollow, getTeam, registerTeams } from '../data/teams'
-import { isCountry, type Country } from '../data/rights'
+import { isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
 import { isKnownService } from '../data/watch'
 import type { DestinationId, League } from '../domain/types'
 import { isZone } from './zones'
@@ -17,6 +17,8 @@ export interface Setup {
   country?: Country
   /** The place whose time the fan picked. Absent when kickoffs follow the phone. */
   timeZone?: string
+  /** The commentary the fan picked. Absent when it follows the app's language. */
+  voice?: VoiceChoice
 }
 
 const PREFIX = 'PS1.'
@@ -40,8 +42,8 @@ function fromBase64Url(code: string): string {
  * A pasteable code carrying a fan's whole setup. No account needed.
  * f follows · s apps · w saved games · h hide scores, as in the first version, plus what the other phone may never have
  * heard of: c clubs [id, name, short name, country, league] · l leagues [id, name, country, kind] · p players
- * [id, name, club id, club name] · k the country whose channels to show · z the time zone, when the fan picked one. Older
- * versions ignore the letters they do not know.
+ * [id, name, club id, club name] · k the country whose channels to show · z the time zone and v the commentary, when the
+ * fan picked one. Older versions ignore the letters they do not know.
  */
 export function encodeSetup(setup: Setup): string {
   const follows = setup.follows.map(canonicalFollow)
@@ -66,6 +68,7 @@ export function encodeSetup(setup: Setup): string {
     ...(players.length ? { p: players } : {}),
     ...(setup.country ? { k: setup.country } : {}),
     ...(setup.timeZone ? { z: setup.timeZone } : {}),
+    ...(setup.voice ? { v: setup.voice } : {}),
   }
   return PREFIX + toBase64Url(JSON.stringify(compact))
 }
@@ -133,6 +136,7 @@ export function decodeSetup(raw: string): Setup | null {
       players: 'p' in parsed ? players : undefined,
       country: isCountry(parsed.k) ? parsed.k : undefined,
       timeZone: isZone(parsed.z) ? parsed.z : undefined,
+      voice: isVoice(parsed.v) ? parsed.v : undefined,
     }
   } catch {
     return null

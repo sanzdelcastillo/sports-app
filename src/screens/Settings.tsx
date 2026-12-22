@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
 import { SearchBox } from '../components/SearchBox'
+import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { ZoneChoice } from '../components/ZoneChoice'
 import { currentBook, placeName, servicesHere } from '../data/watch'
 import { chooseLanguage, LANGUAGES, readLanguage, type LanguageChoice } from '../lib/language'
@@ -37,6 +38,7 @@ export function Settings() {
     subscribed,
     country,
     timeZone,
+    voice,
     watchLater,
     hideScores,
     toggleHideScores,
@@ -65,7 +67,7 @@ export function Settings() {
   }
 
   const blanks = { place: placeName(), season: currentBook().season, day: longDay(currentBook().reviewedOn) }
-  const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players, country, timeZone: timeZone ?? undefined }), [follows, subscribed, watchLater, hideScores, players, country, timeZone])
+  const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players, country, timeZone: timeZone ?? undefined, voice: voice ?? undefined }), [follows, subscribed, watchLater, hideScores, players, country, timeZone, voice])
   const code = useMemo(() => encodeSetup(setup), [setup])
 
   async function copyCode() {
@@ -143,6 +145,15 @@ export function Settings() {
         </span>
         <CountryChoice />
       </div>
+      {hasVoices() ? (
+        <div className="card option-row option-stack">
+          <span>
+            <strong>{t('Commentary')}</strong>
+            <span className="option-sub">{t('When a game comes in more than one language, this one goes first.')}</span>
+          </span>
+          <VoiceChoice />
+        </div>
+      ) : null}
       <div className="card option-row option-stack">
         <span>
           <strong>{t('Time zone')}</strong>

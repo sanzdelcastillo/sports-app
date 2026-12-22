@@ -185,6 +185,7 @@ export const MX: RightsBook = {
   place: 'Mexico',
   season: '2026-27',
   reviewedOn: '2026-12-21',
+  voices: [],
   perGame: false,
   noListing: 'Not listed for Mexico yet',
   usual: "This competition's usual home in Mexico.",

@@ -6,7 +6,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { BOOKS, COUNTRIES, guessCountry } from '../src/data/rights'
-import { accessFor, broadcastFromListing, coverageFor, destinationsForFixture, isKnownService, listingNote, mappedRouteIds, providerOf, setCountry } from '../src/data/watch'
+import { accessFor, broadcastFromListing, coverageFor, destinationsForFixture, isKnownService, listingNote, mappedRouteIds, providerOf, setCountry, setVoice, voiceNow } from '../src/data/watch'
 import { broadcastsFromNames, easternDay, listingSlugs, matchListings, nameScore } from '../src/services/broadcasts'
 // @ts-expect-error plain JS function module
 import { compact as compactListings } from '../api/broadcasts.js'
@@ -242,6 +242,35 @@ expect(inCountry('mx', homeOf('Tigres UANL')).label === 'Free on Azteca 7', 'Mex
 expect(inCountry('mx', homeOf('Club Queretaro')).destination.id === 'fox', 'Mexico: Querétaro at home is on FOX One')
 expect(inCountry('mx', homeOf('Leon')).destination.id === 'fox' && inCountry('mx', homeOf('Atletico San Luis')).destination.id === 'disney-plus', 'Mexico: León on FOX One, San Luis on Disney+')
 expect(inCountry('us', peacockGame, ['peacock']).state === 'owned', 'back in the U.S., the listing for the game counts again')
+
+console.log('Commentary: English, Spanish or either')
+{
+  const both = listed(epl, 'USA Net', 'Tele')
+  const heard = (voice: 'en' | 'es' | 'fr' | 'any' | null, f: Fixture, mine: DestinationId[] = []) => {
+    setVoice(voice)
+    const a = accessFor(f, mine)
+    setVoice(null)
+    return a.label
+  }
+  expect(heard('es', both, ['youtube-tv']) === 'In your apps · Telemundo' && heard('en', both, ['youtube-tv']) === 'In your apps · USA Network', 'one game, two commentaries: the one the fan picked goes first')
+  expect(heard(null, both, ['youtube-tv']) === 'In your apps · USA Network', 'until they pick, it follows the language of the app')
+  expect(heard('es', both) === 'Needs Telemundo' && heard('en', both) === 'Needs USA Network' && heard('any', both) === 'Needs USA Network', 'the same for a fan who has neither')
+  expect(heard('es', both, ['usa-network']) === 'In your apps · USA Network', 'what a fan has still beats what they would rather hear')
+  expect(heard('any', listed(epl, 'Tele', 'USA Net'), ['youtube-tv']) === 'In your apps · Telemundo (Spanish)', '"either" takes whichever is listed first, and still says when it is in Spanish')
+  const twoVoices = listed(laliga, 'ESPN Deportes', 'ESPN+')
+  expect(heard('es', twoVoices) === 'Needs ESPN+' && heard('es', twoVoices, ['espn-unlimited']) === 'In your apps · ESPN+', 'La Liga on ESPN+ comes in both, so it counts as Spanish too')
+  expect(/^Commentary in English or Spanish\. /.test(destinationsForFixture(laliga, [])[0].note), 'and its line on the game page says so')
+  expect(heard('fr', both, ['youtube-tv']) === 'In your apps · USA Network' && heard('es', { ...laliga }, ['peacock']) === 'Needs ESPN+', 'a language nobody offers here changes nothing')
+  setCountry('ca')
+  setVoice('fr')
+  const ligaInFrench = destinationsForFixture(laliga, ['cable-ca']).map((d) => d.id).join()
+  expect(voiceNow() === 'fr' && ligaInFrench === 'tsn,rds', 'Canada: French can be picked, and selected games still come after the sure ones')
+  setVoice('es')
+  expect(voiceNow() === 'en', 'Canada: Spanish cannot')
+  setVoice(null)
+  setCountry('us')
+  expect(decodeSetup(encodeSetup({ follows: ['ars'], subscribed: [], watchLater: [], hideScores: false, voice: 'any' }))?.voice === 'any' && decodeSetup(encodeSetup({ follows: ['ars'], subscribed: [], watchLater: [], hideScores: false }))?.voice === undefined, 'the choice moves to another phone with the rest')
+}
 
 console.log('Schedule changes between visits')
 const before = snapshotWeek({}, [epl, ucl])
@@ -635,7 +664,7 @@ console.log('A calendar that keeps itself up to date')
     row(4, '2026-12-22T14:00:00+00:00', [999001, 'Tiny Town'], [999002, 'Small City'], { league: [45, 'FA Cup', '4th Qualifying Round'] }),
     row(5, '2026-12-28T14:00:00+00:00', [40, 'Liverpool'], [42, 'Arsenal'], { short: 'PST' }),
   ]
-  const plan = planCalendar(rows, ['40'], 'us', 'en', now)
+  const plan = planCalendar(rows, ['40'], { country: 'us' }, now)
   expect(plan.games === 4, 'one entry per game, and no qualifying rounds between clubs the fan does not follow')
   expect(plan.listings.some((l) => l.slug === 'eng.1' && l.day === '20261227') && !plan.listings.some((l) => l.day.startsWith('2027')), 'channels are looked up for the days ahead, not for next May')
   const text = plan.write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC', 'Telemundo'] }] }, 'https://site.test', 3)
@@ -646,9 +675,16 @@ console.log('A calendar that keeps itself up to date')
   expect(!/3-1|3–1|3 - 1/.test(text) && text.includes('TRANSP:TRANSPARENT'), 'no scores, and nobody is marked busy')
   expect(text.includes('REFRESH-INTERVAL;VALUE=DURATION:PT3H') && text.includes('https://site.test/game/1'), 'asks to be read again every three hours, and links to the game')
   expect(text.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75), 'no line is too long for a calendar')
-  const mexico = planCalendar(rows, ['40'], 'mx', 'en', now)
+  const mexico = planCalendar(rows, ['40'], { country: 'mx' }, now)
   expect(mexico.listings.length === 0 && /HBO Max or FOX One/.test(mexico.write({}, 'https://site.test', 3)), 'in Mexico it names who has the competition there')
-  planCalendar(rows, ['40'], 'us', 'en', now)
+  planCalendar(rows, ['40'], { country: 'us' }, now)
+
+  const inSpanish = planCalendar(rows, ['40'], { country: 'us', voice: 'es' }, now).write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC', 'Telemundo'] }] }, 'https://site.test', 3)
+  expect(/Watch: Telemundo \(Spanish\)\\, NBC\\, Peacock/.test(inSpanish.replace(/\r\n /g, '')), 'a fan who wants the Spanish commentary finds it first in the calendar too')
+  setVoice('es')
+  expect(calendarLink(['liv'], 'us', 'https://site.test')!.query === 'teams=40&country=us&voice=es' && calendarLink(['liv'], 'us', 'https://site.test')!.key === 'teams=40&country=us', 'the address says so, and it is still the same calendar')
+  setVoice(null)
+  planCalendar(rows, ['40'], { country: 'us' }, now)
 
   const link = calendarLink(['liv', 'ars', 'league:ucl', 'nobody-knows'], 'ca', 'https://site.test')!
   expect(link.https === 'https://site.test/calendar.ics?teams=40,42&leagues=2&country=ca', 'the address holds clubs, competitions and country, and nothing else')
@@ -657,7 +693,7 @@ console.log('A calendar that keeps itself up to date')
   expect(calendarLink([], 'us') === null, 'nobody followed, no calendar')
   const asked = questions(['40'], ['2'], { now: now.getTime() }) as { query: URLSearchParams; cut?: boolean }[]
   expect(asked.length === 11 && asked.filter((q) => q.cut).length === 9 && asked.slice(-1)[0].query.get('date') === '2026-12-22', 'one question per club and competition, plus nine shared days ending tomorrow')
-  const { games: alerts, moved: movedWords } = planKickoffs([...rows, row(6, '2027-01-20T20:00:00+00:00', [40, 'Liverpool'], [50, 'Manchester City'])], ['40'], 'us', 'en', now).write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC'] }] })
+  const { games: alerts, moved: movedWords } = planKickoffs([...rows, row(6, '2027-01-20T20:00:00+00:00', [40, 'Liverpool'], [50, 'Manchester City'])], ['40'], { country: 'us' }, now).write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC'] }] })
   expect(alerts.map((a) => a.id).join() === '1,5' && alerts[0].at === '2026-12-27T13:45:00.000Z' && !alerts[0].off, 'alerts for two weeks, a quarter of an hour before the new kickoff')
   expect(alerts[1].off, 'a postponed game takes its alert away')
   expect(alerts[0].note === notificationId('1') && /On Peacock|On NBC/.test(alerts[0].body) && alerts[0].title === 'HUL vs LIV in 15 min', 'filed under the number the app uses, in the words the app uses')

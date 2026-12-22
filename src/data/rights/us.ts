@@ -31,6 +31,7 @@ const PROVIDERS: Provider[] = [
     url: 'https://www.espn.com/watch/',
     kind: 'subscription',
     blurb: 'La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app.',
+    both: ['laliga'],
   },
   {
     id: 'espn-unlimited',
@@ -47,6 +48,7 @@ const PROVIDERS: Provider[] = [
     url: 'https://tv.apple.com/us/channel/mls',
     kind: 'subscription',
     blurb: 'Every MLS game and the Leagues Cup, included with a standard Apple TV subscription.',
+    both: ['mls'],
   },
   {
     id: 'fox',
@@ -360,6 +362,7 @@ export const US: RightsBook = {
   place: 'the U.S.',
   season: '2026-27',
   reviewedOn: '2026-12-21',
+  voices: ['en', 'es'],
   perGame: true,
   noListing: 'No U.S. listing yet',
   usual: "This competition's usual U.S. home.",

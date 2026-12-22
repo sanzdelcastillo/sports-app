@@ -3,6 +3,9 @@ import type { DestinationId, DestinationKind, Fixture, LeagueId } from '../../do
 /** Where a fan watches. Channels and rights are different in each. */
 export type Country = 'us' | 'ca' | 'mx'
 
+/** The language of a commentary. */
+export type Voice = 'en' | 'es' | 'fr'
+
 export interface Provider {
   id: DestinationId
   name: string
@@ -23,6 +26,8 @@ export interface Provider {
   es?: boolean
   /** An outlet in French, likewise. */
   fr?: boolean
+  /** Competitions it shows with a choice of English or Spanish commentary on every game. */
+  both?: LeagueId[]
 }
 
 /** How a competition's usual home is described when the game itself is not listed. */
@@ -50,6 +55,8 @@ export interface RightsBook {
   season: string
   /** When a person last checked this list. Shown in the app, so a stale list is visible instead of silently wrong. */
   reviewedOn: string
+  /** The commentary a fan can choose between here. Empty where everything comes in one language. */
+  voices: Voice[]
   /** True where every game's own channel is published. Elsewhere we only know who shows the competition. */
   perGame: boolean
   noListing: string

@@ -199,10 +199,10 @@ expect(/Dónde ver: Telemundo \(en español\)\\, NBC\\, Peacock/.test(file.repla
 expect(calendarLink(['liv'], 'mx', 'https://site.test')!.https === 'https://site.test/calendar.ics?teams=40&country=mx&lang=es' && calendarLink(['liv'], 'mx', 'https://site.test')!.key === 'teams=40&country=mx', 'the calendar’s address asks for Spanish, and a change of language does not count as a change of teams')
 {
   const row = { fixture: { id: 7, date: '2026-12-26T17:30:00+00:00', venue: null, status: { long: '', short: 'NS', elapsed: null } }, league: { id: 10, name: 'Friendlies', country: 'World', season: 2026, round: 'x' }, teams: { home: { id: 25, name: 'Germany' }, away: { id: 16, name: 'Mexico' } }, goals: { home: null, away: null } }
-  const both = [planCalendar([row as never], ['16'], 'mx', 'es', noon), planCalendar([row as never], ['16'], 'us', 'en', noon)]
+  const both = [planCalendar([row as never], ['16'], { country: 'mx', language: 'es' }, noon), planCalendar([row as never], ['16'], { country: 'us' }, noon)]
   const [spanish, english] = both.map((plan) => plan.write({}, 'https://site.test', 3))
   expect(/SUMMARY:Alemania vs México · Amistosos/.test(spanish) && /SUMMARY:Germany vs Mexico · Friendlies/.test(english), 'the server writes two calendars at once, each in its own language')
-  const alerts = planKickoffs([row as never], ['16'], 'mx', 'es', noon).write({})
+  const alerts = planKickoffs([row as never], ['16'], { country: 'mx', language: 'es' }, noon).write({})
   expect(alerts.moved.title === 'Cambio de hora' && alerts.moved.locale === 'es-MX' && ['{matchup}', '{now}', '{was}'].every((blank) => alerts.moved.body.includes(blank)) && alerts.games[0].matchup === 'Alemania vs México', 'and the words for a game that moved')
   speak('es', SPANISH)
 }

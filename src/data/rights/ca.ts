@@ -165,6 +165,7 @@ export const CA: RightsBook = {
   place: 'Canada',
   season: '2026-27',
   reviewedOn: '2026-12-21',
+  voices: ['en', 'fr'],
   perGame: false,
   noListing: 'Not listed for Canada yet',
   usual: "This competition's usual home in Canada.",

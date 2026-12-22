@@ -2638,6 +2638,7 @@ var CA = {
   place: "Canada",
   season: "2026-27",
   reviewedOn: "2026-12-21",
+  voices: ["en", "fr"],
   perGame: false,
   noListing: "Not listed for Canada yet",
   usual: "This competition's usual home in Canada.",
@@ -2821,6 +2822,7 @@ var MX = {
   place: "Mexico",
   season: "2026-27",
   reviewedOn: "2026-12-21",
+  voices: [],
   perGame: false,
   noListing: "Not listed for Mexico yet",
   usual: "This competition's usual home in Mexico.",
@@ -2860,7 +2862,8 @@ var PROVIDERS3 = [
     shortName: "ESPN+",
     url: "https://www.espn.com/watch/",
     kind: "subscription",
-    blurb: "La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app."
+    blurb: "La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app.",
+    both: ["laliga"]
   },
   {
     id: "espn-unlimited",
@@ -2876,7 +2879,8 @@ var PROVIDERS3 = [
     shortName: "Apple TV",
     url: "https://tv.apple.com/us/channel/mls",
     kind: "subscription",
-    blurb: "Every MLS game and the Leagues Cup, included with a standard Apple TV subscription."
+    blurb: "Every MLS game and the Leagues Cup, included with a standard Apple TV subscription.",
+    both: ["mls"]
   },
   {
     id: "fox",
@@ -3168,6 +3172,7 @@ var US = {
   place: "the U.S.",
   season: "2026-27",
   reviewedOn: "2026-12-21",
+  voices: ["en", "es"],
   perGame: true,
   noListing: "No U.S. listing yet",
   usual: "This competition's usual U.S. home.",
@@ -3187,6 +3192,9 @@ var BOOKS = { us: US, ca: CA, mx: MX };
 var COUNTRIES = ["us", "ca", "mx"];
 function isCountry(value) {
   return typeof value === "string" && value in BOOKS;
+}
+function isVoice(value) {
+  return value === "en" || value === "es" || value === "fr" || value === "any";
 }
 
 // src/data/watch.ts
@@ -3378,6 +3386,14 @@ function setCountry(country) {
 function currentBook() {
   return book;
 }
+var picked = null;
+function setVoice(choice) {
+  picked = choice;
+}
+function voiceNow() {
+  if (picked && (picked === "any" || book.voices.includes(picked))) return picked;
+  return book.voices.includes(language()) ? language() : "en";
+}
 function placeName() {
   return said(book.place);
 }
@@ -3455,11 +3471,15 @@ function availabilityFor(status) {
   return "unknown";
 }
 var inOwnApp = (id) => book.ownApp.includes(id);
+var spokenIn = (d) => d.es ? "es" : d.fr ? "fr" : "en";
 function tongueOf(d) {
   return d.es ? ` (${t("Spanish|audio")})` : d.fr ? ` (${t("French|audio")})` : "";
 }
-var inTheirs = (d) => Boolean(d.es) && language() === "es";
-var foreign = (d) => Boolean(d.fr) || Boolean(d.es) && !inTheirs(d);
+var inTheirs = (d) => {
+  const voice = voiceNow();
+  return voice !== "en" && (spokenIn(d) === voice || voice === "es" && Boolean(d.both));
+};
+var foreign = (d) => spokenIn(d) !== "en" && voiceNow() !== "any" && !inTheirs(d);
 var tongue = (d) => inTheirs(d) ? "" : tongueOf(d);
 function reach(id, owned) {
   if (owned.has(id)) return { owned: true };
@@ -3467,7 +3487,7 @@ function reach(id, owned) {
   return carrier ? { owned: true, via: providerOf(carrier) } : { owned: false };
 }
 function noteFor(d) {
-  const lead = d.es ? `${t("Spanish-language.")} ` : d.fr ? `${t("French-language.")} ` : "";
+  const lead = d.both ? `${t("Commentary in English or Spanish.")} ` : d.es ? `${t("Spanish-language.")} ` : d.fr ? `${t("French-language.")} ` : "";
   return lead + whatItTakes(d);
 }
 function whatItTakes(d) {
@@ -3524,6 +3544,7 @@ function plan(fixture, subscribed) {
       carriers: carriersOf(route.id).map((c) => said(providerOf(c)?.shortName ?? c)),
       es: provider?.es,
       fr: provider?.fr,
+      both: provider?.both?.includes(fixture.leagueId),
       some: route.some,
       listed: listed && !route.some
     };
@@ -3584,14 +3605,14 @@ function accessFor(fixture, subscribed) {
     return (d.via ? inOwnApp(d.id) ? t("{channel} (with {package})", blanks) : t("{channel} (on {package})", blanks) : d.shortName) + tongue(d);
   };
   const mine = full.find((d) => d.owned && !foreign(d)) ?? null;
-  if (mine) return access("owned", mine, mineLabel(mine.shortName), whereOf(mine));
+  if (mine) return access("owned", mine, mineLabel(mine.shortName + tongue(mine)), whereOf(mine));
   const free = full.find((d) => d.kind === "free" && !foreign(d));
-  if (free) return access("free", free, freeLabel(free.shortName), free.shortName);
+  if (free) return access("free", free, freeLabel(free.shortName + tongue(free)), free.shortName + tongue(free));
   const mineOther = full.find((d) => d.owned);
   if (mineOther) return access("owned", mineOther, mineLabel(mineOther.shortName + tongue(mineOther)), whereOf(mineOther));
   const freeOther = full.find((d) => d.kind === "free");
   if (freeOther) return access("free", freeOther, freeLabel(freeOther.shortName + tongue(freeOther)), whereOf(freeOther));
-  const need = full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== "linear") ?? full.find((d) => !foreign(d)) ?? full[0];
+  const need = full.find((d) => inTheirs(d) && d.kind !== "linear") ?? full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== "linear") ?? full.find((d) => !foreign(d)) ?? full[0];
   if (!need) {
     return access("unknown", UNKNOWN(fixture), said(book.noListing), t("not confirmed yet"));
   }
@@ -5142,6 +5163,13 @@ var phrases = {
   "French|audio": "en franc\xE9s",
   "Spanish-language.": "En espa\xF1ol.",
   "French-language.": "En franc\xE9s.",
+  "Commentary in English or Spanish.": "Con narraci\xF3n en ingl\xE9s o en espa\xF1ol.",
+  Commentary: "Narraci\xF3n",
+  "When a game comes in more than one language, this one goes first.": "Cuando un partido se transmite en m\xE1s de un idioma, este va primero.",
+  "English|voice": "Ingl\xE9s",
+  "Spanish|voice": "Espa\xF1ol",
+  "French|voice": "Franc\xE9s",
+  "Either|voice": "Cualquiera",
   "{channel} (on {package})": "{channel} (en {package})",
   "{channel} (with {package})": "{channel} (con {package})",
   "{either} \xB7 not set yet": "{either} \xB7 por definir",
@@ -5728,9 +5756,10 @@ var SPANISH = { phrases, things, names: NAMES };
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var LISTED_AHEAD_MS = 14 * DAY_MS2;
 var LISTED_BEHIND_MS = 3 * DAY_MS2;
-function setFan(country, tongue2) {
+function setFan({ country, language: language2 = "en", voice = null }) {
   setCountry(country);
-  speak(tongue2, tongue2 === "es" ? SPANISH : null);
+  setVoice(voice);
+  speak(language2, language2 === "es" ? SPANISH : null);
 }
 function gamesOf(rows, clubs) {
   const mine = new Set(clubs);
@@ -5741,35 +5770,35 @@ function gamesOf(rows, clubs) {
   }
   return [...byId3.values()].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || a.id.localeCompare(b.id));
 }
-function planCalendar(rows, clubs, country, tongue2 = "en", now = /* @__PURE__ */ new Date()) {
-  setFan(country, tongue2);
+function planCalendar(rows, clubs, fan, now = /* @__PURE__ */ new Date()) {
+  setFan(fan);
   const games = gamesOf(rows, clubs);
   const near = games.filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime();
     return away < LISTED_AHEAD_MS && away > -LISTED_BEHIND_MS;
   });
-  const wanted = country === "us" ? listingsNeeded(near) : { days: [], read: () => ({}) };
+  const wanted = fan.country === "us" ? listingsNeeded(near) : { days: [], read: () => ({}) };
   return {
     games: games.length,
     listings: wanted.days,
     write: (listings, site, everyHours) => {
-      setFan(country, tongue2);
+      setFan(fan);
       return buildIcs(attachBroadcasts(games, wanted.read(listings)), null, "Pitchside", now, { site, everyHours });
     }
   };
 }
 var ALERTS_AHEAD_MS = 14 * DAY_MS2;
-function planKickoffs(rows, clubs, country, tongue2 = "en", now = /* @__PURE__ */ new Date()) {
-  setFan(country, tongue2);
+function planKickoffs(rows, clubs, fan, now = /* @__PURE__ */ new Date()) {
+  setFan(fan);
   const games = gamesOf(rows, clubs).filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime();
     return away > 0 && away < ALERTS_AHEAD_MS && (g.status === "scheduled" || g.status === "postponed");
   });
-  const wanted = country === "us" ? listingsNeeded(games) : { days: [], read: () => ({}) };
+  const wanted = fan.country === "us" ? listingsNeeded(games) : { days: [], read: () => ({}) };
   return {
     listings: wanted.days,
     write: (listings) => {
-      setFan(country, tongue2);
+      setFan(fan);
       const alerts = attachBroadcasts(games, wanted.read(listings)).map((g) => ({
         ...widgetGame(g, []),
         note: notificationId(g.id),
@@ -5784,6 +5813,7 @@ function planKickoffs(rows, clubs, country, tongue2 = "en", now = /* @__PURE__ *
 }
 export {
   isCountry,
+  isVoice,
   planCalendar,
   planKickoffs
 };

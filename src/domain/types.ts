@@ -208,6 +208,8 @@ export interface WatchDestination {
   /** Coverage in Spanish, or in French, where most of the rest is in English. */
   es?: boolean
   fr?: boolean
+  /** This game can be heard in English or in Spanish there. */
+  both?: boolean
   /** Carries only selected games of this competition, and we have no listing for this one. */
   some?: boolean
   /** True when this came from the listing for this exact game rather than the competition's usual home. */
