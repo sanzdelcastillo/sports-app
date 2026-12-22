@@ -33,6 +33,8 @@ jobs:
         run: |
           mkdir -p out/shots
           { sw_vers; xcodebuild -version; xcrun simctl list runtimes; } | tee out/mac.txt
+          # The simulated iPhone takes its clock from the Mac.
+          sudo systemsetup -settimezone America/New_York >/dev/null 2>&1 || true
 
       - name: Install and prepare the app
         run: |
@@ -59,25 +61,24 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 
       - name: Walk through the app
-        run: |
-          set -o pipefail
-          xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Walk -destination "id=$UDID" \
-            -derivedDataPath build -resultBundlePath walk.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee walk.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -60
+        run: .github/iphone/walk.sh
 
       - name: Collect the pictures
         if: always()
         run: |
+          mkdir -p out/shots
           grep -E "error:|passed|failed|WALK|\*\*" walk.log | sed 's#.*/Walk.swift#Walk.swift#' | awk '!seen[$0]++' | tail -80 > out/walk.txt || true
-          xcrun xcresulttool export attachments --path walk.xcresult --output-path raw || true
+          for walk in walk*.xcresult; do xcrun xcresulttool export attachments --path "$walk" --output-path "raw/$walk" || true; done
           python3 - <<'PY' || true
-          import json, os, re, subprocess
-          for test in json.load(open('raw/manifest.json')):
-              for a in test['attachments']:
-                  name = re.sub(r'_\d+_[0-9A-F-]{36}', '', a.get('suggestedHumanReadableName', ''))
-                  source = os.path.join('raw', a['exportedFileName'])
-                  if name.endswith('.png') and re.match(r'\d\d-|missing-|unseen-', name):
-                      target = 'out/shots/' + re.sub(r'[^\w.-]+', '-', name[:-4]) + '.jpg'
-                      subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '1400', source, '--out', target], stdout=subprocess.DEVNULL)
+          import glob, json, os, re, subprocess
+          for manifest in sorted(glob.glob('raw/*/manifest.json')):
+              for test in json.load(open(manifest)):
+                  for a in test['attachments']:
+                      name = re.sub(r'_\d+_[0-9A-F-]{36}', '', a.get('suggestedHumanReadableName', ''))
+                      source = os.path.join(os.path.dirname(manifest), a['exportedFileName'])
+                      if name.endswith('.png') and re.match(r'\d\d-|missing-|unseen-', name):
+                          target = 'out/shots/' + re.sub(r'[^\w.-]+', '-', name[:-4]) + '.jpg'
+                          subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '1400', source, '--out', target], stdout=subprocess.DEVNULL)
           PY
           ls out/shots
 

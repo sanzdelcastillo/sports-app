@@ -2,6 +2,7 @@ import XCTest
 
 /// A new fan's first minutes on a simulated iPhone, with a picture at every stop.
 /// It presses things by the names VoiceOver reads out, so a control without a name fails here.
+/// walk.sh runs the four parts in turn; each one goes on from where the last one left the phone.
 final class Walk: XCTestCase {
     private let app = XCUIApplication()
 
@@ -72,15 +73,28 @@ final class Walk: XCTestCase {
         shot(picture)
     }
 
+    /// Tap a box until its keyboard is up. The very first keyboard on a new phone can take its time.
+    private func open(_ box: XCUIElement) -> Bool {
+        for _ in 0..<4 {
+            // At the far end, so the cursor lands after what is already there.
+            box.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
+            if app.keyboards.firstMatch.waitForExistence(timeout: 10) {
+                usleep(700_000)
+                return true
+            }
+        }
+        XCTFail("The keyboard never came")
+        shot("missing-keyboard")
+        return false
+    }
+
     /// Type in the search box, look, and put the keyboard away with its own key.
     private func search(_ words: String, erase: Int = 0, picture: String? = nil) {
         let box = app.webViews.searchFields.firstMatch
-        guard box.waitForExistence(timeout: 15) else {
+        guard box.waitForExistence(timeout: 15), open(box) else {
             XCTFail("No search box")
             return
         }
-        // At the far end, so the cursor lands after what is already there.
-        box.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
         if erase > 0 { box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: erase)) }
         if !words.isEmpty { box.typeText(words) }
         sleep(3)
@@ -144,8 +158,12 @@ final class Walk: XCTestCase {
             see("Your games in your calendar")
             shot("16-calendar")
             press(find("Add to Apple Calendar", .link), "Add to Apple Calendar")
-            sleep(8)
+            sleep(4)
             shot("17-apple-asks")
+            let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
+            print("WALK Apple Calendar is \(calendar.wait(for: .runningForeground, timeout: 10) ? "open" : "not open")")
+            sleep(3)
+            shot("18-apple-calendar")
         }
     }
 
@@ -176,12 +194,55 @@ final class Walk: XCTestCase {
         XCTAssertTrue(findWith("Kickoffs last checked").waitForExistence(timeout: 15), "The iPhone did not check the kickoffs by itself")
         shot("23-kickoffs-checked")
 
-        XCUIDevice.shared.appearance = .dark
-        section("My Week", expect: "Your week in soccer", picture: "24-dark")
+        section("My Week", expect: "Your week in soccer", picture: "24-my-week")
         XCUIDevice.shared.orientation = .landscapeLeft
         sleep(3)
         shot("25-sideways")
         XCUIDevice.shared.orientation = .portrait
-        XCUIDevice.shared.appearance = .light
+    }
+
+    /// The phone is set to dark before this one starts.
+    func test3Dark() throws {
+        app.launch()
+        see("Your week in soccer", wait: 40, "The app forgot its fan")
+        sleep(6)
+        shot("30-dark-week")
+        section("Tables", expect: "Tables", picture: "31-dark-tables")
+        section("Apps", expect: "My apps", picture: "32-dark-apps")
+        press(app.webViews.links["Settings"].firstMatch, "the gear")
+        see("Kickoff alerts")
+        shot("33-dark-settings")
+    }
+
+    /// Two games from the practice server (server.py) stand in for real ones: one is about to kick off, the other moves.
+    func test4AlertsRing() throws {
+        app.launchArguments = ["-CapacitorStorage.sfp.alertsFeed.v1", "{\"url\":\"https://localhost:8443/kickoffs\",\"whole\":false}"]
+        app.launch()
+        see("Your week in soccer", wait: 40, "The app forgot its fan")
+        sleep(8)
+        let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func banner(_ words: String) -> XCUIElement {
+            phone.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
+        }
+
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        shot("40-home-screen")
+        if banner("Arsenal v Chelsea").waitForExistence(timeout: 80) {
+            shot("41-alert-rings")
+        } else {
+            XCTFail("The kickoff alert did not ring while the app was closed")
+            shot("missing-alert")
+        }
+        sleep(10)
+        app.activate()
+        usleep(900_000)
+        XCUIDevice.shared.press(.home)
+        if banner("Kickoff moved").waitForExistence(timeout: 30) {
+            shot("42-kickoff-moved")
+        } else {
+            XCTFail("Nobody was told that a kickoff moved")
+            shot("missing-moved")
+        }
     }
 }

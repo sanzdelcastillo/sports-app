@@ -1,0 +1,44 @@
+#!/bin/bash
+# Walks through the app on the simulated iPhone $UDID, one part after the other, and says at the end if any part failed.
+set -o pipefail
+failed=0
+
+part() { # part <number> <test>…
+  local number=$1
+  shift
+  xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Walk -destination "id=$UDID" -derivedDataPath build \
+    -resultBundlePath "walk$number.xcresult" "${@/#/-only-testing:Walk/Walk/}" CODE_SIGNING_ALLOWED=NO 2>&1 \
+    | tee -a walk.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -40 || failed=1
+}
+
+part 1 test1NewFan test2AlertsAndMemory
+
+xcrun simctl ui "$UDID" appearance dark
+part 2 test3Dark
+xcrun simctl ui "$UDID" appearance light
+
+# A certificate that only this simulated iPhone trusts, for a server that only this Mac can reach.
+mkdir -p tls
+printf '[req]\ndistinguished_name=dn\n[dn]\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=keyCertSign,cRLSign\n[leaf]\nbasicConstraints=CA:FALSE\nsubjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n' > tls/openssl.cnf
+openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -subj "/CN=Pitchside walk" -config tls/openssl.cnf -extensions ca -keyout tls/ca.key -out tls/ca.pem 2>/dev/null
+openssl req -newkey rsa:2048 -nodes -subj "/CN=localhost" -config tls/openssl.cnf -keyout tls/localhost.key -out tls/localhost.csr 2>/dev/null
+openssl x509 -req -sha256 -days 30 -in tls/localhost.csr -CA tls/ca.pem -CAkey tls/ca.key -CAcreateserial -extfile tls/openssl.cnf -extensions leaf -out tls/localhost.pem 2>/dev/null
+xcrun simctl keychain "$UDID" add-root-cert tls/ca.pem
+python3 .github/iphone/server.py tls > server.log 2>&1 &
+server=$!
+part 3 test4AlertsRing
+kill $server 2>/dev/null
+
+# What the app itself wrote down about its alerts, and what the phone made of the calendar link.
+mkdir -p out/shots
+xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'subsystem == "com.pitchside.app"' | tail -30 > out/kickoffs.txt || true
+cat server.log >> out/kickoffs.txt || true
+xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'eventMessage CONTAINS[c] "webcal"' | cut -c1-400 | tail -40 > out/webcal.txt || true
+{
+  echo "--- the same link, opened from outside the app"
+  xcrun simctl openurl "$UDID" "webcal://pitchside-multibrands1.vercel.app/calendar.ics?teams=49&country=us" 2>&1
+} >> out/webcal.txt || true
+sleep 12
+xcrun simctl io "$UDID" screenshot --type=png raw-webcal.png >/dev/null 2>&1 && sips -s format jpeg -s formatOptions 80 -Z 1400 raw-webcal.png --out out/shots/50-calendar-from-outside.jpg >/dev/null || true
+
+exit $failed
