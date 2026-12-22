@@ -2,6 +2,7 @@ import type { AccessState, DestinationId, Fixture, FixtureBroadcast, WatchAvaila
 import { monthAndDay } from '../lib/time'
 import { andList, language, orList, said, t } from '../lib/words'
 import { BOOKS, COUNTRIES, type Country, type Provider, type RightsBook, type Route, type Voice, type VoiceChoice } from './rights'
+import { getTeam } from './teams'
 
 export type { Country, Provider } from './rights'
 
@@ -69,11 +70,20 @@ export function servicesHere(subscribed: DestinationId[]): DestinationId[] {
 
 const carriersOf = (id: DestinationId): DestinationId[] => book.carriedBy[id] ?? []
 
-/** Every outlet the competition map can name: for the hygiene check. */
+/** Every outlet the lists can name: for the hygiene check. */
 export function mappedRouteIds(): DestinationId[] {
-  const ids = new Set<DestinationId>()
-  for (const routes of Object.values(book.map)) for (const r of routes ?? []) ids.add(r.id)
-  return [...ids]
+  const all = [...Object.values(book.map), ...Object.values(book.byClub).flatMap((clubs) => clubs!.map((c) => c.routes)), ...book.friendlies.map((f) => f.routes)]
+  return [...new Set(all.flatMap((routes) => routes ?? []).map((r) => r.id))]
+}
+
+const plainName = (teamId: string) => (getTeam(teamId)?.name ?? '').normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase()
+
+/** Who usually shows a game like this one here: by competition, by the home club, or by who plays a friendly. */
+function usualRoutes(fixture: Fixture): Route[] {
+  if (/^friendl/i.test(fixture.leagueName)) return book.friendlies.find((f) => f.covers(plainName(fixture.homeTeamId), plainName(fixture.awayTeamId)))?.routes ?? []
+  const clubs = book.byClub[fixture.leagueId]
+  if (clubs) return clubs.find((c) => c.match.test(plainName(fixture.homeTeamId)))?.routes ?? clubs[clubs.length - 1].routes
+  return book.map[fixture.leagueId] ?? []
 }
 
 /* ---------- listings ---------- */
@@ -188,6 +198,11 @@ function reach(id: DestinationId, owned: Set<DestinationId>): Reach {
   return carrier ? { owned: true, via: providerOf(carrier) } : { owned: false }
 }
 
+/** True when the fan ticked this outlet, or something that carries it. */
+export function isMine(id: DestinationId, subscribed: DestinationId[]): boolean {
+  return reach(id, new Set(subscribed)).owned
+}
+
 function noteFor(d: WatchDestination): string {
   const lead = d.both ? `${t('Commentary in English or Spanish.')} ` : d.es ? `${t('Spanish-language.')} ` : d.fr ? `${t('French-language.')} ` : ''
   return lead + whatItTakes(d)
@@ -231,10 +246,10 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
     }
     // A list we read by hand names the English channel only, so keep the usual Spanish ones as "selected games".
     if (fixture.broadcasts!.some((b) => b.by)) {
-      for (const r of book.routes(fixture)) if (r.some && providerOf(r.id)?.es && !routes.some((x) => x.id === r.id)) routes.push(r)
+      for (const r of usualRoutes(fixture)) if (r.some && providerOf(r.id)?.es && !routes.some((x) => x.id === r.id)) routes.push(r)
     }
   } else {
-    routes = book.routes(fixture)
+    routes = usualRoutes(fixture)
   }
 
   const availability = routes.length ? availabilityFor(fixture.status) : 'unknown'
@@ -262,6 +277,7 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
       es: provider?.es,
       fr: provider?.fr,
       both: provider?.both?.includes(fixture.leagueId),
+      antenna: provider?.antenna,
       some: route.some,
       listed: listed && !route.some,
     }
@@ -325,6 +341,11 @@ function doorOf(d: WatchDestination, mine: boolean): { shortName: string; url: s
 function access(state: AccessState, destination: WatchDestination, label: string, where = destination.shortName, either = false): Access {
   const door = doorOf(destination, state === 'owned' || state === 'free')
   return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where, either }
+}
+
+/** One outlet by itself, for a list that is about that outlet: the free games name the free one, whatever else a fan has. */
+export function accessVia(destination: WatchDestination): Access {
+  return access('free', destination, freeLabel(destination.shortName + tongue(destination)), destination.shortName + tongue(destination))
 }
 
 const mineLabel = (service: string) => t('In your apps · {service}', { service })
@@ -397,7 +418,7 @@ export function listingNote(fixture: Fixture): string {
     }
     if (fixture.broadcasts?.length) return t('Listed for this game.')
   }
-  const routes = book.routes(fixture)
+  const routes = usualRoutes(fixture)
   if (!routes.length) return ''
   const place = placeName()
   const usual = said(book.usual)

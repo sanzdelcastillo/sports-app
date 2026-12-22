@@ -33,6 +33,8 @@ export const SHAPES = {
   'fixtures/lineups': [{ fixture: ID }],
   'fixtures/events': [{ fixture: ID }],
   'fixtures/statistics': [{ fixture: ID }],
+  // The lower number first, so both ways round are one question.
+  'fixtures/headtohead': [{ h2h: /^\d{1,9}-\d{1,9}$/, last: /^([1-9]|10)$/ }],
   standings: [{ league: ID, season: YEAR }],
   teams: [{ league: ID, season: YEAR }, { search: NAME }, { id: ID }],
   players: [{ id: ID, season: YEAR }],
@@ -40,8 +42,10 @@ export const SHAPES = {
   'players/squads': [{ team: ID }],
   'players/teams': [{ player: ID }],
   'players/seasons': [{ player: ID }],
+  'players/topscorers': [{ league: ID, season: YEAR }],
+  'players/topassists': [{ league: ID, season: YEAR }],
   trophies: [{ player: ID }],
-  injuries: [{ player: ID, season: YEAR }],
+  injuries: [{ player: ID, season: YEAR }, { fixture: ID }],
 }
 
 /** True when `query` (URLSearchParams) is one of the questions the app asks at `path`. */
@@ -81,7 +85,8 @@ export function freshness(path, query, now = Date.now()) {
   if (path === 'standings') return [600, 600]
   if (path === 'teams' || path === 'leagues') return [86400, 604800]
   if (path === 'players') return [21600, 86400]
-  if (path === 'injuries') return [3600, 21600]
+  if (path === 'injuries' || path === 'players/topscorers' || path === 'players/topassists') return [3600, 21600]
+  if (path === 'fixtures/headtohead') return [21600, 86400]
   if (path.startsWith('players/') || path === 'trophies') return [86400, 604800]
   return [60, 60]
 }
@@ -102,7 +107,7 @@ export function cacheHeader(path, query, now = Date.now()) {
 
 /** Below this many requests left today, only games, scores and tables are answered. */
 export const RESERVE = 10_000
-const EXTRAS = new Set(['players', 'players/profiles', 'players/squads', 'players/teams', 'players/seasons', 'trophies', 'injuries'])
+const EXTRAS = new Set(['players', 'players/profiles', 'players/squads', 'players/teams', 'players/seasons', 'players/topscorers', 'players/topassists', 'trophies', 'injuries', 'fixtures/headtohead'])
 
 let allowance = { day: '', left: Infinity }
 const today = (now) => new Date(now).toISOString().slice(0, 10)

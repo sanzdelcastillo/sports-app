@@ -6,8 +6,8 @@
 import { FAMOUS } from '../data/famous'
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
-import { accessFor, currentBook } from '../data/watch'
-import type { DestinationId, Fixture, LeagueId } from '../domain/types'
+import { accessFor, currentBook, destinationsForFixture, providers } from '../data/watch'
+import type { DestinationId, Fixture, LeagueId, WatchDestination } from '../domain/types'
 import { involvesTeam, withInferredStatus } from '../lib/status'
 import { currentZone, formatKickoff, startOfDay, weekdayOf } from '../lib/time'
 import { language, t } from '../lib/words'
@@ -68,32 +68,57 @@ const kept = new Map<string, { at: number; fixtures: Fixture[] }>()
 const keyOf = (day: string) => `${currentBook().country}|${currentZone()}|${day}`
 const FRESH_MS = 3 * 60 * 1000
 
-/** The day's games with their channels, best-known first within each kickoff. Kept a few minutes. */
-export async function loadDay(day: string, { fresh = false } = {}): Promise<Fixture[]> {
-  const key = keyOf(day)
-  const have = kept.get(key)
-  if (have && !fresh && Date.now() - have.at < FRESH_MS) return have.fixtures
-  const start = startOfDay(day)
-  const end = startOfDay(new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10))
-  const isToday = day === dayFromNow(0)
-  // A late game from the evening before is still "tonight" while it is being played.
-  const from = isToday ? new Date(start.getTime() - 3 * 60 * 60 * 1000) : start
-  const { fixtures: all } = await fetchWeek([], competitionsHere(), from, new Date(end.getTime() - 1))
-  let games = all
-    .map((f) => withInferredStatus(f))
-    .filter((f) => {
-      const at = new Date(f.kickoffUtc).getTime()
-      return f.status !== 'postponed' && at < end.getTime() && (at >= start.getTime() || f.status === 'live')
-    })
-  if (currentBook().perGame) games = attachBroadcasts(games, await loadBroadcasts(games, { keep: false }))
-  games.sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || rankOf(a) - rankOf(b))
-  kept.set(key, { at: Date.now(), fixtures: games })
-  return games
+interface Span {
+  key: string
+  start: number
+  end: number
+  /** Where to begin asking: a late game from the evening before is still "tonight" while it is being played. */
+  from: number
 }
 
-/** What `loadDay` already knows, for the first paint. */
-export function knownDay(day: string): Fixture[] | null {
-  return kept.get(keyOf(day))?.fixtures ?? null
+function spanOf(day: string): Span {
+  const start = startOfDay(day).getTime()
+  const end = startOfDay(new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10)).getTime()
+  return { key: keyOf(day), start, end, from: day === dayFromNow(0) ? start - 3 * 60 * 60 * 1000 : start }
+}
+
+/** The games of these days with their channels, best-known first within each kickoff. Kept a few minutes, day by day. */
+export async function loadDays(days: string[], { fresh = false } = {}): Promise<Fixture[]> {
+  const spans = days.map(spanOf)
+  const wanted = spans.filter(({ key }) => fresh || Date.now() - (kept.get(key)?.at ?? 0) >= FRESH_MS)
+  if (wanted.length) {
+    const from = Math.min(...wanted.map((s) => s.from))
+    const end = Math.max(...wanted.map((s) => s.end))
+    const { fixtures: all, missing } = await fetchWeek([], competitionsHere(), new Date(from), new Date(end - 1))
+    let games = all.map((f) => withInferredStatus(f)).filter((f) => f.status !== 'postponed')
+    if (currentBook().perGame) games = attachBroadcasts(games, await loadBroadcasts(games, { keep: false }))
+    games = [...games].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || rankOf(a) - rankOf(b))
+    for (const s of wanted) {
+      const fixtures = games.filter((f) => {
+        const at = new Date(f.kickoffUtc).getTime()
+        return at < s.end && (at >= s.start || (at >= s.from && f.status === 'live'))
+      })
+      // With a day missing from the answer, show what came and ask again next time.
+      kept.set(s.key, { at: missing.length ? 0 : Date.now(), fixtures })
+    }
+  }
+  return spans.flatMap(({ key }) => kept.get(key)?.fixtures ?? [])
+}
+
+/** What `loadDays` already knows, for the first paint. Nothing when a day is still missing. */
+export function knownDays(days: string[]): Fixture[] | null {
+  const known = days.map((day) => kept.get(keyOf(day))?.fixtures)
+  return known.every((day) => day !== undefined) ? known.flat() : null
+}
+
+/** How many days the lists reach ahead, today included. */
+export const DAYS_AHEAD = 7
+
+export const daysAhead = (now = new Date()): string[] => Array.from({ length: DAYS_AHEAD }, (_, i) => dayFromNow(i, now))
+
+/** Friday to Sunday. What is left of it once it has begun. */
+export function weekendDays(now = new Date()): string[] {
+  return daysAhead(now).filter((day) => [5, 6, 0].includes(new Date(`${day}T12:00:00Z`).getUTCDay()))
 }
 
 /** Running scores for a day's games. */
@@ -137,6 +162,37 @@ export function evening(fixtures: Fixture[], subscribed: DestinationId[], follow
     services: [...services.values()].sort((a, b) => b.games - a.games || a.name.localeCompare(b.name)),
     finished: fixtures.length - open.length,
   }
+}
+
+export interface OnService {
+  /** Games this service has for certain. */
+  sure: Fixture[]
+  /** Games it may get: the broadcaster still has to choose between it and another. */
+  maybe: Fixture[]
+}
+
+/** Everything one app, TV package or channel shows out of a list of games, whatever else the fan has. */
+export function shownOn(fixtures: Fixture[], id: DestinationId): OnService {
+  const out: OnService = { sure: [], maybe: [] }
+  for (const f of fixtures) {
+    if (f.status === 'final') continue
+    const a = accessFor(f, [id])
+    if (a.state === 'owned') out.sure.push(f)
+    else if (a.state === 'pending' && a.destination.owned) out.maybe.push(f)
+  }
+  return out
+}
+
+/** Where a game can be watched for nothing: a free app first, then broadcast TV with an antenna. */
+export function freeOn(f: Fixture): WatchDestination | null {
+  if (f.status === 'final' || accessFor(f, []).state === 'pending') return null
+  const sure = destinationsForFixture(f, []).filter((d) => !d.some)
+  return sure.find((d) => d.kind === 'free') ?? sure.find((d) => d.antenna) ?? null
+}
+
+/** True where the list knows of anything free at all. */
+export function anythingFree(): boolean {
+  return providers().some((p) => p.kind === 'free' || p.antenna)
 }
 
 /** The one service a fan would open for this game: the app, or the TV package that carries the channel. */

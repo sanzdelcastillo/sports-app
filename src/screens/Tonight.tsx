@@ -2,16 +2,15 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { GameCardSkeleton, GuideRow } from '../components/GameCard'
+import { GuideLinks } from '../components/GuideLinks'
 import { coverageFor, currentBook, placeName, servicesHere } from '../data/watch'
 import type { Fixture } from '../domain/types'
 import { formatKickoff, zoneName } from '../lib/time'
 import { useChosenInView } from '../lib/useChosenInView'
 import { useDay } from '../lib/useDay'
 import { count, t, type Phrase } from '../lib/words'
-import { dayChip, dayFromNow, dayName, dayWord, evening, serviceOf, whenWord } from '../services/tonight'
+import { dayChip, dayFromNow, dayName, dayWord, DAYS_AHEAD, evening, serviceOf, whenWord } from '../services/tonight'
 import { useAppState } from '../stores/AppState'
-
-const DAYS_AHEAD = 7
 
 /** Live games, then the day in three parts, so a full Saturday can be read at a glance. */
 function parts(fixtures: Fixture[]): [Phrase, Fixture[]][] {
@@ -36,6 +35,7 @@ export function Tonight() {
 
   const plan = useMemo(() => (games ? evening(games, subscribed, follows) : null), [games, subscribed, follows])
   const chosen = plan?.services.some((s) => s.name === service) ? service : 'all'
+  const chosenId = plan?.services.find((s) => s.name === chosen)?.id
   const yours = useMemo(() => (plan ? plan.yours.filter((f) => chosen === 'all' || serviceOf(f, subscribed).name === chosen) : []), [plan, chosen, subscribed])
   const gaps = useMemo(() => (plan ? coverageFor(plan.elsewhere, subscribed).gaps.filter((g) => g.id !== 'other-tv').slice(0, 3) : []), [plan, subscribed])
 
@@ -103,6 +103,12 @@ export function Tonight() {
             </div>
           ) : null}
 
+          {chosenId ? (
+            <Link className="text-btn row-link" to={`/on/${chosenId}`} state={{ from: { to: here, name: title } }}>
+              {t('Everything on {service} this week', { service: chosen })} ›
+            </Link>
+          ) : null}
+
           {yours.length === 0 ? (
             <div className="card quiet-week">
               <h2>{(!has ? t('No free games {when}', { when }) : offset === 0 && plan.finished ? t('Nothing more on your apps {when}', { when }) : t('Nothing on your apps {when}', { when }))}</h2>
@@ -138,6 +144,8 @@ export function Tonight() {
               ))}
             </details>
           ) : null}
+
+          <GuideLinks from={{ to: here, name: title }} />
 
           <p className="lock-note">
             {currentBook().perGame

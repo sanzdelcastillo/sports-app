@@ -3975,6 +3975,143 @@ html {
   opacity: 0.85;
 }
 
+/* Broadcast TV has no app to open: the name of the channel, and how to get it. */
+.guide-open.antenna {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.guide-open.antenna .guide-free {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--body);
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+/* ---------- Free games, one app's games, and who shows what ---------- */
+
+.guide-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.guide-links > .guide-link {
+  min-height: 60px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.guide-link:only-child {
+  grid-column: 1 / -1;
+}
+
+.guide-link strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.row-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: -10px;
+  color: var(--pitch-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.service-chips + .row-link {
+  margin: -8px 0 0;
+}
+
+.have-it {
+  margin-top: 18px;
+}
+
+.shows-list {
+  padding: 2px 14px;
+}
+
+.shows-row {
+  padding: 11px 0 12px;
+}
+
+.shows-row + .shows-row {
+  border-top: 1px solid var(--line);
+}
+
+.shows-row h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.shows-line {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.shows-line + .shows-line {
+  margin-top: 8px;
+}
+
+.shows-who,
+.shows-main,
+.shows-some {
+  display: block;
+}
+
+.shows-who,
+.shows-some,
+.shows-note,
+.shows-free {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.shows-note,
+.shows-free {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.shows-outlet {
+  color: var(--pitch-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  /* A finger needs more than the height of the letters. */
+  padding: 6px 0;
+}
+
+.shows-outlet svg {
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+
+.shows-some .shows-outlet {
+  font-weight: 500;
+}
+
 /* ---------- Your games in your calendar ---------- */
 
 .calendar-buttons {

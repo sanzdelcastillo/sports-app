@@ -10,6 +10,7 @@ import ts from 'typescript'
 import { parseRss, sizedPictures } from '../api/news.js'
 import { FAMOUS } from '../src/data/famous'
 import { FOLLOWABLE_COMPETITIONS, LEAGUES } from '../src/data/leagues'
+import { GUIDE } from '../src/data/rights/guide'
 import { BOOKS, COUNTRIES } from '../src/data/rights'
 import { followableTeams, getTeam } from '../src/data/teams'
 import { accessFor, broadcastFromListing, setCountry } from '../src/data/watch'
@@ -110,9 +111,10 @@ none(Object.keys(phrases).filter((p) => !asked.has(p) && !written.has(p) && !BUI
 const carried = [
   ...COUNTRIES.flatMap((c) => {
     const b = BOOKS[c]
-    return [b.name, b.place, b.noListing, b.usual, ...b.providers.flatMap((p) => [p.name, p.shortName, p.blurb])]
+    return [b.name, b.place, b.noListing, b.usual, ...b.providers.flatMap((p) => [p.name, p.shortName, p.blurb]), ...b.friendlies.map((f) => f.label)]
   }),
   ...FOLLOWABLE_COMPETITIONS.map((g) => g.group),
+  ...GUIDE.map((g) => g.group),
   ...['FT', 'AET', 'Pens', 'Postponed', 'Cancelled', 'Abandoned', 'Time TBD'],
   ...mapStats([
     { team: { id: 1, name: 'A' }, statistics: ['expected_goals', 'Ball Possession', 'Total Shots', 'Shots on Goal', 'Shots off Goal', 'Blocked Shots', 'Shots insidebox', 'Shots outsidebox', 'Corner Kicks', 'Fouls', 'Offsides', 'Yellow Cards', 'Red Cards', 'Goalkeeper Saves', 'goals_prevented', 'Total passes', 'Passes accurate', 'Passes %', 'Free Kicks'].map((type) => ({ type, value: 1 })) },

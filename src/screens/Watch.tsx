@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
+import { GuideLinks } from '../components/GuideLinks'
 import { TonightCard } from '../components/TonightCard'
 import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { currentBook, placeName, providers, type Provider } from '../data/watch'
@@ -30,6 +31,7 @@ export function Watch() {
         {t("Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.")}
       </p>
       <TonightCard ready />
+      <GuideLinks from={{ to: '/watch', name: t('Apps') }} />
       <h2 className="date-head">{t('Where you watch')}</h2>
       <CountryChoice />
       {book.perGame ? null : (
@@ -126,6 +128,9 @@ function ProviderRow({
       <div className="meta">
         <h3>{said(provider.name)}</h3>
         <p>{said(provider.blurb)}</p>
+        <Link className="text-btn row-link" to={`/on/${provider.id}`} state={{ from: { to: '/watch', name: t('Apps') } }}>
+          {t("This week's games")} ›
+        </Link>
       </div>
       {locked ? (
         <span className="badge access-free">{t('Always free')}</span>

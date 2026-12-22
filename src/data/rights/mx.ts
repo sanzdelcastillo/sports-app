@@ -1,5 +1,4 @@
-import type { DestinationId, Fixture, LeagueId } from '../../domain/types'
-import { getTeam } from '../teams'
+import type { DestinationId, LeagueId } from '../../domain/types'
 import { one, some, split, type Provider, type RightsBook, type Route } from './types'
 
 /**
@@ -156,29 +155,6 @@ const MAP: Partial<Record<LeagueId, Route[]>> = {
   femenil: [some('univision'), some('disney-plus'), some('tubi')],
 }
 
-/** The home club decides who shows a Liga MX game. */
-function ligaMxRoutes(fixture: Fixture): Route[] {
-  const home = (getTeam(fixture.homeTeamId)?.name ?? '').normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase()
-  if (/guadalajara|chivas/.test(home)) return [one('prime-video')]
-  if (/san luis/.test(home)) return [one('disney-plus'), some('univision')]
-  if (/tigres|puebla|juarez/.test(home)) return [one('azteca7'), one('fox')]
-  if (/atlante/.test(home)) return [one('azteca7')]
-  if (/leon|necaxa|pachuca|queretaro|tijuana/.test(home)) return [one('fox')]
-  if (/america|cruz azul/.test(home)) return [one('univision'), one('tudn'), some('canal5')]
-  if (/toluca/.test(home)) return [one('univision'), one('tudn'), some('azteca7'), some('fox')]
-  if (/pumas|u\.?n\.?a\.?m|monterrey|atlas|santos/.test(home)) return [one('univision'), one('tudn')]
-  return [some('univision'), some('fox')]
-}
-
-function routes(fixture: Fixture): Route[] {
-  if (fixture.leagueId === 'ligamx') return ligaMxRoutes(fixture)
-  if (/^friendl/i.test(fixture.leagueName)) {
-    const names = [getTeam(fixture.homeTeamId)?.name, getTeam(fixture.awayTeamId)?.name].map((n) => (n ?? '').toLowerCase())
-    return names.includes('mexico') ? [one('canal5'), one('azteca7'), some('univision'), some('prime-video')] : []
-  }
-  return MAP[fixture.leagueId] ?? []
-}
-
 export const MX: RightsBook = {
   country: 'mx',
   name: 'Mexico',
@@ -192,7 +168,20 @@ export const MX: RightsBook = {
   providers: PROVIDERS,
   carriedBy: CARRIED_BY,
   ownApp: [],
-  routes,
   map: MAP,
+  byClub: {
+    ligamx: [
+      { clubs: ['Chivas'], match: /guadalajara|chivas/, routes: [one('prime-video')] },
+      { clubs: ['Atlético San Luis'], match: /san luis/, routes: [one('disney-plus'), some('univision')] },
+      { clubs: ['Tigres', 'Puebla', 'Juárez'], match: /tigres|puebla|juarez/, routes: [one('azteca7'), one('fox')] },
+      { clubs: ['Atlante'], match: /atlante/, routes: [one('azteca7')] },
+      { clubs: ['León', 'Necaxa', 'Pachuca', 'Querétaro', 'Tijuana'], match: /leon|necaxa|pachuca|queretaro|tijuana/, routes: [one('fox')] },
+      { clubs: ['América', 'Cruz Azul'], match: /america|cruz azul/, routes: [one('univision'), one('tudn'), some('canal5')] },
+      { clubs: ['Toluca'], match: /toluca/, routes: [one('univision'), one('tudn'), some('azteca7'), some('fox')] },
+      { clubs: ['Pumas', 'Monterrey', 'Atlas', 'Santos Laguna'], match: /pumas|u\.?n\.?a\.?m|monterrey|atlas|santos/, routes: [one('univision'), one('tudn')] },
+      { clubs: [], match: /./, routes: [some('univision'), some('fox')] },
+    ],
+  },
+  friendlies: [{ label: "Mexico's friendlies", covers: (home, away) => home === 'mexico' || away === 'mexico', routes: [one('canal5'), one('azteca7'), some('univision'), some('prime-video')] }],
   alsoShown: ['ligamx', 'l10'],
 }

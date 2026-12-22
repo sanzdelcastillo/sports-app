@@ -1,4 +1,4 @@
-import type { DestinationId, DestinationKind, Fixture, LeagueId } from '../../domain/types'
+import type { DestinationId, DestinationKind, LeagueId } from '../../domain/types'
 
 /** Where a fan watches. Channels and rights are different in each. */
 export type Country = 'us' | 'ca' | 'mx'
@@ -26,6 +26,8 @@ export interface Provider {
   es?: boolean
   /** An outlet in French, likewise. */
   fr?: boolean
+  /** Broadcast TV: free for anyone with an antenna. */
+  antenna?: boolean
   /** Competitions it shows with a choice of English or Spanish commentary on every game. */
   both?: LeagueId[]
 }
@@ -45,6 +47,22 @@ export interface Route {
 export const one = (id: DestinationId): Route => ({ id })
 export const some = (id: DestinationId): Route => ({ id, some: true })
 export const split = (id: DestinationId): Route => ({ id, split: true })
+
+/** Rights that are sold club by club: the clubs at home decide who shows the game. */
+export interface ByClub {
+  /** Their names as fans say them. Empty for "every other club". */
+  clubs: string[]
+  /** Matches the home club's name, in small letters and without accents. */
+  match: RegExp
+  routes: Route[]
+}
+
+/** Friendlies between national teams: nobody shows all of them, so only the sides with a steady home are here. */
+export interface Friendlies {
+  label: string
+  covers: (home: string, away: string) => boolean
+  routes: Route[]
+}
 
 /** Everything the app knows about watching soccer in one country. */
 export interface RightsBook {
@@ -67,9 +85,11 @@ export interface RightsBook {
   carriedBy: Partial<Record<DestinationId, DestinationId[]>>
   /** Services still watched in their own app when they come included with a package. */
   ownApp: DestinationId[]
-  routes: (fixture: Fixture) => Route[]
   /** The competitions with one answer for every game. */
   map: Partial<Record<LeagueId, Route[]>>
+  /** Those where the home club decides. The last entry of each is for every other club. */
+  byClub: Partial<Record<LeagueId, ByClub[]>>
+  friendlies: Friendlies[]
   /** Competitions shown here whose home depends on the game. */
   alsoShown: LeagueId[]
 }

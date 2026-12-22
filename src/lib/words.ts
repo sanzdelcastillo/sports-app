@@ -114,6 +114,22 @@ export function andList(names: string[]): string {
   return `${names.slice(0, -1).join(', ')} ${and} ${last}`
 }
 
+/**
+ * The same lists in parts, to draw each name its own way: orParts(['Peacock', 'NBC']) → [0, ' or ', 1], where a number
+ * is the place of a name in the list.
+ */
+export function listParts(names: string[], join: (names: string[]) => string): (string | number)[] {
+  const parts: (string | number)[] = []
+  let rest = join(names)
+  names.forEach((name, i) => {
+    const at = rest.indexOf(name)
+    if (at > 0) parts.push(rest.slice(0, at))
+    parts.push(i)
+    rest = rest.slice(at + name.length)
+  })
+  return rest ? [...parts, rest] : parts
+}
+
 /** For the start of a line: "sáb 26 dic" → "Sáb 26 dic". */
 export function capital(text: string): string {
   return text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1)

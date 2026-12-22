@@ -1,5 +1,4 @@
-import type { DestinationId, Fixture, LeagueId } from '../../domain/types'
-import { getTeam } from '../teams'
+import type { DestinationId, LeagueId } from '../../domain/types'
 import { one, some, type Provider, type RightsBook, type Route } from './types'
 
 /**
@@ -150,15 +149,6 @@ const MAP: Partial<Record<LeagueId, Route[]>> = {
   goldcup: [one('onesoccer')],
 }
 
-/** Canada's friendlies at home are on OneSoccer. Nobody shows all of the others. */
-function routes(fixture: Fixture): Route[] {
-  if (/^friendl/i.test(fixture.leagueName)) {
-    const home = (getTeam(fixture.homeTeamId)?.name ?? '').toLowerCase()
-    return home.startsWith('canada') ? [one('onesoccer'), some('tsn')] : []
-  }
-  return MAP[fixture.leagueId] ?? []
-}
-
 export const CA: RightsBook = {
   country: 'ca',
   name: 'Canada',
@@ -172,7 +162,8 @@ export const CA: RightsBook = {
   providers: PROVIDERS,
   carriedBy: CARRIED_BY,
   ownApp: [],
-  routes,
   map: MAP,
+  byClub: {},
+  friendlies: [{ label: 'Canada friendlies at home', covers: (home) => home.startsWith('canada'), routes: [one('onesoccer'), some('tsn')] }],
   alsoShown: ['l10', 'l41', 'l42', 'l79'],
 }

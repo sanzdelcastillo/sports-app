@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { getTeam } from '../data/teams'
-import { accessFor } from '../data/watch'
+import { accessFor, type Access } from '../data/watch'
 import type { DestinationId, Fixture, Team } from '../domain/types'
 import { leagueShort, matchupOf, teamName } from '../lib/names'
 import { scoreLabel } from '../lib/status'
@@ -190,13 +190,24 @@ export interface CameFrom {
 }
 
 /** A line in a TV guide: when, who, and one button to the right app. For long lists where the app is the point. */
-export function GuideRow({ fixture, subscribed, from }: { fixture: Fixture; subscribed: DestinationId[]; from?: CameFrom }) {
+export function GuideRow({
+  fixture,
+  subscribed,
+  from,
+  via,
+}: {
+  fixture: Fixture
+  subscribed: DestinationId[]
+  from?: CameFrom
+  /** The one outlet to name, where the list is about outlets and not about what the fan has. */
+  via?: Access
+}) {
   const home = getTeam(fixture.homeTeamId)
   const away = getTeam(fixture.awayTeamId)
   const masked = useMasked(fixture)
-  const access = accessFor(fixture, subscribed)
+  const access = via ?? accessFor(fixture, subscribed)
   // The button names the app to open; the line above the clubs adds the channel inside it, or the other possible app.
-  const where = access.either ? access.where : access.destination.shortName
+  const where = access.either || via ? access.where : access.destination.shortName
   const channel = where === access.openName ? '' : ` · ${where}`
 
   return (
@@ -212,7 +223,14 @@ export function GuideRow({ fixture, subscribed, from }: { fixture: Fixture; subs
           <TeamLine team={away} score={fixture.awayScore} status={fixture.status} masked={masked} />
         </div>
       </Link>
-      <OpenButton fixture={fixture} access={access} />
+      {via?.destination.antenna ? (
+        <span className="guide-open antenna">
+          <span>{access.openName}</span>
+          <span className="guide-free">{t('Antenna')}</span>
+        </span>
+      ) : (
+        <OpenButton fixture={fixture} access={access} />
+      )}
     </article>
   )
 }

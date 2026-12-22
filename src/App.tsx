@@ -8,6 +8,7 @@ import { GameDetail } from './screens/GameDetail'
 import { MyCalendar } from './screens/MyCalendar'
 import { MyWeek } from './screens/MyWeek'
 import { News } from './screens/News'
+import { OnService } from './screens/OnService'
 import { Player } from './screens/Player'
 import { Settings } from './screens/Settings'
 import { ShareWeek } from './screens/ShareWeek'
@@ -15,6 +16,7 @@ import { Tables } from './screens/Tables'
 import { Tonight } from './screens/Tonight'
 import { Watch } from './screens/Watch'
 import { Welcome } from './screens/Welcome'
+import { WhoShows } from './screens/WhoShows'
 import { onAlertTap } from './native/alerts'
 import { onWidgetTap } from './native/widget'
 import { useAppState } from './stores/AppState'
@@ -52,6 +54,8 @@ export default function App() {
           <Route path="/game/:id" element={<GameDetail />} />
           <Route path="/conflicts" element={<Conflicts />} />
           <Route path="/tonight" element={<Tonight />} />
+          <Route path="/on/:id" element={<OnService />} />
+          <Route path="/who-shows-what" element={<WhoShows />} />
           <Route path="/tables" element={<Tables />} />
           <Route path="/news" element={<News />} />
           <Route path="/player/:id" element={<Player key={location.pathname} />} />

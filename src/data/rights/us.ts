@@ -1,5 +1,4 @@
-import type { DestinationId, Fixture, LeagueId } from '../../domain/types'
-import { getTeam } from '../teams'
+import type { DestinationId, LeagueId } from '../../domain/types'
 import { one, some, split, type Provider, type RightsBook, type Route } from './types'
 
 /** The United States. The only country here where each game's own channel is published (services/broadcasts.ts). */
@@ -219,26 +218,26 @@ const PROVIDERS: Provider[] = [
   },
 
   /* ---------- TV channels ---------- */
-  { id: 'nbc', name: 'NBC', shortName: 'NBC', url: 'https://www.nbcsports.com/soccer/premier-league', app: 'https://www.nbc.com/live', kind: 'linear', blurb: 'Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock.' },
+  { id: 'nbc', name: 'NBC', shortName: 'NBC', url: 'https://www.nbcsports.com/soccer/premier-league', app: 'https://www.nbc.com/live', kind: 'linear', antenna: true, blurb: 'Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock.' },
   { id: 'usa-network', name: 'USA Network', shortName: 'USA Network', url: 'https://www.nbcsports.com/soccer/premier-league', app: 'https://www.usanetwork.com/', kind: 'linear', blurb: 'The cable home of the Premier League: around half the games, not on Peacock live.' },
   { id: 'nbcsn', name: 'NBC Sports Network', shortName: 'NBCSN', url: 'https://www.nbcsports.com/soccer/premier-league', kind: 'linear', blurb: 'Shows some of the games that are otherwise only on Peacock.' },
-  { id: 'telemundo', name: 'Telemundo', shortName: 'Telemundo', url: 'https://www.telemundo.com/deportes', kind: 'linear', es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna.' },
+  { id: 'telemundo', name: 'Telemundo', shortName: 'Telemundo', url: 'https://www.telemundo.com/deportes', kind: 'linear', antenna: true, es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna.' },
   { id: 'universo', name: 'Universo', shortName: 'Universo', url: 'https://www.telemundo.com/deportes', kind: 'linear', es: true, blurb: 'In Spanish. Cable channel from Telemundo.' },
-  { id: 'cbs', name: 'CBS', shortName: 'CBS', url: 'https://www.cbssports.com/soccer/', kind: 'linear', blurb: 'Broadcast TV. Free with an antenna.' },
+  { id: 'cbs', name: 'CBS', shortName: 'CBS', url: 'https://www.cbssports.com/soccer/', kind: 'linear', antenna: true, blurb: 'Broadcast TV. Free with an antenna.' },
   { id: 'cbs-sports', name: 'CBS Sports Network', shortName: 'CBS Sports Network', url: 'https://www.cbssports.com/soccer/', kind: 'linear', blurb: 'Cable channel with selected Champions League and Serie A games.' },
-  { id: 'fox-tv', name: 'FOX', shortName: 'FOX', url: 'https://www.foxsports.com/soccer', app: 'https://www.foxsports.com/live/fox', kind: 'linear', blurb: 'Broadcast TV. Free with an antenna.' },
+  { id: 'fox-tv', name: 'FOX', shortName: 'FOX', url: 'https://www.foxsports.com/soccer', app: 'https://www.foxsports.com/live/fox', kind: 'linear', antenna: true, blurb: 'Broadcast TV. Free with an antenna.' },
   { id: 'fs1', name: 'FS1', shortName: 'FS1', url: 'https://www.foxsports.com/soccer', app: 'https://www.foxsports.com/live/fs1', kind: 'linear', blurb: 'FOX Sports cable channel.' },
   { id: 'fs2', name: 'FS2', shortName: 'FS2', url: 'https://www.foxsports.com/soccer', app: 'https://www.foxsports.com/live/fs2', kind: 'linear', blurb: 'FOX Sports cable channel.' },
   { id: 'fox-deportes', name: 'FOX Deportes', shortName: 'FOX Deportes', url: 'https://www.foxdeportes.com/', kind: 'linear', es: true, blurb: 'In Spanish. FOX Sports cable channel.' },
   { id: 'espn', name: 'ESPN', shortName: 'ESPN', url: 'https://www.espn.com/watch/', kind: 'linear', blurb: 'Cable channel.' },
   { id: 'espn2', name: 'ESPN2', shortName: 'ESPN2', url: 'https://www.espn.com/watch/', kind: 'linear', blurb: 'Cable channel.' },
   { id: 'espn-deportes', name: 'ESPN Deportes', shortName: 'ESPN Deportes', url: 'https://www.espn.com/watch/', kind: 'linear', es: true, blurb: 'In Spanish. Cable channel.' },
-  { id: 'abc', name: 'ABC', shortName: 'ABC', url: 'https://www.espn.com/watch/', kind: 'linear', blurb: 'Broadcast TV. Free with an antenna.' },
+  { id: 'abc', name: 'ABC', shortName: 'ABC', url: 'https://www.espn.com/watch/', kind: 'linear', antenna: true, blurb: 'Broadcast TV. Free with an antenna.' },
   { id: 'tnt', name: 'TNT', shortName: 'TNT', url: 'https://www.tntdrama.com/sports', kind: 'linear', blurb: 'Cable channel. Its soccer also streams on HBO Max.' },
   { id: 'tbs', name: 'TBS', shortName: 'TBS', url: 'https://www.tbs.com/sports', kind: 'linear', blurb: 'Cable channel. Its soccer also streams on HBO Max.' },
   { id: 'trutv', name: 'truTV', shortName: 'truTV', url: 'https://www.trutv.com/sports', kind: 'linear', blurb: 'Cable channel. Its soccer also streams on HBO Max.' },
-  { id: 'univision-tv', name: 'Univision', shortName: 'Univision', url: 'https://www.tudn.com/', kind: 'linear', es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna.' },
-  { id: 'unimas', name: 'UniMás', shortName: 'UniMás', url: 'https://www.tudn.com/', kind: 'linear', es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna.' },
+  { id: 'univision-tv', name: 'Univision', shortName: 'Univision', url: 'https://www.tudn.com/', kind: 'linear', antenna: true, es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna.' },
+  { id: 'unimas', name: 'UniMás', shortName: 'UniMás', url: 'https://www.tudn.com/', kind: 'linear', antenna: true, es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna.' },
   { id: 'tudn', name: 'TUDN', shortName: 'TUDN', url: 'https://www.tudn.com/', kind: 'linear', es: true, blurb: 'In Spanish. Cable sports channel from Univision.' },
 ]
 
@@ -311,6 +310,8 @@ const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
   superlig: [one('bein')],
   argprimera: [one('paramount-plus'), some('fanatiz')],
   saudipro: [one('fubo')],
+  // MLS NEXT Pro.
+  l909: [one('onefootball')],
   // England's second division: selected games only, so nothing is claimed until a game is listed.
   championship: [some('paramount-plus'), some('cbs-sports')],
   // Women's competitions
@@ -333,29 +334,6 @@ const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
   libertadores: [one('bein')],
 }
 
-/** Liga MX sells its U.S. rights club by club, so the home club decides. */
-function ligaMxRoutes(fixture: Fixture): Route[] {
-  const home = (getTeam(fixture.homeTeamId)?.name ?? '').toLowerCase()
-  if (/monterrey|tijuana|santos/.test(home)) return [split('fs1'), split('fs2'), split('fox-deportes')]
-  if (/guadalajara|chivas/.test(home)) return [one('telemundo'), some('universo')]
-  return [one('univision'), some('tudn'), some('paramount-plus')]
-}
-
-/** National-team friendlies: only the two federations with a steady U.S. home are mapped. */
-function friendlyRoutes(fixture: Fixture): Route[] {
-  const names = [getTeam(fixture.homeTeamId)?.name, getTeam(fixture.awayTeamId)?.name].map((n) => (n ?? '').toLowerCase())
-  if (names[0] === 'usa') return [split('tnt'), split('tbs'), split('trutv'), some('telemundo'), some('universo')]
-  if (names.includes('mexico')) return [one('univision'), some('tudn')]
-  return []
-}
-
-function routes(fixture: Fixture): Route[] {
-  if (fixture.leagueId === 'ligamx') return ligaMxRoutes(fixture)
-  if (/^friendl/i.test(fixture.leagueName)) return friendlyRoutes(fixture)
-  if (/mls next pro/i.test(fixture.leagueName)) return [one('onefootball')]
-  return LEAGUE_ROUTES[fixture.leagueId] ?? []
-}
-
 export const US: RightsBook = {
   country: 'us',
   name: 'United States',
@@ -371,8 +349,19 @@ export const US: RightsBook = {
   // A streaming service that comes included with a package (ESPN+ with Hulu + Live TV, Fubo or DIRECTV) is still
   // watched in its own app, signed in with that package, so the button keeps pointing at the service.
   ownApp: ['espn-plus'],
-  routes,
   map: LEAGUE_ROUTES,
-  // Homes that depend on the clubs playing, or that the listings name game by game.
-  alsoShown: ['ligamx', 'nwsl', 'wusl', 'femenil', 'sudamericana', 'l10', 'l667', 'l909'],
+  // Liga MX sells its U.S. rights club by club.
+  byClub: {
+    ligamx: [
+      { clubs: ['Monterrey', 'Tijuana', 'Santos Laguna'], match: /monterrey|tijuana|santos/, routes: [split('fs1'), split('fs2'), split('fox-deportes')] },
+      { clubs: ['Chivas'], match: /guadalajara|chivas/, routes: [one('telemundo'), some('universo')] },
+      { clubs: [], match: /./, routes: [one('univision'), some('tudn'), some('paramount-plus')] },
+    ],
+  },
+  friendlies: [
+    { label: 'USA friendlies at home', covers: (home) => home === 'usa', routes: [split('tnt'), split('tbs'), split('trutv'), some('telemundo'), some('universo')] },
+    { label: "Mexico's friendlies", covers: (home, away) => home === 'mexico' || away === 'mexico', routes: [one('univision'), some('tudn')] },
+  ],
+  // Homes that the listings name game by game.
+  alsoShown: ['ligamx', 'nwsl', 'wusl', 'femenil', 'sudamericana', 'l10', 'l667'],
 }
