@@ -681,7 +681,7 @@ console.log('Search the way fans type')
 const first = (q: string) => searchLocal(followableTeams(), q, 5)[0]?.name
 for (const [q, want] of [
   ['man utd', 'Manchester United'], ['spurs', 'Tottenham'], ['lafc', 'LAFC'], ['al nassr', 'Al-Nassr'], ['juve', 'Juventus'], ['barca', 'Barcelona'], ['psg', 'Paris Saint-Germain'], ['usmnt', 'USA'], ['uswnt', 'USA Women'],
-  ['angel city', 'Angel City'], ['gotham', 'Gotham FC'], ['chivas', 'Chivas Guadalajara'], ['america', 'Club América'], ['inter miami', 'Inter Miami'], ['atletico', 'Atlético Madrid'], ['wolves', 'Wolverhampton Wanderers'], ['st louis', 'St. Louis City'], ['cf montreal', 'CF Montréal'],
+  ['angel city', 'Angel City'], ['gotham', 'Gotham FC'], ['chivas', 'Chivas Guadalajara'], ['america', 'Club América'], ['inter miami', 'Inter Miami'], ['atletico', 'Atlético Madrid'], ['wolves', 'Wolverhampton Wanderers'], ['st louis', 'St. Louis City'], ['cf montreal', 'CF Montréal'], ['inter toronto', 'Inter Toronto'], ['york united', 'Inter Toronto'], ['supra', 'Supra du Québec'],
 ]) expect(first(q) === want, `"${q}" finds ${want} first`)
 expect(shortLabel(getTeam('t1718')!) === 'USA W', "the women's side is told apart in small print")
 

@@ -38,6 +38,8 @@ const CODES: Record<number, string> = {
   66: 'AVL', 51: 'BHA', 65: 'NFO', 39: 'WOL', 48: 'WHU', 60: 'WBA', 62: 'SHU', 72: 'QPR', 1837: 'WXM',
   // Germany
   163: 'BMG', 173: 'RBL', 169: 'SGE', 192: 'KOE',
+  // Canadian Premier League. The data source still calls the first one York United, its name until 2025.
+  2623: 'ITO', 27461: 'SUP',
   // Women's national teams
   1718: 'USA', 1729: 'MEX', 1717: 'CAN', 1721: 'ENG', 1736: 'ESP', 1726: 'BRA',
 }
@@ -78,7 +80,7 @@ const COLORS: Record<number, string> = {
   451: '#103F79', 435: '#E2231A', 436: '#5FB6E8', 453: '#D8121D', 460: '#0C2C6A', 127: '#C52613', 121: '#006437', 131: '#121212', 126: '#E30613',
   128: '#121212', 124: '#870A28', 120: '#121212', 133: '#121212', 130: '#0D80BF', 119: '#D3001C', 135: '#003DA5', 1062: '#121212',
   // Canadian Premier League
-  3830: '#DC4405', 2619: '#DA291C', 10169: '#C8102E', 2622: '#582C83', 2621: '#41B6E6',
+  3830: '#DC4405', 2619: '#DA291C', 10169: '#C8102E', 2622: '#582C83', 2621: '#41B6E6', 2623: '#1B4F8A',
   // NWSL
   18450: '#202121', 3003: '#9BCDE4', 16487: '#62CBC9', 3005: '#EDE939', 3000: '#633492', 18451: '#21C6D9', 3001: '#971D1F', 3002: '#14347B',
   2997: '#41B6E6', 2998: '#FF6B00', 2999: '#01426A', 3004: '#FDB71A', 16488: '#C5B4E3', 22943: '#051C2C',
@@ -181,7 +183,7 @@ const MEN: [country: string, leagueId: LeagueId, rows: Row[]][] = [
   ['Turkey', 'superlig', [[645, 'Galatasaray', 'gala'], [611, 'Fenerbahçe', 'fenerbahce|fener'], [549, 'Beşiktaş', 'besiktas']]],
   ['Argentina', 'argprimera', [[451, 'Boca Juniors', 'boca'], [435, 'River Plate', 'river'], [436, 'Racing Club', 'racing'], [453, 'Independiente'], [460, 'San Lorenzo']]],
   ['Brazil', 'brasileirao', [[127, 'Flamengo', 'mengao'], [121, 'Palmeiras', 'verdao'], [131, 'Corinthians', 'timao'], [126, 'São Paulo', 'sao paulo|spfc'], [128, 'Santos', 'santos fc|neymar'], [124, 'Fluminense', 'flu'], [120, 'Botafogo'], [133, 'Vasco da Gama', 'vasco'], [130, 'Grêmio', 'gremio'], [119, 'Internacional'], [135, 'Cruzeiro'], [1062, 'Atlético Mineiro', 'atletico mg|atletico mineiro|galo']]],
-  ['Canada', 'canpl', [[3830, 'Forge FC', 'forge'], [2619, 'Cavalry FC', 'cavalry'], [10169, 'Atlético Ottawa', 'atletico ottawa|ottawa'], [2622, 'Pacific FC', 'pacific'], [2621, 'HFX Wanderers', 'halifax'], [20881, 'Vancouver FC'], [2623, 'York United', 'york']]],
+  ['Canada', 'canpl', [[3830, 'Forge FC', 'forge'], [2619, 'Cavalry FC', 'cavalry'], [10169, 'Atlético Ottawa', 'atletico ottawa|ottawa'], [2622, 'Pacific FC', 'pacific'], [2621, 'HFX Wanderers', 'halifax'], [20881, 'Vancouver FC'], [2623, 'Inter Toronto', 'inter toronto fc|york united|york'], [27461, 'Supra du Québec', 'supra|fc supra|quebec']]],
 ]
 
 /** National teams: what they are called here, and what fans type. */

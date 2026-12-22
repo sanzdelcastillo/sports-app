@@ -2434,6 +2434,9 @@ var CODES = {
   173: "RBL",
   169: "SGE",
   192: "KOE",
+  // Canadian Premier League. The data source still calls the first one York United, its name until 2025.
+  2623: "ITO",
+  27461: "SUP",
   // Women's national teams
   1718: "USA",
   1729: "MEX",
@@ -2622,6 +2625,7 @@ var COLORS = {
   10169: "#C8102E",
   2622: "#582C83",
   2621: "#41B6E6",
+  2623: "#1B4F8A",
   // NWSL
   18450: "#202121",
   3003: "#9BCDE4",
@@ -2752,7 +2756,7 @@ var MEN = [
   ["Turkey", "superlig", [[645, "Galatasaray", "gala"], [611, "Fenerbah\xE7e", "fenerbahce|fener"], [549, "Be\u015Fikta\u015F", "besiktas"]]],
   ["Argentina", "argprimera", [[451, "Boca Juniors", "boca"], [435, "River Plate", "river"], [436, "Racing Club", "racing"], [453, "Independiente"], [460, "San Lorenzo"]]],
   ["Brazil", "brasileirao", [[127, "Flamengo", "mengao"], [121, "Palmeiras", "verdao"], [131, "Corinthians", "timao"], [126, "S\xE3o Paulo", "sao paulo|spfc"], [128, "Santos", "santos fc|neymar"], [124, "Fluminense", "flu"], [120, "Botafogo"], [133, "Vasco da Gama", "vasco"], [130, "Gr\xEAmio", "gremio"], [119, "Internacional"], [135, "Cruzeiro"], [1062, "Atl\xE9tico Mineiro", "atletico mg|atletico mineiro|galo"]]],
-  ["Canada", "canpl", [[3830, "Forge FC", "forge"], [2619, "Cavalry FC", "cavalry"], [10169, "Atl\xE9tico Ottawa", "atletico ottawa|ottawa"], [2622, "Pacific FC", "pacific"], [2621, "HFX Wanderers", "halifax"], [20881, "Vancouver FC"], [2623, "York United", "york"]]]
+  ["Canada", "canpl", [[3830, "Forge FC", "forge"], [2619, "Cavalry FC", "cavalry"], [10169, "Atl\xE9tico Ottawa", "atletico ottawa|ottawa"], [2622, "Pacific FC", "pacific"], [2621, "HFX Wanderers", "halifax"], [20881, "Vancouver FC"], [2623, "Inter Toronto", "inter toronto fc|york united|york"], [27461, "Supra du Qu\xE9bec", "supra|fc supra|quebec"]]]
 ];
 var NATIONS = [
   [2384, "USA", "usmnt|united states|us men|usa men|team usa|us soccer|us national team|america national team"],
