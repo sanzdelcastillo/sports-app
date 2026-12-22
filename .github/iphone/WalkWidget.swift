@@ -148,6 +148,19 @@ extension Walk {
         add(words)
     }
 
+    /// Whether the middle of the gallery is still white. The widget's own paper color is a shade warmer.
+    private func galleryIsBlank() -> Bool {
+        guard let screen = XCUIScreen.main.screenshot().image.cgImage,
+              let middle = screen.cropping(to: CGRect(x: screen.width * 2 / 5, y: screen.height / 2, width: screen.width / 5, height: screen.height / 12)) else { return false }
+        var color = [UInt8](repeating: 0, count: 4)
+        color.withUnsafeMutableBytes { spot in
+            let one = CGContext(data: spot.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            one?.interpolationQuality = .medium
+            one?.draw(middle, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return color[2] > 250
+    }
+
     func test7WidgetOnTheHomeScreen() throws {
         becomeAFan()
         XCUIDevice.shared.press(.home)
@@ -178,7 +191,11 @@ extension Walk {
         let results = home.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] 'Pitchside' AND elementType != %d", XCUIElement.ElementType.icon.rawValue)).allElementsBoundByIndex.last { $0.isHittable }
         guard let ours = results else { tree("search", home); return XCTFail("The gallery does not know Pitchside") }
         ours.tap()
-        sleep(5)
+        sleep(3)
+        // The widget's very first start can take a while on a cloud Mac.
+        let since = Date()
+        while galleryIsBlank(), Date().timeIntervalSince(since) < 90 { sleep(3) }
+        print("WALK the gallery \(galleryIsBlank() ? "was still blank" : "had drawn the widget") after \(Int(Date().timeIntervalSince(since)) + 3) seconds")
         shot("82-gallery-small")
         home.swipeLeft()
         sleep(3)
