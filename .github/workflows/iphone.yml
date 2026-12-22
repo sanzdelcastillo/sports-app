@@ -20,7 +20,8 @@ jobs:
           - { phone: 'iPhone 17 Pro', branch: iphone-pictures }
           - { phone: 'iPhone SE (3rd generation)', branch: iphone-pictures-small }
     name: ${{ matrix.phone }}
-    runs-on: macos-26
+    # The newer Macs are often all taken. A branch with "intel" in its name asks for an older one, which is slower but usually free.
+    runs-on: ${{ contains(github.ref_name, 'intel') && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -86,10 +87,12 @@ jobs:
 
       - name: Put them where they can be seen
         if: always()
+        env:
+          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}
         run: |
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
           printf '# Pitchside on a simulated %s\n\nMade from commit %s. Replaced by every new run.\n' "${{ matrix.phone }}" "$GITHUB_SHA" > README.md
-          git init -q -b ${{ matrix.branch }} && git add -A
+          git init -q -b "$TARGET" && git add -A
           git -c user.name='Claude' -c user.email='noreply@anthropic.com' commit -qm "Pictures from a simulated ${{ matrix.phone }}, ${GITHUB_SHA::7} [skip ci]"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ${{ matrix.branch }}
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$TARGET"

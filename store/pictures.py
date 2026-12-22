@@ -21,7 +21,8 @@ SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605
 # Points and pixels per point of the picture, the screen we photograph, and how it sits under the title.
 KINDS = {
     'iphone': dict(w=440, h=956, scale=3, screen=(402, 820), status=54, body=390, bezel=9, radius=56, top=208, title=66, line=16.5, room=404),
-    'ipad': dict(w=1032, h=1376, scale=2, screen=(1032, 1344), status=30, body=900, bezel=15, radius=38, top=262, title=98, line=25, room=900),
+    # The screen of the smaller iPad, enlarged: on the big one's the words would be too small to read in the store.
+    'ipad': dict(w=1032, h=1376, scale=2, screen=(820, 1068), status=28, body=900, bezel=15, radius=38, top=262, title=98, line=25, room=900),
 }
 
 STATUS = '''<svg width="66" height="13" viewBox="0 0 66 13" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.5" width="3" height="7.5" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M31 2.4c2.2 0 4.3.9 5.8 2.4l1.1-1.2A10 10 0 0 0 31 .8a10 10 0 0 0-6.9 2.8l1.1 1.2A8.300 8.300 0 0 1 31 2.400zm0 3.900c1.200 0 2.300.500 3.100 1.300l1.100-1.200A6.200 6.200 0 0 0 31 4.700c-1.600 0-3.100.600-4.200 1.700l1.100 1.200c.800-.800 1.900-1.300 3.100-1.300zm0 3.500c-.700 0-1.300.300-1.800.800l1.800 2 1.800-2c-.500-.500-1.100-.800-1.800-.800z"/><rect x="43.500" y=".500" width="19" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="45" y="2" width="16" height="9" rx="2.200"/><rect x="64" y="4.500" width="1.600" height="4" rx=".8" opacity=".5"/></svg>'''
@@ -65,7 +66,7 @@ async def screen(browser, kind, language, fan, words):
         'sfp.watchLater.v1': words.get('saved', []), 'sfp.theme.v1': 'light',
     }
     phone = await browser.new_context(
-        viewport={'width': k['screen'][0], 'height': k['screen'][1]}, device_scale_factor=k['scale'], is_mobile=True, has_touch=True, user_agent=SAFARI,
+        viewport={'width': k['screen'][0], 'height': k['screen'][1]}, device_scale_factor=3, is_mobile=True, has_touch=True, user_agent=SAFARI,
         timezone_id=fan['zone'], locale='en-US' if language == 'en' else 'es-MX', color_scheme='light', reduced_motion='reduce',
         storage_state={'cookies': [], 'origins': [{'origin': BASE, 'localStorage': [{'name': n, 'value': json.dumps(v)} for n, v in choices.items()]}]})
     page = await phone.new_page()
