@@ -112,9 +112,14 @@ export function noteAllowance(headers, now = Date.now()) {
   if (Number.isFinite(left)) allowance = { day: today(now), left }
 }
 
+/** True when little of today's allowance is left, and only games, scores and tables should still be asked for. */
+export function runningLow(now = Date.now()) {
+  return allowance.day === today(now) && allowance.left < RESERVE
+}
+
 /** True when this question should wait for tomorrow so that games and scores keep working today. */
 export function mustSave(path, now = Date.now()) {
-  return EXTRAS.has(path) && allowance.day === today(now) && allowance.left < RESERVE
+  return EXTRAS.has(path) && runningLow(now)
 }
 
 /* ---------- asking ---------- */
@@ -145,6 +150,12 @@ function keep(url, reply, seconds) {
   kept.set(url, { until: Date.now() + seconds * 1000, reply })
   keptChars += reply.body.length
   while (keptChars > MAX_KEPT_CHARS && kept.size > 1) drop(kept.keys().next().value)
+}
+
+/** True when the answer to this question is already here and fresh, so asking costs nothing. */
+export function isKept(path, query) {
+  const qs = query.toString()
+  return (kept.get(`${upstream()}/${path}${qs ? `?${qs}` : ''}`)?.until ?? 0) > Date.now()
 }
 
 /** For tests: forget every kept answer. */

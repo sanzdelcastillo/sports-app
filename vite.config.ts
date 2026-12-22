@@ -12,7 +12,7 @@ type Handler = (req: unknown, res: unknown) => Promise<void> | void
  * your own computer exactly as it does on the live site. Settings come from .env.local and are never bundled.
  */
 function serverFiles(): Plugin {
-  const FILES = ['football', 'week', 'seasons', 'broadcasts', 'news', 'career', 'ics']
+  const FILES = ['football', 'week', 'seasons', 'broadcasts', 'news', 'career', 'ics', 'calendar']
 
   const run = async (file: string, url: string, req: IncomingMessage, res: ServerResponse) => {
     // Just the part of Vercel's request and response the handlers use.
@@ -40,9 +40,11 @@ function serverFiles(): Plugin {
 
   const middleware: Connect.NextHandleFunction = (req, res, next) => {
     const url = new URL(req.url ?? '/', 'http://localhost')
+    // Same rewrites as vercel.json.
+    if (url.pathname === '/calendar.ics') url.pathname = '/api/calendar'
     const [, api, file, ...rest] = url.pathname.split('/')
     if (api !== 'api' || !FILES.includes(file)) return next()
-    // Same rewrite as vercel.json: /api/football/<path>?x=1 → /api/football?path=<path>&x=1
+    // /api/football/<path>?x=1 → /api/football?path=<path>&x=1
     if (file === 'football') url.searchParams.set('path', rest.join('/'))
     void run(file, `/api/${file}?${url.searchParams}`, req, res)
   }

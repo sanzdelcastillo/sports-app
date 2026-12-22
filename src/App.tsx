@@ -5,12 +5,14 @@ import { SafetyNet } from './components/SafetyNet'
 import { Clubs } from './screens/Clubs'
 import { Conflicts } from './screens/Conflicts'
 import { GameDetail } from './screens/GameDetail'
+import { MyCalendar } from './screens/MyCalendar'
 import { MyWeek } from './screens/MyWeek'
 import { News } from './screens/News'
 import { Player } from './screens/Player'
 import { Settings } from './screens/Settings'
 import { ShareWeek } from './screens/ShareWeek'
 import { Tables } from './screens/Tables'
+import { Tonight } from './screens/Tonight'
 import { Watch } from './screens/Watch'
 import { Welcome } from './screens/Welcome'
 import { onAlertTap } from './native/alerts'
@@ -47,6 +49,7 @@ export default function App() {
           <Route path="/" element={<MyWeek />} />
           <Route path="/game/:id" element={<GameDetail />} />
           <Route path="/conflicts" element={<Conflicts />} />
+          <Route path="/tonight" element={<Tonight />} />
           <Route path="/tables" element={<Tables />} />
           <Route path="/news" element={<News />} />
           <Route path="/player/:id" element={<Player key={location.pathname} />} />
@@ -54,6 +57,7 @@ export default function App() {
           <Route path="/follows" element={<Navigate to="/clubs" replace />} />
           <Route path="/watch" element={<Watch />} />
           <Route path="/share" element={<ShareWeek />} />
+          <Route path="/calendar" element={<MyCalendar />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

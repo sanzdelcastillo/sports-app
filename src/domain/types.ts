@@ -65,7 +65,7 @@ export type KnownLeagueId =
 export type LeagueId = KnownLeagueId | (string & {})
 
 /**
- * Everywhere a game can be watched in the U.S.
+ * Everywhere a game can be watched in the U.S., Canada and Mexico. A name that exists in several countries keeps one id.
  * Ids are stable: saved "my apps" lists and setup codes refer to them.
  * ('fox' is the FOX One app, 'univision' is the ViX app, 'cbs-sports' is CBS Sports Network — kept from earlier versions.)
  */
@@ -119,6 +119,20 @@ export type DestinationId =
   | 'univision-tv'
   | 'unimas'
   | 'tudn'
+  // Canada
+  | 'dazn-plus'
+  | 'tsn'
+  | 'onesoccer'
+  | 'sportsnet'
+  | 'rds'
+  | 'cable-ca'
+  // Mexico
+  | 'disney-plus'
+  | 'sky-mx'
+  | 'cable-mx'
+  | 'canal5'
+  | 'azteca7'
+  | 'claro-sports'
   /** A channel the listing names that we have no entry for; shown by its listed name. */
   | 'other-tv'
   | 'unknown'
@@ -136,7 +150,7 @@ export type DestinationKind = 'subscription' | 'free' | 'linear' | 'bundle'
  *  - free: the destination needs no subscription
  *  - missing: we know the destination and the user has not marked it
  *  - pending: the broadcaster has not said which of its outlets gets this game yet
- *  - unknown: we have no confident U.S. destination
+ *  - unknown: we have no confident destination in the fan's country
  */
 export type AccessState = 'owned' | 'free' | 'missing' | 'pending' | 'unknown'
 
@@ -187,8 +201,9 @@ export interface WatchDestination {
   via?: { id: DestinationId; shortName: string; url: string }
   /** Apps and TV packages known to carry this channel. */
   carriers?: string[]
-  /** Spanish-language coverage. */
+  /** Coverage in Spanish, or in French, where most of the rest is in English. */
   es?: boolean
+  fr?: boolean
   /** Carries only selected games of this competition, and we have no listing for this one. */
   some?: boolean
   /** True when this came from the listing for this exact game rather than the competition's usual home. */

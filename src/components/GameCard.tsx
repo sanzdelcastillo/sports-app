@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
+import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture, Team } from '../domain/types'
 import { scoreLabel } from '../lib/status'
 import { dayLabel, formatKickoff, relativeLabel } from '../lib/time'
@@ -8,7 +9,7 @@ import { useAppState } from '../stores/AppState'
 import { BookmarkIcon } from './icons'
 import { LiveClock } from './LiveClock'
 import { TeamCrest } from './TeamCrest'
-import { AccessChip, WatchCta } from './WatchCta'
+import { AccessChip, OpenButton, WatchCta } from './WatchCta'
 
 /** "3:00 PM EDT" → { clock: "3:00", rest: "PM EDT" } */
 function splitTime(time: string): { clock: string; rest: string } {
@@ -179,6 +180,40 @@ export function GameRow({ fixture, subscribed }: { fixture: Fixture; subscribed:
         </div>
       </Link>
       <Actions fixture={fixture} subscribed={subscribed} />
+    </article>
+  )
+}
+
+/** Where "back" leads from a game opened out of a list. */
+export interface CameFrom {
+  to: string
+  name: string
+}
+
+/** A line in a TV guide: when, who, and one button to the right app. For long lists where the app is the point. */
+export function GuideRow({ fixture, subscribed, from }: { fixture: Fixture; subscribed: DestinationId[]; from?: CameFrom }) {
+  const home = getTeam(fixture.homeTeamId)
+  const away = getTeam(fixture.awayTeamId)
+  const masked = useMasked(fixture)
+  const access = accessFor(fixture, subscribed)
+  // The button names the app to open; the line above the clubs adds the channel inside it, or the other possible app.
+  const where = / or /.test(access.where) ? access.where : access.destination.shortName
+  const channel = where === access.openName ? '' : ` · ${where}`
+
+  return (
+    <article className="fixture guide-row">
+      <Link to={`/game/${fixture.id}`} state={from ? { from } : undefined} className="fixture-main" aria-label={`${home?.name} vs ${away?.name}`}>
+        <When fixture={fixture} masked={masked} />
+        <div className="fixture-body">
+          <span className="mono-label guide-league">
+            {getLeague(fixture.leagueId).shortName}
+            {channel}
+          </span>
+          <TeamLine team={home} score={fixture.homeScore} status={fixture.status} masked={masked} />
+          <TeamLine team={away} score={fixture.awayScore} status={fixture.status} masked={masked} />
+        </div>
+      </Link>
+      <OpenButton access={access} />
     </article>
   )
 }

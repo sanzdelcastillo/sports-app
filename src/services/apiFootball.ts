@@ -224,6 +224,11 @@ function ymd(d: Date): string {
 /** Following a cup means the cup proper; nobody wants 80 qualifying ties between non-league sides. */
 const EARLY_ROUND = /qualif|prelim|extra preliminary/i
 
+/** A game worth showing: one of the fan's clubs, or a competition they follow past its qualifying rounds. */
+export function isWanted(row: AfFixture, clubs: Set<string>): boolean {
+  return clubs.has(String(row.teams.home.id)) || clubs.has(String(row.teams.away.id)) || !EARLY_ROUND.test(row.league.round ?? '')
+}
+
 /** Every game in a competition inside a date window. */
 export async function fetchLeagueFixtures(league: League, from: Date, to: Date): Promise<Fixture[]> {
   if (!league.providerId) return []
@@ -254,7 +259,7 @@ export async function fetchWeek(teamIds: string[], leagueIds: string[], from: Da
   if (!Array.isArray(data.response)) throw new Error('The week did not arrive')
   const mine = new Set(teamIds)
   const fixtures = data.response
-    .filter((r) => mine.has(String(r.teams.home.id)) || mine.has(String(r.teams.away.id)) || !EARLY_ROUND.test(r.league.round ?? ''))
+    .filter((r) => isWanted(r, mine))
     .map(mapFixture)
     .filter((f): f is Fixture => f !== null)
   return { fixtures, missing: data.missing ?? [] }

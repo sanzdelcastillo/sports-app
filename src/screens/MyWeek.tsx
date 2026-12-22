@@ -5,9 +5,10 @@ import { ClubStrip } from '../components/ClubStrip'
 import { EmptyState } from '../components/EmptyState'
 import { FeaturedGame, GameCardSkeleton, GameRow } from '../components/GameCard'
 import { PlayerStrip } from '../components/PlayerStrip'
+import { TonightCard } from '../components/TonightCard'
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
-import { accessFor, coverageFor } from '../data/watch'
+import { accessFor, coverageFor, currentBook } from '../data/watch'
 import type { DestinationId, Fixture, FixtureChange, LeagueId } from '../domain/types'
 import { currentChanges } from '../lib/changes'
 import { findClashes } from '../lib/conflicts'
@@ -24,8 +25,8 @@ function gapsLine(c: ReturnType<typeof coverageFor>): string | null {
   if (c.gaps.length) {
     parts.push(c.gaps.slice(0, 4).map((g) => (g.id === 'other-tv' ? `${g.games} on ${g.shortName}` : `${g.games} need${g.games === 1 ? 's' : ''} ${g.shortName}`)).join(', '))
   }
-  if (c.pending) parts.push(`${c.pending} with the channel not set yet`)
-  if (c.unknown) parts.push(`${c.unknown} with no U.S. listing yet`)
+  if (c.pending) parts.push(currentBook().perGame ? `${c.pending} with the channel not set yet` : `${c.pending} on one of two services`)
+  if (c.unknown) parts.push(currentBook().perGame ? `${c.unknown} with no U.S. listing yet` : `${c.unknown} not listed for ${currentBook().place} yet`)
   return parts.length ? parts.join('. ') + '.' : null
 }
 
@@ -233,6 +234,8 @@ export function MyWeek() {
               </ul>
             </section>
           ) : null}
+
+          <TonightCard ready={settled} />
         </div>
 
         <aside className="week-side">
@@ -266,6 +269,9 @@ export function MyWeek() {
               <div className="hero-actions">
                 <Link className="hero-link" to="/share">
                   Share my week
+                </Link>
+                <Link className="hero-link" to="/calendar">
+                  Calendar
                 </Link>
                 <Link className="hero-link" to="/watch">
                   My apps

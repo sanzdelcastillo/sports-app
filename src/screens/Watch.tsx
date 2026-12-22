@@ -1,18 +1,19 @@
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
-import { PROVIDERS, RIGHTS_REVIEWED_ON, RIGHTS_SEASON, type Provider } from '../data/watch'
+import { CountryChoice } from '../components/CountryChoice'
+import { TonightCard } from '../components/TonightCard'
+import { currentBook, providers, type Provider } from '../data/watch'
+import { longDay } from '../lib/time'
 import { useAppState } from '../stores/AppState'
-
-const reviewedLabel = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(
-  new Date(`${RIGHTS_REVIEWED_ON}T12:00:00Z`),
-)
 
 export function Watch() {
   const { subscribed, toggleSubscription } = useAppState()
-  const subs = PROVIDERS.filter((p) => p.kind === 'subscription')
-  const bundles = PROVIDERS.filter((p) => p.kind === 'bundle')
-  const free = PROVIDERS.filter((p) => p.kind === 'free')
-  const linear = PROVIDERS.filter((p) => p.kind === 'linear')
+  const book = currentBook()
+  const of = (kind: Provider['kind']) => providers().filter((p) => p.kind === kind)
+  const subs = of('subscription')
+  const bundles = of('bundle')
+  const free = of('free')
+  const linear = of('linear')
   const tickedChannels = linear.filter((p) => subscribed.includes(p.id)).length
 
   return (
@@ -26,6 +27,14 @@ export function Watch() {
         Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can’t check
         your accounts, and the list never leaves this phone.
       </p>
+      <TonightCard ready />
+      <h2 className="date-head">Where you watch</h2>
+      <CountryChoice />
+      {book.perGame ? null : (
+        <p className="disclaimer country-note">
+          {book.name} is new here. The app knows who shows each competition, not yet the channel of every single game.
+        </p>
+      )}
       <h2 className="date-head">Streaming apps</h2>
       <div className="stack">
         {subs.map((provider) => (
@@ -39,8 +48,8 @@ export function Watch() {
       </div>
       <h2 className="date-head">TV packages</h2>
       <p className="disclaimer">
-        One package covers every channel it carries, so a game on USA Network or FS1 shows as yours. Packages change their channels now and then, so check
-        yours if a game looks wrong.
+        One package covers every channel it carries, so a game on {book.country === 'us' ? 'USA Network or FS1' : book.country === 'ca' ? 'TSN or Sportsnet' : 'TUDN'} shows as
+        yours. Packages change their channels now and then, so check yours if a game looks wrong.
       </p>
       <div className="stack">
         {bundles.map((provider) => (
@@ -52,12 +61,17 @@ export function Watch() {
           />
         ))}
       </div>
-      <h2 className="date-head">Free, no subscription needed</h2>
-      <div className="stack">
-        {free.map((provider) => (
-          <ProviderRow key={provider.id} provider={provider} on={true} locked />
-        ))}
-      </div>
+      {free.length ? (
+        <>
+          <h2 className="date-head">Free, no subscription needed</h2>
+          <div className="stack">
+            {free.map((provider) => (
+              <ProviderRow key={provider.id} provider={provider} on={true} locked />
+            ))}
+          </div>
+        </>
+      ) : null}
+      {linear.length ? (
       <details className="channel-list">
         <summary>
           Single TV channels{tickedChannels ? ` · ${tickedChannels} added` : ''}
@@ -74,9 +88,10 @@ export function Watch() {
           ))}
         </div>
       </details>
+      ) : null}
       <p className="lock-note">
-        Each game shows its own channel once one is announced. Until then you see where that competition is usually shown in the U.S. in the {RIGHTS_SEASON}{' '}
-        season, last checked on {reviewedLabel}.
+        {book.perGame ? 'Each game shows its own channel once one is announced. Until then you see' : 'Each game shows'} where that competition is usually shown in {book.place} in
+        the {book.season} season, last checked on {longDay(book.reviewedOn)}.
       </p>
     </div>
   )

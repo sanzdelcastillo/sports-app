@@ -1,5 +1,5 @@
 import { getTeam } from '../data/teams'
-import { accessFor } from '../data/watch'
+import { accessFor, currentBook } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { SITE_URL } from './site'
 import { DEFAULT_TIME_ZONE, formatKickoff, zoneAbbr } from './time'
@@ -63,12 +63,12 @@ export function buildWeekText(
     // With "my apps" on, say how the sender reaches it; otherwise just the channel, which is the same for everyone.
     const where =
       access.state === 'unknown'
-        ? 'no U.S. listing yet'
+        ? currentBook().noListing.replace(/^N/, 'n')
         : access.state === 'pending'
           ? access.where
           : options.includeAccess
             ? access.where + accessSuffix(fixture, subscribed)
-            : access.destination.shortName + (access.destination.es ? ' (Spanish)' : '')
+            : access.destination.shortName + (access.destination.es ? ' (Spanish)' : access.destination.fr ? ' (French)' : '')
     lines.push(`${kick.time} · ${home} vs ${away} · ${fixture.leagueName}`)
     lines.push(`   Watch: ${where}`)
   }

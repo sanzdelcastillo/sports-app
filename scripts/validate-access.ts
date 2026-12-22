@@ -4,7 +4,8 @@
  * so it cannot come back unnoticed.
  * Run: npm test
  */
-import { accessFor, broadcastFromListing, CARRIED_BY, coverageFor, destinationsForFixture, mappedRouteIds, PROVIDER_BY_ID, PROVIDERS, RIGHTS_REVIEWED_ON } from '../src/data/watch'
+import { BOOKS, COUNTRIES, guessCountry } from '../src/data/rights'
+import { accessFor, broadcastFromListing, coverageFor, destinationsForFixture, isKnownService, listingNote, mappedRouteIds, providerOf, setCountry } from '../src/data/watch'
 import { broadcastsFromNames, easternDay, listingSlugs, matchListings, nameScore } from '../src/services/broadcasts'
 // @ts-expect-error plain JS function module
 import { compact as compactListings } from '../api/broadcasts.js'
@@ -13,7 +14,14 @@ import { currentChanges, diffWeek, mergeChanges, snapshotWeek } from '../src/lib
 import { inkOn, isLightColor } from '../src/lib/color'
 import { findClashes } from '../src/lib/conflicts'
 import { buildIcs, escapeIcs } from '../src/lib/ics'
+import { calendarLink } from '../src/lib/calendarLink'
 import { buildWeekText } from '../src/lib/shareWeek'
+import { dayChip, dayWord, evening } from '../src/services/tonight'
+import { planCalendar } from '../src/server/calendar'
+// @ts-expect-error plain JS function module
+import { isUpToDate } from './build-server.mjs'
+// @ts-expect-error plain JS function module
+import { questions } from '../api/calendar.js'
 import { buildWeek } from '../src/services/fixtures'
 import { anyInPlay, applyLive, carryClocks, type LiveUpdate } from '../src/services/livescores'
 import { mapLineups, mapStandings, placeOf, seasonFor, shapeOf } from '../src/services/matchExtras'
@@ -184,22 +192,47 @@ expect(stories[4].image === 'https://cdn.example.com/photo?id=5&w=600' && storie
 console.log('Names with accents')
 expect(isForYou({ title: 'Odegaard double leads Arsenal to victory', link: 'x', source: 'x', publishedAt: null }, [{ words: playerWords({ name: 'M. Ødegaard' }) }]), 'a headline spelled "Odegaard" finds the player stored as "Ødegaard"')
 
-console.log('Rights map hygiene')
-expect(/^\d{4}-\d{2}-\d{2}$/.test(RIGHTS_REVIEWED_ON), 'RIGHTS_REVIEWED_ON is a date')
-const ids = new Set<DestinationId>()
-for (const p of PROVIDERS) {
-  expect(!ids.has(p.id), `provider id ${p.id} is unique`)
-  ids.add(p.id)
-  expect(p.url.startsWith('https://'), `${p.shortName} has an https url`)
+console.log('Rights map hygiene, country by country')
+for (const country of COUNTRIES) {
+  const b = BOOKS[country]
+  setCountry(country)
+  expect(/^\d{4}-\d{2}-\d{2}$/.test(b.reviewedOn), `${b.name}: the list has the day it was last checked`)
+  expect(new Set(b.providers.map((p) => p.id)).size === b.providers.length, `${b.name}: no service is listed twice`)
+  expect(b.providers.every((p) => p.url.startsWith('https://')), `${b.name}: every service has a secure address`)
+  expect(mappedRouteIds().every((id) => providerOf(id)), `${b.name}: every outlet in the competition map is a service the fan can see`)
+  expect(
+    Object.entries(b.carriedBy).every(([id, carriers]) => providerOf(id as DestinationId) && (carriers ?? []).every((c) => providerOf(c) && providerOf(c)!.kind !== 'linear')),
+    `${b.name}: every channel is carried only by known apps or TV packages`,
+  )
 }
-expect(mappedRouteIds().every((id) => id in PROVIDER_BY_ID), 'every outlet in the competition map is a known app or channel')
-expect(
-  Object.entries(CARRIED_BY).every(([id, carriers]) => id in PROVIDER_BY_ID && (carriers ?? []).every((c) => c in PROVIDER_BY_ID && PROVIDER_BY_ID[c].kind !== 'linear')),
-  'every channel is carried only by known apps or TV packages',
-)
 for (const old of ['apple-tv-mls', 'peacock', 'espn-plus', 'paramount-plus', 'bein', 'univision', 'dazn', 'fox', 'usa-network', 'nbc', 'cbs-sports', 'fandango'] as DestinationId[]) {
-  expect(old in PROVIDER_BY_ID, `saved tick "${old}" from the earlier version still means something`)
+  expect(isKnownService(old), `saved tick "${old}" from the earlier version still means something`)
 }
+
+console.log('Canada and Mexico')
+expect(guessCountry('America/Toronto') === 'ca' && guessCountry('America/Mexico_City') === 'mx' && guessCountry('America/New_York') === 'us' && guessCountry('Europe/Madrid') === 'us', 'a first guess of the country from the time zone')
+const inCountry = (country: 'us' | 'ca' | 'mx', f: Fixture, mine: DestinationId[] = []) => {
+  setCountry(country)
+  const a = accessFor(f, mine)
+  const said = { ...a, note: listingNote(f), all: destinationsForFixture(f, mine) }
+  setCountry('us')
+  return said
+}
+const peacockGame = { ...epl, broadcasts: broadcastsFromNames(['Peacock']) }
+expect(inCountry('ca', peacockGame).destination.id === 'fubo' && !inCountry('ca', peacockGame).all.some((d) => d.id === 'peacock'), 'Canada: the Premier League is on Fubo, and a U.S. listing never leaks in')
+expect(inCountry('ca', peacockGame, ['dazn-plus']).state === 'owned', 'Canada: DAZN+ covers the Premier League through Fubo Sports')
+expect(inCountry('ca', ucl, ['dazn']).label === 'In your apps · DAZN', 'Canada: the Champions League is on DAZN')
+expect(inCountry('ca', ucl, ['cable-ca']).state === 'missing', 'Canada: selected Champions League games on TSN never count as the whole competition')
+expect(inCountry('mx', peacockGame, ['hbo-max']).state === 'pending' && inCountry('mx', peacockGame, ['hbo-max']).label === 'HBO Max or FOX One', 'Mexico: two services share the Premier League, so one of them alone is not a yes')
+expect(inCountry('mx', peacockGame, ['hbo-max', 'fox']).state === 'owned', 'Mexico: with both of them, every Premier League game is covered')
+expect(/share the competition in Mexico/.test(inCountry('mx', peacockGame).note), 'Mexico: the game page says the two services share it')
+const homeOf = (name: string) => ({ ...fixture(`mx-${name}`, 'ligamx', 'Liga MX'), homeTeamId: teamFromProvider({ id: 990000 + name.length * 7 + name.charCodeAt(0), name, country: 'Mexico' }).id })
+expect(inCountry('mx', homeOf('Guadalajara Chivas')).destination.id === 'prime-video', 'Mexico: Chivas at home is on Prime Video')
+expect(inCountry('mx', homeOf('Club America'), ['cable-mx']).state === 'owned', 'Mexico: América at home is on TUDN with a pay-TV package')
+expect(inCountry('mx', homeOf('Tigres UANL')).label === 'Free on Azteca 7', 'Mexico: Tigres at home is free on Azteca 7')
+expect(inCountry('mx', homeOf('Club Queretaro')).destination.id === 'fox', 'Mexico: Querétaro at home is on FOX One')
+expect(inCountry('mx', homeOf('Leon')).destination.id === 'fox' && inCountry('mx', homeOf('Atletico San Luis')).destination.id === 'disney-plus', 'Mexico: León on FOX One, San Luis on Disney+')
+expect(inCountry('us', peacockGame, ['peacock']).state === 'owned', 'back in the U.S., the listing for the game counts again')
 
 console.log('Schedule changes between visits')
 const before = snapshotWeek({}, [epl, ucl])
@@ -502,6 +535,71 @@ expect(carryClocks([ticking], [{ ...ticking, liveMinuteAt: '2026-09-19T14:30:40Z
 
 console.log('Readable on any color')
 expect(isLightColor('#FBF8F0') && !isLightColor('#0E3C29') && inkOn('#F58220') === '#121813' && inkOn('#1B2A6B') === '#FFFFFF', 'dark letters on light colors, white on dark ones')
+
+console.log('Tonight on your apps')
+{
+  const at = (id: string, league: LeagueId, name: string, kickoffUtc: string, more: Partial<Fixture> = {}): Fixture => ({ ...fixture(id, league, name), kickoffUtc, ...more })
+  const night = [
+    at('late', 'epl', 'Premier League', '2026-12-26T20:00:00Z', { broadcasts: broadcastsFromNames(['Peacock']) }),
+    at('early', 'laliga', 'La Liga', '2026-12-26T13:00:00Z'),
+    at('on', 'ucl', 'UEFA Champions League', '2026-12-26T17:30:00Z', { status: 'live' }),
+    at('done', 'epl', 'Premier League', '2026-12-26T12:30:00Z', { status: 'final', broadcasts: broadcastsFromNames(['Peacock']) }),
+    at('usa', 'epl', 'Premier League', '2026-12-26T15:00:00Z', { broadcasts: broadcastsFromNames(['USA Network']) }),
+    at('free', 'bundesliga', 'Bundesliga', '2026-12-26T14:30:00Z'),
+    at('nowhere', 'copaamerica', 'Copa América', '2026-12-26T14:30:00Z'),
+  ]
+  const plan = evening(night, ['peacock', 'espn-plus', 'paramount-plus'])
+  expect(plan.yours.map((f) => f.id).join() === 'on,early,free,late', 'live first, then by kickoff, only what the fan can watch or what is free')
+  expect(plan.elsewhere.map((f) => f.id).join() === 'usa', 'a game on a service the fan lacks is kept apart, and a game nobody shows is left out')
+  expect(plan.finished === 1, 'finished games are counted, not listed')
+  expect(plan.services.map((s) => `${s.name}:${s.games}`).join() === 'ESPN+:1,Fandango:1,Paramount+:1,Peacock:1', 'one button per app')
+  expect(evening(night, ['youtube-tv']).services.some((s) => s.name === 'YouTube TV'), 'a channel inside a TV package counts under the package')
+  const evening8 = new Date(2026, 11, 21, 20, 0)
+  expect(dayWord(0, evening8) === 'Tonight' && dayWord(0, new Date(2026, 11, 21, 9, 0)) === 'Today' && dayWord(1, evening8) === 'Tomorrow', 'Today in the morning, Tonight in the evening')
+  expect(/^Sat 26$/.test(dayChip(5, evening8)) && dayWord(5, evening8) === 'Saturday', 'later days go by name')
+}
+
+console.log('A calendar that keeps itself up to date')
+{
+  const row = (id: number, date: string, home: [number, string], away: [number, string], more: { league?: [number, string, string?]; short?: string } = {}) => ({
+    fixture: { id, date, venue: { id: 1, name: 'Ground', city: null }, status: { long: '', short: more.short ?? 'NS', elapsed: null } },
+    league: { id: more.league?.[0] ?? 39, name: more.league?.[1] ?? 'Premier League', country: 'England', season: 2026, round: more.league?.[2] ?? 'Regular Season - 18' },
+    teams: { home: { id: home[0], name: home[1] }, away: { id: away[0], name: away[1] } },
+    goals: { home: 3, away: 1 },
+  })
+  const now = new Date('2026-12-21T12:00:00Z')
+  const rows = [
+    row(1, '2026-12-26T17:30:00+00:00', [64, 'Hull City'], [40, 'Liverpool']),
+    row(1, '2026-12-27T14:00:00+00:00', [64, 'Hull City'], [40, 'Liverpool']),
+    row(2, '2027-05-30T15:00:00+00:00', [40, 'Liverpool'], [35, 'Bournemouth'], { short: 'TBD' }),
+    row(3, '2026-12-20T14:00:00+00:00', [51, 'Brighton'], [40, 'Liverpool'], { short: 'FT' }),
+    row(4, '2026-12-22T14:00:00+00:00', [999001, 'Tiny Town'], [999002, 'Small City'], { league: [45, 'FA Cup', '4th Qualifying Round'] }),
+    row(5, '2026-12-28T14:00:00+00:00', [40, 'Liverpool'], [42, 'Arsenal'], { short: 'PST' }),
+  ]
+  const plan = planCalendar(rows, ['40'], 'us', now)
+  expect(plan.games === 4, 'one entry per game, and no qualifying rounds between clubs the fan does not follow')
+  expect(plan.listings.some((l) => l.slug === 'eng.1' && l.day === '20261227') && !plan.listings.some((l) => l.day.startsWith('2027')), 'channels are looked up for the days ahead, not for next May')
+  const text = plan.write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC', 'Telemundo'] }] }, 'https://site.test', 3)
+  expect(text.includes('UID:1@pitchside.app') && text.includes('DTSTART:20261227T140000Z') && !text.includes('20261226T173000Z'), 'a game that moved is at its new time, under the same name')
+  expect(/Watch: NBC\\, Peacock\\, Telemundo \(Spanish\)/.test(text.replace(/\r\n /g, '')), 'every channel is named, whatever the fan pays for')
+  expect(text.includes('DTSTART;VALUE=DATE:20270530') && /time to be confirmed/.test(text.replace(/\r\n /g, '')), 'a day without a time is a whole-day entry')
+  expect(/SUMMARY:Postponed: Liverpool vs Arsenal/.test(text), 'a postponed game says so')
+  expect(!/3-1|3–1|3 - 1/.test(text) && text.includes('TRANSP:TRANSPARENT'), 'no scores, and nobody is marked busy')
+  expect(text.includes('REFRESH-INTERVAL;VALUE=DURATION:PT3H') && text.includes('https://site.test/game/1'), 'asks to be read again every three hours, and links to the game')
+  expect(text.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75), 'no line is too long for a calendar')
+  const mexico = planCalendar(rows, ['40'], 'mx', now)
+  expect(mexico.listings.length === 0 && /HBO Max or FOX One/.test(mexico.write({}, 'https://site.test', 3)), 'in Mexico it names who has the competition there')
+  planCalendar(rows, ['40'], 'us', now)
+
+  const link = calendarLink(['liv', 'ars', 'league:ucl', 'nobody-knows'], 'ca', 'https://site.test')!
+  expect(link.https === 'https://site.test/calendar.ics?teams=40,42&leagues=2&country=ca', 'the address holds clubs, competitions and country, and nothing else')
+  expect(link.webcal.startsWith('webcal://site.test/') && link.google.includes(encodeURIComponent(link.webcal)), 'one link for Apple, one for Google')
+  expect(calendarLink(['ars', 'league:ucl', 'liv'], 'ca', 'https://site.test')!.key === link.key, 'the order of following does not matter')
+  expect(calendarLink([], 'us') === null, 'nobody followed, no calendar')
+  const asked = questions(['40'], ['2'], now.getTime()) as { query: URLSearchParams; cut?: boolean }[]
+  expect(asked.length === 11 && asked.filter((q) => q.cut).length === 9 && asked.slice(-1)[0].query.get('date') === '2026-12-22', 'one question per club and competition, plus nine shared days ending tomorrow')
+  expect((await isUpToDate()) as boolean, 'the packed copy the server runs is up to date (npm run build:server)')
+}
 
 console.log('The server: only what the app asks')
 const ask = (q: string) => new URLSearchParams(q)

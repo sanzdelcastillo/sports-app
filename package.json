@@ -1,12 +1,13 @@
 {
   "name": "pitchside",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "description": "Every game your teams play this week, in your time zone, and where to watch each one. Never streams video.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:server": "node scripts/build-server.mjs",
     "lint": "oxlint",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "test": "tsx scripts/validate-access.ts && tsx scripts/validate-phone.ts",
@@ -41,6 +42,7 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.1.0",
+    "esbuild": "^0.28.2",
     "oxlint": "^1.79.0",
     "tsx": "^4.23.13",
     "typescript": "~6.0.2",

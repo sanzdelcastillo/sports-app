@@ -4,8 +4,11 @@
    data plan no more than one. The lists stay in this function's memory; each fan gets only their own games.
    Days are UTC calendar days, the way the data source files them. */
 
+import { pick, rowsOf } from './_games.js'
 import { admit } from './_guard.js'
 import { ask, daysFromNow, hasKey } from './_source.js'
+
+export { pick, trim } from './_games.js'
 
 const LIMITS = { perMinute: 90, perHour: 900, perDay: 5000 }
 const DAY = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
@@ -20,34 +23,6 @@ export function daysBetween(from, to) {
   const days = []
   for (let t = a; t <= b && days.length <= MAX_DAYS; t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10))
   return days
-}
-
-/** Only the fields the app reads, in the source's own shape. */
-export function trim(row) {
-  const f = row?.fixture ?? {}
-  const side = (t) => ({ id: t?.id, name: t?.name, logo: t?.logo })
-  return {
-    fixture: { id: f.id, date: f.date, venue: { name: f.venue?.name ?? null }, status: { short: f.status?.short, elapsed: f.status?.elapsed ?? null, extra: f.status?.extra ?? null } },
-    league: { id: row?.league?.id, name: row?.league?.name, country: row?.league?.country, season: row?.league?.season, round: row?.league?.round },
-    teams: { home: side(row?.teams?.home), away: side(row?.teams?.away) },
-    goals: { home: row?.goals?.home ?? null, away: row?.goals?.away ?? null },
-  }
-}
-
-// The daily list is read once per copy, not once per fan.
-const read = new WeakMap()
-function rowsOf(reply) {
-  let rows = read.get(reply)
-  if (!rows) {
-    rows = (JSON.parse(reply.body).response ?? []).filter((r) => r?.fixture?.id && r.league?.id && r.teams?.home?.id && r.teams?.away?.id).map(trim)
-    read.set(reply, rows)
-  }
-  return rows
-}
-
-/** The games of `rows` that involve one of the clubs or belong to one of the competitions. */
-export function pick(rows, teams, leagues) {
-  return rows.filter((r) => leagues.has(r.league.id) || teams.has(r.teams.home.id) || teams.has(r.teams.away.id))
 }
 
 export default async function handler(req, res) {

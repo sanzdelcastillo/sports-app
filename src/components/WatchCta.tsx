@@ -1,4 +1,4 @@
-import { accessFor } from '../data/watch'
+import { accessFor, type Access } from '../data/watch'
 import type { AccessState, DestinationId, Fixture, WatchAvailability, WatchDestination } from '../domain/types'
 import { openExternal } from '../native/external'
 import { CheckIcon } from './icons'
@@ -42,6 +42,27 @@ export function WatchCta({
       }}
     >
       {label}
+    </a>
+  )
+}
+
+/** Just the app's name and an arrow, for a guide where every line has one. */
+export function OpenButton({ access }: { access: Access }) {
+  const mine = access.state === 'owned' || access.state === 'free'
+  return (
+    <a
+      className={`cta guide-open${mine ? '' : ' secondary'}`}
+      href={access.openUrl}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={mine ? `Open in ${access.openName}` : `Check ${access.openName}`}
+      onClick={(event) => {
+        event.preventDefault()
+        void openExternal(access.openUrl)
+      }}
+    >
+      <span>{access.openName}</span>
+      {access.state === 'free' ? <span className="guide-free">Free</span> : null}
     </a>
   )
 }
