@@ -1,6 +1,6 @@
 /**
  * The parts of the app the server needs to write a fan's calendar: club names, channels and the calendar format are
- * the same code the phone runs. scripts/build-server.mjs packs this file into api/_app.js.
+ * the same code the phone runs.
  */
 import { isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
 import { setCountry, setVoice } from '../data/watch'
@@ -28,7 +28,7 @@ export interface Fan {
 }
 
 /** Set again before writing: another fan's games may have been written in between. */
-function setFan({ country, language = 'en', voice = null }: Fan): void {
+export function setFan({ country, language = 'en', voice = null }: Fan): void {
   setCountry(country)
   setVoice(voice)
   speak(language, language === 'es' ? SPANISH : null)

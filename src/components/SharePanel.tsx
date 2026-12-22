@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
 import { matchupOf } from '../lib/names'
-import { gameShareText, gameShareUrl, renderGameCard } from '../lib/shareGame'
+import { gameChatUrl, gameShareText, renderGameCard } from '../lib/shareGame'
 import { t } from '../lib/words'
 import { shareGame } from '../native/external'
 import { useAppState } from '../stores/AppState'
@@ -79,7 +79,7 @@ export function SharePanel({ fixture }: { fixture: Fixture }) {
     const result = await shareGame({
       title: matchupOf(home, away),
       text,
-      url: gameShareUrl(fixture),
+      url: gameChatUrl(fixture),
       image,
       filename: `pitchside-${home?.shortName ?? 'home'}-${away?.shortName ?? 'away'}.png`.toLowerCase(),
     })

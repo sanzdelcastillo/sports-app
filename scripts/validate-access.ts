@@ -64,7 +64,10 @@ import { count, speak } from '../src/lib/words'
 import { currentZone, dayLabel, formatKickoff, phoneZone, setZone, weekWindow, zoneName } from '../src/lib/time'
 import { cityOf, isZone, zoneGroups } from '../src/lib/zones'
 import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
-import { gameShareText } from '../src/lib/shareGame'
+import { gameChatUrl, gameShareText } from '../src/lib/shareGame'
+import { MOST_IN_PICTURE, weekendPlan } from '../src/lib/shareWeekend'
+import { page } from '../api/game.js'
+import { planCard } from '../src/server/card'
 import { ageFrom, injuryLine, isCountrySide, mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
 
 speak('en') // the Spanish has checks of its own: validate-words.ts
@@ -341,6 +344,16 @@ console.log('Before a game, and top scorers')
   const raw = [scorer(1, 'E. Haaland', [50, 'Manchester City', 15, 0, 16, 1]), scorer(2, 'A. Edward', [66, 'Aston Villa', 8, 0, 15, 0]), scorer(3, 'H. Barnes', [34, 'Newcastle', 8, 3, 16, 1]), scorer(4, 'M. Moved', [40, 'Liverpool', 4, 1, 9, 0], [35, 'Bournemouth', 3, 2, 6, 0]), scorer(5, 'N. Obody', [40, 'Liverpool', 0, 9, 9, 0])]
   expect(mapLeaders(raw, 'goals').map((r) => `${r.place}:${r.total}`).join() === '1:15,2:8,2:8,4:7', 'top scorers: level players share a place, and a move inside the league adds up')
   expect(mapLeaders(raw, 'goals')[3].team === 'Bournemouth' && mapLeaders(raw, 'assists')[0].name === 'N. Obody', 'under the club they play for now, and assists have a list of their own')
+}
+
+console.log('The weekend as a picture')
+{
+  const tuesday = new Date('2026-12-22T17:00:00Z')
+  const on = (id: string, kickoffUtc: string, more: Partial<Fixture> = {}): Fixture => ({ ...epl, id, kickoffUtc, ...more })
+  const plan = weekendPlan([on('sun', '2026-12-27T15:00:00Z'), on('sat', '2026-12-26T15:00:00Z'), on('wed', '2026-12-23T15:00:00Z'), on('done', '2026-12-26T12:00:00Z', { status: 'final' }), on('off', '2026-12-26T13:00:00Z', { status: 'postponed' })], tuesday)
+  expect(plan.games.map((f) => f.id).join() === 'sat,sun' && plan.left === 0, 'the games from Friday to Sunday that are still to come, in order')
+  const many = weekendPlan(Array.from({ length: 14 }, (_, i) => on(`g${i}`, `2026-12-26T${String(10 + (i % 12)).padStart(2, '0')}:00:00Z`, i === 13 ? { mustWatch: true } : {})), tuesday)
+  expect(many.games.length === MOST_IN_PICTURE && many.left === 4 && many.games.some((f) => f.id === 'g13'), 'a full weekend keeps the best ones and says how many more there are')
 }
 
 console.log('Worth your time?')
@@ -782,6 +795,29 @@ console.log('A calendar that keeps itself up to date')
   expect(alerts[1].off, 'a postponed game takes its alert away')
   expect(alerts[0].note === notificationId('1') && /On Peacock|On NBC/.test(alerts[0].body) && alerts[0].title === 'HUL vs LIV in 15 min', 'filed under the number the app uses, in the words the app uses')
   expect(movedWords.title === 'Kickoff moved' && ['{matchup}', '{now}', '{was}'].every((blank) => movedWords.body.includes(blank)) && movedWords.locale === 'en-US', 'and with the words for a game that moved, for the phone to fill in')
+  {
+    const kickoff = row(1, '2026-12-26T17:30:00+00:00', [64, 'Hull City'], [40, 'Liverpool'])
+    const nbc = { 'eng.1|20261226': [{ date: '2026-12-26T17:30Z', home: 'Hull City', away: 'Liverpool', names: ['NBC', 'Telemundo'] }] }
+    const card = planCard(kickoff as never, { country: 'us' }, null, now)!
+    expect(card.listings.length === 1 && card.listings[0].slug === 'eng.1', "a shared game's card first asks which channel it is on")
+    const english = card.write(nbc)
+    expect(english.title === 'Hull City vs Liverpool · Premier League' && english.description === 'Sat, Dec 26, 12:30 PM EST. Watch: NBC, Peacock, Telemundo (Spanish). Open it to see the game in your own time zone.', 'the line a chat shows under the picture')
+    const spanish = planCard(kickoff as never, { country: 'mx', language: 'es' }, 'America/Mexico_City', now)!.write({})
+    expect(/^Sáb 26 dic, 11:30 a\.m\. hora del centro de México\. Dónde ver: HBO Max o FOX One\./.test(spanish.description) && spanish.language === 'es', 'the same in the language, country and time zone of whoever shared it')
+    expect([english, spanish].every((c) => !/>\s*[31]\s*</.test(c.svg) && !/3\s?[–-]\s?1/.test(c.svg + c.description)), 'and never the score, which these rows do hold')
+    const odd = planCard({ ...kickoff, teams: { home: { id: 999777, name: 'Brave <b> & "Co"' }, away: { id: 40, name: 'Liverpool' } } } as never, { country: 'us' }, 'not/a zone', now)!.write({})
+    expect(!odd.svg.includes('<b>') && odd.svg.includes('&lt;b&gt; &amp; &quot;Co&quot;') && odd.description.includes('EST'), 'odd names cannot break the picture, and an odd time zone is ignored')
+    const html = page(odd, 'https://site.test/game/1', 'https://site.test/api/game?id=1&as=png') as string
+    expect(!html.includes('<b>') && html.includes('og:image" content="https://site.test/api/game?id=1&amp;as=png"'), 'nor the page')
+    const bots = new RegExp(`^${(JSON.parse(readFileSync('vercel.json', 'utf8')) as { rewrites: { has?: { value: string }[] }[] }).rewrites[0].has![0].value}$`)
+    expect(['facebookexternalhit/1.1 Facebot Twitterbot/1.0', 'WhatsApp/2.23.20.0 A', 'TelegramBot (like TwitterBot)', 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)'].every((ua) => bots.test(ua)) && !bots.test('Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1'), 'chat apps get the card, people get the app')
+    planCalendar(rows, ['40'], { country: 'us' }, now)
+    const plain = gameChatUrl({ ...epl, id: '77' })
+    setCountry('ca')
+    const fromCanada = gameChatUrl({ ...epl, id: '77' })
+    setCountry('us')
+    expect(/\/game\/77(\?z=[\w/]+)?$/.test(plain) && /\/game\/77\?c=ca/.test(fromCanada), 'a shared link says how to write its card, and nothing else')
+  }
   expect((await isUpToDate()) as boolean, 'the packed copy the server runs is up to date (npm run build:server)')
 }
 

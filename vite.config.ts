@@ -12,7 +12,7 @@ type Handler = (req: unknown, res: unknown) => Promise<void> | void
  * your own computer exactly as it does on the live site. Settings come from .env.local and are never bundled.
  */
 function serverFiles(): Plugin {
-  const FILES = ['football', 'week', 'seasons', 'broadcasts', 'news', 'career', 'ics', 'calendar', 'kickoffs']
+  const FILES = ['football', 'week', 'seasons', 'broadcasts', 'news', 'career', 'ics', 'calendar', 'kickoffs', 'game']
 
   const run = async (file: string, url: string, req: IncomingMessage, res: ServerResponse) => {
     // Just the part of Vercel's request and response the handlers use.
@@ -26,7 +26,7 @@ function serverFiles(): Plugin {
         if (!res.hasHeader('content-type')) res.setHeader('content-type', 'application/json; charset=utf-8')
         res.end(JSON.stringify(body))
       },
-      send: (body: string) => res.end(body),
+      send: (body: string | Uint8Array) => res.end(body),
       end: () => res.end(),
     }
     try {

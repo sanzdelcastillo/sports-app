@@ -109,6 +109,12 @@ export function monthAndDay(day: string): string {
   return formatter('UTC', 'monthAndDay', { month: 'long', day: 'numeric' }).format(new Date(`${day}T12:00:00Z`))
 }
 
+/** "Saturday, Dec 26", "Sábado 26 dic": the heading of a day. */
+export function longWeekday(day: string): string {
+  const { monthDay } = formatKickoff(`${day}T12:00:00Z`, 'UTC')
+  return language() === 'es' ? `${weekdayOf(day, 'long')} ${monthDay}` : `${weekdayOf(day, 'long')}, ${monthDay}`
+}
+
 /** The name of a calendar day: "Saturday", or "Sat" for a small button. */
 export function weekdayOf(day: string, width: 'long' | 'short'): string {
   return capital(bare(formatter('UTC', `weekday-${width}`, { weekday: width }).format(new Date(`${day}T12:00:00Z`))))

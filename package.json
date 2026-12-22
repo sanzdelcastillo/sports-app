@@ -1,7 +1,7 @@
 {
   "name": "pitchside",
   "private": true,
-  "version": "1.10.0",
+  "version": "1.11.0",
   "type": "module",
   "description": "Every game your teams play this week, in your time zone, and where to watch each one. Never streams video.",
   "scripts": {
@@ -36,6 +36,7 @@
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.9.6"

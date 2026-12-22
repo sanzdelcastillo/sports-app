@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CalendarPlusIcon } from '../components/icons'
+import { WeekendPicture } from '../components/WeekendPicture'
 import { buildWeekText } from '../lib/shareWeek'
 import { t } from '../lib/words'
 import { canShare as canShareNative, shareText } from '../native/external'
@@ -48,9 +49,6 @@ export function ShareWeek() {
         ← {t('My Week')}
       </Link>
       <h1 className="page-title">{t('Share my week')}</h1>
-      <p className="disclaimer">
-        {t('Your games as plain text, ready for a message or an email. Times are in your time zone.')}
-      </p>
 
       <div className="card option-row">
         <span>
@@ -68,6 +66,12 @@ export function ShareWeek() {
         </button>
       </div>
 
+      <WeekendPicture includeAccess={includeAccess} />
+
+      <h2 className="date-head">{t('The whole week as text')}</h2>
+      <p className="disclaimer">
+        {t('Your games as plain text, ready for a message or an email. Times are in your time zone.')}
+      </p>
       <div className="row-gap" style={{ margin: '2px 0 12px' }}>
         <button type="button" className="cta glass-pill wide" disabled={waiting} onClick={() => void copy()}>
           {copyState === 'copied' ? t('Copied') : copyState === 'failed' ? t('Not copied. Select the text') : t('Copy text')}

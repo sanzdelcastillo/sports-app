@@ -577,6 +577,21 @@ const phrases = {
   'The highlights will do.': 'Con el resumen basta.',
   'Worked out from the goals and chances. It says nothing about the score.': 'Se calcula con los goles y las llegadas. No dice nada del marcador.',
 
+  /* ---------- The card of a shared link ---------- */
+  'See where to watch it': 'Mira dónde verlo',
+  'Open it to see the game in your own time zone.': 'Ábrelo para ver el partido en tu hora local.',
+
+  /* ---------- The weekend as a picture ---------- */
+  'My weekend in soccer': 'Mi fin de semana de fútbol',
+  'And {games} more': 'Y {games} más',
+  'A picture of your weekend': 'Una imagen de tu fin de semana',
+  'Your games with their times and channels, ready for the group chat.': 'Tus partidos con su hora y su canal, para el chat del grupo.',
+  'None of your teams plays this weekend. When one does, the picture appears here.': 'Ninguno de tus equipos juega este fin de semana. Cuando juegue alguno, la imagen aparece aquí.',
+  'Drawing your weekend…': 'Dibujando tu fin de semana…',
+  'Your weekend as a picture: {games}.': 'Tu fin de semana en una imagen: {games}.',
+  'Share the picture': 'Compartir la imagen',
+  'The whole week as text': 'Toda la semana en texto',
+
   /* ---------- Top scorers ---------- */
   'What to show': 'Qué mostrar',
   Scorers: 'Goleadores',

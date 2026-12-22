@@ -311,6 +311,18 @@ export function destinationsForFixture(fixture: Fixture, subscribed: Destination
   return destinations.length ? destinations : [UNKNOWN(fixture)]
 }
 
+/**
+ * Every outlet that has this game for certain, for something others will read: "NBC, Peacock, Telemundo (Spanish)".
+ * One channel picked for the fan would give away which apps they pay for. Nothing while nobody has said.
+ */
+export function sureOutlets(fixture: Fixture, most = 4): string {
+  const access = accessFor(fixture, [])
+  if (access.state === 'unknown') return ''
+  if (access.state === 'pending') return access.where
+  const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== 'unknown' && !d.some)
+  return [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, most).join(', ')
+}
+
 export interface Access {
   state: AccessState
   /** The outlet the chip is about (the channel or app carrying the game). */

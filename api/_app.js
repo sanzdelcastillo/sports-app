@@ -1383,6 +1383,9 @@ var require_plugin_cjs4 = __commonJS({
   }
 });
 
+// src/server/index.ts
+init_define_import_meta_env();
+
 // src/server/calendar.ts
 init_define_import_meta_env();
 
@@ -2143,6 +2146,9 @@ function andList(names) {
   const and = current === "es" ? /^h?i(?![aeo])/i.test(last) ? "e" : "y" : "and";
   return `${names.slice(0, -1).join(", ")} ${and} ${last}`;
 }
+function capital(text) {
+  return text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
+}
 
 // src/lib/zones.ts
 init_define_import_meta_env();
@@ -2256,7 +2262,33 @@ var ELSEWHERE = [
     ]
   ]
 ];
+var SAME = {
+  "America/Argentina/Buenos_Aires": "America/Buenos_Aires",
+  "Asia/Kolkata": "Asia/Calcutta",
+  "Europe/Kyiv": "Europe/Kiev"
+};
+function isZone(value) {
+  if (typeof value !== "string" || !value) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
 var LISTED = new Map([...UNITED_STATES, ...CANADA, ...MEXICO, ...ELSEWHERE.flatMap(([, rows]) => rows)]);
+var labelOf = (id, label) => nameFor("zones", id) ?? label;
+function cityOf(zone2) {
+  const id = SAME[zone2] ?? zone2;
+  const label = LISTED.get(id);
+  if (label) return labelOf(id, label).replace(/^.* · /, "").replace(/, .*$/, "");
+  const city = zone2.slice(zone2.lastIndexOf("/") + 1).replace(/_/g, " ");
+  return nameFor("zones", `city ${city}`) ?? city;
+}
+function hasShortName(zone2) {
+  return [...UNITED_STATES, ...CANADA].some(([id]) => id === zone2) || SHORT_NAMES.test(zone2);
+}
+var SHORT_NAMES = /^(US|Canada)\/|^America\/(Detroit|Kentucky\/|Indiana\/|Indianapolis|Louisville|Menominee|North_Dakota\/|Boise|Juneau|Sitka|Metlakatla|Yakutat|Nome|Montreal|Moncton|Glace_Bay|Goose_Bay|Iqaluit|Thunder_Bay|Nipigon|Rainy_River|Rankin_Inlet|Resolute|Yellowknife|Inuvik|Cambridge_Bay)/;
 
 // src/lib/time.ts
 function phoneZone() {
@@ -2267,9 +2299,50 @@ function phoneZone() {
   }
 }
 var zone = phoneZone();
+function letters(at, timeZone) {
+  const parts = formatter(timeZone, "letters", { timeZoneName: "short" }, "en-US").formatToParts(at);
+  const short = parts.find((p) => p.type === "timeZoneName")?.value ?? "";
+  return /^(GMT|UTC)[+-]/.test(short) || language() === "es" && !hasShortName(timeZone) ? "" : short;
+}
+function zoneName(now = /* @__PURE__ */ new Date(), timeZone = zone) {
+  const short = letters(now, timeZone);
+  const words = nameFor("zones", short || `time ${timeZone}`);
+  return words ?? (short || t("{city} time", { city: cityOf(timeZone) }));
+}
 var DAY_MS = 24 * 60 * 60 * 1e3;
 function parseUtc(iso) {
   return new Date(iso);
+}
+var formatters = /* @__PURE__ */ new Map();
+function formatter(timeZone, kind, options, tongue2 = locale()) {
+  const key = `${kind}|${timeZone}|${tongue2}`;
+  let made = formatters.get(key);
+  if (!made) {
+    made = new Intl.DateTimeFormat(tongue2, { timeZone, ...options });
+    formatters.set(key, made);
+  }
+  return made;
+}
+var tidy = (text) => text.replace(/[\u00a0\u202f]/g, " ").replace(/([ap])\. ?m\./, "$1.m.");
+var bare = (text) => tidy(text).replace(/\./g, "");
+function formatKickoff(iso, timeZone = zone) {
+  const date = parseUtc(iso);
+  const weekday = bare(formatter(timeZone, "weekday", { weekday: "short" }).format(date));
+  const monthDay = bare(formatter(timeZone, "monthDay", { month: "short", day: "numeric" }).format(date));
+  const clock = tidy(formatter(timeZone, "clock", { hour: "numeric", minute: "2-digit", hour12: true }).format(date));
+  return {
+    /** "7:30 AM EST". */
+    time: language() === "es" ? [clock, letters(date, timeZone)].filter(Boolean).join(" ") : tidy(formatter(timeZone, "time", { hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(date)),
+    /** The same without the time zone, for tight spots. */
+    clock,
+    /** "19:30", for sorting and for the parts of a day. */
+    time24: formatter(timeZone, "time24", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }, "en-GB").format(date),
+    /** "Sat, Dec 26", or "sáb 26 dic", small so it fits inside a sentence. */
+    day: language() === "es" ? `${weekday} ${monthDay}` : `${weekday}, ${monthDay}`,
+    monthDay,
+    dateKey: formatter(timeZone, "dateKey", { year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").format(date),
+    weekday
+  };
 }
 var MATCH_LENGTH_MS = 2.5 * 60 * 60 * 1e3;
 
@@ -3291,8 +3364,8 @@ function initials(name) {
 function friendlyName(providerId, raw, mexican = false) {
   const famous = FAMOUS_BY_ID.get(providerId);
   if (famous) return { name: famous.name, women: famous.women || void 0 };
-  const side = /^(.*\S)\s+W$/.exec(raw.trim());
-  if (side) return { name: `${side[1]} ${mexican ? "Femenil" : "Women"}`, women: true };
+  const side2 = /^(.*\S)\s+W$/.exec(raw.trim());
+  if (side2) return { name: `${side2[1]} ${mexican ? "Femenil" : "Women"}`, women: true };
   return { name: raw, women: /\s(Women|Femenil)$/.test(raw) || void 0 };
 }
 var REGISTRY_KEY2 = "sfp.teamRegistry.v1";
@@ -3559,6 +3632,13 @@ function destinationsForFixture(fixture, subscribed) {
   const { destinations } = plan(fixture, subscribed);
   return destinations.length ? destinations : [UNKNOWN(fixture)];
 }
+function sureOutlets(fixture, most = 4) {
+  const access2 = accessFor(fixture, []);
+  if (access2.state === "unknown") return "";
+  if (access2.state === "pending") return access2.where;
+  const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== "unknown" && !d.some);
+  return [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, most).join(", ");
+}
 function doorOf(d, mine) {
   if (!mine) return { shortName: d.shortName, url: d.url };
   const inside = d.via && !d.via.channelApps && !inOwnApp(d.id) ? d.via : null;
@@ -3726,9 +3806,26 @@ var SITE_URL = chosen || (isNative() ? LIVE_SITE : typeof window !== "undefined"
 
 // src/lib/shareGame.ts
 init_define_import_meta_env();
+
+// src/lib/cardArt.ts
+init_define_import_meta_env();
+var CARD = {
+  pitch: "#0E3C29",
+  green: "#17643F",
+  paper: "#FBF8F0",
+  sand: "#F3EFE4",
+  ink: "#121813",
+  muted: "#565E57",
+  line: "#D3CEC0",
+  amber: "#E5A62E",
+  onPitchMuted: "rgba(251, 248, 240, 0.7)"
+};
+
+// src/lib/shareGame.ts
 function gameShareUrl(fixture) {
   return `${SITE_URL}/game/${fixture.id}`;
 }
+var { paper: PAPER, amber: AMBER, onPitchMuted: MUTED } = CARD;
 
 // src/lib/shareWeek.ts
 init_define_import_meta_env();
@@ -3764,13 +3861,7 @@ function fold(line) {
   out.push(part);
   return out.join("\r\n");
 }
-function outletsLine(fixture) {
-  const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== "unknown" && !d.some);
-  const access2 = accessFor(fixture, []);
-  if (access2.state === "unknown") return whereLine(fixture, []);
-  if (access2.state === "pending") return t("Watch: {channel}", { channel: access2.where });
-  return t("Watch: {channel}", { channel: [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, 4).join(", ") });
-}
+var outletsLine = (fixture) => t("Watch: {channel}", { channel: sureOutlets(fixture) || notListed() });
 function whereLine(fixture, subscribed) {
   const access2 = accessFor(fixture, subscribed);
   if (access2.state === "unknown") return t("Watch: {channel}", { channel: notListed() });
@@ -5538,6 +5629,19 @@ var phrases = {
   "Yes, it's a good game.": "S\xED, es un buen partido.",
   "The highlights will do.": "Con el resumen basta.",
   "Worked out from the goals and chances. It says nothing about the score.": "Se calcula con los goles y las llegadas. No dice nada del marcador.",
+  /* ---------- The card of a shared link ---------- */
+  "See where to watch it": "Mira d\xF3nde verlo",
+  "Open it to see the game in your own time zone.": "\xC1brelo para ver el partido en tu hora local.",
+  /* ---------- The weekend as a picture ---------- */
+  "My weekend in soccer": "Mi fin de semana de f\xFAtbol",
+  "And {games} more": "Y {games} m\xE1s",
+  "A picture of your weekend": "Una imagen de tu fin de semana",
+  "Your games with their times and channels, ready for the group chat.": "Tus partidos con su hora y su canal, para el chat del grupo.",
+  "None of your teams plays this weekend. When one does, the picture appears here.": "Ninguno de tus equipos juega este fin de semana. Cuando juegue alguno, la imagen aparece aqu\xED.",
+  "Drawing your weekend\u2026": "Dibujando tu fin de semana\u2026",
+  "Your weekend as a picture: {games}.": "Tu fin de semana en una imagen: {games}.",
+  "Share the picture": "Compartir la imagen",
+  "The whole week as text": "Toda la semana en texto",
   /* ---------- Top scorers ---------- */
   "What to show": "Qu\xE9 mostrar",
   Scorers: "Goleadores",
@@ -5882,9 +5986,73 @@ function planKickoffs(rows, clubs, fan, now = /* @__PURE__ */ new Date()) {
     }
   };
 }
+
+// src/server/card.ts
+init_define_import_meta_env();
+var HOME_ZONE = { us: "America/New_York", ca: "America/Toronto", mx: "America/Mexico_City" };
+var escape2 = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+var sizeFor = (text, width, most, each = 0.43) => Math.round(Math.min(most, width / Math.max(1, text.length * each)));
+function side(team, x) {
+  const name = teamName(team);
+  const code = (team?.shortName ?? "?").slice(0, 4);
+  return `
+  <circle cx="${x}" cy="286" r="92" fill="${team?.color ?? "#17643F"}" stroke="#FBF8F0" stroke-width="6"/>
+  <text x="${x}" y="308" class="d b" font-size="62" fill="#FBF8F0" text-anchor="middle">${escape2(code)}</text>
+  <text x="${x}" y="438" class="d s" font-size="${sizeFor(name, 420, 48)}" fill="#FBF8F0" text-anchor="middle">${escape2(name)}</text>`;
+}
+function draw(game, zone2, where) {
+  const kick = formatKickoff(game.kickoffUtc, zone2);
+  const noTime = game.statusDetail === "Time TBD";
+  const off = game.status === "postponed";
+  const middle = off ? said(game.statusDetail ?? "Postponed") : noTime ? "vs" : kick.clock;
+  const under = off || noTime ? "" : zoneName(new Date(game.kickoffUtc), zone2);
+  const league = leagueName(game.leagueId).toUpperCase();
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <style>.d{font-family:'Barlow Condensed'}.b{font-weight:700}.s{font-weight:600}.m{font-family:'IBM Plex Mono';font-weight:500}</style>
+  <rect width="1200" height="630" fill="#0E3C29"/>
+  <g fill="none" stroke="#FBF8F0" stroke-opacity="0.12" stroke-width="5"><circle cx="600" cy="300" r="212"/><path d="M600 0V88M600 582V630"/></g>
+  <text x="64" y="96" class="d b" font-size="50" fill="#FBF8F0">PITCH<tspan fill="#E5A62E">SIDE</tspan></text>
+  <text x="1136" y="76" class="m" font-size="${sizeFor(league, 560, 25, 0.61)}" fill="#FBF8F0" fill-opacity="0.72" text-anchor="end">${escape2(league)}</text>
+  <text x="1136" y="112" class="m" font-size="25" fill="#FBF8F0" fill-opacity="0.72" text-anchor="end">${escape2(kick.day.toUpperCase())}</text>
+  ${side(getTeam(game.homeTeamId), 236)}
+  ${side(getTeam(game.awayTeamId), 964)}
+  <text x="600" y="${under ? 318 : 330}" class="d b" font-size="${sizeFor(middle, 330, 104)}" fill="#FBF8F0" text-anchor="middle">${escape2(middle)}</text>
+  <text x="600" y="364" class="m" font-size="26" fill="#FBF8F0" fill-opacity="0.72" text-anchor="middle">${escape2(under.toUpperCase())}</text>
+  <rect x="64" y="502" width="1072" height="80" rx="12" fill="#FBF8F0" fill-opacity="0.09"/>
+  <text x="600" y="556" class="d s" font-size="${sizeFor(where, 1e3, 42)}" fill="#E5A62E" text-anchor="middle">${escape2(where.toUpperCase())}</text>
+</svg>`;
+}
+function planCard(row, fan, asked, now = /* @__PURE__ */ new Date()) {
+  setFan(fan);
+  const game = mapFixture(row);
+  if (!game) return null;
+  const zone2 = isZone(asked) ? asked : HOME_ZONE[fan.country];
+  const near = Math.abs(new Date(game.kickoffUtc).getTime() - now.getTime()) < 14 * 24 * 60 * 60 * 1e3;
+  const wanted = fan.country === "us" && near ? listingsNeeded([game]) : { days: [], read: () => ({}) };
+  return {
+    listings: wanted.days,
+    write: (listings) => {
+      setFan(fan);
+      const [told] = attachBroadcasts([game], wanted.read(listings));
+      const outlets = sureOutlets(told, 3);
+      const where = outlets ? t("Watch: {channel}", { channel: outlets }) : t("See where to watch it");
+      const kick = formatKickoff(told.kickoffUtc, zone2);
+      const when = told.status === "postponed" ? said(told.statusDetail ?? "Postponed") : `${capital(kick.day)}${told.statusDetail === "Time TBD" ? "" : `, ${kick.clock} ${zoneName(new Date(told.kickoffUtc), zone2)}`}`;
+      return {
+        language: language(),
+        title: `${matchupOf(getTeam(told.homeTeamId), getTeam(told.awayTeamId))} \xB7 ${leagueShort(told.leagueId)}`,
+        description: `${when}. ${where}. ${t("Open it to see the game in your own time zone.")}`,
+        svg: draw(told, zone2, where)
+      };
+    }
+  };
+}
 export {
   isCountry,
   isVoice,
+  isZone,
   planCalendar,
-  planKickoffs
+  planCard,
+  planKickoffs,
+  setFan
 };

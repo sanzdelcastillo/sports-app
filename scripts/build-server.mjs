@@ -9,7 +9,7 @@ const FILE = new URL('../api/_app.js', import.meta.url)
 
 export async function pack() {
   const { outputFiles } = await build({
-    entryPoints: [fileURLToPath(new URL('../src/server/calendar.ts', import.meta.url))],
+    entryPoints: [fileURLToPath(new URL('../src/server/index.ts', import.meta.url))],
     bundle: true,
     write: false,
     format: 'esm',

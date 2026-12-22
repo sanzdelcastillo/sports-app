@@ -1,5 +1,5 @@
 import { getTeam } from '../data/teams'
-import { accessFor, destinationsForFixture, tongueOf } from '../data/watch'
+import { accessFor, sureOutlets, tongueOf } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { shareFile } from '../native/external'
 import { isNative } from '../native/platform'
@@ -43,17 +43,8 @@ function fold(line: string): string {
   return out.join('\r\n')
 }
 
-/**
- * Every sure outlet of a game, for a calendar that leaves the phone. One channel picked for this fan would give away
- * which apps they pay for.
- */
-function outletsLine(fixture: Fixture): string {
-  const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== 'unknown' && !d.some)
-  const access = accessFor(fixture, [])
-  if (access.state === 'unknown') return whereLine(fixture, [])
-  if (access.state === 'pending') return t('Watch: {channel}', { channel: access.where })
-  return t('Watch: {channel}', { channel: [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, 4).join(', ') })
-}
+/** Every sure outlet of a game, for a calendar that leaves the phone. */
+const outletsLine = (fixture: Fixture) => t('Watch: {channel}', { channel: sureOutlets(fixture) || notListed() })
 
 /** The one channel that suits this fan best, for a file that never leaves the phone. */
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {

@@ -1,13 +1,28 @@
 import { getTeam } from '../data/teams'
 import { accessFor, currentBook, tongueOf } from '../data/watch'
 import type { DestinationId, Fixture, Prediction, Team } from '../domain/types'
+import { CARD, ensureFonts, toPng, wordmark } from './cardArt'
 import { leagueName, matchupOf, teamName } from './names'
 import { SITE_URL } from './site'
-import { formatKickoff, zoneName } from './time'
-import { capital, said, t } from './words'
+import { currentZone, formatKickoff, zoneName } from './time'
+import { capital, language, said, t } from './words'
 
 export function gameShareUrl(fixture: Fixture): string {
   return `${SITE_URL}/game/${fixture.id}`
+}
+
+/** Whose clock and channels the card of a shared link shows when the link says nothing: the server's own defaults. */
+const PLAIN = { country: 'us', zone: 'America/New_York' }
+
+/**
+ * The same address for a chat. The picture there is drawn by our server, which cannot know who sent it, so the link
+ * says in which language, country and time zone to write it, as the message around it already does.
+ */
+export function gameChatUrl(fixture: Fixture): string {
+  const { country } = currentBook()
+  const zone = currentZone()
+  const asked = [language() === 'es' ? 'l=es' : '', country === PLAIN.country ? '' : `c=${country}`, zone === PLAIN.zone ? '' : `z=${zone}`].filter(Boolean)
+  return gameShareUrl(fixture) + (asked.length ? `?${asked.join('&')}` : '')
 }
 
 function whereLine(fixture: Fixture, subscribed: DestinationId[]): string {
@@ -29,7 +44,7 @@ export function gameShareText(fixture: Fixture, subscribed: DestinationId[], pre
     whereLine(fixture, subscribed),
   ]
   if (prediction) lines.push(t('My call: {score}', { score: `${home?.shortName ?? t('Home')} ${prediction.home}–${prediction.away} ${away?.shortName ?? t('Away')}` }))
-  lines.push('', t('See it in your own time zone: {link}', { link: gameShareUrl(fixture) }))
+  lines.push('', t('See it in your own time zone: {link}', { link: gameChatUrl(fixture) }))
   return lines.join('\n')
 }
 
@@ -37,22 +52,7 @@ export function gameShareText(fixture: Fixture, subscribed: DestinationId[], pre
 
 const W = 1080
 const H = 1080
-const PITCH_DEEP = '#0E3C29'
-const PAPER = '#FBF8F0'
-const AMBER = '#E5A62E'
-const MUTED = 'rgba(251, 248, 240, 0.7)'
-
-async function ensureFonts(): Promise<void> {
-  try {
-    await Promise.all([
-      document.fonts.load('700 96px "Barlow Condensed"'),
-      document.fonts.load('600 40px "Barlow Condensed"'),
-      document.fonts.load('500 30px "IBM Plex Mono"'),
-    ])
-  } catch {
-    /* system fonts will do */
-  }
-}
+const { paper: PAPER, amber: AMBER, onPitchMuted: MUTED } = CARD
 
 function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string, stroke?: string) {
   ctx.beginPath()
@@ -67,7 +67,7 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, 
 }
 
 function team(ctx: CanvasRenderingContext2D, side: Team | undefined, x: number, y: number, score?: number) {
-  const color = side?.color ?? '#17643F'
+  const color = side?.color ?? CARD.green
   circle(ctx, x, y, 96, color, PAPER)
   ctx.fillStyle = PAPER
   ctx.font = '700 64px "Barlow Condensed", "Arial Narrow", sans-serif'
@@ -98,7 +98,7 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   const kick = formatKickoff(fixture.kickoffUtc)
 
   // Background: deep pitch with a faint centre circle and halfway line
-  ctx.fillStyle = PITCH_DEEP
+  ctx.fillStyle = CARD.pitch
   ctx.fillRect(0, 0, W, H)
   ctx.strokeStyle = 'rgba(251, 248, 240, 0.12)'
   ctx.lineWidth = 6
@@ -110,15 +110,7 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   ctx.lineTo(W / 2, H)
   ctx.stroke()
 
-  // Wordmark
-  ctx.textAlign = 'left'
-  ctx.textBaseline = 'alphabetic'
-  ctx.font = '700 56px "Barlow Condensed", "Arial Narrow", sans-serif'
-  ctx.fillStyle = PAPER
-  ctx.fillText('PITCH', 72, 108)
-  const w = ctx.measureText('PITCH').width
-  ctx.fillStyle = AMBER
-  ctx.fillText('SIDE', 72 + w, 108)
+  wordmark(ctx, 72, 108, 56)
 
   // League + date, top right
   ctx.textAlign = 'right'
@@ -150,5 +142,5 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   ctx.font = '600 40px "Barlow Condensed", "Arial Narrow", sans-serif'
   ctx.fillText(whereLine(fixture, subscribed).toUpperCase(), W / 2, 986, W - 200)
 
-  return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'))
+  return toPng(canvas)
 }

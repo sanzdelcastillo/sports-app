@@ -58,7 +58,7 @@ export function competitionsHere(): string[] {
 
 const fame = new Map(FAMOUS.map((f) => [f.id, f.rank]))
 /** Lower is a better-known pairing. Clubs nobody has heard of come last. */
-function rankOf(f: Fixture): number {
+export function fameOf(f: Fixture): number {
   const of = (teamId: string) => fame.get(getTeam(teamId)?.providerId ?? '') ?? 999
   return Math.min(of(f.homeTeamId), of(f.awayTeamId)) + 0.5 * Math.max(of(f.homeTeamId), of(f.awayTeamId))
 }
@@ -92,7 +92,7 @@ export async function loadDays(days: string[], { fresh = false } = {}): Promise<
     const { fixtures: all, missing } = await fetchWeek([], competitionsHere(), new Date(from), new Date(end - 1))
     let games = all.map((f) => withInferredStatus(f)).filter((f) => f.status !== 'postponed')
     if (currentBook().perGame) games = attachBroadcasts(games, await loadBroadcasts(games, { keep: false }))
-    games = [...games].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || rankOf(a) - rankOf(b))
+    games = [...games].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || fameOf(a) - fameOf(b))
     for (const s of wanted) {
       const fixtures = games.filter((f) => {
         const at = new Date(f.kickoffUtc).getTime()
@@ -145,7 +145,7 @@ export function evening(fixtures: Fixture[], subscribed: DestinationId[], follow
   const open = fixtures.filter((f) => f.status !== 'final')
   const mine = (f: Fixture) => follows.some((id) => involvesTeam(f, id))
   const order = (a: Fixture, b: Fixture) =>
-    Number(b.status === 'live') - Number(a.status === 'live') || a.kickoffUtc.localeCompare(b.kickoffUtc) || Number(mine(b)) - Number(mine(a)) || rankOf(a) - rankOf(b)
+    Number(b.status === 'live') - Number(a.status === 'live') || a.kickoffUtc.localeCompare(b.kickoffUtc) || Number(mine(b)) - Number(mine(a)) || fameOf(a) - fameOf(b)
   const yours: Fixture[] = []
   const elsewhere: Fixture[] = []
   const services = new Map<string, Evening['services'][number]>()
