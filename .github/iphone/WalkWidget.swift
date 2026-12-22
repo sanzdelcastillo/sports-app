@@ -141,7 +141,7 @@ extension Walk {
     }
 
     /// Everything on the screen, in words, for when something is not where it was expected.
-    private func tree(_ name: String, _ screen: XCUIApplication) {
+    func tree(_ name: String, _ screen: XCUIApplication) {
         let words = XCTAttachment(string: screen.debugDescription)
         words.name = "tree-\(name).txt"
         words.lifetime = .keepAlways

@@ -11,17 +11,22 @@ extension Walk {
     private func audit(_ screen: String) {
         var found: [String: Int] = [:]
         try? app.performAccessibilityAudit { issue in
-            let what = "\(issue.compactDescription) | \((issue.element?.label ?? "").prefix(50))"
+            let size = issue.element?.frame.size ?? .zero
+            let what = "\(issue.compactDescription) | kind \(issue.element?.elementType.rawValue ?? 0), \(Int(size.width)) x \(Int(size.height)) | \((issue.element?.label ?? "").prefix(50))"
             found[what, default: 0] += 1
             return true
         }
-        for (what, times) in found.sorted(by: { $0.key < $1.key }).prefix(12) { print("WALK audit of \(screen): \(times)x \(what)") }
+        for (what, times) in found.sorted(by: { $0.key < $1.key }).prefix(40) { print("WALK audit of \(screen): \(times)x \(what)") }
         print("WALK audit of \(screen): \(found.values.reduce(0, +)) remarks")
+    }
+
+    /// A game still to come. One already played has other tabs.
+    private var upcoming: XCUIElement {
+        app.webViews.links.matching(NSPredicate(format: "label CONTAINS[c] ' vs ' AND NOT label CONTAINS 'Final' AND NOT label CONTAINS 'Live now'")).firstMatch
     }
 
     func test8NewPages() throws {
         becomeAFan()
-        audit("My Week")
         press(bar("Apps"), "Apps")
         press(find("Free this weekend", .link), "Free this weekend")
         see("Free this weekend")
@@ -34,7 +39,6 @@ extension Walk {
         press(find("Who shows what", .link), "Who shows what")
         sleep(3)
         shot("92-who-shows-what")
-        audit("Who shows what")
         press(bar("Tables"), "Tables")
         sleep(4)
         press(find("Scorers"), "Scorers")
@@ -42,12 +46,11 @@ extension Walk {
         shot("93-scorers")
         press(bar("My Week"), "My Week")
         sleep(3)
-        press(app.webViews.links.matching(NSPredicate(format: "label CONTAINS[c] ' vs '")).firstMatch, "a game")
+        press(upcoming, "a game")
         sleep(4)
         press(find("Preview"), "Preview")
         sleep(6)
         shot("94-preview")
-        audit("a game")
         press(find("Share"), "Share")
         sleep(5)
         shot("95-share-a-game")
@@ -57,13 +60,44 @@ extension Walk {
         shot("96-weekend-picture")
     }
 
+    /// What VoiceOver finds on each screen, in order, for reading here (the files named tree-…).
+    func testVoiceOver() throws {
+        becomeAFan()
+        let look = { (screen: String) in
+            self.tree(screen, self.app)
+            self.audit(screen)
+        }
+        look("my-week")
+        press(upcoming, "a game")
+        sleep(5)
+        look("game")
+        press(find("Preview"), "Preview")
+        sleep(5)
+        look("preview")
+        press(bar("Tables"), "Tables")
+        sleep(5)
+        look("tables")
+        press(bar("Following"), "Following")
+        sleep(5)
+        look("following")
+        press(bar("Apps"), "Apps")
+        sleep(5)
+        look("apps")
+        press(find("Who shows what", .link), "Who shows what")
+        sleep(3)
+        look("who-shows-what")
+        press(gear(), "the gear")
+        sleep(3)
+        look("settings")
+    }
+
     /// The phone is set to the first of the accessibility sizes before this one starts, two thirds more than usual.
     func test9LargerLetters() throws {
         app.launch()
         see("Your week in soccer", wait: 40, "The app forgot its fan")
         sleep(6)
         shot("97-large-week")
-        press(app.webViews.links.matching(NSPredicate(format: "label CONTAINS[c] ' vs '")).firstMatch, "a game")
+        press(upcoming, "a game")
         sleep(5)
         shot("98-large-game")
         press(bar("Tables"), "Tables")

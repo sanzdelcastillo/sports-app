@@ -68,7 +68,7 @@ jobs:
         if: always()
         run: |
           mkdir -p out/shots
-          grep -E "error:|passed|failed|WALK|\*\*" walk.log | sed 's#.*/Walk.swift#Walk.swift#' | awk '!seen[$0]++' | tail -80 > out/walk.txt || true
+          grep -E "error:|passed|failed|WALK|\*\*" walk.log | sed 's#.*/Walk.swift#Walk.swift#' | awk '!seen[$0]++' | tail -400 > out/walk.txt || true
           for walk in walk*.xcresult; do xcrun xcresulttool export attachments --path "$walk" --output-path "raw/$walk" || true; done
           python3 - <<'PY' || true
           import glob, json, os, re, shutil, subprocess

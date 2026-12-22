@@ -28,6 +28,11 @@ if [[ "$GITHUB_REF_NAME" == *only-store* ]]; then
   part 1 test0StoreWidget
   exit $failed
 fi
+# iphone/only-voice… writes down what VoiceOver finds on each screen.
+if [[ "$GITHUB_REF_NAME" == *only-voice* ]]; then
+  part 1 testVoiceOver
+  exit $failed
+fi
 if [[ "$GITHUB_REF_NAME" == *only-new* ]]; then
   part 1 test6WidgetPictures test7WidgetOnTheHomeScreen
   part 6 test8NewPages
@@ -47,6 +52,7 @@ part 6 test8NewPages
 xcrun simctl ui "$UDID" content_size accessibility-medium
 part 7 test9LargerLetters
 xcrun simctl ui "$UDID" content_size large
+part 8 testVoiceOver
 
 # A certificate that only this simulated iPhone trusts, for a server that only this Mac can reach.
 mkdir -p tls
