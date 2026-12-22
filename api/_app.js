@@ -617,11 +617,11 @@ var require_synapse = __commonJS({
     "use strict";
     init_define_import_meta_env();
     Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-    function s(t) {
-      t.CapacitorUtils.Synapse = new Proxy({}, { get(a, o) {
+    function s(t2) {
+      t2.CapacitorUtils.Synapse = new Proxy({}, { get(a, o) {
         return new Proxy({}, { get(d, n) {
           return (c, p, r) => {
-            const e = t.Capacitor.Plugins[o];
+            const e = t2.Capacitor.Plugins[o];
             if (e === void 0) {
               r(new Error(`Capacitor plugin ${o} not found`));
               return;
@@ -642,13 +642,13 @@ var require_synapse = __commonJS({
         } });
       } });
     }
-    function u(t) {
-      t.CapacitorUtils.Synapse = new Proxy({}, { get(a, o) {
-        return t.cordova.plugins[o];
+    function u(t2) {
+      t2.CapacitorUtils.Synapse = new Proxy({}, { get(a, o) {
+        return t2.cordova.plugins[o];
       } });
     }
-    function y(t = false) {
-      typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t ? s(window) : window.cordova !== void 0 && u(window));
+    function y(t2 = false) {
+      typeof window > "u" || (window.CapacitorUtils = window.CapacitorUtils || {}, window.Capacitor !== void 0 && !t2 ? s(window) : window.cordova !== void 0 && u(window));
     }
     exports.exposeSynapse = y;
   }
@@ -1883,9 +1883,9 @@ function shortLeagueName(name) {
   const cleaned = name.replace(/^(Argentinian|Argentine|Brazilian|Mexican|Scottish|Turkish|Danish|Dutch|Portuguese|Belgian|Swedish|Norwegian|Swiss|Austrian|Greek|Russian|Ukrainian|Polish|Czech|Croatian|Serbian|Japanese|Korean|Chinese|Australian|American|Canadian|Colombian|Chilean|Peruvian|Uruguayan|Ecuadorian|Paraguayan|Bolivian|Venezuelan|Egyptian|Moroccan|South African|Nigerian|Qatari|Saudi Arabian|Indian|Indonesian|Thai|Irish|Welsh|Northern Irish|English|Spanish|Italian|German|French)\s+/i, "").trim();
   return cleaned.length > 16 ? cleaned.slice(0, 15).trim() + "\u2026" : cleaned || name;
 }
-function registerLeagues(leagues) {
+function registerLeagues(leagues2) {
   let changed = false;
-  for (const l of leagues) {
+  for (const l of leagues2) {
     if (!l.providerId || PROVIDER_LEAGUE[l.providerId]) continue;
     const existing = dynamicByProviderId.get(l.providerId);
     if (existing && existing.name === l.name && existing.currentSeason === l.currentSeason && existing.country === l.country && existing.kind === (l.kind ?? existing.kind)) continue;
@@ -2418,25 +2418,25 @@ var REGISTRY_KEY2 = "sfp.teamRegistry.v1";
 var REGISTRY_CAP = 600;
 var isFeedId = (id) => /^t\d+$/.test(id);
 var restored = false;
-function compact(t) {
+function compact(t2) {
   const out = {};
-  for (const [k, v] of Object.entries(t)) {
+  for (const [k, v] of Object.entries(t2)) {
     if (v !== "" && v !== void 0 && v !== null) out[k] = v;
   }
   return out;
 }
-function registerTeams(teams) {
+function registerTeams(teams2) {
   let changed = false;
-  for (const given of teams) {
+  for (const given of teams2) {
     const existing = byProviderId.get(given.providerId);
     const famous = FAMOUS_BY_ID.get(given.providerId);
-    const t = isFeedId(given.id) ? { ...given, ...friendlyName(given.providerId, given.name, given.leagueId === "femenil" || given.country === "Mexico"), shortName: famous?.code ?? given.shortName, country: given.country || (famous?.country ?? "") } : given;
-    const settled = isHomeLeague(t.leagueId) || t.leagueId === "national";
-    const leagueId = settled ? t.leagueId : existing && existing.leagueId !== "other" ? existing.leagueId : famous?.leagueId ?? "other";
+    const t2 = isFeedId(given.id) ? { ...given, ...friendlyName(given.providerId, given.name, given.leagueId === "femenil" || given.country === "Mexico"), shortName: famous?.code ?? given.shortName, country: given.country || (famous?.country ?? "") } : given;
+    const settled = isHomeLeague(t2.leagueId) || t2.leagueId === "national";
+    const leagueId = settled ? t2.leagueId : existing && existing.leagueId !== "other" ? existing.leagueId : famous?.leagueId ?? "other";
     let merged;
-    if (!existing) merged = isFeedId(t.id) ? { ...t, leagueId } : t;
-    else if (!isFeedId(existing.id)) merged = { ...t, ...existing, leagueId: settled ? t.leagueId : existing.leagueId, followable: true };
-    else merged = { ...existing, ...compact(t), id: existing.id, leagueId };
+    if (!existing) merged = isFeedId(t2.id) ? { ...t2, leagueId } : t2;
+    else if (!isFeedId(existing.id)) merged = { ...t2, ...existing, leagueId: settled ? t2.leagueId : existing.leagueId, followable: true };
+    else merged = { ...existing, ...compact(t2), id: existing.id, leagueId };
     if (existing && JSON.stringify(existing) === JSON.stringify(merged)) continue;
     byId.set(merged.id, merged);
     byProviderId.set(merged.providerId, merged);
@@ -2450,7 +2450,7 @@ function registerTeams(teams) {
 function persistRegistry() {
   if (!restored || typeof localStorage === "undefined") return;
   try {
-    const dynamic2 = [...byId.values()].filter((t) => isFeedId(t.id)).slice(-REGISTRY_CAP);
+    const dynamic2 = [...byId.values()].filter((t2) => isFeedId(t2.id)).slice(-REGISTRY_CAP);
     localStorage.setItem(REGISTRY_KEY2, JSON.stringify(dynamic2));
   } catch {
   }
@@ -3191,224 +3191,55 @@ function isCountry(value) {
 
 // src/data/watch.ts
 init_define_import_meta_env();
-var book = BOOKS.us;
-function setCountry(country) {
-  book = BOOKS[country];
-}
-function currentBook() {
-  return book;
-}
-var byId2 = new Map(COUNTRIES.map((c) => [c, new Map(BOOKS[c].providers.map((p) => [p.id, p]))]));
-function providerOf(id) {
-  return byId2.get(book.country).get(id);
-}
-var carriersOf = (id) => book.carriedBy[id] ?? [];
-var LISTING_NAMES = {
-  peacock: "peacock",
-  nbc: "nbc",
-  "usa net": "usa-network",
-  "usa network": "usa-network",
-  usa: "usa-network",
-  nbcsn: "nbcsn",
-  "nbc sports network": "nbcsn",
-  tele: "telemundo",
-  telemundo: "telemundo",
-  universo: "universo",
-  "paramount+": "paramount-plus",
-  cbs: "cbs",
-  cbssn: "cbs-sports",
-  "cbs sports network": "cbs-sports",
-  golazo: "golazo",
-  "cbs sports golazo network": "golazo",
-  "espn+": "espn-plus",
-  "espn select": "espn-plus",
-  "espn unlimited": "espn-unlimited",
-  "espn unlmtd": "espn-unlimited",
-  espn: "espn",
-  espn2: "espn2",
-  "espn deportes": "espn-deportes",
-  abc: "abc",
-  fox: "fox-tv",
-  fs1: "fs1",
-  fs2: "fs2",
-  "fox deportes": "fox-deportes",
-  "fox one": "fox",
-  "apple tv": "apple-tv-mls",
-  "apple tv+": "apple-tv-mls",
-  "mls season pass": "apple-tv-mls",
-  "bein sports": "bein",
-  bein: "bein",
-  fandango: "fandango",
-  tnt: "tnt",
-  tbs: "tbs",
-  trutv: "trutv",
-  "hbo max": "hbo-max",
-  max: "hbo-max",
-  univision: "univision-tv",
-  unimas: "unimas",
-  "unim\xE1s": "unimas",
-  tudn: "tudn",
-  vix: "univision",
-  dazn: "dazn",
-  "prime video": "prime-video",
-  "amazon prime video": "prime-video",
-  netflix: "netflix",
-  tubi: "tubi",
-  onefootball: "onefootball",
-  fanatiz: "fanatiz",
-  fubo: "fubo",
-  "fubo sports": "fubo"
-};
-function broadcastFromListing(name) {
-  const clean = name.trim();
-  if (!clean) return null;
-  const id = LISTING_NAMES[clean.toLowerCase()];
-  return id ? { id } : { id: "other-tv", name: clean };
-}
-function availabilityFor(status) {
-  if (status === "final") return "replay";
-  if (status === "live") return "live";
-  if (status === "scheduled") return "upcoming";
-  return "unknown";
-}
-var inOwnApp = (id) => book.ownApp.includes(id);
-function tongue(d) {
-  return d.es ? " (Spanish)" : d.fr ? " (French)" : "";
-}
-function reach(id, owned) {
-  if (owned.has(id)) return { owned: true };
-  const carrier = carriersOf(id).find((c) => owned.has(c));
-  return carrier ? { owned: true, via: providerOf(carrier) } : { owned: false };
-}
-function noteFor(d) {
-  const lead = d.es ? "Spanish-language. " : d.fr ? "French-language. " : "";
-  if (d.some) return `${lead}Shows some games of this competition. Not confirmed for this one.`;
-  if (d.kind === "free") return `${lead}No subscription needed.`;
-  if (d.owned && d.via && inOwnApp(d.id)) {
-    return `${lead}Included with ${d.via.shortName}, which you marked as yours. Watch in the ${d.shortName.replace("+", "")} app, signed in with ${d.via.shortName}.`;
-  }
-  if (d.owned && d.via) return `${lead}On ${d.via.shortName}, which you marked as yours. We can't check your account.`;
-  if (d.owned) return `${lead}On a service you marked as yours. We can't check your account.`;
-  if (d.carriers?.length) {
-    return d.kind === "linear" ? `${lead}A TV channel. Carried by ${d.carriers.join(", ")}.` : `${lead}Not in your apps. Also inside ${d.carriers.join(", ")}.`;
-  }
-  if (d.id === "other-tv") return `${lead}Named in the listing for this game. We don't know this outlet well enough to say what it costs.`;
-  return d.kind === "linear" ? `${lead}A TV channel. Needs an antenna or a TV package.` : `${lead}Not in your apps.`;
-}
-function plan(fixture, subscribed) {
-  const owned = new Set(subscribed);
-  const listed = book.perGame && Boolean(fixture.broadcasts?.length);
-  let routes4;
-  if (listed) {
-    routes4 = fixture.broadcasts.map((b) => ({ id: b.id, name: b.name, page: b.page }));
-    if (fixture.leagueId === "epl" && routes4.some((r) => r.id === "nbc") && !routes4.some((r) => r.id === "peacock")) {
-      routes4.push({ id: "peacock" });
-    }
-    if (fixture.broadcasts.some((b) => b.by)) {
-      for (const r of book.routes(fixture)) if (r.some && providerOf(r.id)?.es && !routes4.some((x) => x.id === r.id)) routes4.push(r);
-    }
-  } else {
-    routes4 = book.routes(fixture);
-  }
-  const availability = routes4.length ? availabilityFor(fixture.status) : "unknown";
-  const seen = /* @__PURE__ */ new Set();
-  const destinations = [];
-  for (const route of routes4) {
-    const key = route.id === "other-tv" ? `other:${route.name}` : route.id;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const provider = providerOf(route.id);
-    const how = route.id === "other-tv" ? { owned: false } : reach(route.id, owned);
-    const dest = {
-      id: route.id,
-      name: provider?.name ?? route.name ?? "TV",
-      shortName: provider?.shortName ?? route.name ?? "TV",
-      url: provider?.url ?? "https://www.google.com/search?q=" + encodeURIComponent(`${route.name ?? ""} live stream`),
-      app: provider?.app,
-      page: route.page,
-      kind: provider?.kind ?? "linear",
-      availability,
-      note: "",
-      owned: how.owned && !route.some,
-      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: how.via.shortName, url: how.via.url, app: how.via.app, channelApps: how.via.channelApps } : void 0,
-      carriers: carriersOf(route.id).map((c) => providerOf(c)?.shortName ?? c),
-      es: provider?.es,
-      fr: provider?.fr,
-      some: route.some,
-      listed: listed && !route.some
-    };
-    dest.note = noteFor(dest);
-    destinations.push(dest);
-  }
-  const rank = (d) => d.some ? 6 : d.owned && !tongue(d) ? d.kind === "linear" ? 1 : 0 : d.kind === "free" && !tongue(d) ? 2 : d.owned ? 3 : tongue(d) ? 5 : 4;
-  const ordered = destinations.map((d, i) => ({ d, i })).sort((a, b) => rank(a.d) - rank(b.d) || a.i - b.i).map((x) => x.d);
-  const splitIds = listed ? [] : routes4.filter((r) => r.split).map((r) => r.id);
-  return { destinations: ordered, listed, splitIds };
-}
-var UNKNOWN = (fixture) => ({
-  id: "unknown",
-  name: "Unknown",
-  shortName: "Unknown",
-  url: "https://www.google.com/search?q=" + encodeURIComponent(`${fixture.leagueName} where to watch`),
-  kind: "subscription",
-  availability: "unknown",
-  note: `No channel or app in ${book.place} has been listed for this game yet.`
-});
-function destinationsForFixture(fixture, subscribed) {
-  const { destinations } = plan(fixture, subscribed);
-  return destinations.length ? destinations : [UNKNOWN(fixture)];
-}
-function doorOf(d, mine) {
-  if (!mine) return { shortName: d.shortName, url: d.url };
-  const inside = d.via && !d.via.channelApps && !inOwnApp(d.id) ? d.via : null;
-  return inside ? { shortName: inside.shortName, url: inside.app ?? inside.url } : { shortName: d.shortName, url: d.app ?? d.url, page: d.page };
-}
-function access(state, destination, label, where = destination.shortName) {
-  const door = doorOf(destination, state === "owned" || state === "free");
-  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where };
-}
-function accessFor(fixture, subscribed) {
-  const { destinations, splitIds } = plan(fixture, subscribed);
-  if (destinations.length === 0) {
-    return access("unknown", UNKNOWN(fixture), book.noListing, "not confirmed yet");
-  }
-  const full = destinations.filter((d) => !d.some);
-  const options = full.filter((d) => splitIds.includes(d.id));
-  if (options.length) {
-    const names = options.map((d) => d.shortName);
-    const either = names.length > 2 ? `${names.slice(0, 2).join(", ")} or ${names[2]}` : names.join(" or ");
-    if (options.every((d) => d.owned)) {
-      const carrier = options[0].via?.shortName;
-      const sameCarrier = Boolean(carrier) && options.every((d) => d.via?.shortName === carrier);
-      const label = sameCarrier ? carrier : names.slice(0, 2).join(" or ");
-      return access("owned", options[0], `In your apps \xB7 ${label}`, sameCarrier ? `${either} (on ${carrier})` : either);
-    }
-    const first = options.find((d) => d.owned) ?? options[0];
-    if (!book.perGame) return access("pending", first, `${names.slice(0, 2).join(" or ")}`, either);
-    return access("pending", first, `${names.slice(0, 2).join(" or ")} \xB7 not set yet`, `${either} (channel not set yet)`);
-  }
-  const whereOf = (d) => (d.via ? `${d.shortName} (${inOwnApp(d.id) ? "with" : "on"} ${d.via.shortName})` : d.shortName) + tongue(d);
-  const mine = full.find((d) => d.owned && !tongue(d)) ?? null;
-  if (mine) return access("owned", mine, `In your apps \xB7 ${mine.shortName}`, whereOf(mine));
-  const free = full.find((d) => d.kind === "free" && !tongue(d));
-  if (free) return access("free", free, `Free on ${free.shortName}`, free.shortName);
-  const mineOther = full.find((d) => d.owned);
-  if (mineOther) return access("owned", mineOther, `In your apps \xB7 ${mineOther.shortName}${tongue(mineOther)}`, whereOf(mineOther));
-  const freeOther = full.find((d) => d.kind === "free");
-  if (freeOther) return access("free", freeOther, `Free on ${freeOther.shortName}${tongue(freeOther)}`, whereOf(freeOther));
-  const need = full.find((d) => !tongue(d) && d.kind !== "linear") ?? full.find((d) => !tongue(d)) ?? full[0];
-  if (!need) {
-    return access("unknown", UNKNOWN(fixture), book.noListing, "not confirmed yet");
-  }
-  if (need.id === "other-tv") return access("missing", need, `On ${need.shortName}`, whereOf(need));
-  return access("missing", need, `Needs ${need.shortName}${tongue(need)}`, whereOf(need));
-}
-
-// src/lib/alertText.ts
-init_define_import_meta_env();
 
 // src/lib/time.ts
 init_define_import_meta_env();
+
+// src/lib/words.ts
+init_define_import_meta_env();
+var current = "en";
+var speech = null;
+var tooEarly = [];
+var ready = false;
+function speak(language2, words = null) {
+  current = language2;
+  speech = words;
+  ready = true;
+}
+function language() {
+  return current;
+}
+function locale() {
+  return current === "es" ? "es-MX" : "en-US";
+}
+var fill = (text, values) => values ? text.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? "")) : text;
+var smooth = (text) => text.replace(/\blas (?=1:\d\d)/g, "la ").replace(/\.m\.\.(?!\.)/g, ".m.");
+var english = (phrase) => phrase.replace(/\|[\w ]+$/, "");
+function t(phrase, values) {
+  if (!ready) tooEarly.push(phrase);
+  const own = speech?.phrases[phrase];
+  return typeof own === "string" ? smooth(fill(own, values)) : fill(english(phrase), values);
+}
+function said(text) {
+  const own = speech?.phrases[text];
+  return typeof own === "string" ? own : text;
+}
+function nameFor(kind, key) {
+  const list = speech?.names[kind];
+  return list && Object.hasOwn(list, key) ? list[key] : void 0;
+}
+function orList(names) {
+  if (names.length < 2) return names.join("");
+  const last = names[names.length - 1];
+  const or = current === "es" ? /^h?o/i.test(last) ? "u" : "o" : "or";
+  return `${names.slice(0, -1).join(", ")} ${or} ${last}`;
+}
+function andList(names) {
+  if (names.length < 2) return names.join("");
+  const last = names[names.length - 1];
+  const and = current === "es" ? /^h?i(?![aeo])/i.test(last) ? "e" : "y" : "and";
+  return `${names.slice(0, -1).join(", ")} ${and} ${last}`;
+}
 
 // src/lib/zones.ts
 init_define_import_meta_env();
@@ -3539,6 +3370,302 @@ function parseUtc(iso) {
 }
 var MATCH_LENGTH_MS = 2.5 * 60 * 60 * 1e3;
 
+// src/data/watch.ts
+var book = BOOKS.us;
+function setCountry(country) {
+  book = BOOKS[country];
+}
+function currentBook() {
+  return book;
+}
+function placeName() {
+  return said(book.place);
+}
+var byId2 = new Map(COUNTRIES.map((c) => [c, new Map(BOOKS[c].providers.map((p) => [p.id, p]))]));
+function providerOf(id) {
+  return byId2.get(book.country).get(id);
+}
+var carriersOf = (id) => book.carriedBy[id] ?? [];
+var LISTING_NAMES = {
+  peacock: "peacock",
+  nbc: "nbc",
+  "usa net": "usa-network",
+  "usa network": "usa-network",
+  usa: "usa-network",
+  nbcsn: "nbcsn",
+  "nbc sports network": "nbcsn",
+  tele: "telemundo",
+  telemundo: "telemundo",
+  universo: "universo",
+  "paramount+": "paramount-plus",
+  cbs: "cbs",
+  cbssn: "cbs-sports",
+  "cbs sports network": "cbs-sports",
+  golazo: "golazo",
+  "cbs sports golazo network": "golazo",
+  "espn+": "espn-plus",
+  "espn select": "espn-plus",
+  "espn unlimited": "espn-unlimited",
+  "espn unlmtd": "espn-unlimited",
+  espn: "espn",
+  espn2: "espn2",
+  "espn deportes": "espn-deportes",
+  abc: "abc",
+  fox: "fox-tv",
+  fs1: "fs1",
+  fs2: "fs2",
+  "fox deportes": "fox-deportes",
+  "fox one": "fox",
+  "apple tv": "apple-tv-mls",
+  "apple tv+": "apple-tv-mls",
+  "mls season pass": "apple-tv-mls",
+  "bein sports": "bein",
+  bein: "bein",
+  fandango: "fandango",
+  tnt: "tnt",
+  tbs: "tbs",
+  trutv: "trutv",
+  "hbo max": "hbo-max",
+  max: "hbo-max",
+  univision: "univision-tv",
+  unimas: "unimas",
+  "unim\xE1s": "unimas",
+  tudn: "tudn",
+  vix: "univision",
+  dazn: "dazn",
+  "prime video": "prime-video",
+  "amazon prime video": "prime-video",
+  netflix: "netflix",
+  tubi: "tubi",
+  onefootball: "onefootball",
+  fanatiz: "fanatiz",
+  fubo: "fubo",
+  "fubo sports": "fubo"
+};
+function broadcastFromListing(name) {
+  const clean = name.trim();
+  if (!clean) return null;
+  const id = LISTING_NAMES[clean.toLowerCase()];
+  return id ? { id } : { id: "other-tv", name: clean };
+}
+function availabilityFor(status) {
+  if (status === "final") return "replay";
+  if (status === "live") return "live";
+  if (status === "scheduled") return "upcoming";
+  return "unknown";
+}
+var inOwnApp = (id) => book.ownApp.includes(id);
+function tongueOf(d) {
+  return d.es ? ` (${t("Spanish|audio")})` : d.fr ? ` (${t("French|audio")})` : "";
+}
+var inTheirs = (d) => Boolean(d.es) && language() === "es";
+var foreign = (d) => Boolean(d.fr) || Boolean(d.es) && !inTheirs(d);
+var tongue = (d) => inTheirs(d) ? "" : tongueOf(d);
+function reach(id, owned) {
+  if (owned.has(id)) return { owned: true };
+  const carrier = carriersOf(id).find((c) => owned.has(c));
+  return carrier ? { owned: true, via: providerOf(carrier) } : { owned: false };
+}
+function noteFor(d) {
+  const lead = d.es ? `${t("Spanish-language.")} ` : d.fr ? `${t("French-language.")} ` : "";
+  return lead + whatItTakes(d);
+}
+function whatItTakes(d) {
+  if (d.some) return t("Shows some games of this competition. Not confirmed for this one.");
+  if (d.kind === "free") return t("No subscription needed.");
+  if (d.owned && d.via && inOwnApp(d.id)) {
+    return t("Included with {package}, which you marked as yours. Watch in the {app} app, signed in with {package}.", { package: d.via.shortName, app: d.shortName.replace("+", "") });
+  }
+  if (d.owned && d.via) return t("On {package}, which you marked as yours. We can't check your account.", { package: d.via.shortName });
+  if (d.owned) return t("On a service you marked as yours. We can't check your account.");
+  if (d.carriers?.length) {
+    const list = andList(d.carriers);
+    return d.kind === "linear" ? t("A TV channel. Carried by {list}.", { list }) : t("Not in your apps. Also inside {list}.", { list });
+  }
+  if (d.id === "other-tv") return t("Named in the listing for this game. We don't know this outlet well enough to say what it costs.");
+  return d.kind === "linear" ? t("A TV channel. Needs an antenna or a TV package.") : t("Not in your apps.");
+}
+function plan(fixture, subscribed) {
+  const owned = new Set(subscribed);
+  const listed = book.perGame && Boolean(fixture.broadcasts?.length);
+  let routes4;
+  if (listed) {
+    routes4 = fixture.broadcasts.map((b) => ({ id: b.id, name: b.name, page: b.page }));
+    if (fixture.leagueId === "epl" && routes4.some((r) => r.id === "nbc") && !routes4.some((r) => r.id === "peacock")) {
+      routes4.push({ id: "peacock" });
+    }
+    if (fixture.broadcasts.some((b) => b.by)) {
+      for (const r of book.routes(fixture)) if (r.some && providerOf(r.id)?.es && !routes4.some((x) => x.id === r.id)) routes4.push(r);
+    }
+  } else {
+    routes4 = book.routes(fixture);
+  }
+  const availability = routes4.length ? availabilityFor(fixture.status) : "unknown";
+  const seen = /* @__PURE__ */ new Set();
+  const destinations = [];
+  for (const route of routes4) {
+    const key = route.id === "other-tv" ? `other:${route.name}` : route.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const provider = providerOf(route.id);
+    const how = route.id === "other-tv" ? { owned: false } : reach(route.id, owned);
+    const dest = {
+      id: route.id,
+      name: said(provider?.name ?? route.name ?? "TV"),
+      shortName: said(provider?.shortName ?? route.name ?? "TV"),
+      url: provider?.url ?? "https://www.google.com/search?q=" + encodeURIComponent(`${route.name ?? ""} live stream`),
+      app: provider?.app,
+      page: route.page,
+      kind: provider?.kind ?? "linear",
+      availability,
+      note: "",
+      owned: how.owned && !route.some,
+      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: said(how.via.shortName), url: how.via.url, app: how.via.app, channelApps: how.via.channelApps } : void 0,
+      carriers: carriersOf(route.id).map((c) => said(providerOf(c)?.shortName ?? c)),
+      es: provider?.es,
+      fr: provider?.fr,
+      some: route.some,
+      listed: listed && !route.some
+    };
+    dest.note = noteFor(dest);
+    destinations.push(dest);
+  }
+  const rank = (d) => (d.some ? 6 : d.owned && !foreign(d) ? d.kind === "linear" ? 1 : 0 : d.kind === "free" && !foreign(d) ? 2 : d.owned ? 3 : foreign(d) ? 5 : 4) - (inTheirs(d) ? d.owned ? 2 : 0.5 : 0);
+  const ordered = destinations.map((d, i) => ({ d, i })).sort((a, b) => rank(a.d) - rank(b.d) || a.i - b.i).map((x) => x.d);
+  const splitIds = listed ? [] : routes4.filter((r) => r.split).map((r) => r.id);
+  return { destinations: ordered, listed, splitIds };
+}
+var UNKNOWN = (fixture) => ({
+  id: "unknown",
+  name: t("Unknown"),
+  shortName: t("Unknown"),
+  url: "https://www.google.com/search?q=" + encodeURIComponent(t("{competition} where to watch", { competition: fixture.leagueName })),
+  kind: "subscription",
+  availability: "unknown",
+  note: t("No channel or app in {place} has been listed for this game yet.", { place: placeName() })
+});
+function destinationsForFixture(fixture, subscribed) {
+  const { destinations } = plan(fixture, subscribed);
+  return destinations.length ? destinations : [UNKNOWN(fixture)];
+}
+function doorOf(d, mine) {
+  if (!mine) return { shortName: d.shortName, url: d.url };
+  const inside = d.via && !d.via.channelApps && !inOwnApp(d.id) ? d.via : null;
+  return inside ? { shortName: inside.shortName, url: inside.app ?? inside.url } : { shortName: d.shortName, url: d.app ?? d.url, page: d.page };
+}
+function access(state, destination, label, where = destination.shortName, either = false) {
+  const door = doorOf(destination, state === "owned" || state === "free");
+  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where, either };
+}
+var mineLabel = (service) => t("In your apps \xB7 {service}", { service });
+var freeLabel = (service) => t("Free on {service}", { service });
+function accessFor(fixture, subscribed) {
+  const { destinations, splitIds } = plan(fixture, subscribed);
+  if (destinations.length === 0) {
+    return access("unknown", UNKNOWN(fixture), said(book.noListing), t("not confirmed yet"));
+  }
+  const full = destinations.filter((d) => !d.some);
+  const options = full.filter((d) => splitIds.includes(d.id));
+  if (options.length) {
+    const names = options.map((d) => d.shortName);
+    const either = orList(names.slice(0, 3));
+    const two = orList(names.slice(0, 2));
+    if (options.every((d) => d.owned)) {
+      const carrier = options[0].via?.shortName;
+      const sameCarrier = Boolean(carrier) && options.every((d) => d.via?.shortName === carrier);
+      return access("owned", options[0], mineLabel(sameCarrier ? carrier : two), sameCarrier ? t("{channel} (on {package})", { channel: either, package: carrier }) : either, true);
+    }
+    const first = options.find((d) => d.owned) ?? options[0];
+    if (!book.perGame) return access("pending", first, two, either, true);
+    return access("pending", first, t("{either} \xB7 not set yet", { either: two }), t("{either} (channel not set yet)", { either }), true);
+  }
+  const whereOf = (d) => {
+    const blanks = { channel: d.shortName, package: d.via?.shortName ?? "" };
+    return (d.via ? inOwnApp(d.id) ? t("{channel} (with {package})", blanks) : t("{channel} (on {package})", blanks) : d.shortName) + tongue(d);
+  };
+  const mine = full.find((d) => d.owned && !foreign(d)) ?? null;
+  if (mine) return access("owned", mine, mineLabel(mine.shortName), whereOf(mine));
+  const free = full.find((d) => d.kind === "free" && !foreign(d));
+  if (free) return access("free", free, freeLabel(free.shortName), free.shortName);
+  const mineOther = full.find((d) => d.owned);
+  if (mineOther) return access("owned", mineOther, mineLabel(mineOther.shortName + tongue(mineOther)), whereOf(mineOther));
+  const freeOther = full.find((d) => d.kind === "free");
+  if (freeOther) return access("free", freeOther, freeLabel(freeOther.shortName + tongue(freeOther)), whereOf(freeOther));
+  const need = full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== "linear") ?? full.find((d) => !foreign(d)) ?? full[0];
+  if (!need) {
+    return access("unknown", UNKNOWN(fixture), said(book.noListing), t("not confirmed yet"));
+  }
+  if (need.id === "other-tv") return access("missing", need, t("On {channel}", { channel: need.shortName }), whereOf(need));
+  return access("missing", need, t("Needs {service}", { service: need.shortName + tongue(need) }), whereOf(need));
+}
+
+// src/lib/alertText.ts
+init_define_import_meta_env();
+
+// src/lib/names.ts
+init_define_import_meta_env();
+
+// src/lib/text.ts
+init_define_import_meta_env();
+function countryName(name) {
+  if (!name || /^(Guinea-Bissau|Timor-Leste)$/.test(name)) return name ?? "";
+  const plain = name.replace(/-/g, " ").replace(/\bAnd\b/g, "and");
+  return plain === "Congo DR" ? "DR Congo" : plain;
+}
+
+// src/lib/names.ts
+function sideName(source) {
+  if (language() === "en") return source;
+  const [, base, age, women] = /^(.*?)(?: U-?(\d{2}))?( Women| Femenil| W)?$/.exec(source) ?? [source, source];
+  const own = nameFor("teams", base) ?? nameFor("countries", countryName(base)) ?? base;
+  return `${own}${age ? ` Sub-${age}` : ""}${women ? " Femenil" : ""}`;
+}
+function teamName(team) {
+  return team ? sideName(team.name) : "";
+}
+function matchupOf(home, away) {
+  return `${teamName(home) || t("Home")} vs ${teamName(away) || t("Away")}`;
+}
+var IN_SPANISH = [
+  [/^Super Cup\b/g, "Supercopa"],
+  [/^League Cup\b/g, "Copa de la Liga"],
+  [/^Cup\b/g, "Copa"],
+  [/\bReserve League\b/g, "Liga de Reservas"],
+  [/\b(1st|First) Division\b/g, "Primera Divisi\xF3n"],
+  [/\b(2nd|Second) Division\b/g, "Segunda Divisi\xF3n"],
+  [/\b(3rd|Third) Division\b/g, "Tercera Divisi\xF3n"],
+  [/\bFriendlies\b/g, "Amistosos"],
+  [/\bGroup\b/g, "Grupo"],
+  [/\bPlay-offs\b/g, "Playoffs"],
+  [/ - Promotion\b/g, " - Ascenso"],
+  [/ - Relegation\b/g, " - Descenso"],
+  [/\bQualification\b/g, "Clasificaci\xF3n"],
+  [/( -)? Women\b/g, " Femenil"]
+];
+var inSpanish = (name) => IN_SPANISH.reduce((out, [from, to]) => out.replace(from, to), name);
+var labels = /* @__PURE__ */ new Map();
+function labelsOf(league) {
+  if (language() === "en") return [league.name, league.shortName];
+  const key = `${league.id}|${league.name}`;
+  let made = labels.get(key);
+  if (!made) {
+    const own = nameFor("leagues", league.providerId ?? league.id)?.split("|");
+    if (own) made = [own[0], own[1] ?? own[0]];
+    else {
+      made = [inSpanish(league.name), inSpanish(league.shortName)];
+    }
+    labels.set(key, made);
+  }
+  return made;
+}
+var leagueOf = (league) => typeof league === "string" ? getLeague(league) : league;
+function leagueName(league) {
+  return labelsOf(leagueOf(league))[0];
+}
+function leagueShort(league) {
+  return labelsOf(leagueOf(league))[1];
+}
+
 // src/lib/alertText.ts
 var ALERT_LEAD_MINUTES = 15;
 function notificationId(fixtureId) {
@@ -3553,11 +3680,11 @@ function alertWords(fixture, subscribed) {
   const home = getTeam(fixture.homeTeamId);
   const away = getTeam(fixture.awayTeamId);
   const access2 = accessFor(fixture, subscribed);
-  const where = access2.state === "unknown" ? "Check where to watch" : `On ${access2.where}`;
+  const where = access2.state === "unknown" ? t("Check where to watch") : t("On {channel}", { channel: access2.where });
   return {
-    title: `${home?.shortName ?? "Home"} vs ${away?.shortName ?? "Away"} in ${ALERT_LEAD_MINUTES} min`,
-    body: `${getLeague(fixture.leagueId).name}. ${where}.`,
-    matchup: `${home?.name ?? "Home"} vs ${away?.name ?? "Away"}`
+    title: t("{home} vs {away} in {minutes} min", { home: home?.shortName ?? t("Home"), away: away?.shortName ?? t("Away"), minutes: ALERT_LEAD_MINUTES }),
+    body: `${leagueName(fixture.leagueId)}. ${where}.`,
+    matchup: matchupOf(home, away)
   };
 }
 
@@ -3592,6 +3719,13 @@ function gameShareUrl(fixture) {
   return `${SITE_URL}/game/${fixture.id}`;
 }
 
+// src/lib/shareWeek.ts
+init_define_import_meta_env();
+function notListed() {
+  const text = said(currentBook().noListing);
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 // src/lib/ics.ts
 var PRODID = "-//Pitchside//Week//EN";
 var UID_DOMAIN = "pitchside.app";
@@ -3619,39 +3753,36 @@ function fold(line) {
   out.push(part);
   return out.join("\r\n");
 }
-var tongue2 = (d) => d.es ? " (Spanish)" : d.fr ? " (French)" : "";
 function outletsLine(fixture) {
   const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== "unknown" && !d.some);
   const access2 = accessFor(fixture, []);
   if (access2.state === "unknown") return whereLine(fixture, []);
-  if (access2.state === "pending") return `Watch: ${access2.where}`;
-  return `Watch: ${[...new Set(sure.map((d) => d.shortName + tongue2(d)))].slice(0, 4).join(", ")}`;
+  if (access2.state === "pending") return t("Watch: {channel}", { channel: access2.where });
+  return t("Watch: {channel}", { channel: [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, 4).join(", ") });
 }
 function whereLine(fixture, subscribed) {
   const access2 = accessFor(fixture, subscribed);
-  if (access2.state === "unknown") return `Watch: ${currentBook().noListing.replace(/^N/, "n")}`;
-  if (access2.state === "pending") return `Watch: ${access2.where}`;
-  return `Watch: ${access2.destination.shortName}${tongue2(access2.destination)}`;
+  if (access2.state === "unknown") return t("Watch: {channel}", { channel: notListed() });
+  if (access2.state === "pending") return t("Watch: {channel}", { channel: access2.where });
+  return t("Watch: {channel}", { channel: access2.destination.shortName + tongueOf(access2.destination) });
 }
 function fixtureToVevent(fixture, subscribed, now = /* @__PURE__ */ new Date(), live) {
-  const home = getTeam(fixture.homeTeamId)?.name ?? fixture.homeTeamId;
-  const away = getTeam(fixture.awayTeamId)?.name ?? fixture.awayTeamId;
-  const league = getLeague(fixture.leagueId).shortName ?? fixture.leagueName;
+  const matchup = matchupOf(getTeam(fixture.homeTeamId), getTeam(fixture.awayTeamId));
   const start = parseUtc(fixture.kickoffUtc);
   const link = live ? `${live.site}/game/${fixture.id}` : SITE_URL ? gameShareUrl(fixture) : "";
   const description = [
     live ? outletsLine(fixture) : whereLine(fixture, subscribed),
-    live ? "This calendar follows kickoff and channel changes by itself." : "Channels and kickoffs can change. Check before the game.",
+    live ? t("This calendar follows kickoff and channel changes by itself.") : t("Channels and kickoffs can change. Check before the game."),
     ...link ? [link] : []
   ].join("\n");
-  const off = fixture.status === "postponed" ? `${fixture.statusDetail ?? "Postponed"}: ` : "";
+  const off = fixture.status === "postponed" ? `${said(fixture.statusDetail ?? "Postponed")}: ` : "";
   const noTime = fixture.statusDetail === "Time TBD";
   const lines = [
     "BEGIN:VEVENT",
     `UID:${fixture.id}@${UID_DOMAIN}`,
     `DTSTAMP:${stamp(now)}`,
     ...noTime ? [`DTSTART;VALUE=DATE:${stamp(start).slice(0, 8)}`] : [`DTSTART:${stamp(start)}`, "DURATION:PT2H"],
-    `SUMMARY:${escapeIcs(`${off}${home} vs ${away} \xB7 ${league}${noTime ? " \xB7 time to be confirmed" : ""}`)}`,
+    `SUMMARY:${escapeIcs(`${off}${matchup} \xB7 ${leagueShort(fixture.leagueId)}${noTime ? ` \xB7 ${t("time to be confirmed")}` : ""}`)}`,
     ...fixture.venue ? [`LOCATION:${escapeIcs(fixture.venue)}`] : [],
     `DESCRIPTION:${escapeIcs(description)}`,
     ...link ? [`URL:${link}`] : [],
@@ -3661,7 +3792,7 @@ function fixtureToVevent(fixture, subscribed, now = /* @__PURE__ */ new Date(), 
   ];
   return lines.map(fold).join("\r\n");
 }
-function buildIcs(fixtures, subscribed, name = "My Week", now = /* @__PURE__ */ new Date(), live) {
+function buildIcs(fixtures, subscribed, name = t("My Week"), now = /* @__PURE__ */ new Date(), live) {
   const head = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -3681,14 +3812,6 @@ init_define_import_meta_env();
 // src/lib/storage.ts
 init_define_import_meta_env();
 var import_preferences = __toESM(require_plugin_cjs4(), 1);
-
-// src/lib/text.ts
-init_define_import_meta_env();
-function countryName(name) {
-  if (!name || /^(Guinea-Bissau|Timor-Leste)$/.test(name)) return name ?? "";
-  const plain = name.replace(/-/g, " ").replace(/\bAnd\b/g, "and");
-  return plain === "Congo DR" ? "DR Congo" : plain;
-}
 
 // src/services/apiFootball.ts
 var AF = `${API_ORIGIN}/api/football`;
@@ -3899,15 +4022,15 @@ var CLOSE_MS = 20 * 60 * 1e3;
 function matchListings(fixtures, events) {
   const out = /* @__PURE__ */ new Map();
   const takenEvents = /* @__PURE__ */ new Set();
-  const teamName = (id) => getTeam(id)?.name ?? id;
+  const teamName2 = (id) => getTeam(id)?.name ?? id;
   const pairs = [];
   for (const fixture of fixtures) {
     const kick = new Date(fixture.kickoffUtc).getTime();
     events.forEach((ev, index) => {
       if (Math.abs(new Date(ev.date).getTime() - kick) > CLOSE_MS) return;
       const best = (ours, theirs, short) => Math.max(nameScore(ours, theirs), short ? nameScore(ours, short) : 0);
-      const home = best(teamName(fixture.homeTeamId), ev.home, ev.homeShort);
-      const away = best(teamName(fixture.awayTeamId), ev.away, ev.awayShort);
+      const home = best(teamName2(fixture.homeTeamId), ev.home, ev.homeShort);
+      const away = best(teamName2(fixture.awayTeamId), ev.away, ev.awayShort);
       pairs.push({ fixture, index, score: home >= 0.5 && away >= 0.5 ? home + away : 0 });
     });
   }
@@ -3920,7 +4043,7 @@ function matchListings(fixtures, events) {
   for (const fixture of fixtures) {
     if (out.has(fixture.id)) continue;
     const kick = new Date(fixture.kickoffUtc).getTime();
-    const near = (t) => Math.abs(new Date(t).getTime() - kick) <= CLOSE_MS;
+    const near = (t2) => Math.abs(new Date(t2).getTime() - kick) <= CLOSE_MS;
     const freeEvents = events.map((ev, index) => ({ ev, index })).filter((x) => !takenEvents.has(x.index) && near(x.ev.date));
     const freeFixtures = fixtures.filter((f) => !out.has(f.id) && near(f.kickoffUtc));
     if (freeEvents.length === 1 && freeFixtures.length === 1) {
@@ -3988,10 +4111,1602 @@ function attachBroadcasts(fixtures, tv) {
   return changed ? next : fixtures;
 }
 
+// src/words/es.ts
+init_define_import_meta_env();
+
+// src/words/es-names.ts
+init_define_import_meta_env();
+var countries = {
+  Afghanistan: "Afganist\xE1n",
+  Albania: "Albania",
+  Algeria: "Argelia",
+  "American Samoa": "Samoa Americana",
+  Andorra: "Andorra",
+  Angola: "Angola",
+  Anguilla: "Anguila",
+  "Antigua and Barbuda": "Antigua y Barbuda",
+  Argentina: "Argentina",
+  Armenia: "Armenia",
+  Aruba: "Aruba",
+  Australia: "Australia",
+  Austria: "Austria",
+  Azerbaijan: "Azerbaiy\xE1n",
+  Bahamas: "Bahamas",
+  Bahrain: "Bar\xE9in",
+  Bangladesh: "Banglad\xE9s",
+  Barbados: "Barbados",
+  Belarus: "Bielorrusia",
+  Belgium: "B\xE9lgica",
+  Belize: "Belice",
+  Benin: "Ben\xEDn",
+  Bermuda: "Bermudas",
+  Bhutan: "But\xE1n",
+  Bolivia: "Bolivia",
+  Bosnia: "Bosnia",
+  "Bosnia & Herzegovina": "Bosnia y Herzegovina",
+  "Bosnia and Herzegovina": "Bosnia y Herzegovina",
+  "Bosnia-Herzegovina": "Bosnia y Herzegovina",
+  "Bosnia Herzegovina": "Bosnia y Herzegovina",
+  Botswana: "Botsuana",
+  Brazil: "Brasil",
+  "British Virgin Islands": "Islas V\xEDrgenes Brit\xE1nicas",
+  Brunei: "Brun\xE9i",
+  "Brunei Darussalam": "Brun\xE9i",
+  Bulgaria: "Bulgaria",
+  "Burkina Faso": "Burkina Faso",
+  Burundi: "Burundi",
+  Cambodia: "Camboya",
+  Cameroon: "Camer\xFAn",
+  Canada: "Canad\xE1",
+  "Cape Verde": "Cabo Verde",
+  "Cape Verde Islands": "Cabo Verde",
+  "Cayman Islands": "Islas Caim\xE1n",
+  "Central African Republic": "Rep\xFAblica Centroafricana",
+  Chad: "Chad",
+  Chile: "Chile",
+  China: "China",
+  "China PR": "China",
+  "Chinese Taipei": "China Taip\xE9i",
+  Colombia: "Colombia",
+  Comoros: "Comoras",
+  Congo: "Congo",
+  "Congo DR": "RD del Congo",
+  "DR Congo": "RD del Congo",
+  "Cook Islands": "Islas Cook",
+  "Costa Rica": "Costa Rica",
+  "C\xF4te d'Ivoire": "Costa de Marfil",
+  Crimea: "Crimea",
+  Croatia: "Croacia",
+  Cuba: "Cuba",
+  Curacao: "Curazao",
+  Cura\u00E7ao: "Curazao",
+  Cyprus: "Chipre",
+  Czechia: "Chequia",
+  "Czech Republic": "Chequia",
+  Denmark: "Dinamarca",
+  Djibouti: "Yibuti",
+  Dominica: "Dominica",
+  "Dominican Republic": "Rep\xFAblica Dominicana",
+  Ecuador: "Ecuador",
+  Egypt: "Egipto",
+  "El Salvador": "El Salvador",
+  England: "Inglaterra",
+  "Equatorial Guinea": "Guinea Ecuatorial",
+  Eritrea: "Eritrea",
+  Estonia: "Estonia",
+  Eswatini: "Esuatini",
+  Ethiopia: "Etiop\xEDa",
+  "Faroe Islands": "Islas Feroe",
+  Fiji: "Fiyi",
+  Finland: "Finlandia",
+  France: "Francia",
+  "French Guiana": "Guayana Francesa",
+  "FYR Macedonia": "Macedonia del Norte",
+  Gabon: "Gab\xF3n",
+  Gambia: "Gambia",
+  Georgia: "Georgia",
+  Germany: "Alemania",
+  Ghana: "Ghana",
+  Gibraltar: "Gibraltar",
+  Greece: "Grecia",
+  Grenada: "Granada",
+  Guadeloupe: "Guadalupe",
+  Guam: "Guam",
+  Guatemala: "Guatemala",
+  Guinea: "Guinea",
+  "Guinea-Bissau": "Guinea-Bis\xE1u",
+  Guyana: "Guyana",
+  Haiti: "Hait\xED",
+  Honduras: "Honduras",
+  "Hong Kong": "Hong Kong",
+  Hungary: "Hungr\xEDa",
+  Iceland: "Islandia",
+  India: "India",
+  Indonesia: "Indonesia",
+  Iran: "Ir\xE1n",
+  Iraq: "Irak",
+  Ireland: "Irlanda",
+  "Rep. Of Ireland": "Irlanda",
+  "Republic of Ireland": "Irlanda",
+  Israel: "Israel",
+  Italy: "Italia",
+  "Ivory Coast": "Costa de Marfil",
+  Jamaica: "Jamaica",
+  Japan: "Jap\xF3n",
+  Jordan: "Jordania",
+  Kazakhstan: "Kazajist\xE1n",
+  Kenya: "Kenia",
+  "Korea DPR": "Corea del Norte",
+  "North Korea": "Corea del Norte",
+  "South Korea": "Corea del Sur",
+  "Korea Republic": "Corea del Sur",
+  Kosovo: "Kosovo",
+  Kuwait: "Kuwait",
+  Kyrgyzstan: "Kirguist\xE1n",
+  Laos: "Laos",
+  Latvia: "Letonia",
+  Lebanon: "L\xEDbano",
+  Lesotho: "Lesoto",
+  Liberia: "Liberia",
+  Libya: "Libia",
+  Liechtenstein: "Liechtenstein",
+  Lithuania: "Lituania",
+  Luxembourg: "Luxemburgo",
+  Macao: "Macao",
+  Macau: "Macao",
+  Macedonia: "Macedonia del Norte",
+  "North Macedonia": "Macedonia del Norte",
+  Madagascar: "Madagascar",
+  Malawi: "Malaui",
+  Malaysia: "Malasia",
+  Maldives: "Maldivas",
+  Mali: "Mal\xED",
+  Malta: "Malta",
+  Martinique: "Martinica",
+  Mauritania: "Mauritania",
+  Mauritius: "Mauricio",
+  Mexico: "M\xE9xico",
+  Moldova: "Moldavia",
+  Monaco: "M\xF3naco",
+  Mongolia: "Mongolia",
+  Montenegro: "Montenegro",
+  Montserrat: "Montserrat",
+  Morocco: "Marruecos",
+  Mozambique: "Mozambique",
+  Myanmar: "Birmania",
+  Namibia: "Namibia",
+  Nepal: "Nepal",
+  Netherlands: "Pa\xEDses Bajos",
+  "New Caledonia": "Nueva Caledonia",
+  "New Zealand": "Nueva Zelanda",
+  Nicaragua: "Nicaragua",
+  Niger: "N\xEDger",
+  Nigeria: "Nigeria",
+  "Northern Ireland": "Irlanda del Norte",
+  Norway: "Noruega",
+  Oman: "Om\xE1n",
+  Pakistan: "Pakist\xE1n",
+  Palestine: "Palestina",
+  Panama: "Panam\xE1",
+  "Papua New Guinea": "Pap\xFAa Nueva Guinea",
+  Paraguay: "Paraguay",
+  Peru: "Per\xFA",
+  Philippines: "Filipinas",
+  Poland: "Polonia",
+  Portugal: "Portugal",
+  "Puerto Rico": "Puerto Rico",
+  Qatar: "Catar",
+  Reunion: "Reuni\xF3n",
+  Romania: "Rumania",
+  Russia: "Rusia",
+  Rwanda: "Ruanda",
+  "Saint Kitts and Nevis": "San Crist\xF3bal y Nieves",
+  "St. Kitts and Nevis": "San Crist\xF3bal y Nieves",
+  "Saint Lucia": "Santa Luc\xEDa",
+  "St. Lucia": "Santa Luc\xEDa",
+  "Saint Vincent and the Grenadines": "San Vicente y las Granadinas",
+  "St. Vincent / Grenadines": "San Vicente y las Granadinas",
+  Samoa: "Samoa",
+  "San Marino": "San Marino",
+  "Sao Tome and Principe": "Santo Tom\xE9 y Pr\xEDncipe",
+  "Saudi Arabia": "Arabia Saudita",
+  Scotland: "Escocia",
+  Senegal: "Senegal",
+  Serbia: "Serbia",
+  Seychelles: "Seychelles",
+  "Sierra Leone": "Sierra Leona",
+  Singapore: "Singapur",
+  "Sint Maarten": "Sint Maarten",
+  Slovakia: "Eslovaquia",
+  Slovenia: "Eslovenia",
+  "Solomon Islands": "Islas Salom\xF3n",
+  Somalia: "Somalia",
+  "South Africa": "Sud\xE1frica",
+  "South Sudan": "Sud\xE1n del Sur",
+  Spain: "Espa\xF1a",
+  "Sri Lanka": "Sri Lanka",
+  Sudan: "Sud\xE1n",
+  Suriname: "Surinam",
+  Sweden: "Suecia",
+  Switzerland: "Suiza",
+  Syria: "Siria",
+  Tahiti: "Tahit\xED",
+  Tajikistan: "Tayikist\xE1n",
+  Tanzania: "Tanzania",
+  Thailand: "Tailandia",
+  "Timor-Leste": "Timor Oriental",
+  Togo: "Togo",
+  Tonga: "Tonga",
+  "Trinidad and Tobago": "Trinidad y Tobago",
+  Tunisia: "T\xFAnez",
+  Turkey: "Turqu\xEDa",
+  T\u00FCrkiye: "Turqu\xEDa",
+  Turkmenistan: "Turkmenist\xE1n",
+  "Turks and Caicos Islands": "Islas Turcas y Caicos",
+  Uganda: "Uganda",
+  Ukraine: "Ucrania",
+  "United Arab Emirates": "Emiratos \xC1rabes Unidos",
+  Uruguay: "Uruguay",
+  "US Virgin Islands": "Islas V\xEDrgenes de EE. UU.",
+  USA: "Estados Unidos",
+  "United States": "Estados Unidos",
+  Uzbekistan: "Uzbekist\xE1n",
+  Vanuatu: "Vanuatu",
+  Venezuela: "Venezuela",
+  Vietnam: "Vietnam",
+  Wales: "Gales",
+  World: "Mundo",
+  Yemen: "Yemen",
+  Zambia: "Zambia",
+  Zanzibar: "Zanz\xEDbar",
+  Zimbabwe: "Zimbabue"
+};
+var teams = {
+  // Europe
+  "Atl\xE9tico Madrid": "Atl\xE9tico de Madrid",
+  "Atletico Madrid": "Atl\xE9tico de Madrid",
+  "Celta Vigo": "Celta de Vigo",
+  "Deportivo La Coruna": "Deportivo La Coru\xF1a",
+  "Racing Santander": "Racing de Santander",
+  "Sporting Gijon": "Sporting de Gij\xF3n",
+  Alaves: "Alav\xE9s",
+  Almeria: "Almer\xEDa",
+  Cadiz: "C\xE1diz",
+  Castellon: "Castell\xF3n",
+  Cordoba: "C\xF3rdoba",
+  "Granada CF": "Granada",
+  Leganes: "Legan\xE9s",
+  Malaga: "M\xE1laga",
+  Mirandes: "Mirand\xE9s",
+  "Edf Logrono": "EDF Logro\xF1o",
+  "Granad. Tenerife": "Granadilla Tenerife",
+  "Bayern Munich": "Bayern M\xFAnich",
+  "Eintracht Frankfurt": "Eintracht Fr\xE1ncfort",
+  "Union Berlin": "Uni\xF3n Berl\xEDn",
+  "1. FC K\xF6ln": "Colonia",
+  "Inter Milan": "Inter de Mil\xE1n",
+  "AC Milan": "Milan",
+  "AS Roma": "Roma",
+  Genoa: "G\xE9nova",
+  Marseille: "Marsella",
+  Nice: "Niza",
+  Monaco: "M\xF3naco",
+  "FC Porto": "Porto",
+  "Sporting CP": "Sporting de Lisboa",
+  Famalicao: "Famalic\xE3o",
+  "GIL Vicente": "Gil Vicente",
+  Maritimo: "Mar\xEDtimo",
+  "Academico Viseu": "Acad\xE9mico de Viseu",
+  "Club Brugge": "Brujas",
+  "Club Brugge KV": "Brujas",
+  Gent: "Gante",
+  Antwerp: "Amberes",
+  "FC Copenhagen": "Copenhague",
+  "Slavia Praha": "Slavia Praga",
+  "Slavia Prague": "Slavia Praga",
+  "Sparta Praha": "Sparta Praga",
+  "Sparta Prague": "Sparta Praga",
+  "Dynamo Kyiv": "Dinamo de Kiev",
+  "Red Star Belgrade": "Estrella Roja",
+  "FK Crvena Zvezda": "Estrella Roja",
+  "BSC Young Boys": "Young Boys",
+  "FC Basel 1893": "Basilea",
+  "Red Bull Salzburg": "Red Bull Salzburgo",
+  "Rapid Vienna": "Rapid de Viena",
+  "Austria Vienna": "Austria de Viena",
+  // Mexico
+  "Club Am\xE9rica": "Am\xE9rica",
+  "Club America": "Am\xE9rica",
+  "Chivas Guadalajara": "Chivas",
+  "Guadalajara Chivas": "Chivas",
+  "Pumas UNAM": "Pumas",
+  "U.N.A.M. - Pumas": "Pumas",
+  "Tigres UANL": "Tigres",
+  "CF Pachuca": "Pachuca",
+  Leon: "Le\xF3n",
+  "Club Queretaro": "Quer\xE9taro",
+  "Club Tijuana": "Tijuana",
+  "FC Ju\xE1rez": "Ju\xE1rez",
+  "FC Juarez": "Ju\xE1rez",
+  "Atletico San Luis": "Atl\xE9tico San Luis",
+  "Atlante FC": "Atlante",
+  "CDS Tampico Madero": "Tampico Madero",
+  "Correcaminos Uat": "Correcaminos",
+  "Venados FC": "Venados",
+  // South America
+  "Argentinos JRS": "Argentinos Juniors",
+  "Atletico Tucuman": "Atl\xE9tico Tucum\xE1n",
+  "Belgrano Cordoba": "Belgrano",
+  "Central Cordoba de Santiago": "Central C\xF3rdoba",
+  "Defensa Y Justicia": "Defensa y Justicia",
+  "Estudiantes L.P.": "Estudiantes de La Plata",
+  "Estudiantes de Rio Cuarto": "Estudiantes de R\xEDo Cuarto",
+  "Gimnasia L.P.": "Gimnasia de La Plata",
+  "Gimnasia M.": "Gimnasia de Mendoza",
+  Huracan: "Hurac\xE1n",
+  "Independ. Rivadavia": "Independiente Rivadavia",
+  "Instituto Cordoba": "Instituto",
+  Lanus: "Lan\xFAs",
+  "Newells Old Boys": "Newell's Old Boys",
+  "Sarmiento Junin": "Sarmiento",
+  "Talleres Cordoba": "Talleres",
+  "Union Santa Fe": "Uni\xF3n de Santa Fe",
+  "Velez Sarsfield": "V\xE9lez Sarsfield",
+  "Atletico DE Rafaela": "Atl\xE9tico de Rafaela",
+  "Colon Santa Fe": "Col\xF3n",
+  "Defensores De Belgrano": "Defensores de Belgrano",
+  "Deportivo Maipu": "Deportivo Maip\xFA",
+  "Deportivo Moron": "Deportivo Mor\xF3n",
+  "Gimnasia Jujuy": "Gimnasia de Jujuy",
+  "Gimnasia Y Tiro": "Gimnasia y Tiro",
+  "Racing Cordoba": "Racing de C\xF3rdoba",
+  "San Martin S.J.": "San Mart\xEDn de San Juan",
+  "San Martin Tucuman": "San Mart\xEDn de Tucum\xE1n",
+  "Tristan Suarez": "Trist\xE1n Su\xE1rez",
+  "America de Cali": "Am\xE9rica de Cali",
+  "Atletico Nacional": "Atl\xE9tico Nacional",
+  Cucuta: "C\xFAcuta",
+  "Independiente Medellin": "Independiente Medell\xEDn",
+  "Internacional de Bogota": "Internacional de Bogot\xE1",
+  "A. Italiano": "Audax Italiano",
+  "D. La Serena": "Deportes La Serena",
+  "Everton de Vina": "Everton de Vi\xF1a",
+  Nublense: "\xD1ublense",
+  "U. Catolica": "Universidad Cat\xF3lica",
+  "Union La Calera": "Uni\xF3n La Calera",
+  "Universidad de Concepcion": "Universidad de Concepci\xF3n",
+  "Alianza Atletico": "Alianza Atl\xE9tico",
+  "Atletico Grau": "Atl\xE9tico Grau",
+  "FBC Melgar": "Melgar",
+  "Delfin SC": "Delf\xEDn",
+  "LDU de Quito": "Liga de Quito",
+  Macara: "Macar\xE1",
+  "Tecnico Universitario": "T\xE9cnico Universitario",
+  "Universidad Catolica": "Universidad Cat\xF3lica",
+  "Atletico Torque": "Atl\xE9tico Torque",
+  "Central Espanol": "Central Espa\xF1ol",
+  "Club Nacional": "Nacional",
+  Penarol: "Pe\xF1arol",
+  "Cerro Porteno": "Cerro Porte\xF1o",
+  "Club Guarani": "Guaran\xED",
+  "Libertad Asuncion": "Libertad",
+  "Nacional Asuncion": "Nacional",
+  "Rubio NU": "Rubio \xD1u",
+  "Sportivo Luqueno": "Sportivo Luque\xF1o",
+  "Mineros Potosi": "Mineros Potos\xED",
+  "Deportivo Tachira FC": "Deportivo T\xE1chira",
+  "Estudiantes de Merida FC": "Estudiantes de M\xE9rida",
+  "America Mineiro": "Am\xE9rica Mineiro",
+  "Atletico-MG": "Atl\xE9tico Mineiro",
+  "Atletico Goianiense": "Atl\xE9tico Goianiense",
+  "Atletico Paranaense": "Athletico Paranaense",
+  Avai: "Ava\xED",
+  Ceara: "Cear\xE1",
+  "Chapecoense-sc": "Chapecoense",
+  Criciuma: "Crici\xFAma",
+  Cuiaba: "Cuiab\xE1",
+  Goias: "Goi\xE1s",
+  Gremio: "Gr\xEAmio",
+  "Nautico Recife": "N\xE1utico",
+  "Sao Paulo": "S\xE3o Paulo",
+  "Vasco DA Gama": "Vasco da Gama",
+  Vitoria: "Vit\xF3ria",
+  // Central America
+  "CS Cartagines": "Cartagin\xE9s",
+  "CS Herediano": "Herediano",
+  "Deportivo Saprissa": "Saprissa",
+  "LD Alajuelense": "Alajuelense",
+  "Perez Zeledon": "P\xE9rez Zeled\xF3n",
+  "Sporting San Jose": "Sporting San Jos\xE9",
+  "Atletico Independiente": "Atl\xE9tico Independiente",
+  "CD Marathon": "Marath\xF3n",
+  "CD Motagua": "Motagua",
+  "CD Olimpia": "Olimpia",
+  "Lobos Upnfm": "Lobos UPNFM",
+  "Real Espana": "Real Espa\xF1a",
+  "Atletico Balboa": "Atl\xE9tico Balboa",
+  "CD Arabe Unido": "\xC1rabe Unido",
+  "Union Cocle": "Uni\xF3n Cocl\xE9"
+};
+var leagues = {
+  other: "F\xFAtbol",
+  "1": "Copa Mundial de la FIFA|Mundial",
+  "4": "Eurocopa",
+  "5": "Liga de Naciones de la UEFA|Liga de Naciones UEFA",
+  "6": "Copa Africana de Naciones|Copa Africana",
+  "7": "Copa Asi\xE1tica",
+  "8": "Mundial Femenil de la FIFA|Mundial Femenil",
+  "10": "Amistosos",
+  "12": "Champions League Africana|Champions Africana",
+  "15": "Mundial de Clubes",
+  "16": "Copa de Campeones de CONCACAF|Concachampions",
+  "19": "Campeonato Africano de Naciones|Africano de Naciones",
+  "20": "Copa Confederaci\xF3n de la CAF|Copa Confederaci\xF3n",
+  "21": "Copa Confederaciones",
+  "22": "Copa Oro de CONCACAF|Copa Oro",
+  "25": "Copa del Golfo",
+  "29": "Eliminatorias Mundialistas \xB7 \xC1frica|Eliminatorias \xC1frica",
+  "30": "Eliminatorias Mundialistas \xB7 Asia|Eliminatorias Asia",
+  "31": "Eliminatorias Mundialistas \xB7 CONCACAF|Eliminatorias CONCACAF",
+  "32": "Eliminatorias Mundialistas \xB7 UEFA|Eliminatorias UEFA",
+  "33": "Eliminatorias Mundialistas \xB7 Ocean\xEDa|Eliminatorias Ocean\xEDa",
+  "34": "Eliminatorias Mundialistas \xB7 CONMEBOL|Eliminatorias CONMEBOL",
+  "35": "Clasificaci\xF3n a la Copa Asi\xE1tica|Clasif. Copa Asi\xE1tica",
+  "36": "Clasificaci\xF3n a la Copa Africana de Naciones|Clasif. Copa Africana",
+  "37": "Repechaje intercontinental al Mundial|Repechaje mundialista",
+  "38": "Eurocopa Sub-21",
+  "44": "Women's Super League \xB7 Inglaterra|Women's Super League",
+  "48": "Carabao Cup",
+  "81": "Copa de Alemania (DFB-Pokal)|Copa de Alemania",
+  "94": "Liga de Portugal",
+  "128": "Liga Profesional Argentina|Liga Argentina",
+  "137": "Copa Italia",
+  "142": "Liga F \xB7 Espa\xF1a|Liga F",
+  "179": "Premiership de Escocia",
+  "203": "S\xFCper Lig de Turqu\xEDa|S\xFCper Lig",
+  "307": "Saudi Pro League|Liga Saud\xED",
+  "480": "Juegos Ol\xEDmpicos, varonil|Ol\xEDmpicos varonil",
+  "490": "Mundial Sub-20",
+  "493": "Eurocopa Sub-19",
+  "524": "Juegos Ol\xEDmpicos, femenil|Ol\xEDmpicos femenil",
+  "525": "UEFA Champions League Femenil|Champions Femenil",
+  "531": "Supercopa de la UEFA|Supercopa UEFA",
+  "533": "Supercopa de \xC1frica",
+  "536": "Liga de Naciones de CONCACAF|Liga de Naciones CONCACAF",
+  "537": "Premundial Sub-20 de CONCACAF|CONCACAF Sub-20",
+  "540": "Copa Libertadores Sub-20",
+  "541": "Recopa Sudamericana",
+  "547": "Supercopa de Italia",
+  "587": "Mundial Sub-17",
+  "666": "Amistosos femeniles",
+  "667": "Amistosos de clubes",
+  "743": "Eurocopa Femenil",
+  "767": "Liga CONCACAF",
+  "773": "Sudamericano Sub-20",
+  "804": "Copa del Caribe",
+  "805": "Copa Centroamericana",
+  "808": "Clasificaci\xF3n a la Liga de Naciones de CONCACAF|Clasif. Liga de Naciones",
+  "858": "Clasificaci\xF3n a la Copa Oro|Clasif. Copa Oro",
+  "860": "Copa \xC1rabe",
+  "880": "Clasificaci\xF3n al Mundial Femenil \xB7 UEFA|Clasif. Mundial Femenil",
+  "897": "Copa Asi\xE1tica Femenil",
+  "913": "Finalissima",
+  "920": "Mundial Femenil Sub-20",
+  "921": "Eurocopa Sub-17",
+  "922": "Copa Africana de Naciones Femenil|Copa Africana Femenil",
+  "926": "Copa Am\xE9rica Femenina",
+  "927": "Clasificaci\xF3n al Mundial Femenil \xB7 CONCACAF|Clasif. Mundial Femenil",
+  "949": "Copa Libertadores Femenina",
+  "950": "Mundial Femenil Sub-17",
+  "960": "Clasificaci\xF3n a la Eurocopa|Clasif. Eurocopa",
+  "963": "Premundial Sub-17 de CONCACAF|CONCACAF Sub-17",
+  "1028": "Copa Centroamericana de CONCACAF|Copa Centroamericana",
+  "1040": "Liga de Naciones Femenil de la UEFA|Liga de Naciones Femenil",
+  "1045": "Juegos Panamericanos",
+  "1046": "Clasificaci\xF3n a la Copa Oro W|Clasif. Copa Oro W",
+  "1057": "Copa Oro W",
+  "1083": "Clasificaci\xF3n a la Eurocopa Femenil|Clasif. Eurocopa Femenil",
+  "1136": "Copa de Campeones W de CONCACAF|Copa de Campeones W",
+  "1168": "Copa Intercontinental de la FIFA|Copa Intercontinental",
+  "1182": "Northern Super League \xB7 Canad\xE1|Northern Super League",
+  "1186": "Repechaje al Mundial de Clubes|Repechaje Mundial Clubes",
+  "1191": "Europa Cup Femenil de la UEFA|Europa Cup Femenil",
+  "1206": "Liga de Naciones Femenina de CONMEBOL|Liga de Naciones Femenina",
+  "1217": "Copa de Campeonas de la FIFA|Copa de Campeonas",
+  "1237": "Juegos Centroamericanos y del Caribe|Centroamericanos"
+};
+var zones = {
+  EST: "hora del Este",
+  EDT: "hora del Este",
+  CST: "hora del Centro",
+  CDT: "hora del Centro",
+  MST: "hora de la Monta\xF1a",
+  MDT: "hora de la Monta\xF1a",
+  PST: "hora del Pac\xEDfico",
+  PDT: "hora del Pac\xEDfico",
+  AKST: "hora de Alaska",
+  AKDT: "hora de Alaska",
+  HST: "hora de Haw\xE1i",
+  AST: "hora del Atl\xE1ntico",
+  ADT: "hora del Atl\xE1ntico",
+  NST: "hora de Terranova",
+  NDT: "hora de Terranova",
+  "time America/Mexico_City": "hora del centro de M\xE9xico",
+  "United States": "Estados Unidos",
+  Canada: "Canad\xE1",
+  Mexico: "M\xE9xico",
+  "Caribbean and Central America": "Caribe y Centroam\xE9rica",
+  "South America": "Sudam\xE9rica",
+  Europe: "Europa",
+  "Africa and the Middle East": "\xC1frica y Medio Oriente",
+  "Asia and Oceania": "Asia y Ocean\xEDa",
+  "More places": "M\xE1s lugares",
+  Africa: "\xC1frica",
+  America: "Am\xE9rica",
+  Arctic: "\xC1rtico",
+  Atlantic: "Atl\xE1ntico",
+  Indian: "\xCDndico",
+  Pacific: "Pac\xEDfico",
+  "America/New_York": "Este \xB7 Nueva York, Miami",
+  "America/Chicago": "Centro \xB7 Chicago, Houston",
+  "America/Denver": "Monta\xF1a \xB7 Denver",
+  "America/Los_Angeles": "Pac\xEDfico \xB7 Los \xC1ngeles, Seattle",
+  "Pacific/Honolulu": "Haw\xE1i \xB7 Honolulu",
+  "America/Toronto": "Este \xB7 Toronto, Montreal",
+  "America/Winnipeg": "Centro \xB7 Winnipeg",
+  "America/Edmonton": "Monta\xF1a \xB7 Calgary, Edmonton",
+  "America/Vancouver": "Pac\xEDfico \xB7 Vancouver",
+  "America/Halifax": "Atl\xE1ntico \xB7 Halifax",
+  "America/St_Johns": "Terranova \xB7 San Juan de Terranova",
+  "America/Mexico_City": "Ciudad de M\xE9xico, Guadalajara, Monterrey",
+  "America/Havana": "La Habana",
+  "America/Port_of_Spain": "Puerto Espa\xF1a",
+  "America/Guatemala": "Ciudad de Guatemala",
+  "America/Panama": "Ciudad de Panam\xE1",
+  "Europe/London": "Londres, Dubl\xEDn",
+  "Europe/Lisbon": "Lisboa",
+  "Atlantic/Canary": "Islas Canarias",
+  "Europe/Paris": "Par\xEDs",
+  "Europe/Brussels": "Bruselas, \xC1msterdam",
+  "Europe/Berlin": "Berl\xEDn, M\xFAnich",
+  "Europe/Rome": "Roma, Mil\xE1n",
+  "Europe/Stockholm": "Estocolmo, Copenhague, Oslo",
+  "Europe/Warsaw": "Varsovia",
+  "Europe/Athens": "Atenas",
+  "Europe/Kiev": "Kiev",
+  "Europe/Istanbul": "Estambul",
+  "Europe/Moscow": "Mosc\xFA",
+  "Africa/Abidjan": "Abiy\xE1n, Acra, Dakar",
+  "Africa/Lagos": "Lagos, Argel, T\xFAnez",
+  "Africa/Cairo": "El Cairo",
+  "Africa/Johannesburg": "Johannesburgo",
+  "Asia/Riyadh": "Riad, Doha",
+  "Asia/Dubai": "Dub\xE1i",
+  "Asia/Karachi": "Karachi",
+  "Asia/Calcutta": "Bombay, Delhi",
+  "Asia/Dhaka": "Daca",
+  "Asia/Jakarta": "Yakarta",
+  "Asia/Singapore": "Singapur, Kuala Lumpur",
+  "Asia/Shanghai": "Shangh\xE1i, Pek\xEDn",
+  "Asia/Seoul": "Se\xFAl",
+  "Asia/Tokyo": "Tokio",
+  "Australia/Sydney": "S\xEDdney, Melbourne",
+  // The longer list at the end: one city each
+  "city Accra": "Acra",
+  "city Addis Ababa": "Ad\xEDs Abeba",
+  "city Adelaide": "Adelaida",
+  "city Aden": "Ad\xE9n",
+  "city Algiers": "Argel",
+  "city Almaty": "Almat\xFD",
+  "city Amman": "Am\xE1n",
+  "city Amsterdam": "\xC1msterdam",
+  "city Baghdad": "Bagdad",
+  "city Bahrain": "Bar\xE9in",
+  "city Baku": "Bak\xFA",
+  "city Belem": "Bel\xE9m",
+  "city Belgrade": "Belgrado",
+  "city Belize": "Belice",
+  "city Bermuda": "Bermudas",
+  "city Brunei": "Brun\xE9i",
+  "city Bucharest": "Bucarest",
+  "city Cape Verde": "Cabo Verde",
+  "city Cayenne": "Cayena",
+  "city Cayman": "Islas Caim\xE1n",
+  "city Chisinau": "Chisin\xE1u",
+  "city Copenhagen": "Copenhague",
+  "city Cordoba": "C\xF3rdoba",
+  "city Cuiaba": "Cuiab\xE1",
+  "city Curacao": "Curazao",
+  "city Damascus": "Damasco",
+  "city Djibouti": "Yibuti",
+  "city Dublin": "Dubl\xEDn",
+  "city Easter": "Isla de Pascua",
+  "city El Aaiun": "El Aai\xFAn",
+  "city Faeroe": "Islas Feroe",
+  "city Galapagos": "Gal\xE1pagos",
+  "city Grenada": "Granada",
+  "city Guadeloupe": "Guadalupe",
+  "city Hebron": "Hebr\xF3n",
+  "city Indianapolis": "Indian\xE1polis",
+  "city Isle of Man": "Isla de Man",
+  "city Jerusalem": "Jerusal\xE9n",
+  "city Katmandu": "Katmand\xFA",
+  "city Khartoum": "Jartum",
+  "city Lome": "Lom\xE9",
+  "city Luxembourg": "Luxemburgo",
+  "city Macau": "Macao",
+  "city Maceio": "Macei\xF3",
+  "city Maldives": "Maldivas",
+  "city Martinique": "Martinica",
+  "city Mauritius": "Mauricio",
+  "city Merida": "M\xE9rida",
+  "city Mogadishu": "Mogadiscio",
+  "city Monaco": "M\xF3naco",
+  "city Muscat": "Mascate",
+  "city Port-au-Prince": "Puerto Pr\xEDncipe",
+  "city Prague": "Praga",
+  "city Pyongyang": "Pionyang",
+  "city Qatar": "Catar",
+  "city Rangoon": "Rang\xFAn",
+  "city Reunion": "Reuni\xF3n",
+  "city Reykjavik": "Reikiavik",
+  "city Saigon": "Ciudad Ho Chi Minh",
+  "city Sao Tome": "Santo Tom\xE9",
+  "city Skopje": "Skopie",
+  "city Sofia": "Sof\xEDa",
+  "city St Barthelemy": "San Bartolom\xE9",
+  "city St Helena": "Santa Elena",
+  "city St Kitts": "San Crist\xF3bal",
+  "city St Lucia": "Santa Luc\xEDa",
+  "city St Thomas": "Santo Tom\xE1s",
+  "city St Vincent": "San Vicente",
+  "city Tahiti": "Tahit\xED",
+  "city Taipei": "Taip\xE9i",
+  "city Tallinn": "Tallin",
+  "city Tashkent": "Taskent",
+  "city Tbilisi": "Tiflis",
+  "city Tehran": "Teher\xE1n",
+  "city Tirane": "Tirana",
+  "city Tripoli": "Tr\xEDpoli",
+  "city Tucuman": "Tucum\xE1n",
+  "city Tunis": "T\xFAnez",
+  "city Vatican": "Vaticano",
+  "city Vienna": "Viena",
+  "city Vilnius": "Vilna",
+  "city Yekaterinburg": "Ekaterimburgo",
+  "city Yerevan": "Erev\xE1n",
+  "city Zurich": "Z\xFArich"
+};
+var terms = {
+  goalkeeper: "portero",
+  defender: "defensa",
+  midfielder: "mediocampista",
+  attacker: "delantero",
+  // Why a card was shown
+  foul: "falta",
+  argument: "reclamo",
+  dissent: "protesta",
+  "time wasting": "p\xE9rdida de tiempo",
+  "delay of game": "p\xE9rdida de tiempo",
+  simulation: "simulaci\xF3n",
+  diving: "simulaci\xF3n",
+  handball: "mano",
+  "professional handball": "mano intencional",
+  "off the ball foul": "falta sin bal\xF3n",
+  "serious foul": "falta grave",
+  "professional foul last man": "falta de \xFAltimo hombre",
+  "persistent fouling": "faltas reiteradas",
+  "persistent infringement": "faltas reiteradas",
+  "not retreating": "no respet\xF3 la distancia",
+  "violent conduct": "conducta violenta",
+  "unsportsmanlike conduct": "conducta antideportiva",
+  "unsporting behaviour": "conducta antideportiva",
+  "dangerous play": "juego peligroso",
+  roughing: "juego brusco",
+  holding: "jal\xF3n",
+  tripping: "zancadilla",
+  elbowing: "codazo",
+  headbutt: "cabezazo",
+  fighting: "pelea",
+  spitting: "escupi\xF3 a un rival",
+  "offensive language": "insultos",
+  "leaving field": "sali\xF3 de la cancha",
+  "entering field": "entr\xF3 a la cancha sin permiso",
+  "excessive celebration": "festejo excesivo",
+  // Video reviews
+  "goal cancelled": "gol anulado",
+  "goal disallowed": "gol anulado",
+  "goal disallowed - offside": "gol anulado por fuera de lugar",
+  "goal disallowed - handball": "gol anulado por mano",
+  "goal disallowed - foul": "gol anulado por falta",
+  "goal confirmed": "gol confirmado",
+  "penalty confirmed": "penal confirmado",
+  "penalty awarded": "penal marcado",
+  "penalty cancelled": "penal anulado",
+  "red card cancelled": "roja anulada",
+  "card upgrade": "la tarjeta cambi\xF3 a roja",
+  // Why a player is out
+  injury: "lesi\xF3n",
+  knock: "golpe",
+  illness: "enfermedad",
+  flu: "gripe",
+  virus: "virus",
+  "health problems": "problemas de salud",
+  inactive: "inactivo",
+  rest: "descanso",
+  fitness: "condici\xF3n f\xEDsica",
+  "lacking match fitness": "falta de ritmo",
+  "red card": "tarjeta roja",
+  "yellow cards": "acumulaci\xF3n de amarillas",
+  suspended: "suspendido",
+  suspension: "suspendido",
+  "disciplinary reasons": "motivos disciplinarios",
+  "coach's decision": "decisi\xF3n del t\xE9cnico",
+  "personal reasons": "motivos personales",
+  "international duty": "est\xE1 con su selecci\xF3n",
+  "national selection": "est\xE1 con su selecci\xF3n",
+  "off the roster": "fuera de la lista",
+  "transfer negotiations": "negocia su traspaso",
+  "loan agreement": "cl\xE1usula de pr\xE9stamo",
+  concussion: "conmoci\xF3n cerebral",
+  wound: "herida",
+  surgery: "cirug\xEDa",
+  fracture: "fractura",
+  hernia: "hernia",
+  appendicitis: "apendicitis",
+  "muscle bruise": "contusi\xF3n muscular",
+  "back bruise": "contusi\xF3n en la espalda",
+  "torn muscle": "desgarro muscular",
+  "muscle fatigue": "fatiga muscular",
+  "jumpers knee": "tendinitis en la rodilla",
+  "knee injury - acl": "lesi\xF3n de ligamento cruzado",
+  "broken leg": "fractura de pierna",
+  "broken foot": "fractura de pie",
+  "broken ankle": "fractura de tobillo",
+  "broken toe": "fractura en un dedo del pie",
+  "broken arm": "fractura de brazo",
+  "broken hand": "fractura de mano",
+  "broken wrist": "fractura de mu\xF1eca",
+  "broken nose": "fractura de nariz",
+  "broken collarbone": "fractura de clav\xEDcula",
+  "broken ribs": "fractura de costillas",
+  "body muscle": "muscular",
+  "body knee": "de rodilla",
+  "body thigh": "en el muslo",
+  "body ankle": "de tobillo",
+  "body hamstring": "en los isquiotibiales",
+  "body back": "de espalda",
+  "body calf": "en la pantorrilla",
+  "body foot": "en el pie",
+  "body groin": "en la ingle",
+  "body hip": "de cadera",
+  "body heel": "en el tal\xF3n",
+  "body leg": "en la pierna",
+  "body lower-body": "en la parte baja del cuerpo",
+  "body upper-body": "en la parte alta del cuerpo",
+  "body head": "en la cabeza",
+  "body shoulder": "de hombro",
+  "body adductor": "en los aductores",
+  "body abdominal": "abdominal",
+  "body arm": "en el brazo",
+  "body hand": "en la mano",
+  "body wrist": "de mu\xF1eca",
+  "body elbow": "de codo",
+  "body finger": "en un dedo de la mano",
+  "body toe": "en un dedo del pie",
+  "body rib": "en las costillas",
+  "body neck": "en el cuello",
+  "body eye": "en un ojo",
+  "body nose": "en la nariz",
+  "body shin": "en la espinilla",
+  "body achilles": "en el tend\xF3n de Aquiles",
+  "body achilles tendon": "en el tend\xF3n de Aquiles",
+  "body ligament": "de ligamentos",
+  "body cruciate ligament": "de ligamento cruzado",
+  "body meniscus": "de menisco",
+  "body tendon": "en un tend\xF3n",
+  // Competitions in a player's record and among the honors, where the source gives a name and no number
+  "world cup": "Mundial",
+  "fifa world cup": "Copa Mundial",
+  "world cup - women": "Mundial Femenil",
+  "world cup - u20": "Mundial Sub-20",
+  "world cup - u17": "Mundial Sub-17",
+  "fifa club world cup": "Mundial de Clubes",
+  "fifa intercontinental cup": "Copa Intercontinental",
+  "euro championship": "Eurocopa",
+  "european championship": "Eurocopa",
+  "uefa european championship": "Eurocopa",
+  "euro championship - qualification": "Clasificaci\xF3n a la Eurocopa",
+  "uefa u21 championship": "Eurocopa Sub-21",
+  "uefa u19 championship": "Eurocopa Sub-19",
+  "uefa u17 championship": "Eurocopa Sub-17",
+  "uefa nations league": "Liga de Naciones de la UEFA",
+  "uefa super cup": "Supercopa de la UEFA",
+  "uefa champions league women": "Champions League Femenil",
+  "copa america": "Copa Am\xE9rica",
+  "conmebol copa america": "Copa Am\xE9rica",
+  "africa cup of nations": "Copa Africana de Naciones",
+  "caf africa cup of nations": "Copa Africana de Naciones",
+  "arab club champions cup": "Copa \xC1rabe de Clubes",
+  "asian cup": "Copa Asi\xE1tica",
+  "concacaf gold cup": "Copa Oro",
+  "concacaf nations league": "Liga de Naciones de CONCACAF",
+  "concacaf champions league": "Copa de Campeones de CONCACAF",
+  "concacaf champions cup": "Copa de Campeones de CONCACAF",
+  "conmebol libertadores": "Copa Libertadores",
+  "conmebol sudamericana": "Copa Sudamericana",
+  "conmebol recopa": "Recopa Sudamericana",
+  "conmebol - uefa finalissima": "Finalissima",
+  "conmebol/uefa finalissima": "Finalissima",
+  "conmebol u20": "Sudamericano Sub-20",
+  "conmebol u17": "Sudamericano Sub-17",
+  "world cup - qualification concacaf": "Eliminatorias Mundialistas",
+  "world cup - qualification south america": "Eliminatorias Mundialistas",
+  "world cup - qualification europe": "Eliminatorias Mundialistas",
+  "world cup - qualification africa": "Eliminatorias Mundialistas",
+  "world cup - qualification asia": "Eliminatorias Mundialistas",
+  "olympics men": "Juegos Ol\xEDmpicos",
+  "olympics women": "Juegos Ol\xEDmpicos",
+  friendlies: "Amistosos",
+  "friendlies women": "Amistosos",
+  "friendlies clubs": "Amistosos de clubes",
+  "coppa italia": "Copa Italia",
+  "dfb pokal": "Copa de Alemania",
+  "schweizer pokal": "Copa de Suiza",
+  "saudi league": "Liga Saud\xED",
+  other: "Otra",
+  trophy: "Trofeo"
+};
+var NAMES = { countries, teams, leagues, zones, terms };
+
+// src/words/es.ts
+var phrases = {
+  /* ---------- Around the app ---------- */
+  "My Week": "Mi semana",
+  Tables: "Tablas",
+  News: "Noticias",
+  Following: "Siguiendo",
+  Apps: "Apps",
+  Settings: "Configuraci\xF3n",
+  "Pitchside: your week in soccer": "Pitchside: tu semana de f\xFAtbol",
+  "Main menu": "Men\xFA principal",
+  "Pitchside home": "Inicio de Pitchside",
+  "Try again": "Intentar de nuevo",
+  "Can't reach the schedule right now. This is your week as you last saw it.": "No pudimos conectar con el calendario de partidos. Esta es tu semana como la viste la \xFAltima vez.",
+  "Can't load your games right now. Check your connection, then tap Refresh.": "No pudimos cargar tus partidos. Revisa tu conexi\xF3n y toca Actualizar.",
+  "Check your connection and try again.": "Revisa tu conexi\xF3n e intenta de nuevo.",
+  "Loading\u2026": "Cargando\u2026",
+  "Something went wrong here": "Algo sali\xF3 mal aqu\xED",
+  "Your teams and apps are safe. Try this page again, or go back to your week.": "Tus equipos y tus apps est\xE1n a salvo. Intenta abrir esta p\xE1gina de nuevo o vuelve a tu semana.",
+  On: "S\xED",
+  Off: "No",
+  Add: "Agregar",
+  Added: "Agregado",
+  Share: "Compartir",
+  Calendar: "Calendario",
+  All: "Todo",
+  Hide: "Ocultar",
+  /* ---------- Days and times ---------- */
+  Today: "Hoy",
+  Tomorrow: "Ma\xF1ana",
+  Yesterday: "Ayer",
+  Tonight: "Esta noche",
+  today: "hoy",
+  tomorrow: "ma\xF1ana",
+  tonight: "esta noche",
+  "on {weekday}": "el {weekday}",
+  "Starting now": "Ya empieza",
+  "In {n} min": "En {n} min",
+  "In {n} hr": "En {n} h",
+  "In {n} days": "En {n} d\xEDas",
+  "just now": "hace un momento",
+  "{n} min ago": "hace {n} min",
+  "{n} hr ago": "hace {n} h",
+  "{n} days ago": "hace {n} d\xEDas",
+  "{n}m": "{n} min",
+  "{n}h": "{n} h",
+  "{n}d": "{n} d",
+  "{city} time": "hora de {city}",
+  "{first} to {last}": "{first} a {last}",
+  "{first} to {last}|days": "del {first} al {last}",
+  /* ---------- A game ---------- */
+  Live: "En vivo",
+  live: "en vivo",
+  LIVE: "EN VIVO",
+  "LIVE|clock": "VIVO",
+  "Live now": "En vivo",
+  Played: "Jugado",
+  "Last result": "\xDAltimo resultado",
+  "Next up": "Pr\xF3ximo",
+  Upcoming: "Pr\xF3ximo",
+  Final: "Final",
+  Replay: "Repetici\xF3n",
+  Unknown: "Por confirmar",
+  FT: "Final",
+  HT: "MT",
+  AET: "TE",
+  Pens: "Pen.",
+  PENS: "PEN.",
+  BREAK: "PAUSA",
+  "Full time": "Final",
+  "After extra time": "Tras tiempo extra",
+  "After penalties": "Tras penales",
+  Postponed: "Pospuesto",
+  Cancelled: "Cancelado",
+  Abandoned: "Suspendido",
+  "Time TBD": "Hora por definir",
+  Home: "Local",
+  Away: "Visitante",
+  v: "vs",
+  Moved: "Nueva hora",
+  "Moved, was {time}": "Nueva hora, antes {time}",
+  "Was {day} {time}": "Antes: {day}, {time}",
+  "Must-watch": "Imperdible",
+  "Score hidden": "Marcador oculto",
+  "Save to catch up later": "Guardar para ver despu\xE9s",
+  "Remove from catch up later": "Quitar de la lista para ver despu\xE9s",
+  "Save for later and hide the score": "Guardar para despu\xE9s y ocultar el marcador",
+  "Saved. The score stays hidden until you mark it watched": "Guardado. El marcador sigue oculto hasta que digas que ya lo viste",
+  /* ---------- My Week ---------- */
+  "Your week in soccer": "Tu semana de f\xFAtbol",
+  "Kickoffs in {zone}": "Horarios: {zone}",
+  "Show scores": "Ver marcadores",
+  "Hide scores": "Ocultar marcadores",
+  "No games this week": "Sin partidos esta semana",
+  "Nothing else this week": "Nada m\xE1s esta semana",
+  "Next: {game}, {day}, {competition}.": "Lo que sigue: {game}, {day}, {competition}.",
+  "Nothing you follow plays in the next seven days.": "Nada de lo que sigues juega en los pr\xF3ximos siete d\xEDas.",
+  "Since your last visit": "Desde tu \xFAltima visita",
+  "Got it": "Entendido",
+  "{matchup} is postponed": "{matchup} se pospuso",
+  "{matchup} moved to {time} (was {before})": "{matchup} ahora es a las {time} (era a las {before})",
+  "{matchup} moved to {day} at {time} (was {before})": "{matchup} se pas\xF3 al {day} a las {time} (era el {before})",
+  "{matchup} changed": "{matchup} cambi\xF3",
+  "What you follow": "Lo que sigues",
+  "You follow": "Sigues",
+  "Next game for everything you follow": "El pr\xF3ximo partido de todo lo que sigues",
+  "Next {date}": "Pr\xF3x. {date}",
+  "No date yet": "Sin fecha",
+  "No game": "Sin partido",
+  "Your week in numbers": "Tu semana en n\xFAmeros",
+  Games: "Partidos",
+  Overlapping: "A la vez",
+  "{n} on {service}": "{n} en {service}",
+  "{n} need {service}": ["{n} necesita {service}", "{n} necesitan {service}"],
+  "{n} with the channel not set yet": "{n} con el canal por definir",
+  "{n} on one of two services": "{n} en uno de dos servicios",
+  "{n} with no U.S. listing yet": "{n} sin canal en EE. UU. todav\xEDa",
+  "{n} not listed for {place} yet": "{n} sin confirmar en {place} todav\xEDa",
+  "Share my week": "Compartir mi semana",
+  "Share my week|button": "Compartir",
+  "My apps": "Mis apps",
+  "Catch up later": "Para ver despu\xE9s",
+  "Watched it. Show the score": "Ya lo vi. Mostrar el marcador",
+  "Who do you follow?": "\xBFA qui\xE9n sigues?",
+  "Pick your clubs, countries or whole competitions, and their games fill this page.": "Elige tus clubes, selecciones o competencias completas y sus partidos llenar\xE1n esta p\xE1gina.",
+  "Choose teams": "Elegir equipos",
+  "Loading the games\u2026": "Cargando los partidos\u2026",
+  "This week or results": "Esta semana o resultados",
+  "This week": "Esta semana",
+  Results: "Resultados",
+  "Filter by competition": "Filtrar por competencia",
+  "No results in the last {n} days.": "Sin resultados en los \xFAltimos {n} d\xEDas.",
+  "No {competition} results in the last {n} days.": "Sin resultados de {competition} en los \xFAltimos {n} d\xEDas.",
+  "Results from the last {n} days.": "Resultados de los \xFAltimos {n} d\xEDas.",
+  "No games in the next seven days.": "Sin partidos en los pr\xF3ximos siete d\xEDas.",
+  "No {competition} games in the next seven days.": "Sin partidos de {competition} en los pr\xF3ximos siete d\xEDas.",
+  "Earlier this week": "Ya jugados esta semana",
+  "Updated {ago}": "Actualizado {ago}",
+  "Updated {ago}, except a few games": "Actualizado {ago}, menos algunos partidos",
+  "Saved {ago}": "Guardado {ago}",
+  Refresh: "Actualizar",
+  "Refreshing\u2026": "Actualizando\u2026",
+  "Pitchside shows no video itself. Buttons open the app or channel.": "Pitchside no transmite video. Los botones abren la app o el canal.",
+  /* ---------- Where to watch ---------- */
+  "Where to watch": "D\xF3nde ver",
+  "In your apps": "En tus apps",
+  "in your apps": "en tus apps",
+  "Not in your apps": "No est\xE1 en tus apps",
+  "not in your apps": "no est\xE1 en tus apps",
+  "In your apps \xB7 {service}": "En tus apps \xB7 {service}",
+  "Free on {service}": "Gratis en {service}",
+  "Needs {service}": "Necesitas {service}",
+  "On {channel}": "En {channel}",
+  Free: "Gratis",
+  free: "gratis",
+  "Always free": "Siempre gratis",
+  "Selected games": "Algunos partidos",
+  "With your {package}": "Con tu {package}",
+  Spanish: "En espa\xF1ol",
+  "Spanish|audio": "en espa\xF1ol",
+  "French|audio": "en franc\xE9s",
+  "Spanish-language.": "En espa\xF1ol.",
+  "French-language.": "En franc\xE9s.",
+  "{channel} (on {package})": "{channel} (en {package})",
+  "{channel} (with {package})": "{channel} (con {package})",
+  "{either} \xB7 not set yet": "{either} \xB7 por definir",
+  "{either} (channel not set yet)": "{either} (canal por definir)",
+  "not confirmed yet": "por confirmar",
+  "No U.S. listing yet": "Sin canal en EE. UU. todav\xEDa",
+  "Not listed for Canada yet": "Sin confirmar en Canad\xE1",
+  "Not listed for Mexico yet": "Sin confirmar en M\xE9xico",
+  "Find where to watch": "Buscar d\xF3nde verlo",
+  "Watch free on {service}": "Ver gratis en {service}",
+  "Check {service}": "Conocer {service}",
+  "See the options": "Ver opciones",
+  "Open in {service}": "Abrir en {service}",
+  "Open {service}": "Abrir {service}",
+  "Search for it": "Buscarlo",
+  "{competition} where to watch": "{competition} d\xF3nde ver",
+  "Shows some games of this competition. Not confirmed for this one.": "Pasa algunos partidos de esta competencia. Este no est\xE1 confirmado.",
+  "No subscription needed.": "No necesitas suscripci\xF3n.",
+  "Included with {package}, which you marked as yours. Watch in the {app} app, signed in with {package}.": "Viene incluido con {package}, que marcaste como tuyo. M\xEDralo en la app de {app}, entrando con tu cuenta de {package}.",
+  "On {package}, which you marked as yours. We can't check your account.": "Est\xE1 en {package}, que marcaste como tuyo. No podemos revisar tu cuenta.",
+  "On a service you marked as yours. We can't check your account.": "Est\xE1 en un servicio que marcaste como tuyo. No podemos revisar tu cuenta.",
+  "A TV channel. Carried by {list}.": "Es un canal de TV. Lo tienen {list}.",
+  "Not in your apps. Also inside {list}.": "No est\xE1 en tus apps. Tambi\xE9n viene en {list}.",
+  "Named in the listing for this game. We don't know this outlet well enough to say what it costs.": "As\xED aparece en la gu\xEDa de este partido. No conocemos bien este canal, as\xED que no podemos decirte cu\xE1nto cuesta.",
+  "A TV channel. Needs an antenna or a TV package.": "Es un canal de TV. Necesitas antena o un paquete de TV.",
+  "Not in your apps.": "No est\xE1 en tus apps.",
+  "No channel or app in {place} has been listed for this game yet.": "Todav\xEDa no aparece ning\xFAn canal ni app en {place} para este partido.",
+  "From {who}'s own schedule, read on {day}.": "Seg\xFAn el calendario de {who}, consultado el {day}.",
+  "From {who}'s own schedule.": "Seg\xFAn el calendario de {who}.",
+  "Listed for this game.": "Confirmado en la gu\xEDa de este partido.",
+  "These two share the competition in {place}, so check which one has this game.": "Estos dos se reparten la competencia en {place}: revisa cu\xE1l tiene este partido.",
+  "Only some games of this competition are shown in {place}. Check whether this is one of them.": "En {place} solo pasan algunos partidos de esta competencia. Revisa si este es uno de ellos.",
+  "There is no list of channels game by game here yet, so check before kickoff.": "Aqu\xED todav\xEDa no hay una lista de canales partido por partido, as\xED que revisa antes de que empiece.",
+  "The broadcaster has not said which of these gets this game yet. That usually comes about a week ahead.": "La televisora todav\xEDa no dice en cu\xE1l de estos va el partido. Suele anunciarlo una semana antes.",
+  "Only some games of this competition are shown in {place}, and this one is not listed yet.": "En {place} solo pasan algunos partidos de esta competencia, y este todav\xEDa no aparece.",
+  "The listing for this game is not out yet.": "La gu\xEDa de este partido todav\xEDa no sale.",
+  "No listing named a channel for this game.": "Ninguna gu\xEDa dio un canal para este partido.",
+  "This competition's usual U.S. home.": "Aqu\xED suele pasar esta competencia en Estados Unidos.",
+  "This competition's usual home in Canada.": "Aqu\xED suele pasar esta competencia en Canad\xE1.",
+  "This competition's usual home in Mexico.": "Aqu\xED suele pasar esta competencia en M\xE9xico.",
+  "Channels in {place}, last checked {day}. Add what you have on <a>My apps</a> and every game says whether you can watch it.": "Canales en {place}, revisados el {day}. Agrega lo que tienes en <a>Mis apps</a> y cada partido te dir\xE1 si puedes verlo.",
+  /* ---------- The game's page ---------- */
+  "Loading this game\u2026": "Cargando el partido\u2026",
+  "This game didn't load": "El partido no carg\xF3",
+  "Game not found": "No encontramos el partido",
+  "That link doesn't point at a game we can find.": "Ese enlace no lleva a ning\xFAn partido que podamos encontrar.",
+  "Back to My Week": "Volver a Mi semana",
+  "your teams' games, in your time zone, with where to watch.": "los partidos de tus equipos, en tu hora y con d\xF3nde verlos.",
+  "Get started": "Empezar",
+  "Game details": "Detalles del partido",
+  "Match|tab": "Partido",
+  "Watch|tab": "Ver",
+  "Lineups|tab": "Alineaci\xF3n",
+  "Table|tab": "Tabla",
+  "Find highlights on YouTube": "Buscar el resumen en YouTube",
+  "{matchup} highlights {date}": "{matchup} resumen {date}",
+  "This is taking longer than usual.": "Est\xE1 tardando m\xE1s de lo normal.",
+  "This game is covered": "Este partido est\xE1 tapado",
+  "You saved it to watch later. The score, goals and stats stay covered until then.": "Lo guardaste para verlo despu\xE9s. El marcador, los goles y las estad\xEDsticas siguen tapados hasta entonces.",
+  "You have scores hidden. The goals, cards and stats would give this one away.": "Tienes los marcadores ocultos. Los goles, las tarjetas y las estad\xEDsticas te contar\xEDan el resultado.",
+  "Show this game": "Mostrar este partido",
+  "Loading what happened\u2026": "Cargando lo que pas\xF3\u2026",
+  "Goals and stats didn't load. Check your connection and try again.": "Los goles y las estad\xEDsticas no cargaron. Revisa tu conexi\xF3n e intenta de nuevo.",
+  "Nothing to report yet. Goals, cards and substitutions appear here as they happen.": "Todav\xEDa no hay nada que contar. Los goles, las tarjetas y los cambios aparecen aqu\xED conforme pasan.",
+  "There is no goal-by-goal record for this game. The big leagues have the most detail.": "No hay registro gol por gol de este partido. Las ligas grandes son las que tienen m\xE1s detalle.",
+  "Refreshes every minute, and as soon as the score changes.": "Se actualiza cada minuto y en cuanto cambia el marcador.",
+  Events: "Jugadas",
+  Stats: "Estad\xEDsticas",
+  Goal: "Gol",
+  "Penalty goal": "Gol de penal",
+  "Own goal": "Autogol",
+  "Missed penalty": "Penal fallado",
+  "Yellow card": "Tarjeta amarilla",
+  "Red card": "Tarjeta roja",
+  Substitution: "Cambio",
+  "Video review": "Revisi\xF3n del VAR",
+  Event: "Jugada",
+  "for {player}": "por {player}",
+  "assist {player}": "asistencia de {player}",
+  penalty: "de penal",
+  "penalty missed": "fall\xF3 el penal",
+  "own goal": "autogol",
+  Possession: "Posesi\xF3n",
+  "Expected goals (xG)": "Goles esperados (xG)",
+  Shots: "Tiros",
+  "Shots on target": "Tiros a gol",
+  "Shots off target": "Tiros desviados",
+  "Blocked shots": "Tiros bloqueados",
+  "Shots from inside the box": "Tiros dentro del \xE1rea",
+  "Shots from outside the box": "Tiros fuera del \xE1rea",
+  Corners: "Tiros de esquina",
+  Fouls: "Faltas",
+  Offsides: "Fueras de lugar",
+  "Yellow cards": "Tarjetas amarillas",
+  "Red cards": "Tarjetas rojas",
+  Saves: "Atajadas",
+  "Goals prevented": "Goles evitados",
+  Passes: "Pases",
+  "Passes completed": "Pases completados",
+  "Pass accuracy": "Precisi\xF3n de pases",
+  "Free kicks": "Tiros libres",
+  Lineups: "Alineaciones",
+  "Checking for lineups\u2026": "Buscando las alineaciones\u2026",
+  "Not announced yet. Lineups usually appear about an hour before kickoff.": "Todav\xEDa no se anuncian. Las alineaciones suelen salir una hora antes del partido.",
+  "No lineups were published for this game.": "No se publicaron alineaciones de este partido.",
+  "Formations are as published by the clubs. Smaller leagues may not have them.": "Las formaciones son las que publican los clubes. Las ligas chicas no siempre las tienen.",
+  "{n} of 11 named so far": "{n} de 11 hasta ahora",
+  "{n} named": "{n} jugadores",
+  Pitch: "Cancha",
+  List: "Lista",
+  "Bench ({n})": "Banca ({n})",
+  "Hide bench": "Ocultar banca",
+  GK: "POR",
+  DEF: "DEF",
+  MID: "MED",
+  FWD: "DEL",
+  "Add to your calendar": "Agregar a tu calendario",
+  "Adds this one game, in your time zone, with where to watch in the notes. If the time moves, add it again.": "Agrega solo este partido, en tu hora y con d\xF3nde verlo en las notas. Si cambia de hora, agr\xE9galo de nuevo.",
+  "Add this game": "Agregar este partido",
+  "Or get <a>every game of your teams</a> in a calendar that keeps itself up to date.": "O ten <a>todos los partidos de tus equipos</a> en un calendario que se actualiza solo.",
+  /* ---------- Tables ---------- */
+  Table: "Tabla",
+  "Table and form": "Tabla y racha",
+  "Search a league, country or club": "Busca una liga, un pa\xEDs o un club",
+  "Leagues and cups": "Ligas y copas",
+  "Looking through every league\u2026": "Buscando en todas las ligas\u2026",
+  "The full list of leagues needs a connection. Clubs saved on this phone can still be found.": "La lista completa de ligas necesita conexi\xF3n. Los clubes guardados en este tel\xE9fono s\xED se pueden buscar.",
+  "No table found for \u201C{words}\u201D. Try the league's name, or its country.": "No encontramos ninguna tabla con \u201C{words}\u201D. Prueba con el nombre de la liga o el de su pa\xEDs.",
+  "Choose a table": "Elige una tabla",
+  "Loading the table\u2026": "Cargando la tabla\u2026",
+  "The table didn't load. Check your connection and try again.": "La tabla no carg\xF3. Revisa tu conexi\xF3n e intenta de nuevo.",
+  "This competition has no table, or its first games haven't been played yet.": "Esta competencia no tiene tabla, o todav\xEDa no se juegan sus primeros partidos.",
+  "{competition} has no table: either it is a knockout competition, or its first games haven't been played yet.": "{competition} no tiene tabla: o es de eliminaci\xF3n directa, o todav\xEDa no se juegan sus primeros partidos.",
+  "The table is covered": "La tabla est\xE1 tapada",
+  "Show the table": "Mostrar la tabla",
+  "Points and recent form can give results away, and you have scores hidden.": "Los puntos y la racha pueden contar los resultados, y tienes los marcadores ocultos.",
+  "You saved this game for later. The table can give the result away.": "Guardaste este partido para despu\xE9s. La tabla puede contarte el resultado.",
+  "You saved a {competition} game for later, and the table can give its result away.": "Guardaste un partido de {competition} para despu\xE9s, y la tabla puede contarte el resultado.",
+  "{competition} table": "Tabla de {competition}",
+  "{season} table": "Tabla {season}",
+  "{season} season": "temporada {season}",
+  "What the table shows": "Qu\xE9 muestra la tabla",
+  "Full table": "Tabla completa",
+  "Last five": "\xDAltimos cinco",
+  "your clubs highlighted": "tus clubes resaltados",
+  "Latest game on the right.": "El \xFAltimo partido, a la derecha.",
+  "{season} season. Form reads left to right, latest game last. The table can take a few hours to catch up after the final whistle.": "Temporada {season}. La racha se lee de izquierda a derecha, con el \xFAltimo partido al final. La tabla puede tardar unas horas en actualizarse despu\xE9s del silbatazo final.",
+  "{place} \xB7 {points} pts \xB7 {played} played": "{place} \xB7 {points} pts \xB7 {played} jugados",
+  "Not in this table": "No est\xE1 en esta tabla",
+  "What the colors mean": "Qu\xE9 significan los colores",
+  Position: "Posici\xF3n",
+  Club: "Club",
+  "Games played": "Partidos jugados",
+  "P|played": "PJ",
+  Won: "Ganados",
+  "W|won": "G",
+  Drawn: "Empatados",
+  "D|drew": "E",
+  Lost: "Perdidos",
+  "L|lost": "P",
+  "Goal difference": "Diferencia de goles",
+  GD: "DG",
+  Points: "Puntos",
+  Pts: "Pts",
+  won: "gan\xF3",
+  drew: "empat\xF3",
+  lost: "perdi\xF3",
+  "Last {n} games, latest last: {results}": "\xDAltimos {n} partidos, el m\xE1s reciente al final: {results}",
+  Relegation: "Descenso",
+  "Relegation group": "Grupo por el descenso",
+  "Relegation playoff": "Playoff por el descenso",
+  "Title group": "Grupo por el t\xEDtulo",
+  Promotion: "Ascenso",
+  "Promotion playoff": "Playoff de ascenso",
+  "Promotion playoffs": "Playoffs de ascenso",
+  Playoffs: "Playoffs",
+  "Playoffs|Mexico": "Liguilla",
+  "Wild card round": "Ronda Wild Card",
+  "Knockout playoffs": "Repechaje",
+  "Knockout stage": "Eliminaci\xF3n directa",
+  "Round of 32": "Dieciseisavos de final",
+  "Round of 16": "Octavos de final",
+  Quarterfinals: "Cuartos de final",
+  Semifinals: "Semifinales",
+  "{competition} qualifying": "Fase previa de la {competition}",
+  "European qualifying": "Fase previa europea",
+  "European playoff": "Playoff por Europa",
+  /* ---------- Following ---------- */
+  Follow: "Seguir",
+  "Follow all": "Seguir toda",
+  "Unfollow {name}": "Dejar de seguir a {name}",
+  "Tap to unfollow": "Toca para dejar de seguir",
+  "Pick a club, a country or a competition to start your week.": "Elige un club, una selecci\xF3n o una competencia para armar tu semana.",
+  "Tap one to add or remove it.": "Toca uno para agregarlo o quitarlo.",
+  "Search any club, country or league": "Busca un club, una selecci\xF3n o una liga",
+  Leagues: "Ligas",
+  "All leagues": "Todas las ligas",
+  Competitions: "Competencias",
+  Competition: "Competencia",
+  Players: "Jugadores",
+  "National teams": "Selecciones",
+  Clubs: "Clubes",
+  "Men's or women's national teams": "Selecciones varoniles o femeniles",
+  Men: "Varonil",
+  Women: "Femenil",
+  "Follow a whole competition and every game in it lands in your week.": "Sigue una competencia completa y todos sus partidos entran en tu semana.",
+  Continental: "Continentales",
+  "Women's soccer": "F\xFAtbol femenil",
+  Cups: "Copas",
+  "Every game in a league": "Todos los partidos de una liga",
+  "Country or league: Argentina, Saudi, Denmark\u2026": "Pa\xEDs o liga: Argentina, Dinamarca\u2026",
+  "Search leagues": "Buscar ligas",
+  "Loading every league\u2026": "Cargando todas las ligas\u2026",
+  Found: "Encontradas",
+  Popular: "Populares",
+  "No league found. Try the country's name.": "No encontramos esa liga. Prueba con el nombre del pa\xEDs.",
+  "{n} leagues and cups, men's and women's. \u201CFollow all\u201D adds every game; \u201CClubs\u201D lets you pick teams.": "{n} ligas y copas, varoniles y femeniles. \u201CSeguir toda\u201D agrega todos los partidos; \u201CClubes\u201D te deja elegir equipos.",
+  "Loading national teams\u2026": "Cargando selecciones\u2026",
+  "Loading clubs\u2026": "Cargando clubes\u2026",
+  "These are the clubs saved on this phone. The full list needs a connection.": "Estos son los clubes guardados en este tel\xE9fono. La lista completa necesita conexi\xF3n.",
+  "Nothing found for \u201C{words}\u201D. Try the city, the country or the full name.": "Nada con \u201C{words}\u201D. Prueba con la ciudad, el pa\xEDs o el nombre completo.",
+  "No clubs to show yet. Check your connection and try again.": "Todav\xEDa no hay clubes que mostrar. Revisa tu conexi\xF3n e intenta de nuevo.",
+  "Up to {max} players. You'll get their season numbers, injury news and headlines. {n}/{max} so far.": "Hasta {max} jugadores. Ver\xE1s sus n\xFAmeros de la temporada, sus lesiones y sus noticias. Llevas {n} de {max}.",
+  "Up to {n} players": "Hasta {n} jugadores",
+  Full: "Lleno",
+  "Your players": "Tus jugadores",
+  "Search a player (4+ letters)": "Busca un jugador (4 letras o m\xE1s)",
+  "Search players": "Buscar jugadores",
+  "Searching\u2026": "Buscando\u2026",
+  "No player found. Try the full name.": "No encontramos a ese jugador. Prueba con el nombre completo.",
+  "From your clubs": "De tus clubes",
+  Squad: "Plantel",
+  "Loading squad\u2026": "Cargando el plantel\u2026",
+  /* ---------- A player ---------- */
+  "This player didn't load": "El jugador no carg\xF3",
+  "Player not found": "No encontramos al jugador",
+  "That link doesn't point at a player we can find.": "Ese enlace no lleva a ning\xFAn jugador que podamos encontrar.",
+  "Back to Following": "Volver a Siguiendo",
+  "age {n}": "{n} a\xF1os",
+  Injured: "Lesionado",
+  "Listed as injured.": "Aparece como lesionado.",
+  "Was doubtful for the {day} game{reason}.": "Estuvo en duda para el partido del {day}{reason}.",
+  "Doubtful for the {day} game{reason}.": "En duda para el partido del {day}{reason}.",
+  "Missed the {day} game{reason}.": "Se perdi\xF3 el partido del {day}{reason}.",
+  "Out of the {day} game{reason}.": "Baja para el partido del {day}{reason}.",
+  Goals: "Goles",
+  G: "G",
+  Assists: "Asistencias",
+  A: "A",
+  Rating: "Nota",
+  Rtg: "Nota",
+  "{rating} avg": "nota {rating}",
+  "Average rating out of 10": "Calificaci\xF3n promedio sobre 10",
+  Minutes: "Minutos",
+  Min: "Min",
+  "Per game": "Por partido",
+  Caps: "Partidos",
+  "No numbers yet": "Sin n\xFAmeros",
+  Season: "Temporada",
+  "Loading this season\u2026": "Cargando la temporada\u2026",
+  "This season's numbers didn't load": "Los n\xFAmeros de la temporada no cargaron",
+  "{season} season, club games only": "Temporada {season}, solo partidos con su club",
+  "No games on record for the {season} season.": "Sin partidos registrados en la temporada {season}.",
+  "By competition, {season}": "Por competencia, {season}",
+  "With the national team included": "Contando a la selecci\xF3n",
+  "In all": "En total",
+  "{n} of {shots} on target": "{n} de {shots} a gol",
+  Career: "Carrera",
+  "Adding up {seasons}\u2026": "Sumando {seasons}\u2026",
+  "career goals": "goles en su carrera",
+  "{club} club + {country} country": "{club} con clubes + {country} con su selecci\xF3n",
+  "Club career": "Con clubes",
+  "National team": "Con la selecci\xF3n",
+  "Games and goals: Wikipedia.": "Partidos y goles: Wikipedia.",
+  "Games and goals: Wikipedia, updated {day}.": "Partidos y goles: Wikipedia, al {day}.",
+  "Every competition, senior national team only.": "Cuenta todas las competencias; de la selecci\xF3n, solo la mayor.",
+  "From our match data since {year} ({seasons}), competitive games only.": "De nuestros datos desde {year} ({seasons}), solo partidos oficiales.",
+  Country: "Selecci\xF3n",
+  "{year} to now": "desde {year}",
+  Honors: "T\xEDtulos",
+  "And {n} more.": "Y {n} m\xE1s.",
+  "{team} next": "Lo que sigue: {team}",
+  "In the news": "En las noticias",
+  "No recent headlines mention {player}.": "Ning\xFAn titular reciente menciona a {player}.",
+  "They can give away a result you have hidden.": "Pueden contarte un resultado que tienes oculto.",
+  "Season totals are shown even with scores hidden; they don't reveal any single result.": "Los totales de la temporada se ven aunque ocultes los marcadores: no revelan ning\xFAn resultado.",
+  /* ---------- News ---------- */
+  "Your teams": "Tus equipos",
+  "All soccer": "Todo el f\xFAtbol",
+  "Loading headlines\u2026": "Cargando titulares\u2026",
+  "Headlines didn't load. Check your connection and try again.": "Los titulares no cargaron. Revisa tu conexi\xF3n e intenta de nuevo.",
+  "Headlines are covered": "Los titulares est\xE1n tapados",
+  "You have scores hidden, and headlines give results away.": "Tienes los marcadores ocultos, y los titulares cuentan los resultados.",
+  "Show headlines": "Mostrar titulares",
+  "{n} headlines held back": ["{n} titular apartado", "{n} titulares apartados"],
+  "They name a club in a game you saved for later.": ["Menciona a un club de un partido que guardaste para despu\xE9s.", "Mencionan a un club de un partido que guardaste para despu\xE9s."],
+  "Show them": ["Mostrarlo", "Mostrarlos"],
+  "Nothing about your teams in the latest headlines. Try All soccer.": "Nada de tus equipos en los \xFAltimos titulares. Prueba en Todo el f\xFAtbol.",
+  "No headlines right now.": "No hay titulares en este momento.",
+  "Headlines and pictures from {sources}. Tapping opens the story on their site.": "Titulares e im\xE1genes de {sources}. Al tocar una nota, se abre en su sitio.",
+  /* ---------- Tonight on your apps ---------- */
+  "{day} on your apps": "{day} en tus apps",
+  "Tell it what you pay for, and it lists every game you can watch": "Dile qu\xE9 apps pagas y te da la lista de todo lo que puedes ver",
+  "Every game you can watch with what you have": "Todos los partidos que puedes ver con lo que tienes",
+  "Nothing more today. See the days ahead": "Nada m\xE1s por hoy. Mira los d\xEDas que vienen",
+  "{n} on now": "{n} en vivo",
+  "at {time}": "a las {time}",
+  "first at {time}": "el primero a las {time}",
+  "Every game you can watch with what you already have, whoever is playing.": "Todos los partidos que puedes ver con lo que ya tienes, juegue quien juegue.",
+  Day: "D\xEDa",
+  Morning: "En la ma\xF1ana",
+  Afternoon: "En la tarde",
+  Evening: "En la noche",
+  "Tell Pitchside what you pay for": "Dile a Pitchside qu\xE9 apps pagas",
+  "Until then this page can only show the free games.": "Mientras tanto, esta p\xE1gina solo puede mostrar los partidos gratis.",
+  "Add my apps": "Agregar mis apps",
+  "These games didn't load": "Los partidos no cargaron",
+  "Filter by app": "Filtrar por app",
+  "No free games {when}": "No hay partidos gratis {when}",
+  "Nothing on your apps {when}": "Nada en tus apps {when}",
+  "Nothing more on your apps {when}": "Nada m\xE1s en tus apps {when}",
+  "{games} on other services, below.": "{games} en otros servicios, aqu\xED abajo.",
+  "We know of no other games to watch then.": "No sabemos de m\xE1s partidos para ver ese d\xEDa.",
+  "See tomorrow": "Ver ma\xF1ana",
+  "See {weekday}": "Ver el {weekday}",
+  "On other services": "En otros servicios",
+  "{service} has {n}": "{service} tiene {n}",
+  "Channels come from each game's own listing, or from the competition's usual home when there is none yet. They can change, so check before kickoff.": "Los canales vienen de la gu\xEDa de cada partido o, si todav\xEDa no hay, de donde suele pasar la competencia. Pueden cambiar: revisa antes de que empiece.",
+  "Shown by who has each competition in {place}. Channels can change, so check before kickoff.": "Se muestran seg\xFAn qui\xE9n tiene cada competencia en {place}. Los canales pueden cambiar: revisa antes de que empiece.",
+  /* ---------- My apps ---------- */
+  "Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.": "Agrega lo que ya pagas. As\xED cada partido dice si est\xE1 en tus apps, si es gratis o si necesitas algo m\xE1s. Solo sirve para marcar los partidos: no podemos revisar tus cuentas, y la lista nunca sale de este tel\xE9fono.",
+  "Where you watch": "D\xF3nde ves los partidos",
+  "{country} is new here. The app knows who shows each competition, not yet the channel of every single game.": "{country} es nuevo aqu\xED. La app sabe qui\xE9n pasa cada competencia, pero todav\xEDa no el canal de cada partido.",
+  "Streaming apps": "Apps de streaming",
+  "TV packages": "Paquetes de TV",
+  "One package covers every channel it carries, so a game on {channels} shows as yours. Packages change their channels now and then, so check yours if a game looks wrong.": "Un paquete cubre todos los canales que trae, as\xED que un partido en {channels} aparece como tuyo. Los paquetes cambian sus canales de vez en cuando: revisa el tuyo si algo no cuadra.",
+  "Free, no subscription needed": "Gratis, sin suscripci\xF3n",
+  "Single TV channels": "Canales de TV sueltos",
+  "{n} added": "{n} agregados",
+  "For an antenna, or a channel you get some other way": "Si tienes antena, o un canal que te llega de otra forma",
+  "Each game shows its own channel once one is announced.": "Cada partido muestra su canal en cuanto lo anuncian.",
+  "Until then you see where that competition is usually shown in {place} in the {season} season, last checked on {day}.": "Mientras tanto ves d\xF3nde suele pasar esa competencia en {place} en la temporada {season}, seg\xFAn lo revisado el {day}.",
+  "Each game shows where that competition is usually shown in {place} in the {season} season, last checked on {day}.": "Cada partido muestra d\xF3nde suele pasar esa competencia en {place} en la temporada {season}, seg\xFAn lo revisado el {day}.",
+  /* ---------- Sharing ---------- */
+  "Share this game": "Compartir este partido",
+  "Sends a card with kickoff, where to watch and your call to any chat. The link shows the game in your friend's time zone, no app needed.": "Manda a cualquier chat una tarjeta con la hora, d\xF3nde ver y tu pron\xF3stico. El enlace muestra el partido en la hora de tu amigo, sin instalar nada.",
+  "Add my call": "Agregar mi pron\xF3stico",
+  "Your score prediction, kept on this phone.": "El marcador que crees que habr\xE1. Se queda en este tel\xE9fono.",
+  "Your call was {score}.": "Tu pron\xF3stico fue {score}.",
+  "My call": "Mi pron\xF3stico",
+  "My call: {score}": "Mi pron\xF3stico: {score}",
+  "Lock it": "Guardar",
+  Update: "Cambiar",
+  "Locked: {score}.": "Guardado: {score}.",
+  "{team}: one goal less": "{team}: un gol menos",
+  "{team}: one goal more": "{team}: un gol m\xE1s",
+  "Preview of the card you will share": "As\xED se ver\xE1 la tarjeta que vas a compartir",
+  "Preparing\u2026": "Preparando\u2026",
+  "Copied. Paste it into any chat.": "Copiado. P\xE9galo en cualquier chat.",
+  "Sharing was cancelled.": "No se comparti\xF3.",
+  "See it in your own time zone: {link}": "M\xEDralo en tu hora local: {link}",
+  "Shows in your time zone at the link": "En el enlace lo ves en tu hora",
+  "Your games as plain text, ready for a message or an email. Times are in your time zone.": "Tus partidos en texto, listos para un mensaje o un correo. Las horas son las tuyas.",
+  "Say which games are in my apps": "Decir qu\xE9 partidos est\xE1n en mis apps",
+  "Turn off when your friend has different apps.": "Ap\xE1galo si tu amigo tiene otras apps.",
+  "Copy text": "Copiar texto",
+  Copied: "Copiado",
+  "Not copied. Select the text": "No se copi\xF3. Selecciona el texto",
+  "This week's games": "Los partidos de la semana",
+  "Your week as text": "Tu semana en texto",
+  "Loading your week\u2026": "Cargando tu semana\u2026",
+  "No scores are included, so nothing is given away.": "No lleva marcadores, as\xED que no le cuentas nada a nadie.",
+  "My games this week, {range} (kickoffs in {zone})": "Mis partidos de la semana, {range} ({zone})",
+  "None of my teams plays in the next seven days.": "Ninguno de mis equipos juega en los pr\xF3ximos siete d\xEDas.",
+  "Watch: {channel}": "D\xF3nde ver: {channel}",
+  "Channels can change, so check before kickoff.": "Los canales pueden cambiar: revisa antes de que empiece.",
+  "Make your own list: {link}": "Haz tu propia lista: {link}",
+  /* ---------- Calendar ---------- */
+  "Your games in your calendar": "Tus partidos en tu calendario",
+  "Add it once and it keeps itself up to date": "Lo agregas una vez y se actualiza solo",
+  "Pick your clubs, countries or whole competitions first. Their games are what goes in.": "Primero elige tus clubes, selecciones o competencias completas. Sus partidos son los que entran.",
+  "Add it once. Every game of the {things} you follow shows up for the rest of the season, with where to watch. When a kickoff moves or a channel is announced, your calendar changes by itself.": "Agr\xE9galo una vez. Todos los partidos de lo que sigues ({things}) aparecen por el resto de la temporada, con d\xF3nde verlos. Si un partido cambia de hora o se anuncia su canal, tu calendario se corrige solo.",
+  "Add to {calendar}": "Agregar a {calendar}",
+  "Copy the address (Outlook and others)": "Copiar la direcci\xF3n (Outlook y otros)",
+  "Copied. In your calendar, look for \u201Cadd by URL\u201D or \u201Csubscribe from web\u201D, and paste it there.": "Copiada. En tu calendario busca \u201Cagregar desde URL\u201D o \u201Csuscribirse desde la web\u201D y p\xE9gala ah\xED.",
+  "Copying did not work. Press and hold the address below to select it.": "No se pudo copiar. Mant\xE9n presionada la direcci\xF3n de abajo para seleccionarla.",
+  "Calendar address": "Direcci\xF3n del calendario",
+  "You changed who you follow or where you watch": "Cambiaste a qui\xE9n sigues o d\xF3nde ves los partidos",
+  "The calendar you added still has the old list. Add it again here, then delete the old \u201CPitchside\u201D calendar.": "El calendario que agregaste todav\xEDa tiene la lista anterior. Agr\xE9galo aqu\xED de nuevo y luego borra el calendario \u201CPitchside\u201D viejo.",
+  "One calendar holds {max} teams and competitions, so {n} of yours are not in it.": "En un calendario caben {max} equipos y competencias, as\xED que {n} de los tuyos se quedaron fuera.",
+  "Good to know": "Bueno saberlo",
+  "Your calendar app decides how often it looks for changes: an iPhone a few times a day, Google about once a day.": "Tu app de calendario decide cada cu\xE1nto busca cambios: el iPhone, unas veces al d\xEDa; Google, m\xE1s o menos una vez al d\xEDa.",
+  "Scores are never included, and games do not mark you as busy.": "Nunca lleva marcadores, y los partidos no te ponen como ocupado.",
+  "The address holds the teams and competitions you follow and your country. It has no name in it and nothing about the apps you pay for.": "La direcci\xF3n lleva los equipos y competencias que sigues y tu pa\xEDs. No lleva tu nombre ni nada sobre las apps que pagas.",
+  "Just this week, once": "Solo esta semana, una vez",
+  "A file with the games still to come this week. It does not update itself.": "Un archivo con los partidos que faltan esta semana. Este no se actualiza solo.",
+  "Download {games}": "Descargar {games}",
+  "No games left this week": "Ya no quedan partidos esta semana",
+  "This calendar follows kickoff and channel changes by itself.": "Este calendario sigue solo los cambios de hora y de canal.",
+  "Channels and kickoffs can change. Check before the game.": "Los canales y las horas pueden cambiar. Revisa antes del partido.",
+  "time to be confirmed": "hora por confirmar",
+  /* ---------- Games that overlap ---------- */
+  Overlaps: "Partidos a la vez",
+  "Games that overlap": "Partidos a la vez",
+  "Games you follow that are on at the same time. We suggest one to watch live and the rest to catch up on.": "Partidos de los que sigues que se juegan al mismo tiempo. Te sugerimos uno para ver en vivo y los dem\xE1s para despu\xE9s.",
+  "Nothing overlaps this week": "Esta semana no hay partidos a la vez",
+  "When two of your games are on at the same time, they show up here.": "Cuando dos de tus partidos se jueguen al mismo tiempo, aparecer\xE1n aqu\xED.",
+  "{n} games at once": "{n} partidos a la vez",
+  "Watch live": "Ver en vivo",
+  "And {n} more, all on My Week.": "Y {n} m\xE1s, todos en Mi semana.",
+  "Two of your teams": "Dos de tus equipos",
+  "Starts first": "Empieza primero",
+  /* ---------- Welcome ---------- */
+  "Step {n} of 2": "Paso {n} de 2",
+  "Pick any clubs, countries and competitions, as many as you like. You get every game they play, in your time zone, and where to watch it.": "Elige los clubes, selecciones y competencias que quieras, sin l\xEDmite. Tendr\xE1s todos sus partidos, en tu hora y con d\xF3nde verlos.",
+  "Pick at least one": "Elige al menos uno",
+  "Continue ({n} picked)": "Continuar ({n})",
+  "Which apps do you pay for?": "\xBFQu\xE9 apps pagas?",
+  "Where do you watch?": "\xBFD\xF3nde ves los partidos?",
+  "Tap what you already have, including any TV package. Every game then says whether it is in your apps, free, or needs something else. This never leaves your phone.": "Toca lo que ya tienes, incluido cualquier paquete de TV. As\xED cada partido dice si est\xE1 en tus apps, si es gratis o si necesitas algo m\xE1s. Esto nunca sale de tu tel\xE9fono.",
+  "Skip for now": "Omitir por ahora",
+  "Build my week": "Armar mi semana",
+  "Back to teams": "Volver a los equipos",
+  /* ---------- Settings ---------- */
+  Language: "Idioma",
+  "The same as your phone, or the one you pick.": "El de tu tel\xE9fono, o el que elijas.",
+  "Match phone": "Autom\xE1tico",
+  Alerts: "Avisos",
+  "Kickoff alerts": "Avisos de partidos",
+  "{n} minutes before each of your games, with where to watch.": "{n} minutos antes de cada uno de tus partidos, con d\xF3nde verlo.",
+  "If a kickoff moves while the app is closed, the alert moves with it and you are told.": "Si un partido cambia de hora con la app cerrada, el aviso cambia tambi\xE9n y te lo decimos.",
+  "Open the app every few days so moved kickoffs are picked up.": "Abre la app cada pocos d\xEDas para que se entere de los cambios de hora.",
+  "Kickoffs last checked {ago}.": "Horas revisadas {ago}.",
+  "Notifications are off for Pitchside in your phone settings.": "Las notificaciones de Pitchside est\xE1n apagadas en la configuraci\xF3n de tu tel\xE9fono.",
+  Viewing: "Preferencias",
+  "Channels are different in each country. Pick yours, then check your apps.": "Los canales son distintos en cada pa\xEDs. Elige el tuyo y luego revisa tus apps.",
+  "United States": "Estados Unidos",
+  "United States|button": "EE. UU.",
+  Canada: "Canad\xE1",
+  Mexico: "M\xE9xico",
+  "the U.S.": "Estados Unidos",
+  "Time zone": "Zona horaria",
+  "Kickoffs follow your phone, wherever you are. Pick a place to see every game in its time instead.": "Las horas siguen a tu tel\xE9fono, est\xE9s donde est\xE9s. Si prefieres otra, elige un lugar y ver\xE1s todo en su hora.",
+  "Match phone ({city})": "La de tu tel\xE9fono ({city})",
+  "It is {weekday} {time} in {city}.": "Hora en {city}: {weekday} {time}.",
+  Appearance: "Apariencia",
+  "Light, dark for night games, or the same as your phone.": "Clara, oscura para los partidos de noche, o igual que tu tel\xE9fono.",
+  Light: "Clara",
+  Dark: "Oscura",
+  "Scores, tables and headlines stay covered until you ask to see them.": "Los marcadores, las tablas y los titulares quedan tapados hasta que pidas verlos.",
+  Pictures: "Im\xE1genes",
+  "Club crests, player photos and news pictures. Off shows text badges only.": "Escudos, fotos de jugadores e im\xE1genes de noticias. Si las apagas, solo ves letras.",
+  "Your teams and apps": "Tus equipos y tus apps",
+  "Move to another phone": "Pasar a otro tel\xE9fono",
+  "No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.": "No necesitas cuenta. Copia este c\xF3digo, abre Pitchside en el otro tel\xE9fono y p\xE9galo ah\xED, en esta misma secci\xF3n.",
+  "Setup code": "C\xF3digo de configuraci\xF3n",
+  "Copy my code": "Copiar mi c\xF3digo",
+  "Paste a code here": "Pega un c\xF3digo aqu\xED",
+  Restore: "Recuperar",
+  "Copied: {things}. Paste it into Settings on your other phone.": "Copiado: {things}. P\xE9galo en Configuraci\xF3n en tu otro tel\xE9fono.",
+  "Copying did not work. Press and hold the code to select it.": "No se pudo copiar. Mant\xE9n presionado el c\xF3digo para seleccionarlo.",
+  "That code did not work. Check that all of it was copied.": "Ese c\xF3digo no funcion\xF3. Revisa que se haya copiado completo.",
+  "Done. This phone now has {things}.": "Listo. Este tel\xE9fono ya tiene {things}.",
+  "Your privacy": "Tu privacidad",
+  "There is no account. Your teams, players, apps and settings are saved on this phone.": "No hay cuenta. Tus equipos, jugadores, apps y ajustes se guardan en este tel\xE9fono.",
+  "To fetch your games, the app sends our server the teams, players and competitions you follow, never your name. The list of apps you pay for never leaves this phone. If you add the calendar, your calendar app asks our server for the same teams and competitions.": "Para traer tus partidos, la app le manda a nuestro servidor los equipos, jugadores y competencias que sigues, nunca tu nombre. La lista de apps que pagas nunca sale de este tel\xE9fono. Si agregas el calendario, tu app de calendario le pide a nuestro servidor esos mismos equipos y competencias.",
+  "Pictures load straight from API-Football and the news sites, so those sites can see that a phone asked for one. Turn Pictures off above to stop that.": "Las im\xE1genes se cargan directo de API-Football y de los sitios de noticias, as\xED que esos sitios pueden ver que un tel\xE9fono pidi\xF3 una. Para evitarlo, apaga Im\xE1genes aqu\xED arriba.",
+  About: "Acerca de",
+  "Every game your teams play this week, in your time zone, and where to watch it in the U.S., Canada and Mexico.": "Todos los partidos de tus equipos esta semana, en tu hora, y d\xF3nde verlos en Estados Unidos, Canad\xE1 y M\xE9xico.",
+  "Schedules, scores, lineups and tables come from API-Football.": "Los calendarios, marcadores, alineaciones y tablas vienen de API-Football.",
+  "Pitchside shows no video itself. Buttons open the app or channel. It is not connected with any league, club or broadcaster. Club crests and player pictures belong to their owners and are shown only to tell teams and players apart.": "Pitchside no transmite video. Los botones abren la app o el canal. No tiene relaci\xF3n con ninguna liga, club ni televisora. Los escudos y las fotos de jugadores son de sus due\xF1os y se muestran solo para distinguir a equipos y jugadores.",
+  Feedback: "Comentarios",
+  "Send feedback": "Enviar comentarios",
+  "What I was doing:": "Qu\xE9 estaba haciendo:",
+  "What I expected:": "Qu\xE9 esperaba:",
+  "What happened:": "Qu\xE9 pas\xF3:",
+  "Start over": "Empezar de cero",
+  "Erase my data on this phone": "Borrar mis datos de este tel\xE9fono",
+  "This removes your teams, players, apps and saved games from this phone. It cannot be undone.": "Esto quita de este tel\xE9fono tus equipos, jugadores, apps y partidos guardados. No se puede deshacer.",
+  "Yes, erase everything": "S\xED, borrar todo",
+  "Keep it": "No borrar",
+  /* ---------- Alerts on the phone ---------- */
+  "{home} vs {away} in {minutes} min": "{home} vs {away} en {minutes} min",
+  "Check where to watch": "Revisa d\xF3nde verlo",
+  "Kickoff moved": "Cambio de hora",
+  "{matchup} is now {now}. It was {was}.": "{matchup}: nueva hora, {now} (antes {was}).",
+  "15 minutes before your teams play": "15 minutos antes de que jueguen tus equipos",
+  /* ---------- Services: names ---------- */
+  "Cable or satellite TV": "TV por cable o sat\xE9lite",
+  "DAZN+ (with Fubo Sports)": "DAZN+ (con Fubo Sports)",
+  "Sky Sports (Sky or izzi)": "Sky Sports (Sky o izzi)",
+  "Pay TV (izzi, Totalplay, Megacable\u2026)": "TV de paga (izzi, Totalplay, Megacable\u2026)",
+  "Pay TV": "TV de paga",
+  /* ---------- Services: the U.S. ---------- */
+  "About half of Premier League games live, plus every game shown on NBC. Games on USA Network are not here live.": "Cerca de la mitad de los partidos de la Premier League en vivo, m\xE1s todos los que pasa NBC. Los de USA Network no est\xE1n aqu\xED en vivo.",
+  "Champions League, Europa League, Serie A, the Carabao Cup, England's Women's Super League and the Concacaf Champions Cup.": "Champions League, Europa League, Serie A, Carabao Cup, la liga femenil inglesa y la Copa de Campeones de Concacaf.",
+  "La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app.": "La Liga, Eredivisie, FA Cup y Copa del Rey, en la app de ESPN.",
+  "Everything in ESPN+, plus games on ESPN, ESPN2, ESPN Deportes and ABC, in the ESPN app.": "Todo lo de ESPN+, m\xE1s los partidos de ESPN, ESPN2, ESPN Deportes y ABC, en la app de ESPN.",
+  "Every MLS game and the Leagues Cup, included with a standard Apple TV subscription.": "Todos los partidos de la MLS y la Leagues Cup, incluidos con la suscripci\xF3n normal de Apple TV.",
+  "Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers and the Concacaf Nations League.": "Todos los partidos de FOX, FS1, FS2 y FOX Deportes: torneos de selecciones, eliminatorias europeas y la Liga de Naciones de Concacaf.",
+  "U.S. national team games shown on TNT, TBS and truTV.": "Los partidos de la selecci\xF3n de Estados Unidos que pasan TNT, TBS y truTV.",
+  "In Spanish: most Liga MX clubs, plus games shown on Univision, UniM\xE1s and TUDN.": "En espa\xF1ol: la mayor\xEDa de los clubes de la Liga MX, m\xE1s los partidos de Univision, UniM\xE1s y TUDN.",
+  "FIFA Club World Cup and selected Champions League games.": "Mundial de Clubes y algunos partidos de la Champions League.",
+  "Ligue 1, Copa Libertadores and the Turkish S\xFCper Lig. Also inside Fubo and Fanatiz.": "Ligue 1, Copa Libertadores y la S\xFCper Lig de Turqu\xEDa. Tambi\xE9n viene en Fubo y Fanatiz.",
+  "The beIN SPORTS channels and Argentina's league, mostly in Spanish.": "Los canales de beIN SPORTS y la liga argentina, casi todo en espa\xF1ol.",
+  "Friday NWSL games, and a few others a season. Shown on a game when it is listed there.": "Los partidos de los viernes de la NWSL y unos cuantos m\xE1s por temporada. Aparece en un partido cuando la gu\xEDa lo confirma.",
+  "The Women's World Cup, June 24 to July 25, 2027.": "El Mundial Femenil, del 24 de junio al 25 de julio de 2027.",
+  "Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels, TNT, Telemundo and Univision.": "Trae NBC, USA Network, CBS, FOX, FS1, los canales de ESPN, TNT, Telemundo y Univision.",
+  "Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels, TNT, Telemundo and Univision. Includes ESPN+.": "Trae NBC, USA Network, CBS, FOX, FS1, los canales de ESPN, TNT, Telemundo y Univision. Incluye ESPN+.",
+  "Carries NBC, CBS, FOX, FS1, the ESPN channels, Telemundo and beIN SPORTS. No USA Network and no TNT.": "Trae NBC, CBS, FOX, FS1, los canales de ESPN, Telemundo y beIN SPORTS. No trae USA Network ni TNT.",
+  "Carries USA Network, FS1, TNT and TBS. NBC and FOX only in some cities.": "Trae USA Network, FS1, TNT y TBS. NBC y FOX, solo en algunas ciudades.",
+  "Carries ESPN, ESPN2, TNT and TBS.": "Trae ESPN, ESPN2, TNT y TBS.",
+  "Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels and TNT.": "Trae NBC, USA Network, CBS, FOX, FS1, los canales de ESPN y TNT.",
+  "A regular TV package with the main broadcast and sports channels.": "Un paquete de TV normal, con los principales canales abiertos y de deportes.",
+  "Most Bundesliga games, free.": "La mayor\xEDa de los partidos de la Bundesliga, gratis.",
+  "MLS NEXT Pro, live and free.": "MLS NEXT Pro, en vivo y gratis.",
+  "Selected Ligue 1 games from beIN, free.": "Algunos partidos de la Ligue 1 de beIN, gratis.",
+  "A free soccer channel from CBS with selected live games.": "Un canal gratis de f\xFAtbol de CBS, con algunos partidos en vivo.",
+  "Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock.": "TV abierta. Gratis con antena. Sus partidos de la Premier League tambi\xE9n est\xE1n en Peacock.",
+  "The cable home of the Premier League: around half the games, not on Peacock live.": "La casa de la Premier League en cable: cerca de la mitad de los partidos, que no est\xE1n en vivo en Peacock.",
+  "Shows some of the games that are otherwise only on Peacock.": "Pasa algunos de los partidos que, si no, solo est\xE1n en Peacock.",
+  "In Spanish. Broadcast TV, free with an antenna.": "En espa\xF1ol. TV abierta, gratis con antena.",
+  "In Spanish. Cable channel from Telemundo.": "En espa\xF1ol. Canal de cable de Telemundo.",
+  "Broadcast TV. Free with an antenna.": "TV abierta. Gratis con antena.",
+  "Cable channel with selected Champions League and Serie A games.": "Canal de cable con algunos partidos de la Champions League y la Serie A.",
+  "FOX Sports cable channel.": "Canal de cable de FOX Sports.",
+  "In Spanish. FOX Sports cable channel.": "En espa\xF1ol. Canal de cable de FOX Sports.",
+  "Cable channel.": "Canal de cable.",
+  "In Spanish. Cable channel.": "En espa\xF1ol. Canal de cable.",
+  "Cable channel. Its soccer also streams on HBO Max.": "Canal de cable. Su f\xFAtbol tambi\xE9n est\xE1 en HBO Max.",
+  "In Spanish. Cable sports channel from Univision.": "En espa\xF1ol. Canal de deportes por cable de Univision.",
+  /* ---------- Services: Canada ---------- */
+  "Champions League, Europa League, Conference League, Bundesliga, the Carabao Cup, England's Championship and the UEFA Nations League.": "Champions League, Europa League, Conference League, Bundesliga, Carabao Cup, la Championship inglesa y la Liga de Naciones de la UEFA.",
+  "Everything on DAZN, plus the Premier League and Serie A through Fubo Sports.": "Todo lo de DAZN, m\xE1s la Premier League y la Serie A por Fubo Sports.",
+  "Every Premier League game, and Serie A.": "Todos los partidos de la Premier League, y la Serie A.",
+  "La Liga, NWSL and the Northern Super League, plus selected Champions League, MLS and Canada national-team games. On TV or in TSN's own app.": "La Liga, NWSL y la Northern Super League, m\xE1s algunos partidos de la Champions League, la MLS y las selecciones de Canad\xE1. En la TV o en la app de TSN.",
+  "The Canadian Premier League, Canada's national teams, the Concacaf Champions Cup, Nations League and Gold Cup, plus selected Bundesliga and NWSL games.": "La Canadian Premier League, las selecciones de Canad\xE1, la Copa de Campeones, la Liga de Naciones y la Copa Oro de Concacaf, m\xE1s algunos partidos de la Bundesliga y la NWSL.",
+  "Every MLS game and the Leagues Cup.": "Todos los partidos de la MLS y la Leagues Cup.",
+  "England's Women's Super League, plus selected FA Cup and Eredivisie games. On TV or in Sportsnet's own app.": "La liga femenil inglesa, m\xE1s algunos partidos de la FA Cup y la Eredivisie. En la TV o en la app de Sportsnet.",
+  "Ligue 1, the Turkish S\xFCper Lig and Liga Portugal.": "Ligue 1, la S\xFCper Lig de Turqu\xEDa y la liga de Portugal.",
+  "In French: selected La Liga, MLS, Northern Super League and Canada national-team games.": "En franc\xE9s: algunos partidos de La Liga, la MLS, la Northern Super League y las selecciones de Canad\xE1.",
+  "A TV package with the TSN, RDS and Sportsnet channels.": "Un paquete de TV con los canales de TSN, RDS y Sportsnet.",
+  /* ---------- Services: Mexico ---------- */
+  "Home games of Am\xE9rica, Cruz Azul, Pumas, Monterrey, Toluca, Atlas and Santos Laguna, also shown on TUDN.": "Los partidos de local de Am\xE9rica, Cruz Azul, Pumas, Monterrey, Toluca, Atlas y Santos Laguna, que tambi\xE9n pasa TUDN.",
+  "Half of the Champions League and the Premier League, the Bundesliga, Ligue 1, the Concacaf Champions Cup, and Liga MX home games of nine clubs.": "La mitad de la Champions League y de la Premier League, la Bundesliga, la Ligue 1, la Copa de Campeones de Concacaf y los partidos de local de nueve clubes de la Liga MX.",
+  "The other half of the Champions League and the Premier League, and the FA Cup. Some games are also on TNT.": "La otra mitad de la Champions League y de la Premier League, y la FA Cup. Algunos partidos tambi\xE9n van por TNT.",
+  "Serie A, the Eredivisie, the Carabao Cup, Copa Libertadores, half of the Europa League, and home games of Atl\xE9tico San Luis.": "Serie A, Eredivisie, Carabao Cup, Copa Libertadores, la mitad de la Europa League y los partidos de local del Atl\xE9tico San Luis.",
+  "Every home game of Chivas, and selected games of the Mexico national team.": "Todos los partidos de local de Chivas y algunos de la Selecci\xF3n Mexicana.",
+  "Every MLS game and most of the Leagues Cup.": "Todos los partidos de la MLS y la mayor\xEDa de la Leagues Cup.",
+  "The 2027 Gold Cup and the Concacaf Nations League finals.": "La Copa Oro 2027 y las finales de la Liga de Naciones de Concacaf.",
+  "Every La Liga game. It comes with Sky and izzi; no streaming app sells it on its own.": "Todos los partidos de La Liga. Viene con Sky y con izzi; ninguna app de streaming lo vende por separado.",
+  "A TV package with the TUDN, ESPN, FOX and TNT channels. Packages differ, so check yours.": "Un paquete de TV con los canales de TUDN, ESPN, FOX y TNT. Cada paquete es distinto: revisa el tuyo.",
+  "Mexico national team games, and selected Liga MX and La Liga games. Free on open TV.": "Los partidos de la Selecci\xF3n Mexicana y algunos de la Liga MX y de La Liga. Gratis en TV abierta.",
+  "Home games of Tigres, Puebla, Ju\xE1rez and Atlante, and Mexico national team games. Free on open TV.": "Los partidos de local de Tigres, Puebla, Ju\xE1rez y Atlante, y los de la Selecci\xF3n Mexicana. Gratis en TV abierta.",
+  "Half of the Europa League and Conference League, free on its YouTube channel.": "La mitad de la Europa League y de la Conference League, gratis en su canal de YouTube.",
+  "Selected Liga MX Femenil games.": "Algunos partidos de la Liga MX Femenil.",
+  "Pay-TV channel. Its Liga MX games are also on ViX Premium.": "Canal de TV de paga. Sus partidos de la Liga MX tambi\xE9n est\xE1n en ViX Premium.",
+  "Pay-TV channel with some of HBO Max's games.": "Canal de TV de paga con algunos de los partidos de HBO Max."
+};
+var things = {
+  game: ["partido", "partidos"],
+  team: ["equipo", "equipos"],
+  competition: ["competencia", "competencias"],
+  "team or competition": ["equipo o competencia", "equipos y competencias"],
+  player: ["jugador", "jugadores"],
+  app: ["app", "apps"],
+  goal: ["gol", "goles"],
+  assist: ["asistencia", "asistencias"],
+  shot: ["tiro", "tiros"],
+  "key pass": ["pase clave", "pases clave"],
+  dribble: ["regate", "regates"],
+  "yellow card": ["amarilla", "amarillas"],
+  "red card": ["roja", "rojas"],
+  season: ["temporada", "temporadas"]
+};
+var SPANISH = { phrases, things, names: NAMES };
+
 // src/server/calendar.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var LISTED_AHEAD_MS = 14 * DAY_MS2;
 var LISTED_BEHIND_MS = 3 * DAY_MS2;
+function setFan(country, tongue2) {
+  setCountry(country);
+  speak(tongue2, tongue2 === "es" ? SPANISH : null);
+}
 function gamesOf(rows, clubs) {
   const mine = new Set(clubs);
   const byId3 = /* @__PURE__ */ new Map();
@@ -4001,8 +5716,8 @@ function gamesOf(rows, clubs) {
   }
   return [...byId3.values()].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || a.id.localeCompare(b.id));
 }
-function planCalendar(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
-  setCountry(country);
+function planCalendar(rows, clubs, country, tongue2 = "en", now = /* @__PURE__ */ new Date()) {
+  setFan(country, tongue2);
   const games = gamesOf(rows, clubs);
   const near = games.filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime();
@@ -4013,14 +5728,14 @@ function planCalendar(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
     games: games.length,
     listings: wanted.days,
     write: (listings, site, everyHours) => {
-      setCountry(country);
+      setFan(country, tongue2);
       return buildIcs(attachBroadcasts(games, wanted.read(listings)), [], "Pitchside", now, { site, everyHours });
     }
   };
 }
 var ALERTS_AHEAD_MS = 14 * DAY_MS2;
-function planKickoffs(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
-  setCountry(country);
+function planKickoffs(rows, clubs, country, tongue2 = "en", now = /* @__PURE__ */ new Date()) {
+  setFan(country, tongue2);
   const games = gamesOf(rows, clubs).filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime();
     return away > 0 && away < ALERTS_AHEAD_MS && (g.status === "scheduled" || g.status === "postponed");
@@ -4029,8 +5744,8 @@ function planKickoffs(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
   return {
     listings: wanted.days,
     write: (listings) => {
-      setCountry(country);
-      return attachBroadcasts(games, wanted.read(listings)).map((g) => ({
+      setFan(country, tongue2);
+      const alerts = attachBroadcasts(games, wanted.read(listings)).map((g) => ({
         id: g.id,
         note: notificationId(g.id),
         at: alertTime(g).toISOString(),
@@ -4039,6 +5754,7 @@ function planKickoffs(rows, clubs, country, now = /* @__PURE__ */ new Date()) {
         // A day without an hour has nothing to ring for yet.
         off: g.status === "postponed" || g.statusDetail === "Time TBD"
       }));
+      return { games: alerts, moved: { title: t("Kickoff moved"), body: t("{matchup} is now {now}. It was {was}."), locale: locale() } };
     }
   };
 }

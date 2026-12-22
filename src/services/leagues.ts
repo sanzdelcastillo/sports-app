@@ -1,5 +1,6 @@
 import { allLeagues, dynamicLeagueId, getLeague, isDynamicLeagueId, isMappedProviderId, leagueFromProvider, registerLeagues, shortLeagueName } from '../data/leagues'
 import type { League, LeagueId } from '../domain/types'
+import { countryLabel, leagueName as spokenName } from '../lib/names'
 import { readJson, writeJson } from '../lib/storage'
 import { searchWords } from '../lib/text'
 import { fetchLeagueDirectory } from './apiFootball'
@@ -58,8 +59,11 @@ const OTHER_NAMES: Record<string, string> = {
   '673': 'liga mx femenil women mexico', '1130': 'usl super league women usa', '1136': 'concacaf women champions cup', '1182': 'nsl women canada', '64': 'première ligue women france d1 arkema', '82': 'women germany', '139': 'women italy',
 }
 
+/** The name in the fan's language. */
+const nameOf = (entry: DirectoryEntry) => spokenName({ id: entry.id, name: entry.name, shortName: entry.name, accent: '', providerId: entry.id })
+
 function searchText(entry: DirectoryEntry): string {
-  const base = `${entry.name} ${entry.country ?? ''} ${entry.alt ?? ''}`.toLowerCase()
+  const base = `${entry.name} ${entry.country ?? ''} ${entry.alt ?? ''} ${nameOf(entry)} ${countryLabel(entry.country)}`.toLowerCase()
   const extras = Object.entries(DEMONYMS)
     .filter(([demonym]) => base.includes(demonym))
     .map(([, country]) => country)
@@ -90,11 +94,11 @@ const BEST_KNOWN = ['39', '253', '262', '140', '2', '254', '135', '78', '61', '4
  * what was typed, then how well known it is. The source gives a country's main leagues its lowest numbers.
  */
 function rankOf(entry: DirectoryEntry, q: string): number {
-  const name = searchWords(entry.name)
-  const country = searchWords(entry.country ?? '')
+  const names = [entry.name, nameOf(entry)].map(searchWords)
+  const countries = [entry.country ?? '', countryLabel(entry.country)].map(searchWords)
   const group = isMappedProviderId(entry.id) ? 0 : POPULAR_LEAGUE_FEED_IDS.includes(entry.id) ? 1 : 2
-  const exact = name === q || country === q || ` ${entry.alt ?? ''} `.includes(` ${q} `)
-  const match = exact ? 0 : name.startsWith(q) || country.startsWith(q) ? 1 : ` ${name}`.includes(` ${q}`) ? 2 : 3
+  const exact = names.includes(q) || countries.includes(q) || ` ${entry.alt ?? ''} `.includes(` ${q} `)
+  const match = exact ? 0 : [...names, ...countries].some((one) => one.startsWith(q)) ? 1 : names.some((name) => ` ${name}`.includes(` ${q}`)) ? 2 : 3
   const known = BEST_KNOWN.indexOf(entry.id)
   return group * 1e8 + match * 1e7 + (known === -1 ? 100 + Number(entry.id) : known)
 }
@@ -119,8 +123,9 @@ export function popularLeagues(directory: DirectoryEntry[]): DirectoryEntry[] {
 
 /** A result's name without the country, which is written under it: "Liga F · Spain" → "Liga F". */
 export function entryTitle(entry: DirectoryEntry): string {
-  const tail = ` · ${entry.country}`
-  return entry.name.endsWith(tail) ? entry.name.slice(0, -tail.length) : entry.name
+  const name = nameOf(entry)
+  const tail = ` · ${countryLabel(entry.country)}`
+  return name.endsWith(tail) ? name.slice(0, -tail.length) : name
 }
 
 /** The app-side league for a directory entry — a known one when we map it by hand, otherwise registered from the provider. */

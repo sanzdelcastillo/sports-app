@@ -7,8 +7,10 @@ import { setCountry } from '../data/watch'
 import type { Fixture } from '../domain/types'
 import { alertTime, alertWords, notificationId } from '../lib/alertText'
 import { buildIcs } from '../lib/ics'
+import { locale, speak, t, type Language } from '../lib/words'
 import { isWanted, mapFixture, type AfFixture } from '../services/apiFootball'
 import { attachBroadcasts, listingsNeeded, type ListingEvent } from '../services/broadcasts'
+import { SPANISH } from '../words/es'
 
 export { isCountry }
 
@@ -16,6 +18,12 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /** Channels are published about ten days ahead; further out the competition's usual home is the best anyone knows. */
 const LISTED_AHEAD_MS = 14 * DAY_MS
 const LISTED_BEHIND_MS = 3 * DAY_MS
+
+/** Whose channels to name, and in what language. Set again before writing: another fan's games may have been written in between. */
+function setFan(country: Country, tongue: Language): void {
+  setCountry(country)
+  speak(tongue, tongue === 'es' ? SPANISH : null)
+}
 
 export interface CalendarPlan {
   games: number
@@ -37,8 +45,8 @@ function gamesOf(rows: AfFixture[], clubs: string[]): Fixture[] {
 }
 
 /** Turn the source's rows into one fan's calendar. */
-export function planCalendar(rows: AfFixture[], clubs: string[], country: Country, now = new Date()): CalendarPlan {
-  setCountry(country)
+export function planCalendar(rows: AfFixture[], clubs: string[], country: Country, tongue: Language = 'en', now = new Date()): CalendarPlan {
+  setFan(country, tongue)
   const games = gamesOf(rows, clubs)
   const near = games.filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime()
@@ -49,7 +57,7 @@ export function planCalendar(rows: AfFixture[], clubs: string[], country: Countr
     games: games.length,
     listings: wanted.days,
     write: (listings, site, everyHours) => {
-      setCountry(country) // another fan's calendar may have been written while the listings were on their way
+      setFan(country, tongue)
       return buildIcs(attachBroadcasts(games, wanted.read(listings)), [], 'Pitchside', now, { site, everyHours })
     },
   }
@@ -69,11 +77,19 @@ export interface KickoffAlert {
   off: boolean
 }
 
+/** How the phone tells a fan that a game has moved. It fills in {matchup}, {now} and {was} itself, on the fan's own clock. */
+export interface MovedWords {
+  title: string
+  body: string
+  /** For the dates: "es-MX". */
+  locale: string
+}
+
 const ALERTS_AHEAD_MS = 14 * DAY_MS
 
 /** The alerts a phone should hold for the next two weeks. */
-export function planKickoffs(rows: AfFixture[], clubs: string[], country: Country, now = new Date()) {
-  setCountry(country)
+export function planKickoffs(rows: AfFixture[], clubs: string[], country: Country, tongue: Language = 'en', now = new Date()) {
+  setFan(country, tongue)
   const games = gamesOf(rows, clubs).filter((g) => {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime()
     return away > 0 && away < ALERTS_AHEAD_MS && (g.status === 'scheduled' || g.status === 'postponed')
@@ -81,9 +97,9 @@ export function planKickoffs(rows: AfFixture[], clubs: string[], country: Countr
   const wanted = country === 'us' ? listingsNeeded(games) : { days: [], read: () => ({}) }
   return {
     listings: wanted.days,
-    write: (listings: Record<string, ListingEvent[]>): KickoffAlert[] => {
-      setCountry(country)
-      return attachBroadcasts(games, wanted.read(listings)).map((g) => ({
+    write: (listings: Record<string, ListingEvent[]>): { games: KickoffAlert[]; moved: MovedWords } => {
+      setFan(country, tongue)
+      const alerts = attachBroadcasts(games, wanted.read(listings)).map((g) => ({
         id: g.id,
         note: notificationId(g.id),
         at: alertTime(g).toISOString(),
@@ -92,6 +108,7 @@ export function planKickoffs(rows: AfFixture[], clubs: string[], country: Countr
         // A day without an hour has nothing to ring for yet.
         off: g.status === 'postponed' || g.statusDetail === 'Time TBD',
       }))
+      return { games: alerts, moved: { title: t('Kickoff moved'), body: t('{matchup} is now {now}. It was {was}.'), locale: locale() } }
     },
   }
 }

@@ -15,6 +15,12 @@
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<!-- The words themselves are in src/words. This tells the iPhone, and the App Store, which languages there are. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>Pitchside</string>
 	<key>CFBundleExecutable</key>

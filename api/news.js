@@ -9,12 +9,24 @@
 import { admit } from './_guard.js'
 
 const LIMITS = { perMinute: 30, perHour: 300, perDay: 2000 }
-const FEEDS = [
-  { source: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
-  { source: 'Sky Sports', url: 'https://www.skysports.com/rss/11095' },
-  // Everything in this one is about the women's game, which the headline alone often does not say.
-  { source: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/womens/rss.xml', womens: true },
-]
+/** Papers that write about every sport: only their pages about soccer ("futbol-americano" is not one). */
+const SOCCER_PAGE = /\/futbol\//
+const FEEDS = {
+  en: [
+    { source: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/rss.xml' },
+    { source: 'Sky Sports', url: 'https://www.skysports.com/rss/11095' },
+    // Everything in this one is about the women's game, which the headline alone often does not say.
+    { source: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/football/womens/rss.xml', womens: true },
+  ],
+  // /api/news?lang=es
+  es: [
+    { source: 'AS México', url: 'https://feeds.as.com/mrss-s/pages/as/site/mexico.as.com/portada/', only: SOCCER_PAGE },
+    { source: 'ESPN Deportes', url: 'https://espndeportes.espn.com/espn/rss/futbol/nota', only: SOCCER_PAGE },
+    { source: 'AS', url: 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/' },
+    // Mostly the women's game; each story says so itself.
+    { source: 'AS', url: 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/subsection/femenino/' },
+  ],
+}
 const UA = 'Pitchside/1.0 (news headlines; contact via app settings)'
 const MAX_ITEMS = 80
 
@@ -62,8 +74,8 @@ export function pictureOf(block) {
 
 /**
  * Phone-sized versions of a publisher's picture: a small one for list rows and a wide one for the top story.
- * BBC feeds point at a 240px file (sometimes a heavy PNG) and Sky at a 1920px one. Both picture servers accept
- * other sizes in the address, and the BBC's also serves the lighter WebP format when ".webp" is added.
+ * BBC feeds point at a 240px file (sometimes a heavy PNG), Sky at a 1920px one and AS at the original. These picture
+ * servers accept other sizes in the address, and the BBC's also serves the lighter WebP format when ".webp" is added.
  * Anything else is passed through unchanged.
  */
 export function sizedPictures(url) {
@@ -75,8 +87,12 @@ export function sizedPictures(url) {
   if (m) return { image: webp(`${m[1]}320xn${m[2]}`), imageLarge: webp(`${m[1]}800xn${m[2]}`) }
   m = url.match(/^(https:\/\/e\d*\.365dm\.com\/\d+\/\d+\/)\d+x\d+(\/.+)$/)
   if (m) return { image: `${m[1]}384x216${m[2]}`, imageLarge: `${m[1]}768x432${m[2]}` }
+  if (/^https:\/\/img\.asmedia\.epimg\.net\/resizer\/v2\/[^?#]+\?auth=[0-9a-f]+$/.test(url)) return { image: `${url}&width=360`, imageLarge: `${url}&width=768` }
   return { image: url, imageLarge: url }
 }
+
+/** Spanish papers file a story under its subjects: "Fútbol femenino", "Real Madrid femenino". */
+const WOMENS_SUBJECT = /<category>[^<]*\bfemen(in|il)/i
 
 /** Parse an RSS 2.0 document into plain headline records. Exported for the validation script. */
 export function parseRss(xml, source) {
@@ -93,6 +109,7 @@ export function parseRss(xml, source) {
         source,
         publishedAt: Number.isNaN(ts) ? null : new Date(ts).toISOString(),
         ...sizedPictures(pictureOf(block)),
+        ...(WOMENS_SUBJECT.test(block) ? { womens: true } : {}),
       }
     })
     .filter((it) => it.title && /^https?:\/\//.test(it.link))
@@ -122,16 +139,17 @@ export function mergeFeeds(lists) {
 
 export default async function handler(req, res) {
   if (!admit(req, res, 'news', LIMITS)) return
+  const feeds = new URL(req.url, 'http://localhost').searchParams.get('lang') === 'es' ? FEEDS.es : FEEDS.en
   const results = await Promise.allSettled(
-    FEEDS.map(async (feed) => {
+    feeds.map(async (feed) => {
       const r = await fetch(feed.url, { headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(10_000) })
       if (!r.ok) throw new Error(`${feed.source} ${r.status}`)
-      return { womens: feed.womens, items: parseRss(await r.text(), feed.source) }
+      return { womens: feed.womens, items: parseRss(await r.text(), feed.source).filter((it) => !feed.only || feed.only.test(it.link)) }
     }),
   )
   const items = mergeFeeds(results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))).slice(0, MAX_ITEMS)
   const failed = results.filter((r) => r.status === 'rejected').length
   res.setHeader('content-type', 'application/json; charset=utf-8')
   res.setHeader('cache-control', items.length ? 's-maxage=900, stale-while-revalidate=3600' : 'no-store')
-  res.status(items.length ? 200 : 503).json({ items, sources: [...new Set(FEEDS.map((f) => f.source))], failed, fetchedAt: new Date().toISOString() })
+  res.status(items.length ? 200 : 503).json({ items, sources: [...new Set(feeds.map((f) => f.source))], failed, fetchedAt: new Date().toISOString() })
 }

@@ -2,7 +2,9 @@ import { getLeague, isWomensLeague, leagueIdFromFollow } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { Team } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
+import { leagueName, leagueShort, teamName } from '../lib/names'
 import { foldText } from '../lib/text'
+import { language } from '../lib/words'
 import { API_ORIGIN } from './apiFootball'
 
 export interface Headline {
@@ -20,6 +22,8 @@ export interface Headline {
 
 interface NewsPayload {
   items: Headline[]
+  /** Whose headlines these are. */
+  sources?: string[]
   fetchedAt: string
   /** Shape of the saved copy: 2 = headlines carry pictures. An older copy is fetched again straight away. */
   v?: number
@@ -27,13 +31,15 @@ interface NewsPayload {
 
 const SHAPE = 2
 
-const KEY = 'sfp.news.v1'
+/** Each language has papers of its own. */
+const keyOf = () => (language() === 'es' ? 'sfp.news.es.v1' : 'sfp.news.v1')
 const TTL_MS = 15 * 60 * 1000
 
 export async function fetchHeadlines(force = false): Promise<NewsPayload> {
-  const cached = readJson<NewsPayload | null>(KEY, null)
+  const key = keyOf()
+  const cached = readJson<NewsPayload | null>(key, null)
   if (!force && cached && cached.v === SHAPE && Date.now() - new Date(cached.fetchedAt).getTime() < TTL_MS) return cached
-  const res = await fetch(`${API_ORIGIN}/api/news`)
+  const res = await fetch(`${API_ORIGIN}/api/news${language() === 'es' ? '?lang=es' : ''}`)
   if (!res.ok) {
     if (cached) return cached
     throw new Error(`News ${res.status}`)
@@ -42,13 +48,13 @@ export async function fetchHeadlines(force = false): Promise<NewsPayload> {
   // The feeds sometimes carry the same story twice (home page and section page).
   const seen = new Set<string>()
   const items = (raw.items ?? []).filter((h) => {
-    const key = foldText(h.title).replace(/[^a-z0-9]+/g, ' ').trim()
-    if (seen.has(key)) return false
-    seen.add(key)
+    const words = foldText(h.title).replace(/[^a-z0-9]+/g, ' ').trim()
+    if (seen.has(words)) return false
+    seen.add(words)
     return true
   })
   const data = { ...raw, items, v: SHAPE }
-  writeJson(KEY, data)
+  writeJson(key, data)
   return data
 }
 
@@ -57,6 +63,8 @@ export interface Interest {
   words: string[]
   /** A women's side or competition, a men's one, or (left out) either: a player, say. */
   women?: boolean
+  /** Names that hold one of these words and mean something else. */
+  not?: RegExp
 }
 
 /** What headlines call these clubs besides their full names. Ids are the data source's. */
@@ -90,13 +98,59 @@ const PRESS_NAMES: Record<string, string[]> = {
   '1718': ['USWNT', 'United States', 'USA'],
   '1721': ['Lionesses', 'England'],
 }
+/** The same in Spanish, where a paper says "el Madrid" and "el United" for the two that need no more. */
+const the = (name: string) => ['el', 'El', 'del', 'al'].map((word) => `${word} ${name}`)
+const PRESS_NAMES_ES: Record<string, string[]> = {
+  '2287': ['Águilas'],
+  '2278': ['Guadalajara', 'Rebaño'],
+  '2282': ['Rayados'],
+  '2280': ['Xolos'],
+  '2290': ['Gallos Blancos', 'Gallos'],
+  '2292': ['Tuzos'],
+  '2281': ['Diablos Rojos'],
+  '2314': ['San Luis'],
+  '14879': ['Rayadas'],
+  '14881': ['Tuzas'],
+  '14884': ['Amazonas'],
+  '541': ['Real Madrid', ...the('Madrid')],
+  '530': ['Atleti', ...the('Atlético')],
+  '529': ['Barça'],
+  '531': ['Athletic'],
+  '33': [...the('United')],
+  '50': [...the('City')],
+  '85': ['PSG'],
+  '496': ['Juve'],
+  '16': ['Selección Mexicana', 'Tricolor', ...the('Tri')],
+  '1729': ['Tri Femenil', 'México'],
+  '2384': ['Estados Unidos', 'EEUU', 'EE.UU.', 'EE. UU.'],
+  '1718': ['Estados Unidos', 'EEUU', 'EE.UU.', 'EE. UU.'],
+  '26': ['Albiceleste', 'Scaloneta'],
+  '9': ['La Roja'],
+}
+/** What a competition is called in Spanish headlines besides its name. */
+const LEAGUE_WORDS_ES: Record<string, string[]> = {
+  ucl: ['Champions'],
+  epl: ['Premier'],
+  laliga: ['LaLiga'],
+  concacafcc: ['Concachampions', 'Champions Cup'],
+  concacafnations: ['Nations League'],
+  uefanations: ['Nations League'],
+  libertadores: ['Libertadores'],
+  sudamericana: ['Sudamericana'],
+}
+/** "Inter Miami" is no news of Inter, nor "Copa América" of América. */
+const NOT_THESE: Record<string, RegExp> = {
+  '505': /\bInter (Miami|de Bogot[aá])/g,
+  '2287': /\b(Copa Am[eé]rica|Am[eé]rica (Latina|de Cali|Mineiro))/g,
+}
 /** First words too common to stand for one club ("Real", "Atlético"). */
 const SHARED_FIRST = new Set(['Real', 'Inter', 'Atlético', 'Atletico', 'Manchester', 'Paris', 'Borussia', 'Bayer', 'Sporting', 'Athletic', 'Deportivo', 'Racing', 'Santos', 'Club', 'United', 'North', 'South', 'Union', 'Orlando', 'Portland', 'Seattle', 'Houston', 'Chicago', 'Kansas', 'Washington', 'Angel', 'Crystal', 'Aston', 'Nottingham', 'Queens', 'London', 'Vancouver', 'Toronto', 'Minnesota', 'Philadelphia', 'Colorado', 'Columbus', 'Charlotte', 'Austin', 'Nashville', 'Dallas', 'Denver', 'Boston'])
 
 function namesOf(team: Team): string[] {
   const plain = team.name.replace(/ (Women|Femenil)$/, '')
   const first = plain.split(' ')[0]
-  return [plain, ...(PRESS_NAMES[team.providerId] ?? []), ...(first.length >= 5 && !SHARED_FIRST.has(first) ? [first] : [])]
+  const spanish = language() === 'es' ? [teamName(team).replace(/ Femenil$/, ''), ...(PRESS_NAMES_ES[team.providerId] ?? [])] : []
+  return [plain, ...(PRESS_NAMES[team.providerId] ?? []), ...(first.length >= 5 && !SHARED_FIRST.has(first) ? [first] : []), ...spanish]
 }
 
 /** Everything the fan follows, as words to look for in a headline. */
@@ -106,11 +160,12 @@ export function followInterests(follows: string[], players: { name: string; full
     const league = leagueIdFromFollow(id)
     if (league) {
       const l = getLeague(league)
-      out.push({ words: [l.name.split(' · ')[0], l.shortName], women: isWomensLeague(league) })
+      const spanish = language() === 'es' ? [leagueName(l).split(' · ')[0], leagueShort(l), ...(LEAGUE_WORDS_ES[league] ?? [])] : []
+      out.push({ words: [l.name.split(' · ')[0], l.shortName, ...spanish], women: isWomensLeague(league) })
       continue
     }
     const team = getTeam(id)
-    if (team) out.push({ words: namesOf(team), women: Boolean(team.women) })
+    if (team) out.push({ words: namesOf(team), women: Boolean(team.women), not: NOT_THESE[team.providerId] })
   }
   return out
 }
@@ -128,11 +183,11 @@ export function playerWords(p: { name: string; fullName?: string }): string[] {
   return [...new Set([...(p.fullName ? [p.fullName] : []), ...(parts.length > 1 && parts[0].length > 2 ? [p.name] : []), ...(alone ? [surname] : [])])]
 }
 
-const WOMENS_STORY = /\b(women|womens|women's|wsl|nwsl|uswnt|uwcl|lionesses|femen[ií]|liga f|girls)\b/i
+const WOMENS_STORY = /\b(women|womens|women's|wsl|nwsl|uswnt|uwcl|lionesses|femen(í|i|il|ina|inas|ino)|rayadas|tuzas|liga f|girls)\b/i
 
 /** True for a story about the women's game: the publisher says so, or the headline does. */
 export function isWomensStory(h: Headline): boolean {
-  return h.womens || WOMENS_STORY.test(h.title.replace(/’/g, "'")) || /\/womens?[-/]/i.test(h.link)
+  return h.womens || WOMENS_STORY.test(h.title.replace(/’/g, "'")) || /\/womens?[-/]|[/-](femenin[ao]|femenil)[-/]/i.test(h.link)
 }
 
 /** Accents off, capitals kept: "Palace" the club is not "palace" the building. */
@@ -149,10 +204,10 @@ function mentions(title: string, words: string[]): boolean {
 /** Whole words only ("Inter" is not in "international"), and women's stories only for fans who follow a women's side. */
 export function isForYou(h: Headline, interests: Interest[]): boolean {
   const womens = isWomensStory(h)
-  return interests.some((i) => (i.women === undefined || i.women === womens) && mentions(h.title, i.words))
+  return interests.some((i) => (i.women === undefined || i.women === womens) && mentions(i.not ? h.title.replace(i.not, '') : h.title, i.words))
 }
 
 /** Would this headline give away the result of a game one of these clubs has just played? */
 export function mentionsClub(h: Headline, clubs: Team[]): boolean {
-  return clubs.some((c) => mentions(h.title, namesOf(c)))
+  return clubs.some((c) => mentions(NOT_THESE[c.providerId] ? h.title.replace(NOT_THESE[c.providerId], '') : h.title, namesOf(c)))
 }

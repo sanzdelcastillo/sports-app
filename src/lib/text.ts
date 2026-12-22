@@ -25,8 +25,3 @@ export function countryName(name: string | null | undefined): string {
   const plain = name.replace(/-/g, ' ').replace(/\bAnd\b/g, 'and')
   return plain === 'Congo DR' ? 'DR Congo' : plain
 }
-
-/** "1 competition", "2 competitions". */
-export function count(n: number, one: string, many = `${one}s`): string {
-  return `${n} ${n === 1 ? one : many}`
-}

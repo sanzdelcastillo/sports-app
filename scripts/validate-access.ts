@@ -25,7 +25,7 @@ import { isUpToDate } from './build-server.mjs'
 import { questions } from '../api/_fan.js'
 import { buildWeek } from '../src/services/fixtures'
 import { anyInPlay, applyLive, carryClocks, type LiveUpdate } from '../src/services/livescores'
-import { mapLineups, mapStandings, placeOf, seasonFor, shapeOf } from '../src/services/matchExtras'
+import { eventDetail, mapLineups, mapStandings, placeOf, seasonFor, shapeOf } from '../src/services/matchExtras'
 import { mapFixture, statusOf, teamFromProvider } from '../src/services/apiFootball'
 import { inferStatus, involvesTeam, scoreLabel } from '../src/lib/status'
 import { liveClockLabel } from '../src/components/LiveClock'
@@ -52,12 +52,15 @@ import { daysBetween, pick, trim } from '../api/week.js'
 import { canonicalFollow, followableTeams, getTeam, registerTeams, shortLabel } from '../src/data/teams'
 import { searchLocal } from '../src/lib/teamSearch'
 import { POPULAR_TABLES, searchClubTables, searchTables, tableButtons, yourTables } from '../src/lib/tableSearch'
-import { count, countryName } from '../src/lib/text'
+import { countryName } from '../src/lib/text'
+import { count, speak } from '../src/lib/words'
 import { currentZone, dayLabel, formatKickoff, phoneZone, setZone, weekWindow, zoneName } from '../src/lib/time'
 import { cityOf, isZone, zoneGroups } from '../src/lib/zones'
 import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameShareText } from '../src/lib/shareGame'
 import { ageFrom, injuryLine, isCountrySide, mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
+
+speak('en') // the Spanish has checks of its own: validate-words.ts
 
 let failures = 0
 function expect(condition: boolean, message: string) {
@@ -374,13 +377,14 @@ const liveFx = { ...cupTie!, status: 'live' as const, liveMinute: 23, livePeriod
 expect(liveClockLabel(liveFx).text === '24:35', 'clock counts seconds between feed updates')
 expect(liveClockLabel({ ...liveFx, liveMinute: 44, liveMinuteAt: new Date(Date.now() - 130_000).toISOString() }).text === "45+1'", 'clock stops at the end of the half and shows added time')
 expect(liveClockLabel({ ...liveFx, livePeriod: 'HT' }).text === 'HT', 'half time')
+expect(liveClockLabel({ ...liveFx, liveMinute: 120, livePeriod: 'P' }).text === 'PENS' && liveClockLabel({ ...liveFx, liveMinute: 71, livePeriod: 'INT' }).text === "71'" && !liveClockLabel({ ...liveFx, livePeriod: 'SUSP' }).running, 'the clock stands still during penalties and while a game is stopped')
 const ev = mapEvents([
   { time: { elapsed: 58, extra: null }, team: { id: 42, name: 'Arsenal' }, player: { id: 1, name: 'Bruno' }, assist: { id: 2, name: 'Rice' }, type: 'Goal', detail: 'Normal Goal' },
   { time: { elapsed: 28, extra: null }, team: { id: 57, name: 'Ipswich' }, player: { id: 3, name: 'Reinildo' }, assist: { id: null, name: null }, type: 'Card', detail: 'Yellow Card', comments: 'Foul' },
   { time: { elapsed: 45, extra: 2 }, team: { id: 42, name: 'Arsenal' }, player: { id: 4, name: 'White' }, assist: { id: 5, name: 'Timber' }, type: 'subst', detail: 'Substitution 1' },
 ], '57')
 expect(ev.map((e) => e.kind).join(',') === 'yellow,sub,goal', 'events sorted by minute with kinds')
-expect(ev[2].side === 'away' && ev[2].detail === 'assist Rice' && ev[1].detail === 'for Timber' && ev[1].extra === 2, 'sides, details and added time')
+expect(ev[2].side === 'away' && eventDetail(ev[2]) === 'assist Rice' && eventDetail(ev[1]) === 'for Timber' && ev[1].extra === 2, 'sides, details and added time')
 const st = mapStats([
   { team: { id: 57, name: 'Ipswich' }, statistics: [{ type: 'Shots on Goal', value: 3 }, { type: 'Ball Possession', value: '38%' }, { type: 'expected_goals', value: '0.8' }] },
   { team: { id: 42, name: 'Arsenal' }, statistics: [{ type: 'Shots on Goal', value: 5 }, { type: 'Ball Possession', value: '62%' }, { type: 'expected_goals', value: '2.1' }] },
@@ -607,7 +611,7 @@ console.log('A calendar that keeps itself up to date')
     row(4, '2026-12-22T14:00:00+00:00', [999001, 'Tiny Town'], [999002, 'Small City'], { league: [45, 'FA Cup', '4th Qualifying Round'] }),
     row(5, '2026-12-28T14:00:00+00:00', [40, 'Liverpool'], [42, 'Arsenal'], { short: 'PST' }),
   ]
-  const plan = planCalendar(rows, ['40'], 'us', now)
+  const plan = planCalendar(rows, ['40'], 'us', 'en', now)
   expect(plan.games === 4, 'one entry per game, and no qualifying rounds between clubs the fan does not follow')
   expect(plan.listings.some((l) => l.slug === 'eng.1' && l.day === '20261227') && !plan.listings.some((l) => l.day.startsWith('2027')), 'channels are looked up for the days ahead, not for next May')
   const text = plan.write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC', 'Telemundo'] }] }, 'https://site.test', 3)
@@ -618,9 +622,9 @@ console.log('A calendar that keeps itself up to date')
   expect(!/3-1|3–1|3 - 1/.test(text) && text.includes('TRANSP:TRANSPARENT'), 'no scores, and nobody is marked busy')
   expect(text.includes('REFRESH-INTERVAL;VALUE=DURATION:PT3H') && text.includes('https://site.test/game/1'), 'asks to be read again every three hours, and links to the game')
   expect(text.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75), 'no line is too long for a calendar')
-  const mexico = planCalendar(rows, ['40'], 'mx', now)
+  const mexico = planCalendar(rows, ['40'], 'mx', 'en', now)
   expect(mexico.listings.length === 0 && /HBO Max or FOX One/.test(mexico.write({}, 'https://site.test', 3)), 'in Mexico it names who has the competition there')
-  planCalendar(rows, ['40'], 'us', now)
+  planCalendar(rows, ['40'], 'us', 'en', now)
 
   const link = calendarLink(['liv', 'ars', 'league:ucl', 'nobody-knows'], 'ca', 'https://site.test')!
   expect(link.https === 'https://site.test/calendar.ics?teams=40,42&leagues=2&country=ca', 'the address holds clubs, competitions and country, and nothing else')
@@ -629,10 +633,11 @@ console.log('A calendar that keeps itself up to date')
   expect(calendarLink([], 'us') === null, 'nobody followed, no calendar')
   const asked = questions(['40'], ['2'], { now: now.getTime() }) as { query: URLSearchParams; cut?: boolean }[]
   expect(asked.length === 11 && asked.filter((q) => q.cut).length === 9 && asked.slice(-1)[0].query.get('date') === '2026-12-22', 'one question per club and competition, plus nine shared days ending tomorrow')
-  const alerts = planKickoffs([...rows, row(6, '2027-01-20T20:00:00+00:00', [40, 'Liverpool'], [50, 'Manchester City'])], ['40'], 'us', now).write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC'] }] })
+  const { games: alerts, moved: movedWords } = planKickoffs([...rows, row(6, '2027-01-20T20:00:00+00:00', [40, 'Liverpool'], [50, 'Manchester City'])], ['40'], 'us', 'en', now).write({ 'eng.1|20261227': [{ date: '2026-12-27T14:00Z', home: 'Hull City', away: 'Liverpool', names: ['NBC'] }] })
   expect(alerts.map((a) => a.id).join() === '1,5' && alerts[0].at === '2026-12-27T13:45:00.000Z' && !alerts[0].off, 'alerts for two weeks, a quarter of an hour before the new kickoff')
   expect(alerts[1].off, 'a postponed game takes its alert away')
   expect(alerts[0].note === notificationId('1') && /On Peacock|On NBC/.test(alerts[0].body) && alerts[0].title === 'HUL vs LIV in 15 min', 'filed under the number the app uses, in the words the app uses')
+  expect(movedWords.title === 'Kickoff moved' && ['{matchup}', '{now}', '{was}'].every((blank) => movedWords.body.includes(blank)) && movedWords.locale === 'en-US', 'and with the words for a game that moved, for the phone to fill in')
   expect((await isUpToDate()) as boolean, 'the packed copy the server runs is up to date (npm run build:server)')
 }
 

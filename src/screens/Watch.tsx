@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
 import { TonightCard } from '../components/TonightCard'
-import { currentBook, providers, type Provider } from '../data/watch'
+import { currentBook, placeName, providers, type Provider } from '../data/watch'
 import { longDay } from '../lib/time'
+import { orList, said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 
 export function Watch() {
@@ -14,28 +15,28 @@ export function Watch() {
   const bundles = of('bundle')
   const free = of('free')
   const linear = of('linear')
+  const blanks = { place: placeName(), season: book.season, day: longDay(book.reviewedOn) }
   const tickedChannels = linear.filter((p) => subscribed.includes(p.id)).length
 
   return (
     <div>
       <AppHeader />
       <Link className="back" to="/">
-        ← My Week
+        ← {t('My Week')}
       </Link>
-      <h1 className="page-title">My apps</h1>
+      <h1 className="page-title">{t('My apps')}</h1>
       <p className="disclaimer">
-        Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can’t check
-        your accounts, and the list never leaves this phone.
+        {t("Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.")}
       </p>
       <TonightCard ready />
-      <h2 className="date-head">Where you watch</h2>
+      <h2 className="date-head">{t('Where you watch')}</h2>
       <CountryChoice />
       {book.perGame ? null : (
         <p className="disclaimer country-note">
-          {book.name} is new here. The app knows who shows each competition, not yet the channel of every single game.
+          {t('{country} is new here. The app knows who shows each competition, not yet the channel of every single game.', { country: said(book.name) })}
         </p>
       )}
-      <h2 className="date-head">Streaming apps</h2>
+      <h2 className="date-head">{t('Streaming apps')}</h2>
       <div className="stack">
         {subs.map((provider) => (
           <ProviderRow
@@ -46,10 +47,11 @@ export function Watch() {
           />
         ))}
       </div>
-      <h2 className="date-head">TV packages</h2>
+      <h2 className="date-head">{t('TV packages')}</h2>
       <p className="disclaimer">
-        One package covers every channel it carries, so a game on {book.country === 'us' ? 'USA Network or FS1' : book.country === 'ca' ? 'TSN or Sportsnet' : 'TUDN'} shows as
-        yours. Packages change their channels now and then, so check yours if a game looks wrong.
+        {t('One package covers every channel it carries, so a game on {channels} shows as yours. Packages change their channels now and then, so check yours if a game looks wrong.', {
+          channels: orList(book.country === 'us' ? ['USA Network', 'FS1'] : book.country === 'ca' ? ['TSN', 'Sportsnet'] : ['TUDN']),
+        })}
       </p>
       <div className="stack">
         {bundles.map((provider) => (
@@ -63,7 +65,7 @@ export function Watch() {
       </div>
       {free.length ? (
         <>
-          <h2 className="date-head">Free, no subscription needed</h2>
+          <h2 className="date-head">{t('Free, no subscription needed')}</h2>
           <div className="stack">
             {free.map((provider) => (
               <ProviderRow key={provider.id} provider={provider} on={true} locked />
@@ -74,8 +76,9 @@ export function Watch() {
       {linear.length ? (
       <details className="channel-list">
         <summary>
-          Single TV channels{tickedChannels ? ` · ${tickedChannels} added` : ''}
-          <span className="channel-hint">For an antenna, or a channel you get some other way</span>
+          {t('Single TV channels')}
+          {tickedChannels ? ` · ${t('{n} added', { n: tickedChannels })}` : ''}
+          <span className="channel-hint">{t('For an antenna, or a channel you get some other way')}</span>
         </summary>
         <div className="stack">
           {linear.map((provider) => (
@@ -90,8 +93,10 @@ export function Watch() {
       </details>
       ) : null}
       <p className="lock-note">
-        {book.perGame ? 'Each game shows its own channel once one is announced. Until then you see' : 'Each game shows'} where that competition is usually shown in {book.place} in
-        the {book.season} season, last checked on {longDay(book.reviewedOn)}.
+        {book.perGame ? `${t('Each game shows its own channel once one is announced.')} ` : ''}
+        {book.perGame
+          ? t('Until then you see where that competition is usually shown in {place} in the {season} season, last checked on {day}.', blanks)
+          : t('Each game shows where that competition is usually shown in {place} in the {season} season, last checked on {day}.', blanks)}
       </p>
     </div>
   )
@@ -111,14 +116,14 @@ function ProviderRow({
   return (
     <article className="card follow-row">
       <div className="meta">
-        <h3>{provider.name}</h3>
-        <p>{provider.blurb}</p>
+        <h3>{said(provider.name)}</h3>
+        <p>{said(provider.blurb)}</p>
       </div>
       {locked ? (
-        <span className="badge access-free">Always free</span>
+        <span className="badge access-free">{t('Always free')}</span>
       ) : (
-        <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label={provider.name} aria-pressed={on} onClick={onToggle}>
-          {on ? 'Added' : 'Add'}
+        <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label={said(provider.name)} aria-pressed={on} onClick={onToggle}>
+          {on ? t('Added') : t('Add')}
         </button>
       )}
     </article>

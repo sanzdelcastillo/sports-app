@@ -8,8 +8,10 @@ import { HeadlineRow } from '../components/HeadlineRow'
 import { PlayerFace } from '../components/PlayerFace'
 import { getLeague } from '../data/leagues'
 import { teamByProviderId } from '../data/teams'
-import { count } from '../lib/text'
+import { countryLabel, positionName, sideName, sourceLeague, teamName } from '../lib/names'
+import { wikiDay } from '../lib/time'
 import { useSpoilers } from '../lib/useSpoilers'
+import { count, number, t } from '../lib/words'
 import { fetchHeadlines, isForYou, mentionsClub, playerWords, type Headline } from '../services/news'
 import {
   ageFrom,
@@ -38,16 +40,16 @@ function CareerBlock({ label, side, keeper, caps = false }: { label: string; sid
       <div className="career-block-label mono-label">{label}</div>
       <dl className="career-totals three">
         <div>
-          <dt>{caps ? 'Caps' : 'Games'}</dt>
-          <dd>{side.apps.toLocaleString()}</dd>
+          <dt>{caps ? t('Caps') : t('Games')}</dt>
+          <dd>{number(side.apps)}</dd>
         </div>
         <div>
-          <dt>Goals</dt>
-          <dd>{side.goals.toLocaleString()}</dd>
+          <dt>{t('Goals')}</dt>
+          <dd>{number(side.goals)}</dd>
         </div>
         {!keeper ? (
           <div>
-            <dt>Per game</dt>
+            <dt>{t('Per game')}</dt>
             <dd>{perGame}</dd>
           </div>
         ) : null}
@@ -109,8 +111,8 @@ export function Player() {
       .then((c) => {
         if (cancelled) return
         setCareer(c)
-        return fetchCareerTotals(id, c.seasons).then((t) => {
-          if (!cancelled) setCareerTotals(t)
+        return fetchCareerTotals(id, c.seasons).then((sum) => {
+          if (!cancelled) setCareerTotals(sum)
         })
       })
       .catch(() => undefined)
@@ -174,14 +176,14 @@ export function Player() {
         <AppHeader />
         {error ? (
           <div className="card empty">
-            <h2>This player didn't load</h2>
-            <p>Check your connection and try again.</p>
+            <h2>{t("This player didn't load")}</h2>
+            <p>{t('Check your connection and try again.')}</p>
             <button type="button" className="cta" onClick={() => window.location.reload()}>
-              Try again
+              {t('Try again')}
             </button>
           </div>
         ) : (
-          <EmptyState title="Player not found" body="That link doesn't point at a player we can find." actionTo="/clubs" actionLabel="Back to Following" />
+          <EmptyState title={t('Player not found')} body={t("That link doesn't point at a player we can find.")} actionTo="/clubs" actionLabel={t('Back to Following')} />
         )}
       </div>
     )
@@ -206,24 +208,32 @@ export function Player() {
   }
   const spell = (list: number[]) => {
     const [last, first] = [Math.max(...list), Math.min(...list)]
-    if (last === now) return `${first} to now`
-    return first === last ? yearLabel(first) : `${first} to ${last + 1}`
+    if (last === now) return t('{year} to now', { year: first })
+    return first === last ? yearLabel(first) : t('{first} to {last}', { first, last: last + 1 })
   }
 
   return (
     <div>
       <AppHeader />
       <Link className="back" to="/">
-        ← My Week
+        ← {t('My Week')}
       </Link>
 
       <article className="card card-featured player-hero">
         <div className="player-hero-top">
           {player ? <PlayerFace player={player} size="lg" /> : null}
           <div className="player-hero-meta">
-            <h1 className="player-hero-name">{player?.name ?? 'Loading…'}</h1>
+            <h1 className="player-hero-name">{player?.name ?? t('Loading…')}</h1>
             <div className="mono-label light">
-              {[player?.position, player?.number ? `#${player.number}` : null, player?.teamName, player?.nationality, age ? `age ${age}` : null].filter(Boolean).join(' · ')}
+              {[
+                positionName(player?.position),
+                player?.number ? `#${player.number}` : null,
+                player?.teamName ? sideName(player.teamName) : null,
+                player?.nationality ? countryLabel(player.nationality) : null,
+                age ? t('age {n}', { n: age }) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </div>
           </div>
           <button
@@ -235,39 +245,39 @@ export function Player() {
               else if (player && !followPlayer(player)) setError(false)
             }}
           >
-            {followed ? 'Following' : 'Follow'}
+            {followed ? t('Following') : t('Follow')}
           </button>
         </div>
         {recentInjury || season?.player.injured ? (
           <div className="player-injury">
-            {recentInjury ? injuryLine(recentInjury) : 'Listed as injured.'}
+            {recentInjury ? injuryLine(recentInjury) : t('Listed as injured.')}
           </div>
         ) : null}
         {club ? (
           <dl className="player-stats-strip">
             <div>
-              <dt>Games</dt>
+              <dt>{t('Games')}</dt>
               <dd>{club.apps}</dd>
             </div>
             <div>
-              <dt>Goals</dt>
+              <dt>{t('Goals')}</dt>
               <dd>{club.goals}</dd>
             </div>
             <div>
-              <dt>Assists</dt>
+              <dt>{t('Assists')}</dt>
               <dd>{club.assists}</dd>
             </div>
             <div>
-              <dt>Rating</dt>
+              <dt>{t('Rating')}</dt>
               <dd>{club.rating ?? '—'}</dd>
             </div>
           </dl>
         ) : null}
-        <div className="mono-label light player-hero-foot">{season ? `${yearLabel(season.season)} season, club games only` : error ? "This season's numbers didn't load" : 'Loading this season…'}</div>
+        <div className="mono-label light player-hero-foot">{season ? t('{season} season, club games only', { season: yearLabel(season.season) }) : error ? t("This season's numbers didn't load") : t('Loading this season…')}</div>
       </article>
 
       {seasons.length > 1 ? (
-        <div className="season-chips" role="tablist" aria-label="Season">
+        <div className="season-chips" role="tablist" aria-label={t('Season')}>
           {seasons.map((y) => (
             <button key={y} type="button" role="tab" aria-selected={seasonYear === y} className={`league-chip${seasonYear === y ? ' on' : ''}`} onClick={() => setPicked(y)}>
               {yearLabel(y)}
@@ -276,31 +286,31 @@ export function Player() {
         </div>
       ) : null}
 
-      {season && season.rows.length === 0 ? <p className="disclaimer">No games on record for the {yearLabel(season.season)} season.</p> : null}
+      {season && season.rows.length === 0 ? <p className="disclaimer">{t('No games on record for the {season} season.', { season: yearLabel(season.season) })}</p> : null}
 
       {season && season.rows.length > 0 ? (
         <section className="card">
-          <h2 className="display-head">By competition, {yearLabel(season.season)}</h2>
-          <table className="standings player-table" aria-label="Season statistics by competition">
+          <h2 className="display-head">{t('By competition, {season}', { season: yearLabel(season.season) })}</h2>
+          <table className="standings player-table" aria-label={t('By competition, {season}', { season: yearLabel(season.season) })}>
             <thead>
               <tr>
                 <th scope="col" className="left">
-                  Competition
+                  {t('Competition')}
                 </th>
                 <th scope="col">
-                  <abbr title="Games played">P</abbr>
+                  <abbr title={t('Games played')}>{t('P|played')}</abbr>
                 </th>
                 <th scope="col">
-                  <abbr title="Goals">G</abbr>
+                  <abbr title={t('Goals')}>{t('G')}</abbr>
                 </th>
                 <th scope="col">
-                  <abbr title="Assists">A</abbr>
+                  <abbr title={t('Assists')}>{t('A')}</abbr>
                 </th>
                 <th scope="col">
-                  <abbr title="Minutes">Min</abbr>
+                  <abbr title={t('Minutes')}>{t('Min')}</abbr>
                 </th>
                 <th scope="col">
-                  <abbr title="Average rating out of 10">Rtg</abbr>
+                  <abbr title={t('Average rating out of 10')}>{t('Rtg')}</abbr>
                 </th>
               </tr>
             </thead>
@@ -309,8 +319,8 @@ export function Player() {
                 <tr key={`${r.teamProviderId}-${r.league}`}>
                   <td className="left">
                     <span className="club-cell">
-                      {r.league}
-                      {r.isNationalTeam ? <span className="mono-label"> · {r.team}</span> : null}
+                      {sourceLeague(r.league)}
+                      {r.isNationalTeam ? <span className="mono-label"> · {sideName(r.team)}</span> : null}
                     </span>
                   </td>
                   <td>{r.apps}</td>
@@ -324,8 +334,8 @@ export function Player() {
           </table>
           {all ? (
             <p className="source-note">
-              {season.rows.some((r) => r.isNationalTeam) ? 'With the national team included' : 'In all'}: {count(all.apps, 'game')}, {count(all.goals, 'goal')},{' '}
-              {count(all.assists, 'assist')}. {sum('shotsOn')} of {count(sum('shots'), 'shot')} on target, {count(sum('keyPasses'), 'key pass', 'key passes')},{' '}
+              {season.rows.some((r) => r.isNationalTeam) ? t('With the national team included') : t('In all')}: {count(all.apps, 'game')}, {count(all.goals, 'goal')},{' '}
+              {count(all.assists, 'assist')}. {t('{n} of {shots} on target', { n: sum('shotsOn'), shots: count(sum('shots'), 'shot') })}, {count(sum('keyPasses'), 'key pass', 'key passes')},{' '}
               {count(sum('dribbles'), 'dribble')}, {count(sum('yellow'), 'yellow card')}, {count(sum('red'), 'red card')}.
             </p>
           ) : null}
@@ -334,8 +344,8 @@ export function Player() {
 
       {career && career.clubs.length > 0 ? (
         <section className="card">
-          <h2 className="display-head">Career</h2>
-          {!careerTotals ? <p className="disclaimer">Adding up {career.seasons.length} seasons…</p> : null}
+          <h2 className="display-head">{t('Career')}</h2>
+          {!careerTotals ? <p className="disclaimer">{t('Adding up {seasons}…', { seasons: count(career.seasons.length, 'season') })}</p> : null}
           {careerTotals && careerTotals.seasonsCounted > 0 ? (
             <>
               {(() => {
@@ -346,26 +356,24 @@ export function Player() {
                 const intlApps = w?.intlApps ?? careerTotals.country.apps
                 const clubSide = { goals: clubGoals, apps: clubApps }
                 const countrySide = { goals: intlGoals, apps: intlApps }
-                const updated = w?.clubUpdated?.replace(/^\d{1,2}:\d{2}, /, '').replace(/ \(UTC\)$/, '')
+                const updated = wikiDay(w?.clubUpdated)
                 return (
                   <>
                     <div className="career-headline">
-                      <span className="career-headline-num">{(clubGoals + intlGoals).toLocaleString()}</span>
+                      <span className="career-headline-num">{number(clubGoals + intlGoals)}</span>
                       <span className="career-headline-label">
-                        career goals
+                        {t('career goals')}
                         <span className="career-headline-sub">
-                          {(clubApps + intlApps).toLocaleString()} games · {clubGoals.toLocaleString()} club + {intlGoals.toLocaleString()} country
+                          {count(clubApps + intlApps, 'game')} · {t('{club} club + {country} country', { club: number(clubGoals), country: number(intlGoals) })}
                         </span>
                       </span>
                     </div>
-                    <CareerBlock label="Club career" side={clubSide} keeper={isKeeper} />
-                    {countrySide.apps > 0 ? <CareerBlock label="National team" side={countrySide} keeper={isKeeper} caps /> : null}
+                    <CareerBlock label={t('Club career')} side={clubSide} keeper={isKeeper} />
+                    {countrySide.apps > 0 ? <CareerBlock label={t('National team')} side={countrySide} keeper={isKeeper} caps /> : null}
                     <p className="source-note">
-                      {w ? (
-                        <>Games and goals: Wikipedia{updated ? `, updated ${updated}` : ''}. Every competition, senior national team only.</>
-                      ) : (
-                        <>From our match data since {careerTotals.since} ({careerTotals.seasonsCounted} seasons), competitive games only.</>
-                      )}
+                      {!w
+                        ? t('From our match data since {year} ({seasons}), competitive games only.', { year: careerTotals.since ?? '', seasons: count(careerTotals.seasonsCounted, 'season') })
+                        : `${updated ? t('Games and goals: Wikipedia, updated {day}.', { day: updated }) : t('Games and goals: Wikipedia.')} ${t('Every competition, senior national team only.')}`}
                     </p>
                   </>
                 )
@@ -374,8 +382,8 @@ export function Player() {
           ) : null}
           {(
             [
-              ['Clubs', clubSpells],
-              ['Country', countrySpells],
+              [t('Clubs'), clubSpells],
+              [t('Country'), countrySpells],
             ] as const
           ).map(([title, list]) =>
             list.length ? (
@@ -384,10 +392,10 @@ export function Player() {
                 <ul className="career-list">
                   {list.map((c) => (
                     <li key={c.teamProviderId} className="career-row">
-                      <span className="career-team">{c.team}</span>
+                      <span className="career-team">{sideName(c.team)}</span>
                       <span className="career-years">
                         {spell(c.seasons)}
-                        {c.seasons.length > 1 ? ` · ${c.seasons.length} seasons` : ''}
+                        {c.seasons.length > 1 ? ` · ${count(c.seasons.length, 'season')}` : ''}
                       </span>
                     </li>
                   ))}
@@ -397,14 +405,14 @@ export function Player() {
           )}
           {career.trophies.length > 0 ? (
             <>
-              <div className="date-head">Honors</div>
-              {career.trophies.slice(0, 12).map((t, i) => (
-                <div key={`${t.competition}-${t.season}-${i}`} className="trophy-row">
-                  <span>{t.competition}</span>
-                  <span className="mono-label">{t.season}</span>
+              <div className="date-head">{t('Honors')}</div>
+              {career.trophies.slice(0, 12).map((cup, i) => (
+                <div key={`${cup.competition}-${cup.season}-${i}`} className="trophy-row">
+                  <span>{sourceLeague(cup.competition)}</span>
+                  <span className="mono-label">{cup.season}</span>
                 </div>
               ))}
-              {career.trophies.length > 12 ? <p className="source-note">And {career.trophies.length - 12} more.</p> : null}
+              {career.trophies.length > 12 ? <p className="source-note">{t('And {n} more.', { n: career.trophies.length - 12 })}</p> : null}
             </>
           ) : null}
         </section>
@@ -412,7 +420,7 @@ export function Player() {
 
       {clubGames.length > 0 ? (
         <section>
-          <div className="date-head">{clubTeam?.name} next</div>
+          <div className="date-head">{t('{team} next', { team: teamName(clubTeam) })}</div>
           {clubGames.map((f) => (
             <GameRow key={f.id} fixture={f} subscribed={subscribed} />
           ))}
@@ -420,11 +428,11 @@ export function Player() {
       ) : null}
 
       <section>
-        <div className="date-head">In the news</div>
-        {news === null ? <p className="disclaimer">Loading headlines…</p> : null}
-        {news && about.length === 0 ? <p className="disclaimer">No recent headlines mention {player?.name ?? 'this player'}.</p> : null}
+        <div className="date-head">{t('In the news')}</div>
+        {news === null ? <p className="disclaimer">{t('Loading headlines…')}</p> : null}
+        {news && about.length === 0 ? <p className="disclaimer">{t('No recent headlines mention {player}.', { player: player?.name ?? '' })}</p> : null}
         {newsCovered ? (
-          <Covered title="Headlines are covered" body="They can give away a result you have hidden." action="Show headlines" onShow={() => setShowNews(true)} />
+          <Covered title={t('Headlines are covered')} body={t('They can give away a result you have hidden.')} action={t('Show headlines')} onShow={() => setShowNews(true)} />
         ) : (
           <div className="headlines">
             {about.map((h) => (
@@ -433,7 +441,7 @@ export function Player() {
           </div>
         )}
       </section>
-      {hideScores ? <p className="source-note">Season totals are shown even with scores hidden; they don't reveal any single result.</p> : null}
+      {hideScores ? <p className="source-note">{t("Season totals are shown even with scores hidden; they don't reveal any single result.")}</p> : null}
     </div>
   )
 }

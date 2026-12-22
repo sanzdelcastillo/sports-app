@@ -18,6 +18,8 @@ const CHOICES = new Set([
   'sfp.customLeagues.v1',
   'sfp.subscriptions.v1',
   'sfp.country.v1',
+  'sfp.timeZone.v1',
+  'sfp.language.v1',
   'sfp.calendar.v1',
   'sfp.players.v1',
   'sfp.predictions.v1',
@@ -83,7 +85,7 @@ const PROVIDER_FLAG = 'sfp.provider.v2'
 export function migrateProvider(): void {
   try {
     if (localStorage.getItem(PROVIDER_FLAG)) return
-    const keep = new Set(['sfp.subscriptions.v1', 'sfp.hideScores.v1', 'sfp.showCrests.v1', 'sfp.kickoffAlerts.v1', 'sfp.theme.v1', 'sfp.news.v1'])
+    const keep = new Set(['sfp.subscriptions.v1', 'sfp.hideScores.v1', 'sfp.showCrests.v1', 'sfp.kickoffAlerts.v1', 'sfp.theme.v1', 'sfp.language.v1', 'sfp.news.v1'])
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith(PREFIX) && !keep.has(key)) localStorage.removeItem(key)
     }

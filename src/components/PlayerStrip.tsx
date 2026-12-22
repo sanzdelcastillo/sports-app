@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { currentSeasonFor, fetchPlayerSeason, totals, type PlayerSeason } from '../services/players'
-import { count } from '../lib/text'
+import { count, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 import { PlayerFace } from './PlayerFace'
 
@@ -31,28 +31,30 @@ export function PlayerStrip() {
 
   if (players.length === 0) return null
   return (
-    <section aria-label="Your players">
-      <div className="date-head">Your players</div>
+    <section aria-label={t('Your players')}>
+      <div className="date-head">{t('Your players')}</div>
       <div className="club-strip" role="list">
         {players.map((p) => {
           const season = seasons[p.id]
-          const t = season ? totals(season.rows, true) : null
+          const sum = season ? totals(season.rows, true) : null
           const injured = season?.player.injured
           return (
             <Link key={p.id} to={`/player/${p.id}`} className={`club-tile player-tile${injured ? ' injured' : ''}`} role="listitem">
               <PlayerFace player={season?.player ?? p} size="sm" />
               <span className="club-abbr">{p.name.split(' ').slice(-1)[0]}</span>
-              {t ? (
+              {sum ? (
                 <span className="club-when player-numbers">
-                  <span aria-label={`${count(t.goals, 'goal')}, ${count(t.assists, 'assist')}`}>
-                    {t.goals}G · {t.assists}A
+                  <span aria-label={`${count(sum.goals, 'goal')}, ${count(sum.assists, 'assist')}`}>
+                    {sum.goals}
+                    {t('G')} · {sum.assists}
+                    {t('A')}
                   </span>
-                  {t.rating ? <span className="player-rating">{t.rating.toFixed(2)} avg</span> : null}
+                  {sum.rating ? <span className="player-rating">{t('{rating} avg', { rating: sum.rating.toFixed(2) })}</span> : null}
                 </span>
               ) : (
-                <span className="club-when">{season === null ? 'No numbers yet' : '…'}</span>
+                <span className="club-when">{season === null ? t('No numbers yet') : '…'}</span>
               )}
-              {injured ? <span className="player-injured-dot" aria-label="Injured" /> : null}
+              {injured ? <span className="player-injured-dot" aria-label={t('Injured')} /> : null}
             </Link>
           )
         })}

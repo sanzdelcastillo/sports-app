@@ -3,6 +3,7 @@ import { AppHeader } from '../components/AppHeader'
 import { Covered } from '../components/Covered'
 import { HeadlineRow } from '../components/HeadlineRow'
 import { useSpoilers } from '../lib/useSpoilers'
+import { andList, t, tn } from '../lib/words'
 import { fetchHeadlines, followInterests, isForYou, mentionsClub, type Headline } from '../services/news'
 import { useAppState } from '../stores/AppState'
 
@@ -10,7 +11,8 @@ export function News() {
   const { follows, players } = useAppState()
   const spoilers = useSpoilers()
   const [items, setItems] = useState<Headline[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [sources, setSources] = useState<string[]>([])
+  const [error, setError] = useState(false)
   const [tab, setTab] = useState<'mine' | 'all'>('mine')
   /** For this visit only: headlines are covered again next time. */
   const [showAll, setShowAll] = useState(false)
@@ -19,10 +21,12 @@ export function News() {
     let cancelled = false
     fetchHeadlines()
       .then((d) => {
-        if (!cancelled) setItems(d.items)
+        if (cancelled) return
+        setItems(d.items)
+        setSources(d.sources ?? [])
       })
       .catch(() => {
-        if (!cancelled) setError("Headlines didn't load. Check your connection and try again.")
+        if (!cancelled) setError(true)
       })
     return () => {
       cancelled = true
@@ -40,23 +44,24 @@ export function News() {
   return (
     <div>
       <AppHeader />
-      <h1 className="page-title">News</h1>
-      <div className="tabs two" role="tablist" aria-label="News filter">
+      <h1 className="page-title">{t('News')}</h1>
+      <div className="tabs two" role="tablist" aria-label={t('News')}>
         <button type="button" role="tab" aria-selected={tab === 'mine'} className={`tab${tab === 'mine' ? ' on' : ''}`} onClick={() => setTab('mine')}>
-          Your teams{items ? ` (${mine.length})` : ''}
+          {t('Your teams')}
+          {items ? ` (${mine.length})` : ''}
         </button>
         <button type="button" role="tab" aria-selected={tab === 'all'} className={`tab${tab === 'all' ? ' on' : ''}`} onClick={() => setTab('all')}>
-          All soccer
+          {t('All soccer')}
         </button>
       </div>
 
-      {error ? <p className="disclaimer">{error}</p> : null}
-      {!items && !error ? <p className="disclaimer">Loading headlines…</p> : null}
+      {error ? <p className="disclaimer">{t("Headlines didn't load. Check your connection and try again.")}</p> : null}
+      {!items && !error ? <p className="disclaimer">{t('Loading headlines…')}</p> : null}
       {items && covered ? (
         <Covered
-          title="Headlines are covered"
-          body="You have scores hidden, and headlines give results away."
-          action="Show headlines"
+          title={t('Headlines are covered')}
+          body={t('You have scores hidden, and headlines give results away.')}
+          action={t('Show headlines')}
           onShow={() => setShowAll(true)}
         />
       ) : null}
@@ -64,14 +69,14 @@ export function News() {
         <>
           {held.length > 0 ? (
             <Covered
-              title={held.length === 1 ? '1 headline held back' : `${held.length} headlines held back`}
-              body={`${held.length === 1 ? 'It names' : 'They name'} a club in a game you saved for later.`}
-              action={held.length === 1 ? 'Show it' : 'Show them'}
+              title={tn(held.length, '{n} headline held back', '{n} headlines held back')}
+              body={tn(held.length, 'It names a club in a game you saved for later.', 'They name a club in a game you saved for later.')}
+              action={tn(held.length, 'Show it', 'Show them')}
               onShow={() => setShowAll(true)}
             />
           ) : null}
           {picked.length === 0 ? (
-            <p className="disclaimer">{tab === 'mine' ? 'Nothing about your teams in the latest headlines. Try All soccer.' : 'No headlines right now.'}</p>
+            <p className="disclaimer">{tab === 'mine' ? t('Nothing about your teams in the latest headlines. Try All soccer.') : t('No headlines right now.')}</p>
           ) : null}
           <div className="headlines">
             {shown.map((h, i) => (
@@ -80,7 +85,7 @@ export function News() {
           </div>
         </>
       ) : null}
-      {items ? <p className="source-note">Headlines and pictures from BBC Sport and Sky Sports. Tapping opens the story on their site.</p> : null}
+      {items && sources.length ? <p className="source-note">{t('Headlines and pictures from {sources}. Tapping opens the story on their site.', { sources: andList(sources) })}</p> : null}
     </div>
   )
 }

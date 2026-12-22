@@ -1,12 +1,14 @@
 import { FAMOUS_BY_ID } from '../data/famous'
 import type { Team } from '../domain/types'
+import { teamName } from './names'
 import { searchWords } from './text'
 
 /** Teams outside the famous list rank after every famous one. */
 const UNRANKED = 10_000
 
 interface Card {
-  name: string
+  /** The name the source uses, and the one on the fan's screen: "germany", "alemania". */
+  names: string[]
   also: string[]
   rank: number
 }
@@ -19,7 +21,7 @@ function cardOf(team: Team): Card {
     const famous = FAMOUS_BY_ID.get(team.providerId)
     // A short form counts only where it is one fans use; one we made up from the name ("MAN") would jump the queue.
     const code = famous?.code ?? (/^t\d+$/.test(team.id) ? '' : team.shortName)
-    card = { name: searchWords(team.name), also: [...(famous?.also ?? []), code].map(searchWords).filter(Boolean), rank: famous?.rank ?? UNRANKED }
+    card = { names: [...new Set([team.name, teamName(team)].map(searchWords))], also: [...(famous?.also ?? []), code].map(searchWords).filter(Boolean), rank: famous?.rank ?? UNRANKED }
     cards.set(team, card)
   }
   return card
@@ -33,15 +35,15 @@ function cardOf(team: Team): Card {
 export function teamScore(team: Team, query: string): number | null {
   const q = searchWords(query)
   if (!q) return null
-  const { name, also, rank } = cardOf(team)
+  const { names, also, rank } = cardOf(team)
   const famous = rank < UNRANKED
   const typed = q.split(' ')
   const eachWordStarts = (text: string) => typed.every((w) => ` ${text}`.includes(` ${w}`))
   let tier: number
-  if (name === q || also.includes(q)) tier = famous ? 0 : 3
-  else if (name.startsWith(q) || eachWordStarts(name)) tier = famous ? 1 : 4
+  if (names.includes(q) || also.includes(q)) tier = famous ? 0 : 3
+  else if (names.some((name) => name.startsWith(q) || eachWordStarts(name))) tier = famous ? 1 : 4
   else if (also.some((a) => a.startsWith(q) || eachWordStarts(a))) tier = famous ? 2 : 4
-  else if (name.includes(q)) tier = famous ? 5 : 6
+  else if (names.some((name) => name.includes(q))) tier = famous ? 5 : 6
   else return null
   return tier * 100_000 + rank
 }

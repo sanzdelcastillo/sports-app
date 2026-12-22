@@ -5,7 +5,9 @@
 import { getLeague, isHomeLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { Fixture, LeagueId } from '../domain/types'
+import { matchupOf, termOf } from '../lib/names'
 import { readJson, writeJson } from '../lib/storage'
+import { capital, said, t } from '../lib/words'
 import { AF, getJson, PLAYER_PHOTO, seasonGuess, seasonOf, teamFromProvider } from './apiFootball'
 
 /* ---------- lineups ---------- */
@@ -223,37 +225,38 @@ export type PlaceKind = 'top' | 'second' | 'third' | 'playoff' | 'up' | 'risk' |
 export function placeOf(note: string | undefined): { kind: PlaceKind; label: string } | null {
   const n = (note ?? '').trim().toLowerCase()
   if (!n) return null
-  if (/relegation group/.test(n)) return { kind: 'risk', label: 'Relegation group' }
-  if (/relegation/.test(n) && /play-?offs?|\(relegation\)/.test(n)) return { kind: 'risk', label: 'Relegation playoff' }
-  if (/^relegation/.test(n)) return { kind: 'down', label: 'Relegation' }
-  if (/championship group/.test(n)) return { kind: 'up', label: 'Title group' }
+  if (/relegation group/.test(n)) return { kind: 'risk', label: t('Relegation group') }
+  if (/relegation/.test(n) && /play-?offs?|\(relegation\)/.test(n)) return { kind: 'risk', label: t('Relegation playoff') }
+  if (/^relegation/.test(n)) return { kind: 'down', label: t('Relegation') }
+  if (/championship group/.test(n)) return { kind: 'up', label: t('Title group') }
   if (/sudamericana/.test(n)) return { kind: 'third', label: 'Copa Sudamericana' }
   // Knockout rounds of the competition itself: "(Play Offs: 1/8-finals)", "Quarter-finals", "Round of 32".
-  if (/championship \(play offs/.test(n)) return { kind: 'playoff', label: 'Promotion playoffs' }
-  if (/(liga mx|nwsl)/.test(n) && /finals/.test(n)) return { kind: 'top', label: 'Playoffs' }
-  if (/mls/.test(n) && /finals/.test(n)) return /1\/16/.test(n) ? { kind: 'playoff', label: 'Wild card round' } : { kind: 'top', label: 'Playoffs' }
+  if (/championship \(play offs/.test(n)) return { kind: 'playoff', label: t('Promotion playoffs') }
+  if (/liga mx/.test(n) && /finals/.test(n)) return { kind: 'top', label: t('Playoffs|Mexico') }
+  if (/nwsl/.test(n) && /finals/.test(n)) return { kind: 'top', label: t('Playoffs') }
+  if (/mls/.test(n) && /finals/.test(n)) return /1\/16/.test(n) ? { kind: 'playoff', label: t('Wild card round') } : { kind: 'top', label: t('Playoffs') }
   // In the women's Champions League only the top four skip the extra round; in the men's competitions the top eight do.
-  if (/1\/16-finals/.test(n) || (/women/.test(n) && /1\/8-finals/.test(n))) return { kind: 'playoff', label: 'Knockout playoffs' }
-  if (/1\/8-finals/.test(n)) return { kind: 'top', label: 'Round of 16' }
-  if (/quarter-finals/.test(n)) return { kind: 'top', label: 'Quarterfinals' }
-  if (/semi-finals/.test(n)) return { kind: 'top', label: 'Semifinals' }
+  if (/1\/16-finals/.test(n) || (/women/.test(n) && /1\/8-finals/.test(n))) return { kind: 'playoff', label: t('Knockout playoffs') }
+  if (/1\/8-finals/.test(n)) return { kind: 'top', label: t('Round of 16') }
+  if (/quarter-finals/.test(n)) return { kind: 'top', label: t('Quarterfinals') }
+  if (/semi-finals/.test(n)) return { kind: 'top', label: t('Semifinals') }
   const round = /round of (\d+)/.exec(n)
-  if (round) return { kind: 'top', label: `Round of ${round[1]}` }
-  if (/knockout/.test(n)) return { kind: 'top', label: 'Knockout stage' }
+  if (round) return { kind: 'top', label: said(`Round of ${round[1]}`) }
+  if (/knockout/.test(n)) return { kind: 'top', label: t('Knockout stage') }
   // Places in next season's continental cups.
   const early = /qualif|play-? ?offs?/.test(n)
-  if (/libertadores|libc/.test(n)) return early ? { kind: 'second', label: 'Copa Libertadores qualifying' } : { kind: 'top', label: 'Copa Libertadores' }
+  if (/libertadores|libc/.test(n)) return early ? { kind: 'second', label: t('{competition} qualifying', { competition: 'Copa Libertadores' }) } : { kind: 'top', label: 'Copa Libertadores' }
   if (/gulf club/.test(n)) return { kind: 'third', label: 'Gulf Club Champions League' }
   if (/afc champions league 2/.test(n)) return { kind: 'third', label: 'AFC Champions League Two' }
   if (/champions league|champions cup/.test(n)) {
     const name = /afc/.test(n) ? 'AFC Champions League' : /champions cup/.test(n) ? 'Champions Cup' : 'Champions League'
-    return early ? { kind: 'second', label: `${name} qualifying` } : { kind: 'top', label: name }
+    return early ? { kind: 'second', label: t('{competition} qualifying', { competition: name }) } : { kind: 'top', label: name }
   }
-  if (/europa league/.test(n)) return { kind: 'second', label: early ? 'Europa League qualifying' : 'Europa League' }
+  if (/europa league/.test(n)) return { kind: 'second', label: early ? t('{competition} qualifying', { competition: 'Europa League' }) : 'Europa League' }
   if (/conference league/.test(n)) return { kind: 'third', label: 'Conference League' }
-  if (/promotion/.test(n)) return early ? { kind: 'playoff', label: 'Promotion playoff' } : { kind: 'up', label: 'Promotion' }
-  if (/^qualifying$/.test(n)) return { kind: 'second', label: 'European qualifying' }
-  if (/^play-?offs?$/.test(n)) return { kind: 'third', label: 'European playoff' }
+  if (/promotion/.test(n)) return early ? { kind: 'playoff', label: t('Promotion playoff') } : { kind: 'up', label: t('Promotion') }
+  if (/^qualifying$/.test(n)) return { kind: 'second', label: t('European qualifying') }
+  if (/^play-?offs?$/.test(n)) return { kind: 'third', label: t('European playoff') }
   return null
 }
 
@@ -265,9 +268,7 @@ export interface Highlight {
 
 /** A search link is honest and always works; no provider gives us licensed highlight clips. */
 export function highlightSearch(fixture: Fixture): Highlight {
-  const home = getTeam(fixture.homeTeamId)?.name ?? ''
-  const away = getTeam(fixture.awayTeamId)?.name ?? ''
-  const q = `${home} vs ${away} highlights ${fixture.kickoffUtc.slice(0, 10)}`
+  const q = t('{matchup} highlights {date}', { matchup: matchupOf(getTeam(fixture.homeTeamId), getTeam(fixture.awayTeamId)), date: fixture.kickoffUtc.slice(0, 10) })
   return { url: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` }
 }
 
@@ -281,7 +282,10 @@ export interface MatchEvent {
   side: 'home' | 'away'
   kind: EventKind
   player: string
-  detail?: string
+  /** Who made the pass, or whose place a substitute took. */
+  other?: string
+  /** What the source says about a card or a video review. */
+  note?: string
 }
 
 export interface MatchStat {
@@ -295,7 +299,11 @@ export interface MatchReport {
   events: MatchEvent[]
   stats: MatchStat[]
   fetchedAt: string
+  /** Shape of the saved copy: 2 = events in parts, for any language. An older copy is fetched again. */
+  v?: number
 }
+
+const SHAPE = 2
 
 interface RawEvent {
   time: { elapsed: number; extra: number | null }
@@ -335,24 +343,28 @@ export function mapEvents(raw: RawEvent[], homeProviderId: string): MatchEvent[]
     .filter((e) => e.player?.name || e.type.toLowerCase() === 'var')
     .map<MatchEvent>((e) => {
       const kind = kindOf(e)
-      const assist = (e.assist?.name ?? '').trim()
-      let detail: string | undefined
-      if (kind === 'sub') detail = assist ? `for ${assist}` : undefined
-      else if (kind === 'goal' || kind === 'penalty') detail = assist ? `assist ${assist}` : kind === 'penalty' ? 'penalty' : undefined
-      else if (kind === 'yellow' || kind === 'red') detail = e.comments?.trim() || undefined
-      else if (kind === 'missed-penalty') detail = 'penalty missed'
-      else if (kind === 'own-goal') detail = 'own goal'
-      else if (kind === 'var') detail = e.detail
+      const note = kind === 'yellow' || kind === 'red' ? e.comments : kind === 'var' ? e.detail : ''
       return {
         minute: e.time.elapsed,
         extra: e.time.extra ?? undefined,
         side: String(e.team.id) === homeProviderId ? 'home' : 'away',
         kind,
         player: e.player?.name?.trim() || 'VAR',
-        detail,
+        other: e.assist?.name?.trim() || undefined,
+        note: note?.trim() || undefined,
       }
     })
     .sort((a, b) => a.minute - b.minute || (a.extra ?? 0) - (b.extra ?? 0))
+}
+
+/** The small print under a name: "assist Rice", "for Timber", "Foul". */
+export function eventDetail(e: MatchEvent): string | undefined {
+  if (e.kind === 'sub') return e.other ? t('for {player}', { player: e.other }) : undefined
+  if (e.kind === 'goal' || e.kind === 'penalty') return e.other ? t('assist {player}', { player: e.other }) : e.kind === 'penalty' ? t('penalty') : undefined
+  if (e.kind === 'missed-penalty') return t('penalty missed')
+  if (e.kind === 'own-goal') return t('own goal')
+  const why = termOf(e.note)
+  return why && capital(why)
 }
 
 /** The source's labels, in the order we show them, with the words a fan would use. */
@@ -375,6 +387,7 @@ const STATS: [source: string, label: string][] = [
   ['Total passes', 'Passes'],
   ['Passes accurate', 'Passes completed'],
   ['Passes %', 'Pass accuracy'],
+  ['Free Kicks', 'Free kicks'],
 ]
 const STAT_LABEL = new Map(STATS)
 /** Anything new the source adds still reads like words: "duels_won" → "Duels won". */
@@ -408,13 +421,13 @@ export async function fetchMatchReport(fixture: Fixture): Promise<MatchReport | 
   const key = `sfp.report.${fixture.id}`
   const cached = readJson<MatchReport | null>(key, null)
   const ttl = fixture.status === 'final' ? FINAL_REPORT_TTL_MS : LIVE_REPORT_TTL_MS
-  if (cached && fresh(cached.fetchedAt, ttl)) return cached
+  if (cached?.v === SHAPE && fresh(cached.fetchedAt, ttl)) return cached
   const homeId = getTeam(fixture.homeTeamId)?.providerId ?? ''
   const [events, stats] = await Promise.all([
     getJson<RawEvent[]>(`${AF}/fixtures/events?fixture=${fixture.id}`),
     getJson<RawStatBlock[]>(`${AF}/fixtures/statistics?fixture=${fixture.id}`),
   ])
-  const report: MatchReport = { events: mapEvents(events, homeId), stats: mapStats(stats, homeId), fetchedAt: new Date().toISOString() }
+  const report: MatchReport = { events: mapEvents(events, homeId), stats: mapStats(stats, homeId), fetchedAt: new Date().toISOString(), v: SHAPE }
   writeJson(key, report)
   return report
 }

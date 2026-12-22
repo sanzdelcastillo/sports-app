@@ -1,6 +1,6 @@
 /* One fan's games for the long run, for addresses that phones and calendars read by themselves, again and again.
-   The question holds the clubs and competitions to include and the country whose channels to name; nothing about the
-   fan, and nothing is stored. When the data source is in trouble the answer is "try later", never half a list: a hole
+   The question holds the clubs and competitions to include, the country whose channels to name and the language to
+   answer in; nothing about the fan, and nothing is stored. When the data source is in trouble the answer is "try later", never half a list: a hole
    would erase someone's games. */
 
 import { isCountry } from './_app.js'
@@ -66,7 +66,7 @@ export async function fanGames(req, res, { back }) {
   if (answers.some((a) => a.status !== 'fulfilled' || !a.value.clean)) return refuse(503, 'The data source did not answer in full', 600)
   const [clubSet, leagueSet] = [new Set(teams.map(Number)), new Set(leagues.map(Number))]
   const rows = answers.flatMap((a, i) => (asked[i].cut ? pick(rowsOf(a.value), clubSet, leagueSet) : rowsOf(a.value)))
-  return { rows, teams, leagues, country }
+  return { rows, teams, leagues, country, language: given('lang') === 'es' ? 'es' : 'en' }
 }
 
 /** The channel listings of these league-days. A day the feed does not answer for counts as a hole. */
