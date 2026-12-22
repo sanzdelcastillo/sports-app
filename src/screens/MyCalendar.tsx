@@ -5,7 +5,7 @@ import { EmptyState } from '../components/EmptyState'
 import { addedCalendar, calendarLink, MAX_IN_CALENDAR, rememberCalendar } from '../lib/calendarLink'
 import { downloadGames } from '../lib/ics'
 import { count, t } from '../lib/words'
-import { openExternal } from '../native/external'
+import { openService } from '../native/external'
 import { platform } from '../native/platform'
 import { useAppState } from '../stores/AppState'
 
@@ -59,9 +59,8 @@ export function MyCalendar() {
       target="_blank"
       rel="noreferrer"
       onClick={(event) => {
-        event.preventDefault()
         done()
-        void openExternal(link.google)
+        openService(event, link.google)
       }}
     >
       {t('Add to {calendar}', { calendar: 'Google Calendar' })}

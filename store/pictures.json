@@ -31,7 +31,7 @@
     {
       "name": "4-your-clubs", "look": "paper",
       "en": { "title": ["YOUR CLUBS,", "*MEN’S AND WOMEN’S*"], "line": "Follow as many as you like, from any country", "path": "/clubs", "at": "2027-01-15T14:00:00-05:00" },
-      "es": { "title": ["TUS EQUIPOS,", "*VARONIL Y FEMENIL*"], "line": "Sigue todos los que quieras, de cualquier país", "path": "/clubs", "at": "2027-01-15T14:00:00-06:00" }
+      "es": { "title": ["TU FÚTBOL,", "*VARONIL Y FEMENIL*"], "line": "Sigue a los equipos que quieras, de cualquier país", "path": "/clubs", "at": "2027-01-15T14:00:00-06:00" }
     },
     {
       "name": "5-free-games", "look": "pitch",

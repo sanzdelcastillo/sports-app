@@ -25,7 +25,7 @@ import {
   type StandingRow,
   type TeamLineup,
 } from '../services/matchExtras'
-import { openExternal } from '../native/external'
+import { openService } from '../native/external'
 import { useAppState } from '../stores/AppState'
 import { Covered } from './Covered'
 import { WhoIsOut } from './Preview'
@@ -333,10 +333,7 @@ export function HighlightLink({ fixture }: { fixture: Fixture }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      onClick={(event) => {
-        event.preventDefault()
-        void openExternal(url)
-      }}
+      onClick={(event) => openService(event, url)}
     >
       {t('Find highlights on YouTube')} <Sign>↗</Sign>
     </a>

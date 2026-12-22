@@ -6,9 +6,9 @@ import { t } from '../lib/words'
 import { isNative } from './platform'
 
 /**
- * Open a streaming service. In the phone app the address goes to the phone itself, which hands it to the service's
- * own app when that is installed, already signed in; the sheet inside our app could only ever show a web page.
- * In a browser this is an ordinary link, and an ordinary link does the same.
+ * Open a streaming service, YouTube or Google Calendar. In the phone app the address goes to the phone itself, which
+ * hands it to that company's own app when it is installed, already signed in; the sheet inside our app could only ever
+ * show a web page, and a stranger's one. In a browser this is an ordinary link, and an ordinary link does the same.
  */
 export function openService(event: { preventDefault: () => void }, url: string): void {
   if (!isNative()) return
@@ -16,7 +16,7 @@ export function openService(event: { preventDefault: () => void }, url: string):
   window.location.assign(url)
 }
 
-/** Open a news story or a video on top of the app (a sheet on a phone, a new tab in a browser). */
+/** Open a news story on top of the app (a sheet on a phone, a new tab in a browser). */
 export async function openExternal(url: string): Promise<void> {
   if (isNative()) {
     await Browser.open({ url, presentationStyle: 'popover' })
