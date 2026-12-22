@@ -307,6 +307,7 @@ final class Walk: XCTestCase {
         usleep(900_000)
         XCUIDevice.shared.press(.home)
         if banner("Cambio de hora").waitForExistence(timeout: 30) {
+            usleep(700_000) // it slides in
             shot("68-es-kickoff-moved")
         } else {
             XCTFail("Nobody was told in Spanish that a kickoff moved")

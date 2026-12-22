@@ -53,6 +53,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
   - Spanish-language headlines (AS México, AS, ESPN Deportes), and broadcasts in Spanish first where there are both
   - Search takes Spanish names: "Alemania", "Copa Oro", "Suiza". Clubs carry their accents: León, Querétaro, Peñarol
   - The clock stands still during a penalty shootout instead of counting on from 120
+  - The iPhone app was walked through in Spanish on two simulated iPhones (17 Pro and SE), with the alert for a game that moved
 - 2026-12-21 — "Add to Apple Calendar" works on a real iPhone (Julio's)
 - 2026-12-21 — Version 1.7.1: the chosen league stays in sight from the first moment, and after a search
 - 2026-12-21 — Version 1.7:
