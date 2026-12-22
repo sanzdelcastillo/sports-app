@@ -2492,6 +2492,7 @@ var PROVIDERS = [
     name: "DAZN",
     shortName: "DAZN",
     url: "https://www.dazn.com/en-CA/",
+    app: "https://www.dazn.com/",
     kind: "subscription",
     blurb: "Champions League, Europa League, Conference League, Bundesliga, the Carabao Cup, England's Championship and the UEFA Nations League."
   },
@@ -2500,6 +2501,7 @@ var PROVIDERS = [
     name: "DAZN+ (with Fubo Sports)",
     shortName: "DAZN+",
     url: "https://www.dazn.com/en-CA/",
+    app: "https://www.dazn.com/",
     kind: "subscription",
     blurb: "Everything on DAZN, plus the Premier League and Serie A through Fubo Sports."
   },
@@ -2516,6 +2518,7 @@ var PROVIDERS = [
     name: "TSN",
     shortName: "TSN",
     url: "https://www.tsn.ca/soccer",
+    app: "https://www.tsn.ca/live/",
     kind: "subscription",
     blurb: "La Liga, NWSL and the Northern Super League, plus selected Champions League, MLS and Canada national-team games. On TV or in TSN's own app."
   },
@@ -2524,6 +2527,7 @@ var PROVIDERS = [
     name: "OneSoccer",
     shortName: "OneSoccer",
     url: "https://onesoccer.ca/",
+    app: "https://app.onesoccer.ca/",
     kind: "subscription",
     blurb: "The Canadian Premier League, Canada's national teams, the Concacaf Champions Cup, Nations League and Gold Cup, plus selected Bundesliga and NWSL games."
   },
@@ -2565,6 +2569,7 @@ var PROVIDERS = [
     name: "Netflix",
     shortName: "Netflix",
     url: "https://www.netflix.com/",
+    app: "https://www.netflix.com/browse",
     kind: "subscription",
     blurb: "The Women's World Cup, June 24 to July 25, 2027."
   },
@@ -2573,6 +2578,7 @@ var PROVIDERS = [
     name: "Cable or satellite TV",
     shortName: "Cable",
     url: "https://www.tsn.ca/soccer",
+    channelApps: true,
     kind: "bundle",
     blurb: "A TV package with the TSN, RDS and Sportsnet channels."
   }
@@ -2651,6 +2657,7 @@ var PROVIDERS2 = [
     name: "ViX Premium",
     shortName: "ViX",
     url: "https://vix.com/",
+    app: "https://vix.com/deportes",
     kind: "subscription",
     blurb: "Home games of Am\xE9rica, Cruz Azul, Pumas, Monterrey, Toluca, Atlas and Santos Laguna, also shown on TUDN."
   },
@@ -2667,6 +2674,7 @@ var PROVIDERS2 = [
     name: "HBO Max",
     shortName: "HBO Max",
     url: "https://www.hbomax.com/",
+    app: "https://www.hbomax.com/sports",
     kind: "subscription",
     blurb: "The other half of the Champions League and the Premier League, and the FA Cup. Some games are also on TNT."
   },
@@ -2675,6 +2683,7 @@ var PROVIDERS2 = [
     name: "Disney+ Premium (ESPN)",
     shortName: "Disney+",
     url: "https://www.disneyplus.com/es-mx",
+    app: "https://www.disneyplus.com/",
     kind: "subscription",
     blurb: "Serie A, the Eredivisie, the Carabao Cup, Copa Libertadores, half of the Europa League, and home games of Atl\xE9tico San Luis."
   },
@@ -2699,6 +2708,7 @@ var PROVIDERS2 = [
     name: "Netflix",
     shortName: "Netflix",
     url: "https://www.netflix.com/",
+    app: "https://www.netflix.com/browse",
     kind: "subscription",
     blurb: "The 2027 Gold Cup and the Concacaf Nations League finals."
   },
@@ -2715,6 +2725,7 @@ var PROVIDERS2 = [
     name: "Pay TV (izzi, Totalplay, Megacable\u2026)",
     shortName: "Pay TV",
     url: "https://www.tudn.com/mx",
+    channelApps: true,
     kind: "bundle",
     blurb: "A TV package with the TUDN, ESPN, FOX and TNT channels. Packages differ, so check yours."
   },
@@ -2751,7 +2762,7 @@ var PROVIDERS2 = [
     blurb: "Selected Liga MX Femenil games."
   },
   { id: "tudn", name: "TUDN", shortName: "TUDN", url: "https://www.tudn.com/mx", kind: "linear", blurb: "Pay-TV channel. Its Liga MX games are also on ViX Premium." },
-  { id: "tnt", name: "TNT", shortName: "TNT", url: "https://www.hbomax.com/", kind: "linear", blurb: "Pay-TV channel with some of HBO Max's games." }
+  { id: "tnt", name: "TNT", shortName: "TNT", url: "https://www.hbomax.com/", app: "https://www.hbomax.com/sports", kind: "linear", blurb: "Pay-TV channel with some of HBO Max's games." }
 ];
 var CARRIED_BY2 = {
   tudn: ["cable-mx", "sky-mx"],
@@ -2830,6 +2841,7 @@ var PROVIDERS3 = [
     name: "Peacock",
     shortName: "Peacock",
     url: "https://www.peacocktv.com/sports/premier-league",
+    app: "https://www.peacocktv.com/watch/home",
     kind: "subscription",
     blurb: "About half of Premier League games live, plus every game shown on NBC. Games on USA Network are not here live."
   },
@@ -2838,6 +2850,7 @@ var PROVIDERS3 = [
     name: "Paramount+",
     shortName: "Paramount+",
     url: "https://www.paramountplus.com/sports/",
+    app: "https://www.paramountplus.com/",
     kind: "subscription",
     blurb: "Champions League, Europa League, Serie A, the Carabao Cup, England's Women's Super League and the Concacaf Champions Cup."
   },
@@ -2886,6 +2899,7 @@ var PROVIDERS3 = [
     name: "ViX",
     shortName: "ViX",
     url: "https://vix.com/",
+    app: "https://vix.com/deportes",
     kind: "subscription",
     es: true,
     blurb: "In Spanish: most Liga MX clubs, plus games shown on Univision, UniM\xE1s and TUDN."
@@ -2919,6 +2933,7 @@ var PROVIDERS3 = [
     name: "Prime Video",
     shortName: "Prime Video",
     url: "https://www.amazon.com/gp/video/storefront",
+    app: "https://www.primevideo.com/",
     kind: "subscription",
     blurb: "Friday NWSL games, and a few others a season. Shown on a game when it is listed there."
   },
@@ -2927,6 +2942,7 @@ var PROVIDERS3 = [
     name: "Netflix",
     shortName: "Netflix",
     url: "https://www.netflix.com/",
+    app: "https://www.netflix.com/browse",
     kind: "subscription",
     blurb: "The Women's World Cup, June 24 to July 25, 2027."
   },
@@ -2936,6 +2952,7 @@ var PROVIDERS3 = [
     name: "YouTube TV",
     shortName: "YouTube TV",
     url: "https://tv.youtube.com/",
+    app: "https://tv.youtube.com/live",
     kind: "bundle",
     blurb: "Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels, TNT, Telemundo and Univision."
   },
@@ -2944,6 +2961,7 @@ var PROVIDERS3 = [
     name: "Hulu + Live TV",
     shortName: "Hulu Live",
     url: "https://www.hulu.com/live-tv",
+    app: "https://www.hulu.com/hub/sports",
     kind: "bundle",
     blurb: "Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels, TNT, Telemundo and Univision. Includes ESPN+."
   },
@@ -2960,6 +2978,7 @@ var PROVIDERS3 = [
     name: "Sling Blue",
     shortName: "Sling Blue",
     url: "https://www.sling.com/",
+    app: "https://watch.sling.com/",
     kind: "bundle",
     blurb: "Carries USA Network, FS1, TNT and TBS. NBC and FOX only in some cities."
   },
@@ -2968,6 +2987,7 @@ var PROVIDERS3 = [
     name: "Sling Orange",
     shortName: "Sling Orange",
     url: "https://www.sling.com/",
+    app: "https://watch.sling.com/",
     kind: "bundle",
     blurb: "Carries ESPN, ESPN2, TNT and TBS."
   },
@@ -2976,6 +2996,7 @@ var PROVIDERS3 = [
     name: "DIRECTV",
     shortName: "DIRECTV",
     url: "https://www.directv.com/",
+    app: "https://stream.directv.com/",
     kind: "bundle",
     blurb: "Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels and TNT."
   },
@@ -2984,6 +3005,7 @@ var PROVIDERS3 = [
     name: "Cable or satellite TV",
     shortName: "Cable",
     url: "https://www.nbcsports.com/soccer/premier-league",
+    channelApps: true,
     kind: "bundle",
     blurb: "A regular TV package with the main broadcast and sports channels."
   },
@@ -3001,6 +3023,7 @@ var PROVIDERS3 = [
     name: "OneFootball",
     shortName: "OneFootball",
     url: "https://onefootball.com/",
+    app: "https://onefootball.com/en/matches",
     kind: "free",
     blurb: "MLS NEXT Pro, live and free."
   },
@@ -3021,16 +3044,16 @@ var PROVIDERS3 = [
     blurb: "A free soccer channel from CBS with selected live games."
   },
   /* ---------- TV channels ---------- */
-  { id: "nbc", name: "NBC", shortName: "NBC", url: "https://www.nbcsports.com/soccer/premier-league", kind: "linear", blurb: "Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock." },
-  { id: "usa-network", name: "USA Network", shortName: "USA Network", url: "https://www.nbcsports.com/soccer/premier-league", kind: "linear", blurb: "The cable home of the Premier League: around half the games, not on Peacock live." },
+  { id: "nbc", name: "NBC", shortName: "NBC", url: "https://www.nbcsports.com/soccer/premier-league", app: "https://www.nbc.com/live", kind: "linear", blurb: "Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock." },
+  { id: "usa-network", name: "USA Network", shortName: "USA Network", url: "https://www.nbcsports.com/soccer/premier-league", app: "https://www.usanetwork.com/", kind: "linear", blurb: "The cable home of the Premier League: around half the games, not on Peacock live." },
   { id: "nbcsn", name: "NBC Sports Network", shortName: "NBCSN", url: "https://www.nbcsports.com/soccer/premier-league", kind: "linear", blurb: "Shows some of the games that are otherwise only on Peacock." },
   { id: "telemundo", name: "Telemundo", shortName: "Telemundo", url: "https://www.telemundo.com/deportes", kind: "linear", es: true, blurb: "In Spanish. Broadcast TV, free with an antenna." },
   { id: "universo", name: "Universo", shortName: "Universo", url: "https://www.telemundo.com/deportes", kind: "linear", es: true, blurb: "In Spanish. Cable channel from Telemundo." },
   { id: "cbs", name: "CBS", shortName: "CBS", url: "https://www.cbssports.com/soccer/", kind: "linear", blurb: "Broadcast TV. Free with an antenna." },
   { id: "cbs-sports", name: "CBS Sports Network", shortName: "CBS Sports Network", url: "https://www.cbssports.com/soccer/", kind: "linear", blurb: "Cable channel with selected Champions League and Serie A games." },
-  { id: "fox-tv", name: "FOX", shortName: "FOX", url: "https://www.foxsports.com/soccer", kind: "linear", blurb: "Broadcast TV. Free with an antenna." },
-  { id: "fs1", name: "FS1", shortName: "FS1", url: "https://www.foxsports.com/soccer", kind: "linear", blurb: "FOX Sports cable channel." },
-  { id: "fs2", name: "FS2", shortName: "FS2", url: "https://www.foxsports.com/soccer", kind: "linear", blurb: "FOX Sports cable channel." },
+  { id: "fox-tv", name: "FOX", shortName: "FOX", url: "https://www.foxsports.com/soccer", app: "https://www.foxsports.com/live/fox", kind: "linear", blurb: "Broadcast TV. Free with an antenna." },
+  { id: "fs1", name: "FS1", shortName: "FS1", url: "https://www.foxsports.com/soccer", app: "https://www.foxsports.com/live/fs1", kind: "linear", blurb: "FOX Sports cable channel." },
+  { id: "fs2", name: "FS2", shortName: "FS2", url: "https://www.foxsports.com/soccer", app: "https://www.foxsports.com/live/fs2", kind: "linear", blurb: "FOX Sports cable channel." },
   { id: "fox-deportes", name: "FOX Deportes", shortName: "FOX Deportes", url: "https://www.foxdeportes.com/", kind: "linear", es: true, blurb: "In Spanish. FOX Sports cable channel." },
   { id: "espn", name: "ESPN", shortName: "ESPN", url: "https://www.espn.com/watch/", kind: "linear", blurb: "Cable channel." },
   { id: "espn2", name: "ESPN2", shortName: "ESPN2", url: "https://www.espn.com/watch/", kind: "linear", blurb: "Cable channel." },
@@ -3277,7 +3300,7 @@ function plan(fixture, subscribed) {
   const listed = book.perGame && Boolean(fixture.broadcasts?.length);
   let routes4;
   if (listed) {
-    routes4 = fixture.broadcasts.map((b) => ({ id: b.id, name: b.name }));
+    routes4 = fixture.broadcasts.map((b) => ({ id: b.id, name: b.name, page: b.page }));
     if (fixture.leagueId === "epl" && routes4.some((r) => r.id === "nbc") && !routes4.some((r) => r.id === "peacock")) {
       routes4.push({ id: "peacock" });
     }
@@ -3301,11 +3324,13 @@ function plan(fixture, subscribed) {
       name: provider?.name ?? route.name ?? "TV",
       shortName: provider?.shortName ?? route.name ?? "TV",
       url: provider?.url ?? "https://www.google.com/search?q=" + encodeURIComponent(`${route.name ?? ""} live stream`),
+      app: provider?.app,
+      page: route.page,
       kind: provider?.kind ?? "linear",
       availability,
       note: "",
       owned: how.owned && !route.some,
-      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: how.via.shortName, url: how.via.url } : void 0,
+      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: how.via.shortName, url: how.via.url, app: how.via.app, channelApps: how.via.channelApps } : void 0,
       carriers: carriersOf(route.id).map((c) => providerOf(c)?.shortName ?? c),
       es: provider?.es,
       fr: provider?.fr,
@@ -3333,9 +3358,14 @@ function destinationsForFixture(fixture, subscribed) {
   const { destinations } = plan(fixture, subscribed);
   return destinations.length ? destinations : [UNKNOWN(fixture)];
 }
+function doorOf(d, mine) {
+  if (!mine) return { shortName: d.shortName, url: d.url };
+  const inside = d.via && !d.via.channelApps && !inOwnApp(d.id) ? d.via : null;
+  return inside ? { shortName: inside.shortName, url: inside.app ?? inside.url } : { shortName: d.shortName, url: d.app ?? d.url, page: d.page };
+}
 function access(state, destination, label, where = destination.shortName) {
-  const open = state === "owned" && destination.via && !inOwnApp(destination.id) ? destination.via : destination;
-  return { state, destination, label, openName: open.shortName, openUrl: open.url, where };
+  const door = doorOf(destination, state === "owned" || state === "free");
+  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where };
 }
 function accessFor(fixture, subscribed) {
   const { destinations, splitIds } = plan(fixture, subscribed);
@@ -3379,13 +3409,130 @@ init_define_import_meta_env();
 
 // src/lib/time.ts
 init_define_import_meta_env();
-var DEFAULT_TIME_ZONE = (() => {
+
+// src/lib/zones.ts
+init_define_import_meta_env();
+var UNITED_STATES = [
+  ["America/New_York", "Eastern \xB7 New York, Miami"],
+  ["America/Chicago", "Central \xB7 Chicago, Houston"],
+  ["America/Denver", "Mountain \xB7 Denver"],
+  ["America/Phoenix", "Arizona \xB7 Phoenix"],
+  ["America/Los_Angeles", "Pacific \xB7 Los Angeles, Seattle"],
+  ["America/Anchorage", "Alaska \xB7 Anchorage"],
+  ["Pacific/Honolulu", "Hawaii \xB7 Honolulu"],
+  ["America/Puerto_Rico", "Puerto Rico \xB7 San Juan"]
+];
+var CANADA = [
+  ["America/Toronto", "Eastern \xB7 Toronto, Montreal"],
+  ["America/Winnipeg", "Central \xB7 Winnipeg"],
+  ["America/Regina", "Saskatchewan \xB7 Regina"],
+  ["America/Edmonton", "Mountain \xB7 Calgary, Edmonton"],
+  ["America/Vancouver", "Pacific \xB7 Vancouver"],
+  ["America/Halifax", "Atlantic \xB7 Halifax"],
+  ["America/St_Johns", "Newfoundland \xB7 St. John\u2019s"]
+];
+var MEXICO = [
+  ["America/Mexico_City", "Mexico City, Guadalajara, Monterrey"],
+  ["America/Cancun", "Canc\xFAn"],
+  ["America/Mazatlan", "Mazatl\xE1n, La Paz"],
+  ["America/Hermosillo", "Hermosillo"],
+  ["America/Ciudad_Juarez", "Ciudad Ju\xE1rez"],
+  ["America/Tijuana", "Tijuana"]
+];
+var ELSEWHERE = [
+  [
+    "Caribbean and Central America",
+    [
+      ["America/Santo_Domingo", "Santo Domingo"],
+      ["America/Havana", "Havana"],
+      ["America/Jamaica", "Kingston"],
+      ["America/Port_of_Spain", "Port of Spain"],
+      ["America/Guatemala", "Guatemala City"],
+      ["America/El_Salvador", "San Salvador"],
+      ["America/Tegucigalpa", "Tegucigalpa"],
+      ["America/Costa_Rica", "San Jos\xE9, Costa Rica"],
+      ["America/Panama", "Panama City"]
+    ]
+  ],
+  [
+    "South America",
+    [
+      ["America/Bogota", "Bogot\xE1"],
+      ["America/Caracas", "Caracas"],
+      ["America/Guayaquil", "Quito, Guayaquil"],
+      ["America/Lima", "Lima"],
+      ["America/La_Paz", "La Paz, Bolivia"],
+      ["America/Santiago", "Santiago"],
+      ["America/Asuncion", "Asunci\xF3n"],
+      ["America/Buenos_Aires", "Buenos Aires"],
+      ["America/Montevideo", "Montevideo"],
+      ["America/Sao_Paulo", "S\xE3o Paulo, Rio de Janeiro"]
+    ]
+  ],
+  [
+    "Europe",
+    [
+      ["Europe/London", "London, Dublin"],
+      ["Europe/Lisbon", "Lisbon"],
+      ["Atlantic/Canary", "Canary Islands"],
+      ["Europe/Madrid", "Madrid, Barcelona"],
+      ["Europe/Paris", "Paris"],
+      ["Europe/Brussels", "Brussels, Amsterdam"],
+      ["Europe/Berlin", "Berlin, Munich"],
+      ["Europe/Rome", "Rome, Milan"],
+      ["Europe/Stockholm", "Stockholm, Copenhagen, Oslo"],
+      ["Europe/Warsaw", "Warsaw"],
+      ["Europe/Athens", "Athens"],
+      ["Europe/Kiev", "Kyiv"],
+      ["Europe/Istanbul", "Istanbul"],
+      ["Europe/Moscow", "Moscow"]
+    ]
+  ],
+  [
+    "Africa and the Middle East",
+    [
+      ["Africa/Casablanca", "Casablanca"],
+      ["Africa/Abidjan", "Abidjan, Accra, Dakar"],
+      ["Africa/Lagos", "Lagos, Algiers, Tunis"],
+      ["Africa/Cairo", "Cairo"],
+      ["Africa/Johannesburg", "Johannesburg"],
+      ["Africa/Nairobi", "Nairobi"],
+      ["Asia/Riyadh", "Riyadh, Doha"],
+      ["Asia/Dubai", "Dubai"]
+    ]
+  ],
+  [
+    "Asia and Oceania",
+    [
+      ["Asia/Karachi", "Karachi"],
+      ["Asia/Calcutta", "Mumbai, Delhi"],
+      ["Asia/Dhaka", "Dhaka"],
+      ["Asia/Bangkok", "Bangkok"],
+      ["Asia/Jakarta", "Jakarta"],
+      ["Asia/Singapore", "Singapore, Kuala Lumpur"],
+      ["Asia/Hong_Kong", "Hong Kong"],
+      ["Asia/Shanghai", "Shanghai, Beijing"],
+      ["Asia/Manila", "Manila"],
+      ["Asia/Seoul", "Seoul"],
+      ["Asia/Tokyo", "Tokyo"],
+      ["Australia/Perth", "Perth"],
+      ["Australia/Brisbane", "Brisbane"],
+      ["Australia/Sydney", "Sydney, Melbourne"],
+      ["Pacific/Auckland", "Auckland"]
+    ]
+  ]
+];
+var LISTED = new Map([...UNITED_STATES, ...CANADA, ...MEXICO, ...ELSEWHERE.flatMap(([, rows]) => rows)]);
+
+// src/lib/time.ts
+function phoneZone() {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
   } catch {
     return "America/New_York";
   }
-})();
+}
+var zone = phoneZone();
 var DAY_MS = 24 * 60 * 60 * 1e3;
 function parseUtc(iso) {
   return new Date(iso);
@@ -3783,13 +3930,15 @@ function matchListings(fixtures, events) {
   }
   return out;
 }
-function broadcastsFromNames(names, by, checked) {
+var AT_ESPN = /* @__PURE__ */ new Set(["espn-plus", "espn-unlimited", "espn", "espn2", "espn-deportes", "abc"]);
+function broadcastsFromNames(names, by, checked, gameId) {
   const out = [];
   for (const n of names) {
     const b = broadcastFromListing(n);
     if (!b) continue;
     if (out.some((x) => x.id === b.id && x.name === b.name)) continue;
-    out.push(by ? { ...b, by, checked } : b);
+    const page = gameId && AT_ESPN.has(b.id) ? { page: `https://www.espn.com/soccer/match/_/gameId/${gameId}` } : {};
+    out.push({ ...b, ...page, ...by ? { by, checked } : {} });
   }
   return out;
 }
@@ -3815,7 +3964,7 @@ function resolve(groups, cache) {
     const entry = cache[key];
     if (!entry) continue;
     for (const [fixtureId, ev] of matchListings(g.fixtures, entry.events)) {
-      const list = broadcastsFromNames(ev.names, ev.by, ev.checked);
+      const list = broadcastsFromNames(ev.names, ev.by, ev.checked, /^\d+$/.test(ev.id ?? "") ? ev.id : void 0);
       if (list.length) out[fixtureId] = list;
     }
   }

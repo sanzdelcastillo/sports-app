@@ -7,7 +7,16 @@ export interface Provider {
   id: DestinationId
   name: string
   shortName: string
+  /** The page that says what the service is, for a fan who does not have it. */
   url: string
+  /**
+   * For a fan who has it: an address that opens the service's own app on a phone that has the app, and its signed-in
+   * page anywhere else. Every service publishes which addresses do that, and `npm run check:doors` reads those lists.
+   * Left out where `url` already does it, or where nothing is published.
+   */
+  app?: string
+  /** A TV package without an app of its own: each channel opens in the channel's app, signed in with the package. */
+  channelApps?: boolean
   kind: DestinationKind
   blurb: string
   /** An outlet in Spanish, in a country where most of the others are in English. */

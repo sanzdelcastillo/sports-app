@@ -2,7 +2,7 @@ import { getTeam } from '../data/teams'
 import { accessFor, currentBook } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { SITE_URL } from './site'
-import { DEFAULT_TIME_ZONE, formatKickoff, zoneAbbr } from './time'
+import { currentZone, formatKickoff, zoneName } from './time'
 
 export interface ShareOptions {
   /** Add "(in your apps)" / "(free)" / "(needs X)" after each destination. */
@@ -11,7 +11,7 @@ export interface ShareOptions {
 
 function longDate(iso: string): string {
   return new Intl.DateTimeFormat('en-US', {
-    timeZone: DEFAULT_TIME_ZONE,
+    timeZone: currentZone(),
     month: 'short',
     day: 'numeric',
   }).format(new Date(iso))
@@ -47,7 +47,7 @@ export function buildWeekText(
   const last = upcoming[upcoming.length - 1].kickoffUtc
   const range = longDate(first) === longDate(last) ? longDate(first) : `${longDate(first)} to ${longDate(last)}`
 
-  const lines: string[] = [`My games this week, ${range} (times in ${zoneAbbr(now)})`, '']
+  const lines: string[] = [`My games this week, ${range} (kickoffs in ${zoneName(now)})`, '']
 
   let currentDay = ''
   for (const fixture of upcoming) {

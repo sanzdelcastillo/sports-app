@@ -25,6 +25,8 @@ enum KickoffRefresh {
         let url: String
         /// False when the fan follows more than one address can hold, so a missing game means nothing.
         let whole: Bool
+        /// The place whose time the fan picked. Missing when kickoffs follow the phone.
+        let zone: String?
     }
 
     private struct Answer: Decodable {
@@ -130,7 +132,7 @@ enum KickoffRefresh {
             try? await center.add(UNNotificationRequest(identifier: name, content: content, trigger: trigger))
             if let before = before {
                 moved += 1
-                await tellMoved(game, from: before.addingTimeInterval(lead), to: rings.addingTimeInterval(lead))
+                await tellMoved(game, from: before.addingTimeInterval(lead), to: rings.addingTimeInterval(lead), in: feed.zone)
             }
         }
 
@@ -141,8 +143,9 @@ enum KickoffRefresh {
         return true
     }
 
-    private static func tellMoved(_ game: Game, from old: Date, to new: Date) async {
+    private static func tellMoved(_ game: Game, from old: Date, to new: Date, in zone: String?) async {
         let words = DateFormatter()
+        if let zone = zone, let picked = TimeZone(identifier: zone) { words.timeZone = picked }
         words.setLocalizedDateFormatFromTemplate("EEEMMMdjmm")
         let content = UNMutableNotificationContent()
         content.title = "Kickoff moved"

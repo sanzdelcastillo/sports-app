@@ -29,6 +29,7 @@ export function compact(data) {
       const home = side('home')
       const away = side('away')
       return {
+        id: String(ev?.id ?? ''),
         date: ev?.date ?? '',
         home: home.displayName ?? home.name ?? '',
         homeShort: home.shortDisplayName ?? '',

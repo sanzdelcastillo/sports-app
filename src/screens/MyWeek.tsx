@@ -14,7 +14,7 @@ import { currentChanges } from '../lib/changes'
 import { findClashes } from '../lib/conflicts'
 import { involvesTeam } from '../lib/status'
 import { count } from '../lib/text'
-import { dayLabel, formatKickoff, relativeLabel, RESULTS_DAYS } from '../lib/time'
+import { dayLabel, formatKickoff, relativeLabel, RESULTS_DAYS, zoneName } from '../lib/time'
 import { useNextGames } from '../lib/useNextGames'
 import { fixtureById } from '../services/fixtures'
 import { useAppState } from '../stores/AppState'
@@ -33,11 +33,6 @@ function gapsLine(c: ReturnType<typeof coverageFor>): string | null {
 function ago(iso: string): string {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
   return mins < 2 ? 'just now' : relativeLabel(iso)
-}
-
-function localZone(): string {
-  const time = formatKickoff(new Date().toISOString()).time
-  return time.slice(time.lastIndexOf(' ') + 1)
 }
 
 function changeSentence(change: FixtureChange, fixtures: Fixture[]): string | null {
@@ -182,7 +177,7 @@ export function MyWeek() {
       <div className="week-head">
         <div>
           <h1 className="week-title">Your week in soccer</h1>
-          <p className="week-sub mono-label">All times {localZone()}</p>
+          <p className="week-sub mono-label">Kickoffs in {zoneName()}</p>
         </div>
         <button type="button" className={`pill-btn${hideScores ? ' on' : ''}`} onClick={toggleHideScores}>
           {hideScores ? 'Show scores' : 'Hide scores'}

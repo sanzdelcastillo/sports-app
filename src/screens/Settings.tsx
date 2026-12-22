@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
 import { SearchBox } from '../components/SearchBox'
+import { ZoneChoice } from '../components/ZoneChoice'
 import { currentBook, servicesHere } from '../data/watch'
 import { decodeSetup, encodeSetup, type Setup } from '../lib/setupCode'
 import { count } from '../lib/text'
 import { readTheme, setTheme, type ThemeChoice } from '../lib/theme'
-import { DEFAULT_TIME_ZONE, longDay, relativeLabel } from '../lib/time'
+import { currentZone, longDay, relativeLabel } from '../lib/time'
 import { ALERT_LEAD_MINUTES } from '../native/alerts'
 import { followsMoves, lastChecked } from '../native/alertsFeed'
 import { isNative } from '../native/platform'
@@ -34,6 +35,7 @@ export function Settings() {
     players,
     subscribed,
     country,
+    timeZone,
     watchLater,
     hideScores,
     toggleHideScores,
@@ -60,7 +62,7 @@ export function Settings() {
     else setAlertNote(null)
   }
 
-  const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players, country }), [follows, subscribed, watchLater, hideScores, players, country])
+  const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players, country, timeZone: timeZone ?? undefined }), [follows, subscribed, watchLater, hideScores, players, country, timeZone])
   const code = useMemo(() => encodeSetup(setup), [setup])
 
   async function copyCode() {
@@ -118,6 +120,13 @@ export function Settings() {
       </div>
       <div className="card option-row option-stack">
         <span>
+          <strong>Time zone</strong>
+          <span className="option-sub">Kickoffs follow your phone, wherever you are. Pick a place to see every game in its time instead.</span>
+        </span>
+        <ZoneChoice />
+      </div>
+      <div className="card option-row option-stack">
+        <span>
           <strong>Appearance</strong>
           <span className="option-sub">Light, dark for night games, or the same as your phone.</span>
         </span>
@@ -162,7 +171,6 @@ export function Settings() {
           {showCrests ? 'On' : 'Off'}
         </button>
       </div>
-      <p className="source-note">Times are in your phone’s time zone, {DEFAULT_TIME_ZONE.replace(/_/g, ' ')}.</p>
 
       <h2 className="date-head">Your teams and apps</h2>
       <div className="row-gap">
@@ -239,7 +247,7 @@ export function Settings() {
           <a
             className="cta secondary wide"
             href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`Pitchside ${__APP_VERSION__} feedback`)}&body=${encodeURIComponent(
-              `What I was doing:\n\nWhat I expected:\n\nWhat happened:\n\n(${count(follows.length, 'team')}, ${count(subscribed.length, 'app')}, ${DEFAULT_TIME_ZONE})`,
+              `What I was doing:\n\nWhat I expected:\n\nWhat happened:\n\n(${count(follows.length, 'team')}, ${count(subscribed.length, 'app')}, ${currentZone()})`,
             )}`}
           >
             Send feedback

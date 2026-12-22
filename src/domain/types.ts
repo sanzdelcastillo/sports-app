@@ -192,13 +192,17 @@ export interface WatchDestination {
   name: string
   shortName: string
   url: string
+  /** Opens the service's own app for a fan who has it. */
+  app?: string
+  /** The page of this very game on the service, where we know it. It shows the score. */
+  page?: string
   kind: DestinationKind
   availability: WatchAvailability
   note: string
   /** The user can reach this: they ticked it, or ticked an app or TV package that carries it. */
   owned?: boolean
   /** The ticked app or TV package that carries this channel for the user. */
-  via?: { id: DestinationId; shortName: string; url: string }
+  via?: { id: DestinationId; shortName: string; url: string; app?: string; channelApps?: boolean }
   /** Apps and TV packages known to carry this channel. */
   carriers?: string[]
   /** Coverage in Spanish, or in French, where most of the rest is in English. */
@@ -215,6 +219,8 @@ export interface FixtureBroadcast {
   id: DestinationId
   /** The listed name, kept for outlets we have no entry for. */
   name?: string
+  /** The page of this very game on the outlet's own site and in its app. It shows the score. */
+  page?: string
   /** Set when a person read the channel from the broadcaster's own list: who published it, and the day we read it. */
   by?: string
   checked?: string

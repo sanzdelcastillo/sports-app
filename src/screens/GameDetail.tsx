@@ -5,15 +5,14 @@ import { EmptyState } from '../components/EmptyState'
 import { ChangeBadge, SaveLaterButton, Scoreboard, type CameFrom } from '../components/GameCard'
 import { CalendarPlusIcon } from '../components/icons'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
-import { AccessChip, AvailabilityBadge, RouteChips, WatchCta } from '../components/WatchCta'
+import { AccessChip, AvailabilityBadge, OutletLink, RouteChips, WatchCta } from '../components/WatchCta'
 import { getLeague } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
-import { accessFor, currentBook, destinationsForFixture, listingNote, openTarget } from '../data/watch'
+import { accessFor, currentBook, destinationsForFixture, listingNote } from '../data/watch'
 import { buildIcs, downloadIcs } from '../lib/ics'
 import { formatVenueDate, longDay } from '../lib/time'
 import { useGame } from '../lib/useGame'
-import { openExternal } from '../native/external'
 import { SharePanel } from '../components/SharePanel'
 import { useAppState } from '../stores/AppState'
 
@@ -138,31 +137,17 @@ export function GameDetail() {
             {sureness ? `${sureness} ` : ''}Pitchside shows no video itself; the buttons open the app or channel.
           </p>
           <div className="stack">
-            {dests.map((dest) => {
-              const open = openTarget(dest)
-              return (
-                <div key={`${dest.id}-${dest.name}`} className={`card watch-panel${dest.owned && !dest.some ? ' mine' : ''}`}>
-                  <div className="badges">
-                    {dest.availability === 'unknown' ? null : <AvailabilityBadge availability={dest.availability} />}
-                    {dest.id === 'unknown' ? null : <RouteChips dest={dest} />}
-                  </div>
-                  <h3>{dest.name}</h3>
-                  <p className="watch-app">{dest.note}</p>
-                  <a
-                    className="deep-link"
-                    href={open.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(event) => {
-                      event.preventDefault()
-                      void openExternal(open.url)
-                    }}
-                  >
-                    {dest.id === 'unknown' ? 'Search for it ↗' : `Open ${open.shortName} ↗`}
-                  </a>
+            {dests.map((dest) => (
+              <div key={`${dest.id}-${dest.name}`} className={`card watch-panel${dest.owned && !dest.some ? ' mine' : ''}`}>
+                <div className="badges">
+                  {dest.availability === 'unknown' ? null : <AvailabilityBadge availability={dest.availability} />}
+                  {dest.id === 'unknown' ? null : <RouteChips dest={dest} />}
                 </div>
-              )
-            })}
+                <h3>{dest.name}</h3>
+                <p className="watch-app">{dest.note}</p>
+                <OutletLink fixture={fixture} dest={dest} />
+              </div>
+            ))}
           </div>
           <p className="source-note">
             Channels in {currentBook().place}, last checked {longDay(currentBook().reviewedOn)}. Add what you have on{' '}

@@ -12,10 +12,11 @@ import { TeamCrest } from './TeamCrest'
 import { AccessChip, OpenButton, WatchCta } from './WatchCta'
 
 /** "3:00 PM EDT" → { clock: "3:00", rest: "PM EDT" } */
+/** "6:30" and "PM EST". An offset like "GMT+1" is left off: the top of the page says whose clock it is, and the column is narrow. */
 function splitTime(time: string): { clock: string; rest: string } {
   const i = time.indexOf(' ')
   if (i === -1) return { clock: time, rest: '' }
-  return { clock: time.slice(0, i), rest: time.slice(i + 1) }
+  return { clock: time.slice(0, i), rest: time.slice(i + 1).replace(/ (GMT|UTC)[+-].*$/, '') }
 }
 
 
@@ -213,7 +214,7 @@ export function GuideRow({ fixture, subscribed, from }: { fixture: Fixture; subs
           <TeamLine team={away} score={fixture.awayScore} status={fixture.status} masked={masked} />
         </div>
       </Link>
-      <OpenButton access={access} />
+      <OpenButton fixture={fixture} access={access} />
     </article>
   )
 }

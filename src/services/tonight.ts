@@ -9,7 +9,7 @@ import { getTeam } from '../data/teams'
 import { accessFor, currentBook } from '../data/watch'
 import type { DestinationId, Fixture, LeagueId } from '../domain/types'
 import { involvesTeam, withInferredStatus } from '../lib/status'
-import { DEFAULT_TIME_ZONE, formatKickoff, startOfDay } from '../lib/time'
+import { currentZone, formatKickoff, startOfDay } from '../lib/time'
 import { fetchWeek } from './apiFootball'
 import { attachBroadcasts, listedCompetitions, loadBroadcasts } from './broadcasts'
 import { applyLive, fetchLiveSoccer } from './livescores'
@@ -17,7 +17,7 @@ import { applyLive, fetchLiveSoccer } from './livescores'
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** A calendar day in the fan's own time zone, YYYY-MM-DD, some days from now. */
-export function dayFromNow(offset: number, now = new Date(), timeZone = DEFAULT_TIME_ZONE): string {
+export function dayFromNow(offset: number, now = new Date(), timeZone = currentZone()): string {
   const today = Date.parse(`${formatKickoff(now.toISOString(), timeZone).dateKey}T00:00:00Z`)
   return new Date(today + offset * DAY_MS).toISOString().slice(0, 10)
 }
@@ -26,7 +26,7 @@ const named = (offset: number, now: Date, how: Intl.DateTimeFormatOptions) => ne
 
 /** "Tonight" once the afternoon is well under way, "Today" before that, then "Tomorrow" and "Saturday". */
 export function dayWord(offset: number, now = new Date()): string {
-  if (offset === 0) return now.getHours() >= 16 ? 'Tonight' : 'Today'
+  if (offset === 0) return Number(formatKickoff(now.toISOString()).time24.slice(0, 2)) >= 16 ? 'Tonight' : 'Today'
   return offset === 1 ? 'Tomorrow' : named(offset, now, { weekday: 'long' })
 }
 
@@ -50,11 +50,13 @@ function rankOf(f: Fixture): number {
 }
 
 const kept = new Map<string, { at: number; fixtures: Fixture[] }>()
+/** A day begins and ends by the fan's clock, so the same date elsewhere is another set of games. */
+const keyOf = (day: string) => `${currentBook().country}|${currentZone()}|${day}`
 const FRESH_MS = 3 * 60 * 1000
 
 /** The day's games with their channels, best-known first within each kickoff. Kept a few minutes. */
 export async function loadDay(day: string, { fresh = false } = {}): Promise<Fixture[]> {
-  const key = `${currentBook().country}|${day}`
+  const key = keyOf(day)
   const have = kept.get(key)
   if (have && !fresh && Date.now() - have.at < FRESH_MS) return have.fixtures
   const start = startOfDay(day)
@@ -77,7 +79,7 @@ export async function loadDay(day: string, { fresh = false } = {}): Promise<Fixt
 
 /** What `loadDay` already knows, for the first paint. */
 export function knownDay(day: string): Fixture[] | null {
-  return kept.get(`${currentBook().country}|${day}`)?.fixtures ?? null
+  return kept.get(keyOf(day))?.fixtures ?? null
 }
 
 /** Running scores for a day's games. */

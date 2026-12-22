@@ -181,10 +181,10 @@ interface Plan {
 function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
   const owned = new Set(subscribed)
   const listed = book.perGame && Boolean(fixture.broadcasts?.length)
-  let routes: (Route & { name?: string })[]
+  let routes: (Route & { name?: string; page?: string })[]
 
   if (listed) {
-    routes = fixture.broadcasts!.map((b) => ({ id: b.id, name: b.name }))
+    routes = fixture.broadcasts!.map((b) => ({ id: b.id, name: b.name, page: b.page }))
     // NBC's Premier League games also stream on Peacock, which the listing leaves out.
     if (fixture.leagueId === 'epl' && routes.some((r) => r.id === 'nbc') && !routes.some((r) => r.id === 'peacock')) {
       routes.push({ id: 'peacock' })
@@ -211,11 +211,13 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
       name: provider?.name ?? route.name ?? 'TV',
       shortName: provider?.shortName ?? route.name ?? 'TV',
       url: provider?.url ?? 'https://www.google.com/search?q=' + encodeURIComponent(`${route.name ?? ''} live stream`),
+      app: provider?.app,
+      page: route.page,
       kind: provider?.kind ?? 'linear',
       availability,
       note: '',
       owned: how.owned && !route.some,
-      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: how.via.shortName, url: how.via.url } : undefined,
+      via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: how.via.shortName, url: how.via.url, app: how.via.app, channelApps: how.via.channelApps } : undefined,
       carriers: carriersOf(route.id).map((c) => providerOf(c)?.shortName ?? c),
       es: provider?.es,
       fr: provider?.fr,
@@ -260,13 +262,25 @@ export interface Access {
   /** Where the button should take the fan: the app or TV package they have, else the outlet itself. */
   openName: string
   openUrl: string
+  /** The page of this very game there, when we know it. It shows the score, so not for a fan who is hiding scores. */
+  gameUrl?: string
   /** Plain words for share text and alerts, e.g. "USA Network (on YouTube TV)". */
   where: string
 }
 
+/**
+ * Where a button for this outlet goes. For a fan who has it, that is the app itself: the TV package that carries the
+ * channel, or the outlet's own app. For anyone else it is the page that says what the service is.
+ */
+function doorOf(d: WatchDestination, mine: boolean): { shortName: string; url: string; page?: string } {
+  if (!mine) return { shortName: d.shortName, url: d.url }
+  const inside = d.via && !d.via.channelApps && !inOwnApp(d.id) ? d.via : null
+  return inside ? { shortName: inside.shortName, url: inside.app ?? inside.url } : { shortName: d.shortName, url: d.app ?? d.url, page: d.page }
+}
+
 function access(state: AccessState, destination: WatchDestination, label: string, where = destination.shortName): Access {
-  const open = state === 'owned' && destination.via && !inOwnApp(destination.id) ? destination.via : destination
-  return { state, destination, label, openName: open.shortName, openUrl: open.url, where }
+  const door = doorOf(destination, state === 'owned' || state === 'free')
+  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where }
 }
 
 /**
@@ -347,8 +361,8 @@ export function listingNote(fixture: Fixture): string {
 }
 
 /** Where the Watch tab's button should go for one outlet: the package carrying a channel, else the outlet itself. */
-export function openTarget(d: WatchDestination): { shortName: string; url: string } {
-  return d.owned && d.via && !inOwnApp(d.id) ? d.via : d
+export function openTarget(d: WatchDestination): { shortName: string; url: string; page?: string } {
+  return doorOf(d, Boolean(d.owned) || (d.kind === 'free' && !d.some))
 }
 
 /** Apps and TV packages that carry a channel, as a sentence fragment ("YouTube TV, Fubo or cable"). */

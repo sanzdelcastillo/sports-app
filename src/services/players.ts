@@ -2,6 +2,7 @@
 import { getLeague } from '../data/leagues'
 import { teamByProviderId } from '../data/teams'
 import { readJson, writeJson } from '../lib/storage'
+import { currentZone } from '../lib/time'
 import { AF, API_ORIGIN, getJson, PLAYER_PHOTO, seasonGuess, seasonOf } from './apiFootball'
 
 export const MAX_PLAYERS = 10
@@ -63,7 +64,7 @@ export interface PlayerInjury {
 
 /** "Missed the Dec 20 game: knee injury." The source lists players game by game. */
 export function injuryLine(i: PlayerInjury, now = new Date()): string {
-  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(i.date))
+  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: currentZone() }).format(new Date(i.date))
   const over = new Date(i.date).getTime() < now.getTime()
   const word = /question/i.test(i.type) ? (over ? 'Was doubtful for' : 'Doubtful for') : over ? 'Missed' : 'Out of'
   // "Knee Injury" reads as "knee injury"; "ACL" stays as it is.
