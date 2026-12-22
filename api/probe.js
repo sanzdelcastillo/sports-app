@@ -1,67 +1,42 @@
-/* Throwaway: which Spanish-language soccer feeds answer this server? A fixed list, nothing taken from the question. */
+/* Throwaway: what is inside the feeds that answered, and how heavy their pictures are. A fixed list, nothing taken from the question. */
 import { parseRss } from './news.js'
 
+const UA = 'Pitchside/1.0 (news headlines; contact via app settings)'
 const FEEDS = {
-  'marca-portada-futbol': 'https://e00-marca.uecdn.es/rss/futbol/futbol.xml',
-  'marca-primera': 'https://e00-marca.uecdn.es/rss/futbol/primera-division.xml',
-  'marca-internacional': 'https://e00-marca.uecdn.es/rss/futbol/futbol-internacional.xml',
-  'marca-champions': 'https://e00-marca.uecdn.es/rss/futbol/champions-league.xml',
-  'marca-premier': 'https://e00-marca.uecdn.es/rss/futbol/premier-league.xml',
-  'marca-femenino': 'https://e00-marca.uecdn.es/rss/futbol/futbol-femenino.xml',
-  'marca-mx': 'https://www.marca.com/claro-mx/rss/futbol.xml',
+  'as-mexico': 'https://feeds.as.com/mrss-s/pages/as/site/mexico.as.com/portada/',
   'as-futbol': 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/',
   'as-femenino': 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/subsection/femenino/',
-  'as-mexico': 'https://feeds.as.com/mrss-s/pages/as/site/mexico.as.com/section/futbol/portada/',
-  'as-mexico2': 'https://feeds.as.com/mrss-s/pages/as/site/mexico.as.com/portada/',
-  'as-us': 'https://feeds.as.com/mrss-s/pages/as/site/us.as.com/portada/',
-  'as-old-mx': 'https://mexico.as.com/rss/tags/ultimas_noticias.xml',
-  'as-old': 'https://as.com/rss/futbol/portada.xml',
-  'mundodeportivo': 'https://www.mundodeportivo.com/rss/futbol.xml',
-  'mundodeportivo2': 'https://www.mundodeportivo.com/rss/home.xml',
-  'sport': 'https://www.sport.es/es/rss/futbol/rss.xml',
   'espn-deportes': 'https://espndeportes.espn.com/espn/rss/futbol/nota',
-  'espn-deportes2': 'https://espndeportes.espn.com/espn/rss/futbol/news',
-  'espn-deportes3': 'https://www.espn.com.mx/espn/rss/futbol/nota',
-  'espn-mx': 'https://www.espn.com.mx/espn/rss/futbol/news',
-  'espn-en': 'https://www.espn.com/espn/rss/soccer/news',
-  'record': 'https://www.record.com.mx/rss.xml',
-  'record2': 'https://www.record.com.mx/rss/futbol.xml',
-  'mediotiempo': 'https://www.mediotiempo.com/rss/futbol.xml',
-  'mediotiempo2': 'https://www.mediotiempo.com/rss',
-  'eluniversal': 'https://www.eluniversal.com.mx/rss/universal-deportes.xml',
-  'eluniversal2': 'https://www.eluniversal.com.mx/arc/outboundfeeds/rss/category/universal-deportes/?outputType=xml',
-  'excelsior': 'https://www.excelsior.com.mx/rss/adrenalina.xml',
-  'milenio': 'https://www.milenio.com/rss/deportes',
-  'bbc-mundo-deportes': 'https://feeds.bbci.co.uk/mundo/topics/cpzd498zkx9t/rss.xml',
-  'bbc-mundo': 'https://feeds.bbci.co.uk/mundo/rss.xml',
-  'ole': 'https://www.ole.com.ar/rss/ultimas-noticias/',
-  'ole-inter': 'https://www.ole.com.ar/rss/futbol-internacional/',
-  'infobae': 'https://www.infobae.com/arc/outboundfeeds/rss/category/deportes/?outputType=xml',
-  'infobae-mx': 'https://www.infobae.com/arc/outboundfeeds/rss/category/mexico/deportes/?outputType=xml',
-  'elpais-deportes': 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/deportes/portada',
-  'elpais-futbol': 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/deportes/subsection/futbol',
-  'elpais-mx': 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada',
-  '20minutos': 'https://www.20minutos.es/rss/deportes/',
-  'sopitas': 'https://www.sopitas.com/deportes/feed/',
-  'futboltotal': 'https://futboltotal.com.mx/feed/',
-  'tudn': 'https://www.tudn.com/rss',
-  'fmf': 'https://ligamx.net/rss',
+  'mundodeportivo': 'https://www.mundodeportivo.com/rss/futbol.xml',
 }
-
+const size = async (url) => {
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }, signal: AbortSignal.timeout(9000) })
+    return [r.status, r.headers.get('content-type'), (await r.arrayBuffer()).byteLength, r.headers.get('cross-origin-resource-policy')]
+  } catch (e) {
+    return String(e).slice(0, 80)
+  }
+}
 export default async function handler(req, res) {
-  const out = await Promise.all(
-    Object.entries(FEEDS).map(async ([name, url]) => {
-      try {
-        const r = await fetch(url, { headers: { 'user-agent': 'Pitchside/1.0 (news headlines; contact via app settings)', accept: 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(9000) })
-        const text = await r.text()
-        const items = parseRss(text, name)
-        const times = items.map((i) => i.publishedAt).filter(Boolean).sort()
-        return { name, status: r.status, type: r.headers.get('content-type'), bytes: text.length, items: items.length, pictures: items.filter((i) => i.image).length, newest: times.at(-1) ?? null, oldest: times[0] ?? null, first: items.slice(0, 4).map((i) => [i.title.slice(0, 110), i.link.slice(0, 140), i.image?.slice(0, 160) ?? null]), start: items.length ? undefined : text.slice(0, 120) }
-      } catch (e) {
-        return { name, error: String(e).slice(0, 120) }
-      }
-    }),
-  )
+  const out = {}
+  for (const [name, url] of Object.entries(FEEDS)) {
+    const r = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(9000) })
+    const text = await r.text()
+    const items = parseRss(text, name)
+    const soccer = items.filter((i) => /\/futbol\//.test(i.link))
+    const pics = soccer.map((i) => i.image).filter(Boolean)
+    const shrink = (u, w) => (/\/resizer\/v2\//.test(u) ? u.replace(/([?&])(width|height|smart|focal|quality)=[^&]*/g, '').replace(/\?&/, '?') + `&width=${w}` : u)
+    out[name] = {
+      items: items.length,
+      soccer: soccer.length,
+      times: soccer.map((i) => i.publishedAt).filter(Boolean).sort().reverse().filter((_, i) => i % 10 === 0),
+      titles: soccer.map((i) => i.title.slice(0, 90)).slice(0, 25),
+      links: soccer.map((i) => i.link.split('/').slice(2, 6).join('/')).slice(0, 25),
+      firstItem: (text.match(/<item[\s>][\s\S]*?<\/item>/i)?.[0] ?? '').replace(/<content:encoded>[\s\S]*?<\/content:encoded>/g, '[…]').slice(0, 2600),
+      rights: text.match(/<copyright>[\s\S]*?<\/copyright>/i)?.[0] ?? null,
+      pics: await Promise.all(pics.slice(0, 2).map(async (u) => ({ u, own: await size(u), w360: await size(shrink(u, 360)), w768: await size(shrink(u, 768)) }))),
+    }
+  }
   res.setHeader('cache-control', 'no-store')
   res.status(200).json(out)
 }
