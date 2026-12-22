@@ -1,0 +1,54 @@
+# Every morning: does the live app still give a fan games, scores and channels? See scripts/daily-check.mjs.
+# When something is wrong it opens an issue that names the owner, and GitHub mails it. One issue at a time: it is
+# commented on when the list of problems changes, and closed when everything works again.
+name: Daily check
+on:
+  schedule:
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+    inputs:
+      rehearse:
+        description: 'Send a test message, although nothing is broken'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - id: look
+        name: Ask the live app what a phone asks
+        run: node scripts/daily-check.mjs
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPORT: report.md
+          REHEARSE: ${{ inputs.rehearse || '' }}
+      - name: Tell the owner, or take the note back
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BROKEN: ${{ steps.look.outputs.broken }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          open=$(gh issue list --label daily-check --state open --json number --jq '.[0].number // empty')
+          if [ -n "$BROKEN" ]; then
+            title="Pitchside needs a look: $BROKEN"
+            if [ -z "$open" ]; then
+              gh label create daily-check --description "Opened by the morning check of the live app" --color E5A62E --force
+              gh issue create --title "$title" --body-file report.md --label daily-check --assignee "$OWNER"
+            elif [ "$(gh issue view "$open" --json title --jq .title)" != "$title" ]; then
+              gh issue edit "$open" --title "$title"
+              gh issue comment "$open" --body-file report.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Everything works again. Nothing to do."
+          fi

@@ -36,7 +36,6 @@ import { mapLeaders, type RawLeader } from '../src/services/leaders'
 import { absentees, mapMeetings, tally, type RawAbsence } from '../src/services/preview'
 import { anythingFree, freeOn, shownOn, weekendDays } from '../src/services/tonight'
 import { GUIDE, guideRows, OVER_FOR_NOW } from '../src/data/rights/guide'
-import { BOOKS } from '../src/data/rights'
 import { FOLLOWABLE_COMPETITIONS, getLeague, isWomensLeague, leagueIdFromFollow } from '../src/data/leagues'
 import { entryTitle, leagueForEntry, searchLeagues } from '../src/services/leagues'
 import { followInterests, isForYou, isWomensStory, mentionsClub, playerWords, type Headline } from '../src/services/news'
@@ -67,6 +66,7 @@ import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameChatUrl, gameShareText } from '../src/lib/shareGame'
 import { MOST_IN_PICTURE, weekendPlan } from '../src/lib/shareWeekend'
 import { page } from '../api/game.js'
+import { channelsTrouble, gamesTrouble, listsTrouble, report, scoresTrouble } from './daily-check.mjs'
 import { planCard } from '../src/server/card'
 import { ageFrom, injuryLine, isCountrySide, mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
 
@@ -344,6 +344,22 @@ console.log('Before a game, and top scorers')
   const raw = [scorer(1, 'E. Haaland', [50, 'Manchester City', 15, 0, 16, 1]), scorer(2, 'A. Edward', [66, 'Aston Villa', 8, 0, 15, 0]), scorer(3, 'H. Barnes', [34, 'Newcastle', 8, 3, 16, 1]), scorer(4, 'M. Moved', [40, 'Liverpool', 4, 1, 9, 0], [35, 'Bournemouth', 3, 2, 6, 0]), scorer(5, 'N. Obody', [40, 'Liverpool', 0, 9, 9, 0])]
   expect(mapLeaders(raw, 'goals').map((r) => `${r.place}:${r.total}`).join() === '1:15,2:8,2:8,4:7', 'top scorers: level players share a place, and a move inside the league adds up')
   expect(mapLeaders(raw, 'goals')[3].team === 'Bournemouth' && mapLeaders(raw, 'assists')[0].name === 'N. Obody', 'under the club they play for now, and assists have a list of their own')
+}
+
+console.log('The daily check')
+{
+  const now = Date.parse('2026-12-22T12:00:00Z')
+  const played = (hoursAgo: number, short: string, goals: [number | null, number | null] = [1, 0]) => ({ fixture: { id: 1, date: new Date(now - hoursAgo * 3_600_000).toISOString(), status: { short } }, league: { id: 39 }, goals: { home: goals[0], away: goals[1] } })
+  const good = { missing: [], response: [played(10, 'FT'), played(20, 'FT'), played(30, 'PEN'), played(-20, 'NS', [null, null])] }
+  expect(gamesTrouble(good, now) === '' && scoresTrouble(good, now) === '', 'a normal day raises no alarm')
+  expect(/no games at all/.test(gamesTrouble({ missing: [], response: [played(10, 'FT')] }, now)) && /holes.*2026-12-24/.test(gamesTrouble({ missing: ['2026-12-24'], response: good.response }, now)), 'an empty week or a missing day does')
+  expect(/only 1 of the last 4 games/.test(scoresTrouble({ response: [played(10, 'FT'), played(9, '2H'), played(20, 'NS', [null, null]), played(21, 'NS', [null, null])] }, now)), 'so do games that never got their final score')
+  expect(scoresTrouble({ response: [played(1, '1H'), played(2, '2H'), played(90, 'PST', [null, null])] }, now) === '', 'games still on, or called off, do not')
+  const events = (named: number, all: number) => Array.from({ length: all }, (_, i) => ({ names: i < named ? ['Peacock'] : [] }))
+  expect(channelsTrouble(events(9, 10)) === '' && channelsTrouble(events(0, 3)) === '' && /only 1 of the 10/.test(channelsTrouble(events(1, 10))), 'channels: most games should name one, and a quiet midweek proves nothing')
+  expect(listsTrouble("reviewedOn: '2026-12-21'", now) === '' && /for 92 days/.test(listsTrouble("reviewedOn: '2026-12-21' reviewedOn: '2026-09-21'", now)), 'the oldest list of who shows what decides when to read them again')
+  const text = report([{ name: 'Channels', trouble: 'none' }, { name: 'Scores', trouble: '' }], 'someone')
+  expect(/Good morning @someone/.test(text) && /\*\*Channels:\*\* none\./.test(text) && /Working as usual: Scores/.test(text), 'the message says what is wrong, what is not, and what to do')
 }
 
 console.log('The weekend as a picture')
