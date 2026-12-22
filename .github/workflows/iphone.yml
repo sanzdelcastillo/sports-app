@@ -12,7 +12,14 @@ permissions:
 
 jobs:
   simulator:
-    runs-on: macos-26
+    # Whichever machine is free first. Both have the tools; each keeps its own set of pictures.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, branch: iphone-pictures }
+          - { os: macos-15, branch: iphone-pictures-15 }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -24,6 +31,7 @@ jobs:
       - name: What is on this Mac
         run: |
           mkdir -p out
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[6-9]*.app | grep -vi beta | sort -V | tail -1)"
           { sw_vers; ls -d /Applications/Xcode*.app; xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep iPhone | tail -8; } | tee out/mac.txt
 
       - name: Install and prepare the app
@@ -75,6 +83,6 @@ jobs:
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
           printf '# Pictures of the iPhone app\n\nMade by a simulated iPhone from commit %s. Replaced by every new run.\n' "$GITHUB_SHA" > README.md
-          git init -q -b iphone-pictures && git add -A
+          git init -q -b ${{ matrix.branch }} && git add -A
           git -c user.name='Claude' -c user.email='noreply@anthropic.com' commit -qm "Pictures from the simulated iPhone, ${GITHUB_SHA::7} [skip ci]"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iphone-pictures
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ${{ matrix.branch }}
