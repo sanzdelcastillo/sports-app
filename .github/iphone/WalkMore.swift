@@ -20,9 +20,7 @@ extension Walk {
     }
 
     func test8NewPages() throws {
-        app.launch()
-        see("Your week in soccer", wait: 40, "The app forgot its fan")
-        sleep(5)
+        becomeAFan()
         audit("My Week")
         press(bar("Apps"), "Apps")
         press(find("Free this weekend", .link), "Free this weekend")

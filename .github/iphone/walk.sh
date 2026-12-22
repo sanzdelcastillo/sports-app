@@ -6,9 +6,16 @@ failed=0
 part() { # part <number> <test>…
   local number=$1
   shift
-  xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Walk -destination "id=$UDID" -derivedDataPath build \
-    -resultBundlePath "walk$number.xcresult" "${@/#/-only-testing:Walk/Walk/}" 2>&1 \
-    | tee -a walk.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -40 || failed=1
+  for _ in 1 2 3; do
+    rm -rf "walk$number.xcresult"
+    xcodebuild test-without-building -project ios/App/App.xcodeproj -scheme Walk -destination "id=$UDID" -derivedDataPath build \
+      -resultBundlePath "walk$number.xcresult" "${@/#/-only-testing:Walk/Walk/}" 2>&1 \
+      | tee part.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -40 && { cat part.log >> walk.log; return; }
+    cat part.log >> walk.log
+    # On a slow Mac Apple's test runner sometimes does not start at all. That says nothing about the app, so once more.
+    grep -q "failed to initialize for UI testing" part.log || break
+  done
+  failed=1
 }
 
 # A branch named iphone/only-widget… walks through the widget alone, and iphone/only-new… through the newest pages.

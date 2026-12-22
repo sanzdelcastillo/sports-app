@@ -127,7 +127,7 @@ extension Walk {
     // MARK: - The real one
 
     /// A fan with two clubs and one app, however the last part left the phone.
-    private func becomeAFan() {
+    func becomeAFan() {
         app.launch()
         if find("Who do you follow?").waitForExistence(timeout: 25) {
             press(find("Chelsea", .switch), "Chelsea")
