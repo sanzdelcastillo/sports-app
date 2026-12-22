@@ -45,7 +45,7 @@ export function buildWeekText(
 
   const first = formatKickoff(upcoming[0].kickoffUtc).monthDay
   const last = formatKickoff(upcoming[upcoming.length - 1].kickoffUtc).monthDay
-  const range = first === last ? first : t('{first} to {last}', { first, last })
+  const range = first === last ? first : t('{first} to {last}|days', { first, last })
 
   const lines: string[] = [t('My games this week, {range} (kickoffs in {zone})', { range, zone: zoneName(now) }), '']
 

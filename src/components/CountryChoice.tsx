@@ -9,7 +9,7 @@ export function CountryChoice() {
     <div className="view-toggle country-toggle" role="group" aria-label={t('Where you watch')}>
       {COUNTRIES.map((c) => (
         <button key={c} type="button" className={`view-tab${country === c ? ' on' : ''}`} aria-pressed={country === c} onClick={() => chooseCountry(c)}>
-          {said(BOOKS[c].name)}
+          {c === 'us' ? t('United States|button') : said(BOOKS[c].name)}
         </button>
       ))}
     </div>

@@ -4,6 +4,7 @@ import type { DataSource, Fixture } from '../domain/types'
 import { involvesTeam, isMustWatch, withInferredStatus } from '../lib/status'
 import { readJson, writeJson } from '../lib/storage'
 import { isInWindow, parseUtc, weekWindow } from '../lib/time'
+import { t } from '../lib/words'
 import { fetchFixturesByIds, fetchLeagueFixtures, fetchTeamFixtures, fetchWeek } from './apiFootball'
 
 const CACHE_KEY = 'sfp.lastGoodWeek.v1'
@@ -162,7 +163,7 @@ export async function loadFollowedWeek(follows: string[], toFetch: string[] = fo
     const got = await oneByOne(targets.filter((t) => wanted.has(t.id)), start, end)
     // Only when nothing answered at all is something wrong. No games is a perfectly good answer.
     if (got.answered.length === 0) {
-      return fromPhone(saved.length ? 'cached' : 'none', saved.length ? "Can't reach the schedule right now. This is your week as you last saw it." : "Can't load your games right now. Check your connection, then tap Refresh.")
+      return fromPhone(saved.length ? 'cached' : 'none', saved.length ? t("Can't reach the schedule right now. This is your week as you last saw it.") : t("Can't load your games right now. Check your connection, then tap Refresh."))
     }
     fresh = got.fixtures
     answered = got.answered

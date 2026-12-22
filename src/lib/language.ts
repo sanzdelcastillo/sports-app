@@ -1,5 +1,5 @@
 import { readJson, writeJson } from './storage'
-import { language, speak, type Language } from './words'
+import { language, speak, t, type Language } from './words'
 
 /** English, Spanish, or whatever the phone is set to. */
 export type LanguageChoice = 'system' | Language
@@ -35,6 +35,7 @@ export async function initLanguage(): Promise<void> {
     }
   } else speak('en')
   document.documentElement.lang = language()
+  document.title = t('Pitchside: your week in soccer')
 }
 
 /** Keep the choice, and start the app again when that changes its words. */

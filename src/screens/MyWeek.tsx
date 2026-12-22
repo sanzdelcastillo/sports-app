@@ -264,7 +264,7 @@ export function MyWeek() {
               {gapsLine(coverage) ? <p className="hero-gaps">{gapsLine(coverage)}</p> : null}
               <div className="hero-actions">
                 <Link className="hero-link" to="/share">
-                  {t('Share my week')}
+                  {t('Share my week|button')}
                 </Link>
                 <Link className="hero-link" to="/calendar">
                   {t('Calendar')}

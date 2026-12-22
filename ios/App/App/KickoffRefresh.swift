@@ -31,6 +31,16 @@ enum KickoffRefresh {
 
     private struct Answer: Decodable {
         let games: [Game]
+        let moved: Moved?
+    }
+
+    /// How to say that a game has moved, in the language the fan reads the app in.
+    private struct Moved: Decodable {
+        let title: String
+        /// With {matchup}, {now} and {was} to fill in.
+        let body: String
+        /// For the dates: "es-MX".
+        let locale: String
     }
 
     private struct Game: Decodable {
@@ -136,7 +146,7 @@ enum KickoffRefresh {
             try? await center.add(UNNotificationRequest(identifier: name, content: content, trigger: trigger))
             if let before = before {
                 moved += 1
-                await tellMoved(game, from: before.addingTimeInterval(lead), to: rings.addingTimeInterval(lead), in: feed.zone)
+                await tellMoved(game, from: before.addingTimeInterval(lead), to: rings.addingTimeInterval(lead), in: feed.zone, saying: answer.moved)
             }
         }
 
@@ -147,13 +157,17 @@ enum KickoffRefresh {
         return true
     }
 
-    private static func tellMoved(_ game: Game, from old: Date, to new: Date, in zone: String?) async {
-        let words = DateFormatter()
-        if let zone = zone, let picked = TimeZone(identifier: zone) { words.timeZone = picked }
-        words.setLocalizedDateFormatFromTemplate("EEEMMMdjmm")
+    private static func tellMoved(_ game: Game, from old: Date, to new: Date, in zone: String?, saying words: Moved?) async {
+        let dates = DateFormatter()
+        if let words = words { dates.locale = Locale(identifier: words.locale) }
+        if let zone = zone, let picked = TimeZone(identifier: zone) { dates.timeZone = picked }
+        dates.setLocalizedDateFormatFromTemplate("EEEMMMdjmm")
         let content = UNMutableNotificationContent()
-        content.title = "Kickoff moved"
-        content.body = "\(game.matchup) is now \(words.string(from: new)). It was \(words.string(from: old))."
+        content.title = words?.title ?? "Kickoff moved"
+        content.body = (words?.body ?? "{matchup} is now {now}. It was {was}.")
+            .replacingOccurrences(of: "{matchup}", with: game.matchup)
+            .replacingOccurrences(of: "{now}", with: dates.string(from: new))
+            .replacingOccurrences(of: "{was}", with: dates.string(from: old))
         content.sound = .default
         content.userInfo = ["cap_extra": ["fixtureId": game.id]]
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "moved-\(game.note)", content: content, trigger: nil))

@@ -53,13 +53,15 @@ export function locale(): string {
 }
 
 const fill = (text: string, values?: Values) => (values ? text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? '')) : text)
+/** Spanish says "a las 2:45" but "a la 1:45", and a sentence that ends in "p.m." takes no second full stop. */
+const smooth = (text: string) => text.replace(/\blas (?=1:\d\d)/g, 'la ').replace(/\.m\.\.(?!\.)/g, '.m.')
 const english = (phrase: string) => phrase.replace(/\|[\w ]+$/, '')
 
 /** A phrase, with its blanks filled in: t('Kickoffs in {zone}', { zone: 'EST' }). */
 export function t(phrase: Phrase, values?: Values): string {
   if (!ready) tooEarly.push(phrase)
   const own = speech?.phrases[phrase]
-  return fill(typeof own === 'string' ? own : english(phrase), values)
+  return typeof own === 'string' ? smooth(fill(own, values)) : fill(english(phrase), values)
 }
 
 /** A phrase that changes with a number: tn(3, 'Show it', 'Show them'). {n} is the number itself. */

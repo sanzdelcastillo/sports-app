@@ -2,6 +2,7 @@ import { Browser } from '@capacitor/browser'
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { API_ORIGIN } from '../lib/site'
+import { t } from '../lib/words'
 import { isNative } from './platform'
 
 /**
@@ -67,7 +68,7 @@ export async function shareFile(filename: string, content: string, mime: string)
       directory: Directory.Cache,
       encoding: Encoding.UTF8,
     })
-    await Share.share({ title: filename, url: uri, dialogTitle: 'Add to calendar' })
+    await Share.share({ title: filename, url: uri, dialogTitle: t('Add to your calendar') })
     return
   }
   if (mime.startsWith('text/calendar')) {

@@ -156,7 +156,8 @@ export function cityOf(zone: string): string {
   const id = SAME[zone] ?? zone
   const label = LISTED.get(id)
   if (label) return labelOf(id, label).replace(/^.* · /, '').replace(/, .*$/, '')
-  return zone.slice(zone.lastIndexOf('/') + 1).replace(/_/g, ' ')
+  const city = zone.slice(zone.lastIndexOf('/') + 1).replace(/_/g, ' ')
+  return nameFor('zones', `city ${city}`) ?? city
 }
 
 /** Zones of the U.S. and Canada, where people know their clock by its letters: EST, PT. */

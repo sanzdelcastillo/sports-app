@@ -135,20 +135,20 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   ctx.font = '600 44px "Barlow Condensed", "Arial Narrow", sans-serif'
   ctx.fillText(prediction ? t('My call').toUpperCase() : 'VS', W / 2, prediction ? 676 : 415)
 
-  // Kickoff time, big
+  // Kickoff time, big, clear of the line under it ("p.m." reaches lower than "PM")
   ctx.fillStyle = PAPER
   ctx.font = '700 132px "Barlow Condensed", "Arial Narrow", sans-serif'
-  ctx.fillText(kick.clock, W / 2, 850)
+  ctx.fillText(kick.clock, W / 2, 836)
   ctx.font = '500 30px "IBM Plex Mono", monospace'
   ctx.fillStyle = MUTED
-  ctx.fillText(`${zoneName(new Date(fixture.kickoffUtc))} · ${t('Shows in your time zone at the link')}`.toUpperCase(), W / 2, 896)
+  ctx.fillText(`${zoneName(new Date(fixture.kickoffUtc))} · ${t('Shows in your time zone at the link')}`.toUpperCase(), W / 2, 896, W - 144)
 
   // Where to watch band
   ctx.fillStyle = 'rgba(251, 248, 240, 0.08)'
   ctx.fillRect(72, 930, W - 144, 86)
   ctx.fillStyle = AMBER
   ctx.font = '600 40px "Barlow Condensed", "Arial Narrow", sans-serif'
-  ctx.fillText(whereLine(fixture, subscribed).toUpperCase(), W / 2, 986)
+  ctx.fillText(whereLine(fixture, subscribed).toUpperCase(), W / 2, 986, W - 200)
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/png'))
 }
