@@ -1,0 +1,6 @@
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  ↪︎Find: Descendants matching type WebView
+    ↪︎Find: Descendants matching type Button
+      ↪︎Find: Elements matching predicate 'label BEGINSWITH[c] "Real Madrid"'
+        ↪︎Find: First Match

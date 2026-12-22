@@ -1,0 +1,6 @@
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  ↪︎Find: Descendants matching type WebView
+    ↪︎Find: Descendants matching type Any
+      ↪︎Find: Elements matching predicate 'label ==[c] "Who do you follow?" OR label BEGINSWITH[c] "Who do you follow?"'
+        ↪︎Find: First Match

@@ -1,0 +1,6 @@
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  ↪︎Find: Descendants matching type WebView
+    ↪︎Find: Descendants matching type Any
+      ↪︎Find: Elements matching predicate 'label ==[c] "Continue" OR label BEGINSWITH[c] "Continue"'
+        ↪︎Find: First Match

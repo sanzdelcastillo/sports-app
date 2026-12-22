@@ -1,0 +1,17 @@
+** TEST EXECUTE FAILED **
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:27: error: -[Walk.Walk testNewFan] : failed - Could not find “Build my week”
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:27: error: -[Walk.Walk testNewFan] : failed - Could not find “Continue”
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:27: error: -[Walk.Walk testNewFan] : failed - Could not find “ESPN+”
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:27: error: -[Walk.Walk testNewFan] : failed - Could not find “Paramount+”
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:27: error: -[Walk.Walk testNewFan] : failed - Could not find “Peacock”
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:38: error: -[Walk.Walk testNewFan] : XCTAssertTrue failed - No “Tables” in the bar
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:39: error: -[Walk.Walk testNewFan] : Failed to tap Link (First Match): No matches found for first query match sequence: `Descendants matching type WebView` -> `Descendants matching type Link` -> `Elements matching predicate 'label ==[c] "Tables"'`, given input App element pid: 7537
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:63: error: -[Walk.Walk testNewFan] : failed - No button for Arsenal
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:63: error: -[Walk.Walk testNewFan] : failed - No button for Inter Miami
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:63: error: -[Walk.Walk testNewFan] : failed - No button for Real Madrid
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:68: error: -[Walk.Walk testNewFan] : XCTAssertTrue failed
+/Users/runner/work/sports-app/sports-app/.github/iphone/Walk.swift:73: error: -[Walk.Walk testNewFan] : XCTAssertTrue failed
+Test Case '-[Walk.Walk testNewFan]' failed (269.414 seconds).
+Test Suite 'All tests' failed at 2026-12-22 00:38:32.971.
+Test Suite 'Walk.xctest' failed at 2026-12-22 00:38:32.971.
+Test Suite 'Walk' failed at 2026-12-22 00:38:32.970.

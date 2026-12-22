@@ -1,0 +1,4 @@
+** TEST BUILD SUCCEEDED **
+/Users/runner/work/sports-app/sports-app/ios/App/App/Assets.xcassets:./Splash.imageset/(null)[2d][splash-2732x2732-1.png]: warning: The image set "Splash" has 3 unassigned children.
+2026-12-22 00:31:33.309 appintentsmetadataprocessor[3682:15019] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-12-22 00:31:33.697 appintentsmetadataprocessor[3699:15082] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
