@@ -20,7 +20,8 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] News license or licensed news API (~$50/mo) — free RSS is for personal use only
 - [ ] Privacy policy + Terms of Service (drafts by Claude, lawyer review)
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
-- [ ] Kickoff alerts that follow moved games while the app is closed: written for the iPhone, still to be tried on a real one. Android does not have it yet
+- [ ] Kickoff alerts that follow moved games while the app is closed: they ring and announce a move on a simulated iPhone; still to be tried on a real one. Android does not have it yet
+- [ ] "Add to Apple Calendar" on a real iPhone: the simulated one ignores calendar links, even from outside the app
 - [ ] Spanish, because Mexico is in the first launch
 - [ ] Decide crest/photo policy for the store build (text badges toggle exists)
 - [ ] Store listing: screenshots, description, age rating, data-sources page
@@ -44,7 +45,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
-- 2026-12-21 — Version 1.7.1: the chosen league stays in sight after a search too
+- 2026-12-21 — Version 1.7.1: the chosen league stays in sight from the first moment, and after a search
 - 2026-12-21 — Version 1.7:
   - Time zone: Settings can show every kickoff in another place's time; "Match phone" stays the normal choice. Shared texts, alerts, the evening guide and the setup code follow it
   - "Open in Peacock" opens the Peacock app itself, already signed in, instead of a web page inside ours. The same for every service that publishes a way in, and an ESPN game opens on its own page. With cable, the button opens the channel's app
