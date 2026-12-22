@@ -293,6 +293,7 @@ h3 {
 .back {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   min-height: 44px;
   margin: -6px 0 6px;
   color: var(--pitch);
@@ -435,6 +436,7 @@ h3 {
 .text-btn.tap {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   min-height: 44px;
   padding: 0 6px;
   margin: 0 -6px;
@@ -1430,6 +1432,7 @@ h3 {
   text-underline-offset: 3px;
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   min-height: 44px;
   margin: -4px 0 -8px;
 }
@@ -2590,6 +2593,17 @@ h3 {
 
 .live-clock.running .live-clock-text {
   color: var(--amber);
+}
+
+/* In a narrow column "67:24" needs the condensed letters and all of the width. "Live now" stands above, with the dot. */
+.when-live .live-clock .pulse-dot {
+  display: none;
+}
+
+.when-live .live-clock .live-clock-text {
+  font-family: var(--display);
+  font-weight: 700;
+  min-width: 0;
 }
 
 /* Fixed width so the ticking seconds never shift the layout around them. */
@@ -3965,6 +3979,14 @@ html {
   height: 22px;
 }
 
+/* On a small disc the narrow letters fit where the wide ones would touch its edge. */
+.guide-row .crest .crest-fallback,
+.followed-chip .crest .crest-fallback {
+  font-family: var(--display);
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .guide-row .crest img {
   width: 15px;
   height: 15px;
@@ -4047,6 +4069,7 @@ html {
 .row-link {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   min-height: 44px;
   margin-bottom: -10px;
   color: var(--pitch-ink);

@@ -7,6 +7,7 @@ import type { Country } from '../data/rights'
 import { getTeam } from '../data/teams'
 import { sureOutlets } from '../data/watch'
 import type { Fixture, Team } from '../domain/types'
+import { inkOn } from '../lib/color'
 import { leagueName, leagueShort, matchupOf, teamName } from '../lib/names'
 import { formatKickoff, zoneName } from '../lib/time'
 import { capital, language, said, t, type Language } from '../lib/words'
@@ -36,9 +37,10 @@ const sizeFor = (text: string, width: number, most: number, each = 0.43) => Math
 function side(team: Team | undefined, x: number): string {
   const name = teamName(team)
   const code = (team?.shortName ?? '?').slice(0, 4)
+  const color = team?.color ?? '#17643F'
   return `
-  <circle cx="${x}" cy="286" r="92" fill="${team?.color ?? '#17643F'}" stroke="#FBF8F0" stroke-width="6"/>
-  <text x="${x}" y="308" class="d b" font-size="62" fill="#FBF8F0" text-anchor="middle">${escape(code)}</text>
+  <circle cx="${x}" cy="286" r="92" fill="${color}" stroke="#FBF8F0" stroke-width="6"/>
+  <text x="${x}" y="308" class="d b" font-size="62" fill="${inkOn(color)}" text-anchor="middle">${escape(code)}</text>
   <text x="${x}" y="438" class="d s" font-size="${sizeFor(name, 420, 48)}" fill="#FBF8F0" text-anchor="middle">${escape(name)}</text>`
 }
 

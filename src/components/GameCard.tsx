@@ -9,7 +9,7 @@ import { dayLabel, formatKickoff, untilLabel } from '../lib/time'
 import { said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 import { BookmarkIcon } from './icons'
-import { LiveClock } from './LiveClock'
+import { LiveClock, liveClockLabel } from './LiveClock'
 import { Sign } from './Sign'
 import { TeamCrest } from './TeamCrest'
 import { AccessChip, OpenButton, WatchCta } from './WatchCta'
@@ -94,7 +94,7 @@ function When({ fixture, masked }: { fixture: Fixture; masked: boolean }) {
     return (
       <div className="when when-live">
         <LiveClock fixture={fixture} className="when-clock" />
-        <span className="when-rest">{t('live')}</span>
+        {liveClockLabel(fixture).text === t('LIVE|clock') ? null : <span className="when-rest">{t('live')}</span>}
       </div>
     )
   }

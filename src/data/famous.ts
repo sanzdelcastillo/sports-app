@@ -17,6 +17,8 @@ export interface Famous {
   rank: number
   /** The short form fans know, where the data source's own is odd ("ANG" for LA Galaxy, "NOT" for Nottingham Forest). */
   code?: string
+  /** The color people know the club by, for wherever its crest is not shown. */
+  color?: string
 }
 
 type Row = [id: number, name: string, also?: string]
@@ -36,6 +38,54 @@ const CODES: Record<number, string> = {
   66: 'AVL', 51: 'BHA', 65: 'NFO', 39: 'WOL', 48: 'WHU', 60: 'WBA', 62: 'SHU', 72: 'QPR', 1837: 'WXM',
   // Women's national teams
   1718: 'USA', 1729: 'MEX', 1717: 'CAN', 1721: 'ENG', 1736: 'ESP', 1726: 'BRA',
+}
+
+/**
+ * The color a club or a country is known by: mostly its shirt, or its second color where the shirt is white and the other
+ * color says more. Used wherever there is no crest: the discs with "Pictures" off, shared pictures, the widget, lineups.
+ */
+const COLORS: Record<number, string> = {
+  // Countries
+  2384: '#0A3161', 16: '#006847', 5529: '#D80621', 26: '#75AADB', 6: '#FFDC02', 10: '#FFFFFF', 9: '#C60B1E', 2: '#002654', 27: '#C8102E',
+  25: '#FFFFFF', 768: '#0066BC', 1118: '#F36C21', 8: '#FCD116', 7: '#5CBFEB', 12: '#0B2A8A', 17: '#CD2E3A', 31: '#C1272D',
+  // Spain
+  541: '#FFFFFF', 529: '#004D98', 530: '#CB3524', 543: '#00954C', 531: '#EE2523', 536: '#D5001C', 533: '#FFE667', 532: '#EE7623', 548: '#0067B1',
+  // England
+  33: '#DA291C', 40: '#C8102E', 42: '#EF0107', 50: '#6CABDD', 49: '#034694', 47: '#132257', 34: '#241F20', 66: '#670E36', 45: '#003399',
+  51: '#0057B8', 52: '#1B458F', 63: '#1D428A', 65: '#DD0000', 36: '#121212', 35: '#DA291C', 55: '#E30613', 746: '#EB172B', 64: '#F5A12D',
+  57: '#3A64A3', 1346: '#77BBFF', 1837: '#D71920', 48: '#7A263A', 39: '#FDB913', 41: '#D71920', 44: '#6C1D45', 71: '#FFF200', 54: '#0033A0',
+  62: '#EE2737', 72: '#1D5BA4', 60: '#122F67', 70: '#E11B22',
+  // MLS
+  9568: '#F7B5CD', 1605: '#00245D', 1616: '#121212', 1604: '#6CACE4', 1602: '#ED1E36', 1595: '#5D9741', 1608: '#80000A', 1617: '#00482B',
+  1613: '#FFF200', 1599: '#071B2C', 2242: '#FE5000', 1598: '#633492', 16489: '#00B140', 18310: '#1A85C8', 9569: '#ECE83A', 25484: '#1C4FA1',
+  20787: '#DD004A', 1607: '#7CCDEF', 1610: '#862633', 1615: '#121212', 1597: '#BF0D3E', 1600: '#FF6B00', 1612: '#8CD2F4', 1609: '#CE0E2D',
+  1606: '#B30838', 1596: '#0067B1', 1611: '#91B0D5', 1601: '#B81137', 1603: '#00245E', 1614: '#0033A1',
+  // France, Germany, Italy
+  85: '#004170', 81: '#2FAEE0', 80: '#14387F', 91: '#E51B22', 79: '#E01E13', 84: '#C8102E', 157: '#DC052D', 165: '#FDE100', 168: '#E32221',
+  173: '#DD0741', 169: '#E1000F', 172: '#E32219', 163: '#00924A', 175: '#0A3F86', 174: '#004D9D', 182: '#EB1923', 162: '#1D9053', 192: '#ED1C24',
+  496: '#000000', 489: '#FB090B', 505: '#010E80', 492: '#12A0D7', 497: '#8E1F2F', 487: '#87D8F7', 499: '#1E71B8', 502: '#482E92', 500: '#A21C26',
+  895: '#1E4C9A',
+  // Liga MX
+  2287: '#FFDD00', 2278: '#CD1731', 2295: '#00529F', 2286: '#0C2340', 2279: '#F9B233', 2282: '#00285E', 2281: '#DA1A32', 2283: '#B2001F',
+  2289: '#00773D', 2292: '#1D3F94', 2285: '#00823C', 2280: '#C8102E', 2288: '#D81E2C', 2290: '#1A2F6B', 2291: '#0A4EA2', 2314: '#D4002A',
+  2298: '#77BC1F', 2312: '#8A1538',
+  // Saudi Arabia, Netherlands, Portugal, Scotland, Turkey
+  2939: '#F9D616', 2932: '#1552A0', 2938: '#F5C400', 2929: '#00703C', 194: '#D2122E', 197: '#ED1C24', 209: '#E2001A', 211: '#D8151D',
+  212: '#00428C', 228: '#008057', 247: '#16973B', 257: '#1B458F', 645: '#A90432', 611: '#002D72', 549: '#121212',
+  // Argentina, Brazil
+  451: '#103F79', 435: '#E2231A', 436: '#5FB6E8', 453: '#D8121D', 460: '#0C2C6A', 127: '#C52613', 121: '#006437', 131: '#121212', 126: '#E30613',
+  128: '#121212', 124: '#870A28', 120: '#121212', 133: '#121212', 130: '#0D80BF', 119: '#D3001C', 135: '#003DA5', 1062: '#121212',
+  // Canadian Premier League
+  3830: '#DC4405', 2619: '#DA291C', 10169: '#C8102E', 2622: '#582C83', 2621: '#41B6E6',
+  // NWSL
+  18450: '#202121', 3003: '#9BCDE4', 16487: '#62CBC9', 3005: '#EDE939', 3000: '#633492', 18451: '#21C6D9', 3001: '#971D1F', 3002: '#14347B',
+  2997: '#41B6E6', 2998: '#FF6B00', 2999: '#01426A', 3004: '#FDB71A', 16488: '#C5B4E3', 22943: '#051C2C',
+}
+
+/** Women's sides that wear the same color as the men's side or the country they belong to. */
+const SAME_COLOR: Record<number, number> = {
+  1718: 2384, 1729: 16, 1717: 5529, 1721: 10, 1736: 9, 1726: 6, 1918: 529, 15224: 541, 1910: 530, 1853: 49, 1850: 42, 1854: 50, 4898: 33,
+  1847: 40, 4899: 47, 14219: 66, 14884: 2279, 14868: 2287, 14876: 2278, 14879: 2282, 14881: 2292,
 }
 
 const MEN: [country: string, leagueId: LeagueId, rows: Row[]][] = [
@@ -197,7 +247,7 @@ const WOMEN: [country: string, leagueId: LeagueId, rows: Row[]][] = [
 function build(): Famous[] {
   const out: Famous[] = []
   const add = (country: string, leagueId: LeagueId, women: boolean, [id, name, also]: Row) =>
-    out.push({ id: String(id), name, country, leagueId, also: also ? also.split('|') : [], women, rank: out.length, code: CODES[id] })
+    out.push({ id: String(id), name, country, leagueId, also: also ? also.split('|') : [], women, rank: out.length, code: CODES[id], color: COLORS[SAME_COLOR[id] ?? id] })
   // The three home countries first, then the clubs, then the rest of the world.
   for (const row of NATIONS.slice(0, 3)) add(row[1], 'other', false, row)
   for (const [country, leagueId, rows] of WOMEN.slice(0, 1)) for (const row of rows) add(country, leagueId, true, row)

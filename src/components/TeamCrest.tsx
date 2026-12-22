@@ -24,7 +24,7 @@ export function TeamCrest({ team, size = 'md' }: Props) {
   const src = showCrests && !failed ? team?.badgeUrl : undefined
 
   return (
-    <div className={`crest ${size}${!showCrests ? ' text' : ''}`} aria-hidden="true" style={!showCrests && team ? { background: team.color, borderColor: team.color, color: inkOn(team.color) } : undefined}>
+    <div className={`crest ${size}${!showCrests ? ' text' : ''}`} aria-hidden="true" style={!showCrests && team ? { background: team.color, color: inkOn(team.color) } : undefined}>
       {src ? (
         <img
           src={src}

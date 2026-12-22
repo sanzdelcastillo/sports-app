@@ -12,11 +12,10 @@ function luminance(color: string): number | null {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** Would white lettering be hard to read on this color? */
+/** Does near-black lettering read better on this color than white? */
 export function isLightColor(color: string): boolean {
   const l = luminance(color)
-  // White needs a contrast of at least 4.5 to 1.
-  return l !== null && 1.05 / (l + 0.05) < 4.5
+  return l !== null && (l + 0.05) / (luminance(INK)! + 0.05) > 1.05 / (l + 0.05)
 }
 
 /** White or near-black, whichever reads on this color. */

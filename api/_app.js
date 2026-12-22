@@ -2437,6 +2437,225 @@ var CODES = {
   1736: "ESP",
   1726: "BRA"
 };
+var COLORS = {
+  // Countries
+  2384: "#0A3161",
+  16: "#006847",
+  5529: "#D80621",
+  26: "#75AADB",
+  6: "#FFDC02",
+  10: "#FFFFFF",
+  9: "#C60B1E",
+  2: "#002654",
+  27: "#C8102E",
+  25: "#FFFFFF",
+  768: "#0066BC",
+  1118: "#F36C21",
+  8: "#FCD116",
+  7: "#5CBFEB",
+  12: "#0B2A8A",
+  17: "#CD2E3A",
+  31: "#C1272D",
+  // Spain
+  541: "#FFFFFF",
+  529: "#004D98",
+  530: "#CB3524",
+  543: "#00954C",
+  531: "#EE2523",
+  536: "#D5001C",
+  533: "#FFE667",
+  532: "#EE7623",
+  548: "#0067B1",
+  // England
+  33: "#DA291C",
+  40: "#C8102E",
+  42: "#EF0107",
+  50: "#6CABDD",
+  49: "#034694",
+  47: "#132257",
+  34: "#241F20",
+  66: "#670E36",
+  45: "#003399",
+  51: "#0057B8",
+  52: "#1B458F",
+  63: "#1D428A",
+  65: "#DD0000",
+  36: "#121212",
+  35: "#DA291C",
+  55: "#E30613",
+  746: "#EB172B",
+  64: "#F5A12D",
+  57: "#3A64A3",
+  1346: "#77BBFF",
+  1837: "#D71920",
+  48: "#7A263A",
+  39: "#FDB913",
+  41: "#D71920",
+  44: "#6C1D45",
+  71: "#FFF200",
+  54: "#0033A0",
+  62: "#EE2737",
+  72: "#1D5BA4",
+  60: "#122F67",
+  70: "#E11B22",
+  // MLS
+  9568: "#F7B5CD",
+  1605: "#00245D",
+  1616: "#121212",
+  1604: "#6CACE4",
+  1602: "#ED1E36",
+  1595: "#5D9741",
+  1608: "#80000A",
+  1617: "#00482B",
+  1613: "#FFF200",
+  1599: "#071B2C",
+  2242: "#FE5000",
+  1598: "#633492",
+  16489: "#00B140",
+  18310: "#1A85C8",
+  9569: "#ECE83A",
+  25484: "#1C4FA1",
+  20787: "#DD004A",
+  1607: "#7CCDEF",
+  1610: "#862633",
+  1615: "#121212",
+  1597: "#BF0D3E",
+  1600: "#FF6B00",
+  1612: "#8CD2F4",
+  1609: "#CE0E2D",
+  1606: "#B30838",
+  1596: "#0067B1",
+  1611: "#91B0D5",
+  1601: "#B81137",
+  1603: "#00245E",
+  1614: "#0033A1",
+  // France, Germany, Italy
+  85: "#004170",
+  81: "#2FAEE0",
+  80: "#14387F",
+  91: "#E51B22",
+  79: "#E01E13",
+  84: "#C8102E",
+  157: "#DC052D",
+  165: "#FDE100",
+  168: "#E32221",
+  173: "#DD0741",
+  169: "#E1000F",
+  172: "#E32219",
+  163: "#00924A",
+  175: "#0A3F86",
+  174: "#004D9D",
+  182: "#EB1923",
+  162: "#1D9053",
+  192: "#ED1C24",
+  496: "#000000",
+  489: "#FB090B",
+  505: "#010E80",
+  492: "#12A0D7",
+  497: "#8E1F2F",
+  487: "#87D8F7",
+  499: "#1E71B8",
+  502: "#482E92",
+  500: "#A21C26",
+  895: "#1E4C9A",
+  // Liga MX
+  2287: "#FFDD00",
+  2278: "#CD1731",
+  2295: "#00529F",
+  2286: "#0C2340",
+  2279: "#F9B233",
+  2282: "#00285E",
+  2281: "#DA1A32",
+  2283: "#B2001F",
+  2289: "#00773D",
+  2292: "#1D3F94",
+  2285: "#00823C",
+  2280: "#C8102E",
+  2288: "#D81E2C",
+  2290: "#1A2F6B",
+  2291: "#0A4EA2",
+  2314: "#D4002A",
+  2298: "#77BC1F",
+  2312: "#8A1538",
+  // Saudi Arabia, Netherlands, Portugal, Scotland, Turkey
+  2939: "#F9D616",
+  2932: "#1552A0",
+  2938: "#F5C400",
+  2929: "#00703C",
+  194: "#D2122E",
+  197: "#ED1C24",
+  209: "#E2001A",
+  211: "#D8151D",
+  212: "#00428C",
+  228: "#008057",
+  247: "#16973B",
+  257: "#1B458F",
+  645: "#A90432",
+  611: "#002D72",
+  549: "#121212",
+  // Argentina, Brazil
+  451: "#103F79",
+  435: "#E2231A",
+  436: "#5FB6E8",
+  453: "#D8121D",
+  460: "#0C2C6A",
+  127: "#C52613",
+  121: "#006437",
+  131: "#121212",
+  126: "#E30613",
+  128: "#121212",
+  124: "#870A28",
+  120: "#121212",
+  133: "#121212",
+  130: "#0D80BF",
+  119: "#D3001C",
+  135: "#003DA5",
+  1062: "#121212",
+  // Canadian Premier League
+  3830: "#DC4405",
+  2619: "#DA291C",
+  10169: "#C8102E",
+  2622: "#582C83",
+  2621: "#41B6E6",
+  // NWSL
+  18450: "#202121",
+  3003: "#9BCDE4",
+  16487: "#62CBC9",
+  3005: "#EDE939",
+  3e3: "#633492",
+  18451: "#21C6D9",
+  3001: "#971D1F",
+  3002: "#14347B",
+  2997: "#41B6E6",
+  2998: "#FF6B00",
+  2999: "#01426A",
+  3004: "#FDB71A",
+  16488: "#C5B4E3",
+  22943: "#051C2C"
+};
+var SAME_COLOR = {
+  1718: 2384,
+  1729: 16,
+  1717: 5529,
+  1721: 10,
+  1736: 9,
+  1726: 6,
+  1918: 529,
+  15224: 541,
+  1910: 530,
+  1853: 49,
+  1850: 42,
+  1854: 50,
+  4898: 33,
+  1847: 40,
+  4899: 47,
+  14219: 66,
+  14884: 2279,
+  14868: 2287,
+  14876: 2278,
+  14879: 2282,
+  14881: 2292
+};
 var MEN = [
   ["Spain", "laliga", [[541, "Real Madrid", "madrid|rmcf|los blancos"], [529, "Barcelona", "barca|barsa|fcb|fc barcelona|blaugrana"]]],
   ["England", "epl", [
@@ -2591,7 +2810,7 @@ var WOMEN = [
 ];
 function build() {
   const out = [];
-  const add = (country, leagueId, women, [id, name, also]) => out.push({ id: String(id), name, country, leagueId, also: also ? also.split("|") : [], women, rank: out.length, code: CODES[id] });
+  const add = (country, leagueId, women, [id, name, also]) => out.push({ id: String(id), name, country, leagueId, also: also ? also.split("|") : [], women, rank: out.length, code: CODES[id], color: COLORS[SAME_COLOR[id] ?? id] });
   for (const row of NATIONS.slice(0, 3)) add(row[1], "other", false, row);
   for (const [country, leagueId, rows] of WOMEN.slice(0, 1)) for (const row of rows) add(country, leagueId, true, row);
   for (const [country, leagueId, rows] of MEN) for (const row of rows) add(country, leagueId, false, row);
@@ -3384,7 +3603,7 @@ function registerTeams(teams2) {
   for (const given of teams2) {
     const existing = byProviderId.get(given.providerId);
     const famous = FAMOUS_BY_ID.get(given.providerId);
-    const t2 = isFeedId(given.id) ? { ...given, ...friendlyName(given.providerId, given.name, given.leagueId === "femenil" || given.country === "Mexico"), shortName: famous?.code ?? given.shortName, country: given.country || (famous?.country ?? "") } : given;
+    const t2 = isFeedId(given.id) ? { ...given, ...friendlyName(given.providerId, given.name, given.leagueId === "femenil" || given.country === "Mexico"), shortName: famous?.code ?? given.shortName, color: famous?.color ?? given.color, country: given.country || (famous?.country ?? "") } : given;
     const settled = isHomeLeague(t2.leagueId) || t2.leagueId === "national";
     const leagueId = settled ? t2.leagueId : existing && existing.leagueId !== "other" ? existing.leagueId : famous?.leagueId ?? "other";
     let merged;
@@ -3420,7 +3639,7 @@ registerTeams(
     stadium: "",
     badgeUrl: crest(f.id),
     providerId: f.id,
-    color: "#17643F",
+    color: f.color ?? "#17643F",
     colorSecondary: "#FBF8F0",
     followable: true,
     women: f.women || void 0
@@ -3820,6 +4039,27 @@ var CARD = {
   amber: "#E5A62E",
   onPitchMuted: "rgba(251, 248, 240, 0.7)"
 };
+
+// src/lib/color.ts
+init_define_import_meta_env();
+var INK = "#121813";
+function luminance(color) {
+  const hex = color.trim().replace("#", "");
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
+  if (!/^[0-9a-f]{6}$/i.test(full)) return null;
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const v = parseInt(full.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function isLightColor(color) {
+  const l = luminance(color);
+  return l !== null && (l + 0.05) / (luminance(INK) + 0.05) > 1.05 / (l + 0.05);
+}
+function inkOn(color) {
+  return isLightColor(color) ? INK : "#FFFFFF";
+}
 
 // src/lib/shareGame.ts
 function gameShareUrl(fixture) {
@@ -5995,9 +6235,10 @@ var sizeFor = (text, width, most, each = 0.43) => Math.round(Math.min(most, widt
 function side(team, x) {
   const name = teamName(team);
   const code = (team?.shortName ?? "?").slice(0, 4);
+  const color = team?.color ?? "#17643F";
   return `
-  <circle cx="${x}" cy="286" r="92" fill="${team?.color ?? "#17643F"}" stroke="#FBF8F0" stroke-width="6"/>
-  <text x="${x}" y="308" class="d b" font-size="62" fill="#FBF8F0" text-anchor="middle">${escape2(code)}</text>
+  <circle cx="${x}" cy="286" r="92" fill="${color}" stroke="#FBF8F0" stroke-width="6"/>
+  <text x="${x}" y="308" class="d b" font-size="62" fill="${inkOn(color)}" text-anchor="middle">${escape2(code)}</text>
   <text x="${x}" y="438" class="d s" font-size="${sizeFor(name, 420, 48)}" fill="#FBF8F0" text-anchor="middle">${escape2(name)}</text>`;
 }
 function draw(game, zone2, where) {

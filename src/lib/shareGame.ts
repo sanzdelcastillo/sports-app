@@ -2,6 +2,7 @@ import { getTeam } from '../data/teams'
 import { accessFor, currentBook, tongueOf } from '../data/watch'
 import type { DestinationId, Fixture, Prediction, Team } from '../domain/types'
 import { CARD, ensureFonts, toPng, wordmark } from './cardArt'
+import { inkOn } from './color'
 import { leagueName, matchupOf, teamName } from './names'
 import { SITE_URL } from './site'
 import { currentZone, formatKickoff, zoneName } from './time'
@@ -69,11 +70,12 @@ function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, 
 function team(ctx: CanvasRenderingContext2D, side: Team | undefined, x: number, y: number, score?: number) {
   const color = side?.color ?? CARD.green
   circle(ctx, x, y, 96, color, PAPER)
-  ctx.fillStyle = PAPER
+  ctx.fillStyle = inkOn(color)
   ctx.font = '700 64px "Barlow Condensed", "Arial Narrow", sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText((side?.shortName ?? '?').slice(0, 4), x, y + 2)
+  ctx.fillStyle = PAPER
   ctx.font = '600 44px "Barlow Condensed", "Arial Narrow", sans-serif'
   ctx.textBaseline = 'alphabetic'
   const name = teamName(side)

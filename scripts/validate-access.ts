@@ -57,7 +57,8 @@ import { readCalendar } from '../api/ics.js'
 import { currentSeasons } from '../api/seasons.js'
 // @ts-expect-error plain JS function module
 import { daysBetween, pick, trim } from '../api/week.js'
-import { canonicalFollow, followableTeams, getTeam, registerTeams, shortLabel } from '../src/data/teams'
+import { FAMOUS } from '../src/data/famous'
+import { canonicalFollow, followableTeams, getTeam, registerTeams, shortLabel, teamByProviderId } from '../src/data/teams'
 import { searchLocal } from '../src/lib/teamSearch'
 import { POPULAR_TABLES, searchClubTables, searchTables, tableButtons, yourTables } from '../src/lib/tableSearch'
 import { countryName } from '../src/lib/text'
@@ -652,6 +653,30 @@ expect(decodeSetup('garbage') === null && decodeSetup('PS1.@@@') === null, 'bad 
 expect(decodeSetup(encodeSetup({ ...setup, subscribed: ['nope' as never] }))?.subscribed.length === 0, 'unknown apps are dropped on restore')
 expect(canonicalFollow('t212') === 'por' && canonicalFollow('ars') === 'ars' && canonicalFollow('t990001') === 't990001', 'a club saved under its number is recognized')
 
+console.log('The narrow time column')
+{
+  const css = readFileSync('src/styles/global.css', 'utf8')
+  expect(/\.when-live \.live-clock \.live-clock-text \{[^}]*min-width: 0/.test(css) && /\.when-live \.live-clock \.pulse-dot \{[^}]*display: none/.test(css), 'a running clock such as 67:24 fits beside the game')
+  expect(/\.back \{[^}]*gap: 5px/.test(css), 'an arrow keeps its distance from the word beside it')
+}
+
+console.log('A color for every well-known club')
+const worn = FAMOUS.map((f) => teamByProviderId(f.id)!)
+expect(worn.every((team) => /^#[0-9A-F]{6}$/i.test(team.color)), 'every color is written the way the pictures and the widget read it')
+expect(worn.filter((team) => team.color.toUpperCase() === '#17643F').length < 20, 'and nearly every well-known club has its own')
+const light = (color: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+/** Every color reads with white or with near-black at better than 4.2 to 1; 4.5 is out of reach for a few reds and blues. */
+const readable = (color: string) => {
+  const [a, b] = [light(color), light(inkOn(color))]
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.2
+}
+expect([...followableTeams(), ...worn].every((team) => readable(team.color)), 'its three letters can be read on it')
+registerTeams([{ id: 't34', name: 'Newcastle', shortName: 'NEW', leagueId: 'epl', country: 'England', stadium: '', badgeUrl: '', providerId: '34', color: '#17643F', colorSecondary: '#FBF8F0', followable: true }])
+expect(teamByProviderId('34')?.color === '#241F20', 'the data source, which has no colors, does not paint it green again')
+
 console.log('Search the way fans type')
 const first = (q: string) => searchLocal(followableTeams(), q, 5)[0]?.name
 for (const [q, want] of [
@@ -834,6 +859,8 @@ console.log('A calendar that keeps itself up to date')
     expect(card.listings.length === 1 && card.listings[0].slug === 'eng.1', "a shared game's card first asks which channel it is on")
     const english = card.write(nbc)
     expect(english.title === 'Hull City vs Liverpool · Premier League' && english.description === 'Sat, Dec 26, 12:30 PM EST. Watch: NBC, Peacock, Telemundo (Spanish). Open it to see the game in your own time zone.', 'the line a chat shows under the picture')
+    const white = planCard({ ...kickoff, teams: { home: { id: 541, name: 'Real Madrid' }, away: { id: 529, name: 'Barcelona' } } } as never, { country: 'us' }, null, now)!.write({})
+    expect(/fill="#121813"[^>]*>RMA</.test(white.svg) && /fill="#FFFFFF"[^>]*>BAR</.test(white.svg), 'the letters on a white shirt are dark, on a blue one white')
     const spanish = planCard(kickoff as never, { country: 'mx', language: 'es' }, 'America/Mexico_City', now)!.write({})
     expect(/^Sáb 26 dic, 11:30 a\.m\. hora del centro de México\. Dónde ver: HBO Max o FOX One\./.test(spanish.description) && spanish.language === 'es', 'the same in the language, country and time zone of whoever shared it')
     expect([english, spanish].every((c) => !/>\s*[31]\s*</.test(c.svg) && !/3\s?[–-]\s?1/.test(c.svg + c.description)), 'and never the score, which these rows do hold')

@@ -526,7 +526,7 @@ export function registerTeams(teams: Team[]): void {
     const existing = byProviderId.get(given.providerId)
     const famous = FAMOUS_BY_ID.get(given.providerId)
     const t: Team = isFeedId(given.id)
-      ? { ...given, ...friendlyName(given.providerId, given.name, given.leagueId === 'femenil' || given.country === 'Mexico'), shortName: famous?.code ?? given.shortName, country: given.country || (famous?.country ?? '') }
+      ? { ...given, ...friendlyName(given.providerId, given.name, given.leagueId === 'femenil' || given.country === 'Mexico'), shortName: famous?.code ?? given.shortName, color: famous?.color ?? given.color, country: given.country || (famous?.country ?? '') }
       : given
     const settled = isHomeLeague(t.leagueId) || t.leagueId === 'national'
     const leagueId = settled ? t.leagueId : existing && existing.leagueId !== 'other' ? existing.leagueId : (famous?.leagueId ?? 'other')
@@ -585,7 +585,7 @@ registerTeams(
     stadium: '',
     badgeUrl: crest(f.id),
     providerId: f.id,
-    color: '#17643F',
+    color: f.color ?? '#17643F',
     colorSecondary: '#FBF8F0',
     followable: true,
     women: f.women || undefined,
