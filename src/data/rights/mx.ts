@@ -15,6 +15,7 @@ const PROVIDERS: Provider[] = [
     name: 'ViX Premium',
     shortName: 'ViX',
     url: 'https://vix.com/',
+    app: 'https://vix.com/deportes',
     kind: 'subscription',
     blurb: 'Home games of América, Cruz Azul, Pumas, Monterrey, Toluca, Atlas and Santos Laguna, also shown on TUDN.',
   },
@@ -31,6 +32,7 @@ const PROVIDERS: Provider[] = [
     name: 'HBO Max',
     shortName: 'HBO Max',
     url: 'https://www.hbomax.com/',
+    app: 'https://www.hbomax.com/sports',
     kind: 'subscription',
     blurb: 'The other half of the Champions League and the Premier League, and the FA Cup. Some games are also on TNT.',
   },
@@ -39,6 +41,7 @@ const PROVIDERS: Provider[] = [
     name: 'Disney+ Premium (ESPN)',
     shortName: 'Disney+',
     url: 'https://www.disneyplus.com/es-mx',
+    app: 'https://www.disneyplus.com/',
     kind: 'subscription',
     blurb: 'Serie A, the Eredivisie, the Carabao Cup, Copa Libertadores, half of the Europa League, and home games of Atlético San Luis.',
   },
@@ -63,6 +66,7 @@ const PROVIDERS: Provider[] = [
     name: 'Netflix',
     shortName: 'Netflix',
     url: 'https://www.netflix.com/',
+    app: 'https://www.netflix.com/browse',
     kind: 'subscription',
     blurb: 'The 2027 Gold Cup and the Concacaf Nations League finals.',
   },
@@ -79,6 +83,7 @@ const PROVIDERS: Provider[] = [
     name: 'Pay TV (izzi, Totalplay, Megacable…)',
     shortName: 'Pay TV',
     url: 'https://www.tudn.com/mx',
+    channelApps: true,
     kind: 'bundle',
     blurb: 'A TV package with the TUDN, ESPN, FOX and TNT channels. Packages differ, so check yours.',
   },
@@ -115,7 +120,7 @@ const PROVIDERS: Provider[] = [
     blurb: 'Selected Liga MX Femenil games.',
   },
   { id: 'tudn', name: 'TUDN', shortName: 'TUDN', url: 'https://www.tudn.com/mx', kind: 'linear', blurb: 'Pay-TV channel. Its Liga MX games are also on ViX Premium.' },
-  { id: 'tnt', name: 'TNT', shortName: 'TNT', url: 'https://www.hbomax.com/', kind: 'linear', blurb: "Pay-TV channel with some of HBO Max's games." },
+  { id: 'tnt', name: 'TNT', shortName: 'TNT', url: 'https://www.hbomax.com/', app: 'https://www.hbomax.com/sports', kind: 'linear', blurb: "Pay-TV channel with some of HBO Max's games." },
 ]
 
 const CARRIED_BY: Partial<Record<DestinationId, DestinationId[]>> = {

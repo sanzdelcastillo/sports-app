@@ -8,8 +8,8 @@ const SCORES_EVERY_MS = 45_000
 
 /** All the games of one day that somebody shows in the fan's country, with scores kept fresh while the page is open. */
 export function useDay(day: string, { wait = false, scores = true } = {}): { games: Fixture[] | null; failed: boolean; retry: () => void } {
-  const { country } = useAppState()
-  const key = `${country}|${day}`
+  const { country, timeZone } = useAppState()
+  const key = `${country}|${timeZone ?? ''}|${day}`
   const [state, setState] = useState<{ key: string; games: Fixture[] | null; failed: boolean }>(() => ({ key, games: knownDay(day), failed: false }))
   const [turn, setTurn] = useState(0)
 

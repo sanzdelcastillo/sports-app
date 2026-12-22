@@ -29,6 +29,7 @@ On a computer without a terminal habit, double-click `start-pitchside.command` (
 npm test         # the app's rules, the server's rules and the iPhone-only parts, without a connection
 npm run lint
 npm run build    # type check and bundle
+npm run check:doors   # which "Open in…" buttons open the service's own iPhone app (needs a connection)
 ```
 
 `scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. A new repair gets a new check.
@@ -48,7 +49,7 @@ npm run build    # type check and bundle
 | Games that overlap | One to watch live, the rest to catch up on |
 | Your games in your calendar | One calendar that keeps itself up to date, for Apple, Google or any other |
 | Share my week | The week as text |
-| Settings | Country, appearance, hidden scores, pictures, move to another phone, privacy, erase |
+| Settings | Country, time zone, appearance, hidden scores, pictures, move to another phone, privacy, erase |
 
 ## How the data flows
 
@@ -83,6 +84,8 @@ Each country has a book of its own in `src/data/rights`: its services, which TV 
 
 `carriedBy` says which TV packages carry which channels, so a USA Network game counts as yours with YouTube TV.
 
+**The buttons.** Each service has a `url`, the page about it, and often an `app`, an address its own iPhone app takes over. A fan who has the service gets `app`, anyone else gets `url`. Services publish which addresses their app takes over, and `npm run check:doors` tries ours against those lists. A game listed on ESPN opens on its own page there, unless the fan is hiding scores. In the phone app a service is handed to the phone (`openService` in `src/native/external.ts`), never shown in a sheet of ours, where the fan would not be signed in.
+
 | Label | Meaning |
 | --- | --- |
 | In your apps · Peacock | On something the fan added. We cannot check their account |
@@ -93,6 +96,10 @@ Each country has a book of its own in `src/data/rights`: its services, which TV 
 | HBO Max or FOX One | Mexico: two services share the competition, and no list says which has this game |
 
 Raise `reviewedOn` in a book whenever it is checked. Canada and Mexico have no list of channels game by game (`perGame: false`), so there the app says who shows the competition and never claims more. Competitions nobody could be named for are left out rather than guessed.
+
+## Whose clock
+
+Every day and time goes through `src/lib/time.ts`, which follows the phone, or the place picked in Settings (`src/lib/zones.ts`). Nothing else may format a date by itself.
 
 ## Hidden scores
 
@@ -106,7 +113,7 @@ There is no account. Teams, players, apps and settings are saved on the phone. T
 
 `ios/` and `android/` wrap the same web build with Capacitor. `npm run cap:sync` builds it, matches the version numbers and copies it into both. `MAC-SETUP.md` has the steps for a real iPhone and TestFlight.
 
-Pushing to a branch named `iphone/…` builds the iPhone app on a cloud Mac and walks a new fan through it on a simulated iPhone (`.github/workflows/iphone.yml`, `.github/iphone/Walk.swift`). The pictures land on the branch `iphone-pictures`. No Apple account needed.
+Pushing to a branch named `iphone/…` builds the iPhone app on a cloud Mac and walks a new fan through it on a simulated iPhone (`.github/workflows/iphone.yml`, `.github/iphone/Walk.swift`). The pictures land on the branches `iphone-pictures` and `iphone-pictures-small`. `walk.sh` also turns the phone dark and lets a kickoff alert ring and a game move while the app is closed. No Apple account needed.
 
 `src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. `ios/App/App/KickoffRefresh.swift` keeps the alerts right between visits, at moments iOS chooses. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
 

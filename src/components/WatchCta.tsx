@@ -1,7 +1,15 @@
-import { accessFor, type Access } from '../data/watch'
+import { accessFor, openTarget, type Access } from '../data/watch'
 import type { AccessState, DestinationId, Fixture, WatchAvailability, WatchDestination } from '../domain/types'
-import { openExternal } from '../native/external'
+import { openService } from '../native/external'
+import { useAppState } from '../stores/AppState'
 import { CheckIcon } from './icons'
+
+/** The game's own page on the service, when there is one. That page shows the score, so not while the fan is hiding it. */
+function useDoor(fixture: Fixture, door: { url: string; page?: string }): string {
+  const { hideScores, isRevealed, isSavedForLater } = useAppState()
+  const covered = (hideScores && !isRevealed(fixture.id)) || isSavedForLater(fixture.id)
+  return door.page && !covered ? door.page : door.url
+}
 
 export function WatchCta({
   fixture,
@@ -15,7 +23,7 @@ export function WatchCta({
   compact?: boolean
 }) {
   const access = accessFor(fixture, subscribed)
-  const dest = { url: access.openUrl }
+  const url = useDoor(fixture, { url: access.openUrl, page: access.gameUrl })
   const label =
     access.state === 'unknown'
       ? 'Find where to watch ↗'
@@ -32,13 +40,12 @@ export function WatchCta({
   return (
     <a
       className={`cta glass-pill${size}`}
-      href={dest.url}
+      href={url}
       target="_blank"
       rel="noreferrer"
       onClick={(event) => {
-        event.preventDefault()
         event.stopPropagation()
-        void openExternal(dest.url)
+        openService(event, url)
       }}
     >
       {label}
@@ -47,19 +54,17 @@ export function WatchCta({
 }
 
 /** Just the app's name and an arrow, for a guide where every line has one. */
-export function OpenButton({ access }: { access: Access }) {
+export function OpenButton({ fixture, access }: { fixture: Fixture; access: Access }) {
   const mine = access.state === 'owned' || access.state === 'free'
+  const url = useDoor(fixture, { url: access.openUrl, page: access.gameUrl })
   return (
     <a
       className={`cta guide-open${mine ? '' : ' secondary'}`}
-      href={access.openUrl}
+      href={url}
       target="_blank"
       rel="noreferrer"
       aria-label={mine ? `Open in ${access.openName}` : `Check ${access.openName}`}
-      onClick={(event) => {
-        event.preventDefault()
-        void openExternal(access.openUrl)
-      }}
+      onClick={(event) => openService(event, url)}
     >
       <span>{access.openName}</span>
       {access.state === 'free' ? <span className="guide-free">Free</span> : null}
@@ -162,5 +167,16 @@ export function RouteChips({ dest }: { dest: WatchDestination }) {
       )}
       {dest.es ? <span className="badge ghost">Spanish</span> : null}
     </>
+  )
+}
+
+/** One outlet on the Watch tab. */
+export function OutletLink({ fixture, dest }: { fixture: Fixture; dest: WatchDestination }) {
+  const open = openTarget(dest)
+  const url = useDoor(fixture, open)
+  return (
+    <a className="deep-link" href={url} target="_blank" rel="noreferrer" onClick={(event) => openService(event, url)}>
+      {dest.id === 'unknown' ? 'Search for it ↗' : `Open ${open.shortName} ↗`}
+    </a>
   )
 }

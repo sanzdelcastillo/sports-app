@@ -6,11 +6,11 @@ import type { DestinationId, Fixture } from '../domain/types'
 import { inkOn } from '../lib/color'
 import { involvesTeam } from '../lib/status'
 import { count } from '../lib/text'
-import { dayLabel, formatKickoff } from '../lib/time'
+import { currentZone, dayLabel, formatKickoff } from '../lib/time'
 import { TeamCrest } from './TeamCrest'
 
 function shortDate(iso: string): string {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(iso))
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: currentZone() }).format(new Date(iso))
 }
 
 /** One tile per club and competition you follow: its next game, this week or whenever it is, and whether you can watch. */

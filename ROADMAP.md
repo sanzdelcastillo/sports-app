@@ -44,6 +44,10 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-21 — Version 1.7:
+  - Time zone: Settings can show every kickoff in another place's time; "Match phone" stays the normal choice. Shared texts, alerts, the evening guide and the setup code follow it
+  - "Open in Peacock" opens the Peacock app itself, already signed in, instead of a web page inside ours. The same for every service that publishes a way in, and an ESPN game opens on its own page. With cable, the button opens the channel's app
+  - From the simulated iPhone: the header keeps its place on every screen; the strip behind the clock follows the dark theme; text keeps its size with the phone held sideways, and nothing hides behind the camera
 - 2026-12-21 — Version 1.6.2, from the first look on a simulated iPhone: tapping a search box no longer zooms the page; crests do not cut their letters while they load; the keyboard's own key puts it away and the web strip above it is gone; the chosen league is always in sight; a fan in Mexico starts with Liga MX
 - 2026-12-21 — Version 1.6.1, for the iPhone app: kickoff alerts follow a game that moves while the app is closed, and say that it moved; alerts make a sound (they would have been silent)
 - 2026-12-21 — Version 1.6:

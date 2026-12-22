@@ -17,7 +17,7 @@ import { buildIcs, escapeIcs } from '../src/lib/ics'
 import { notificationId } from '../src/lib/alertText'
 import { calendarLink } from '../src/lib/calendarLink'
 import { buildWeekText } from '../src/lib/shareWeek'
-import { dayChip, dayWord, evening } from '../src/services/tonight'
+import { dayChip, dayFromNow, dayWord, evening } from '../src/services/tonight'
 import { planCalendar, planKickoffs } from '../src/server/calendar'
 // @ts-expect-error plain JS function module
 import { isUpToDate } from './build-server.mjs'
@@ -53,7 +53,8 @@ import { canonicalFollow, followableTeams, getTeam, registerTeams, shortLabel } 
 import { searchLocal } from '../src/lib/teamSearch'
 import { POPULAR_TABLES, searchClubTables, searchTables, tableButtons, yourTables } from '../src/lib/tableSearch'
 import { count, countryName } from '../src/lib/text'
-import { dayLabel, formatKickoff, weekWindow } from '../src/lib/time'
+import { currentZone, dayLabel, formatKickoff, phoneZone, setZone, weekWindow, zoneName } from '../src/lib/time'
+import { cityOf, isZone, zoneGroups } from '../src/lib/zones'
 import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameShareText } from '../src/lib/shareGame'
 import { ageFrom, injuryLine, isCountrySide, mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
@@ -469,6 +470,8 @@ const strangers = 'PS1.' + Buffer.from(JSON.stringify({ f: ['t990002'], s: [], w
 expect(decodeSetup(strangers)?.follows[0] === 't990002' && getTeam('t990002')?.name === 'New Town FC', 'and is known by name as soon as the code is read')
 expect(decodeSetup(code.replace(/(.{20})/g, '$1\n'))?.follows.length === 3, 'a code broken over several lines still works')
 expect(decodeSetup('PS1.' + Buffer.from(JSON.stringify({ f: ['ars'], s: ['peacock'], w: [], h: 0 })).toString('base64url'))?.players === undefined, 'a code from an older version leaves the players on this phone alone')
+expect(decodeSetup(encodeSetup({ ...setup, timeZone: 'Europe/Madrid' }))?.timeZone === 'Europe/Madrid' && back?.timeZone === undefined, 'a picked time zone travels too, and "Match phone" leaves the other phone alone')
+expect(decodeSetup('PS1.' + Buffer.from(JSON.stringify({ f: [], s: [], w: [], h: 0, z: 'Mars/Olympus' })).toString('base64url'))?.timeZone === undefined, 'a zone nobody knows is dropped')
 expect(decodeSetup('garbage') === null && decodeSetup('PS1.@@@') === null, 'bad codes are rejected')
 expect(decodeSetup(encodeSetup({ ...setup, subscribed: ['nope' as never] }))?.subscribed.length === 0, 'unknown apps are dropped on restore')
 expect(canonicalFollow('t212') === 'por' && canonicalFollow('ars') === 'ars' && canonicalFollow('t990001') === 't990001', 'a club saved under its number is recognized')
@@ -517,6 +520,33 @@ expect(dayLabel('2026-12-26T12:30:00Z', noon, NY) === 'Sat, Dec 26' && formatKic
 const spring = weekWindow(new Date('2027-03-14T17:00:00Z'), NY)
 expect(spring.start.toISOString() === '2027-03-07T05:00:00.000Z' && spring.end.toISOString() === '2027-03-22T04:00:00.000Z', 'the week starts and ends at local midnight, also when the clocks change')
 expect(count(1, 'competition') === '1 competition' && count(2, 'competition') === '2 competitions', '"1 competition", not "1 competitions"')
+
+console.log('Whose clock')
+const sevenThirty = '2026-12-26T12:30:00Z'
+setZone('Europe/Madrid')
+expect(currentZone() === 'Europe/Madrid' && formatKickoff(sevenThirty).clock === '1:30 PM' && zoneName(noon) === 'Madrid time', 'with Madrid picked, every kickoff is in Madrid time and says so')
+expect(dayLabel('2026-12-21T23:30:00Z', noon) === 'Tomorrow' && dayFromNow(0, new Date('2026-12-21T23:30:00Z')) === '2026-12-22', 'and a day begins and ends at midnight in Madrid')
+expect(weekWindow(noon).start.toISOString() === '2026-12-13T23:00:00.000Z', 'so does the week')
+expect(dayWord(0, new Date('2026-12-21T15:30:00Z')) === 'Tonight' && dayWord(0, new Date('2026-12-21T14:30:00Z')) === 'Today', '"tonight" is the evening there')
+expect(buildWeekText([listed(epl, 'Peacock')], [], { includeAccess: false }, noon).includes('(kickoffs in Madrid time)') && gameShareText(epl, []).includes('4:00 PM Madrid time'), 'shared texts name the clock')
+setZone(NY)
+expect(zoneName(noon) === 'EST' && gameShareText(epl, []).includes('10:00 AM EDT\n'), 'a zone with a short name uses it, once')
+setZone(null)
+expect(currentZone() === phoneZone(), 'back to "Match phone", the phone decides again')
+const places = zoneGroups('mx')
+const allPlaces = places.flatMap((g) => g.zones)
+expect(places[0].name === 'Mexico' && zoneGroups('us')[0].name === 'United States' && allPlaces.every((z) => isZone(z.id)), 'every place in the list is a real zone, the fan’s own country first')
+expect(new Set(allPlaces.map((z) => z.id)).size === allPlaces.length && allPlaces.length > 380, 'no place twice, and nobody is left out')
+expect(cityOf('America/New_York') === 'New York' && cityOf('Asia/Kolkata') === 'Mumbai' && cityOf('Asia/Kathmandu') === 'Kathmandu' && !isZone('Mars/Olympus') && !isZone(null), 'places have plain names, and nonsense is refused')
+
+console.log('Buttons that open the service itself')
+const opens = (f: Fixture, apps: DestinationId[]) => accessFor(f, apps).openUrl
+expect(opens(listed(epl, 'Peacock'), ['peacock']).startsWith('https://www.peacocktv.com/watch/') && opens(listed(epl, 'Peacock'), []).includes('/sports/premier-league'), 'a fan with Peacock gets an address its app takes over; a fan without gets the page about it')
+expect(opens(listed(epl, 'USA Net'), ['youtube-tv']) === 'https://tv.youtube.com/live' && accessFor(listed(epl, 'USA Net'), ['cable']).openName === 'USA Network', "a TV package opens its own app; with cable, the channel's app")
+const sixDigits = { ...laliga, broadcasts: broadcastsFromNames(['ESPN Deportes', 'ESPN+'], undefined, undefined, '740966') }
+expect(accessFor(sixDigits, ['espn-plus']).gameUrl === 'https://www.espn.com/soccer/match/_/gameId/740966' && accessFor(sixDigits, []).gameUrl === undefined, 'an ESPN game opens on its own page')
+expect(accessFor(sixDigits, ['youtube-tv']).gameUrl === undefined && !broadcastsFromNames(['Peacock'], undefined, undefined, '740966')[0].page, 'and only there')
+expect(COUNTRIES.every((c) => BOOKS[c].providers.every((p) => [p.url, p.app ?? p.url].every((u) => u.startsWith('https://')))), 'every address is a secure one')
 
 console.log('Games that overlap')
 const at = (id: string, time: string, extra: Partial<Fixture> = {}) => ({ ...fixture(id, 'epl', 'Premier League'), kickoffUtc: `2026-12-26T${time}:00Z`, ...extra })

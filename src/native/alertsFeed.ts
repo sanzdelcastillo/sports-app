@@ -14,10 +14,10 @@ const CHECKED_KEY = 'sfp.alertsChecked.v1'
 /** True where alerts follow moved games by themselves. Android does not yet. */
 export const followsMoves = () => platform() === 'ios'
 
-export async function setAlertsFeed(on: boolean, follows: string[], country: Country): Promise<void> {
+export async function setAlertsFeed(on: boolean, follows: string[], country: Country, timeZone: string | null = null): Promise<void> {
   if (!isNative()) return
   const link = on ? calendarLink(follows, country, SITE_URL) : null
-  if (link) await Preferences.set({ key: FEED_KEY, value: JSON.stringify({ url: `${SITE_URL}/api/kickoffs?${link.key}`, whole: link.left === 0 }) })
+  if (link) await Preferences.set({ key: FEED_KEY, value: JSON.stringify({ url: `${SITE_URL}/api/kickoffs?${link.key}`, whole: link.left === 0, ...(timeZone ? { zone: timeZone } : {}) }) })
   else await Preferences.remove({ key: FEED_KEY })
 }
 

@@ -3,7 +3,7 @@ import { getTeam } from '../data/teams'
 import { accessFor, currentBook } from '../data/watch'
 import type { DestinationId, Fixture, Prediction, Team } from '../domain/types'
 import { SITE_URL } from './site'
-import { formatKickoff, zoneAbbr } from './time'
+import { formatKickoff, zoneName } from './time'
 
 
 export function gameShareUrl(fixture: Fixture): string {
@@ -27,7 +27,7 @@ export function gameShareText(fixture: Fixture, subscribed: DestinationId[], pre
   const league = getLeague(fixture.leagueId)
   const lines = [
     `${home?.name ?? 'Home'} vs ${away?.name ?? 'Away'} · ${league.name}`,
-    `${kick.day} · ${kick.time} (${zoneAbbr()})`,
+    `${kick.day} · ${kick.clock} ${zoneName(new Date(fixture.kickoffUtc))}`,
     whereLine(fixture, subscribed),
   ]
   if (prediction) lines.push(`My call: ${home?.shortName ?? 'Home'} ${prediction.home}–${prediction.away} ${away?.shortName ?? 'Away'}`)
@@ -144,7 +144,7 @@ export async function renderGameCard(fixture: Fixture, subscribed: DestinationId
   ctx.fillText(kick.clock, W / 2, 850)
   ctx.font = '500 30px "IBM Plex Mono", monospace'
   ctx.fillStyle = MUTED
-  ctx.fillText(`${zoneAbbr()} · SHOWS IN YOUR TIME ZONE AT THE LINK`, W / 2, 896)
+  ctx.fillText(`${zoneName(new Date(fixture.kickoffUtc)).toUpperCase()} · SHOWS IN YOUR TIME ZONE AT THE LINK`, W / 2, 896)
 
   // Where to watch band
   ctx.fillStyle = 'rgba(251, 248, 240, 0.08)'

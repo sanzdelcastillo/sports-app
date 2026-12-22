@@ -117,6 +117,8 @@ export interface ListingEvent {
   away: string
   awayShort?: string
   names: string[]
+  /** The feed's own number for the game, which is also its page at ESPN. */
+  id?: string
   /** Set when the channel was read by hand from the broadcaster's own list. */
   by?: string
   checked?: string
@@ -207,13 +209,17 @@ export function matchListings(fixtures: Fixture[], events: ListingEvent[]): Map<
   return out
 }
 
-export function broadcastsFromNames(names: string[], by?: string, checked?: string): FixtureBroadcast[] {
+/** Outlets whose games have a page of their own under the feed's number, on the web and in the ESPN app. */
+const AT_ESPN = new Set(['espn-plus', 'espn-unlimited', 'espn', 'espn2', 'espn-deportes', 'abc'])
+
+export function broadcastsFromNames(names: string[], by?: string, checked?: string, gameId?: string): FixtureBroadcast[] {
   const out: FixtureBroadcast[] = []
   for (const n of names) {
     const b = broadcastFromListing(n)
     if (!b) continue
     if (out.some((x) => x.id === b.id && x.name === b.name)) continue
-    out.push(by ? { ...b, by, checked } : b)
+    const page = gameId && AT_ESPN.has(b.id) ? { page: `https://www.espn.com/soccer/match/_/gameId/${gameId}` } : {}
+    out.push({ ...b, ...page, ...(by ? { by, checked } : {}) })
   }
   return out
 }
@@ -293,7 +299,7 @@ function resolve(groups: ReturnType<typeof groupByDay>, cache: Cache): Record<st
     const entry = cache[key]
     if (!entry) continue
     for (const [fixtureId, ev] of matchListings(g.fixtures, entry.events)) {
-      const list = broadcastsFromNames(ev.names, ev.by, ev.checked)
+      const list = broadcastsFromNames(ev.names, ev.by, ev.checked, /^\d+$/.test(ev.id ?? '') ? ev.id : undefined)
       if (list.length) out[fixtureId] = list
     }
   }

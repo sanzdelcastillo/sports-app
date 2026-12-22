@@ -5,7 +5,7 @@ import { GameCardSkeleton, GuideRow } from '../components/GameCard'
 import { coverageFor, currentBook, servicesHere } from '../data/watch'
 import type { Fixture } from '../domain/types'
 import { count } from '../lib/text'
-import { formatKickoff } from '../lib/time'
+import { formatKickoff, zoneName } from '../lib/time'
 import { useChosenInView } from '../lib/useChosenInView'
 import { useDay } from '../lib/useDay'
 import { dayChip, dayFromNow, dayWord, evening, serviceOf } from '../services/tonight'
@@ -25,7 +25,7 @@ function parts(fixtures: Fixture[]): [string, Fixture[]][] {
 }
 
 export function Tonight() {
-  const { subscribed, follows } = useAppState()
+  const { subscribed, follows, timeZone } = useAppState()
   // The day lives in the address, so coming back from a game lands on the same day.
   const [params, setParams] = useSearchParams()
   const offset = Math.min(DAYS_AHEAD - 1, Math.max(0, Math.floor(Number(params.get('day'))) || 0))
@@ -50,7 +50,7 @@ export function Tonight() {
         ← My Week
       </Link>
       <h1 className="page-title">{word} on your apps</h1>
-      <p className="disclaimer">Every game you can watch with what you already have, whoever is playing.</p>
+      <p className="disclaimer">Every game you can watch with what you already have, whoever is playing.{timeZone ? ` Kickoffs in ${zoneName()}.` : ''}</p>
 
       <div className="league-chips" role="tablist" aria-label="Day" ref={days}>
         {Array.from({ length: DAYS_AHEAD }, (_, i) => (

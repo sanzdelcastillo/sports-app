@@ -1,16 +1,31 @@
-/** The phone's own zone, with U.S. Eastern as a fallback for odd environments. */
-export const DEFAULT_TIME_ZONE = (() => {
+import { cityOf } from './zones'
+
+/** The phone's own zone, asked each time because phones travel. U.S. Eastern where a phone will not say. */
+export function phoneZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'
   } catch {
     return 'America/New_York'
   }
-})()
+}
 
-/** Short zone label for copy, e.g. "EDT" or "GMT+1". */
-export function zoneAbbr(now = new Date(), timeZone = DEFAULT_TIME_ZONE): string {
+/** Every time and day in the app follows this one clock: the phone's, or the place the fan picked in Settings. */
+let zone = phoneZone()
+
+export function currentZone(): string {
+  return zone
+}
+
+/** Kept with the fan's other settings (stores/AppState), which sets it here before anything is drawn. */
+export function setZone(picked: string | null): void {
+  zone = picked ?? phoneZone()
+}
+
+/** Whose clock the times follow, for a sentence: "EST", or "Madrid time" where a zone has no short name people know. */
+export function zoneName(now = new Date(), timeZone = zone): string {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' }).formatToParts(now)
-  return parts.find((p) => p.type === 'timeZoneName')?.value ?? timeZone
+  const short = parts.find((p) => p.type === 'timeZoneName')?.value
+  return !short || /^(GMT|UTC)[+-]/.test(short) ? `${cityOf(timeZone)} time` : short
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -33,7 +48,7 @@ function formatter(timeZone: string, kind: string, options: Intl.DateTimeFormatO
 
 export function formatKickoff(
   iso: string,
-  timeZone = DEFAULT_TIME_ZONE,
+  timeZone = zone,
 ): { time: string; clock: string; time24: string; day: string; dateKey: string; weekday: string } {
   const date = parseUtc(iso)
   const weekday = formatter(timeZone, 'weekday', { weekday: 'short' }).format(date)
@@ -51,14 +66,14 @@ export function formatKickoff(
 }
 
 /** "Today", "Tomorrow", "Yesterday" or "Sat, Dec 26", by the fan's own calendar. */
-export function dayLabel(iso: string, now = new Date(), timeZone = DEFAULT_TIME_ZONE): string {
+export function dayLabel(iso: string, now = new Date(), timeZone = zone): string {
   const { dateKey, day } = formatKickoff(iso, timeZone)
   const today = Date.parse(`${formatKickoff(now.toISOString(), timeZone).dateKey}T00:00:00Z`)
   const away = Math.round((Date.parse(`${dateKey}T00:00:00Z`) - today) / DAY_MS)
   return away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : away === -1 ? 'Yesterday' : day
 }
 
-export function formatVenueDate(iso: string, timeZone = DEFAULT_TIME_ZONE): string {
+export function formatVenueDate(iso: string, timeZone = zone): string {
   return new Intl.DateTimeFormat('en-US', {
     timeZone,
     weekday: 'short',
@@ -93,7 +108,7 @@ function zoneOffset(at: number, timeZone: string): number {
 }
 
 /** The moment a calendar day (YYYY-MM-DD) begins in a time zone. */
-export function startOfDay(day: string, timeZone = DEFAULT_TIME_ZONE): Date {
+export function startOfDay(day: string, timeZone = zone): Date {
   const utc = Date.parse(`${day}T00:00:00Z`)
   // Twice, because the clocks may change between the two moments.
   const first = utc - zoneOffset(utc, timeZone)
@@ -101,7 +116,7 @@ export function startOfDay(day: string, timeZone = DEFAULT_TIME_ZONE): Date {
 }
 
 /** Today and the seven days after it, by the fan's own calendar, plus the last RESULTS_DAYS days of results. */
-export function weekWindow(now = new Date(), timeZone = DEFAULT_TIME_ZONE): { start: Date; end: Date } {
+export function weekWindow(now = new Date(), timeZone = zone): { start: Date; end: Date } {
   const today = Date.parse(`${formatKickoff(now.toISOString(), timeZone).dateKey}T00:00:00Z`)
   const day = (offset: number) => startOfDay(new Date(today + offset * DAY_MS).toISOString().slice(0, 10), timeZone)
   return { start: day(-RESULTS_DAYS), end: day(8) }

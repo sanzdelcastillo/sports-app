@@ -15,7 +15,8 @@ import { canonicalFollow } from '../data/teams'
 import { currentBook, setCountry } from '../data/watch'
 import { type Setup } from '../lib/setupCode'
 import { forgetEverything, readJson, writeJson } from '../lib/storage'
-import { DEFAULT_TIME_ZONE } from '../lib/time'
+import { phoneZone, setZone } from '../lib/time'
+import { isZone } from '../lib/zones'
 import { bootTeams, learnUnknownClubs, rememberFollowed } from '../services/clubs'
 import { alertsPermitted, cancelAllAlerts, scheduleKickoffAlerts } from '../native/alerts'
 import { setAlertsFeed } from '../native/alertsFeed'
@@ -30,6 +31,7 @@ import { attachBroadcasts, cachedBroadcasts, loadBroadcasts } from '../services/
 const FOLLOWS_KEY = 'sfp.follows.v1'
 const SUBS_KEY = 'sfp.subscriptions.v1'
 const COUNTRY_KEY = 'sfp.country.v1'
+const ZONE_KEY = 'sfp.timeZone.v1'
 const SPOILER_KEY = 'sfp.hideScores.v1'
 const CRESTS_KEY = 'sfp.showCrests.v1'
 const ONBOARDED_KEY = 'sfp.onboarded.v1'
@@ -54,7 +56,13 @@ function readFollows(): string[] {
 function readCountry(): Country {
   const saved = readJson<unknown>(COUNTRY_KEY, null)
   if (isCountry(saved)) return saved
-  return readJson<boolean>(ONBOARDED_KEY, false) ? 'us' : guessCountry(DEFAULT_TIME_ZONE)
+  return readJson<boolean>(ONBOARDED_KEY, false) ? 'us' : guessCountry(phoneZone())
+}
+
+/** The place whose time the fan picked, or null to follow the phone. */
+function readZone(): string | null {
+  const saved = readJson<unknown>(ZONE_KEY, null)
+  return isZone(saved) ? saved : null
 }
 
 interface AppState {
@@ -66,6 +74,9 @@ interface AppState {
   /** Whose channels to show: the U.S., Canada or Mexico. */
   country: Country
   chooseCountry: (country: Country) => void
+  /** Kickoffs in this place's time, or null for the phone's own. */
+  timeZone: string | null
+  chooseTimeZone: (zone: string | null) => void
   /** Spoiler protection: hide scores for live and finished games until revealed. */
   hideScores: boolean
   toggleHideScores: () => void
@@ -121,6 +132,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setCountry(here) // before anything below asks who shows a game
     return here
   })
+  const [timeZone, setTimeZoneState] = useState<string | null>(() => {
+    const picked = readZone()
+    setZone(picked) // before anything below asks which day it is
+    return picked
+  })
   const [follows, setFollows] = useState<string[]>(readFollows)
   const [subscribed, setSubscribed] = useState<DestinationId[]>(() =>
     readJson<DestinationId[]>(SUBS_KEY, []),
@@ -163,6 +179,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [follows])
   useEffect(() => writeJson(SUBS_KEY, subscribed), [subscribed])
   useEffect(() => writeJson(COUNTRY_KEY, country), [country])
+  useEffect(() => writeJson(ZONE_KEY, timeZone), [timeZone])
   useEffect(() => writeJson(SPOILER_KEY, hideScores), [hideScores])
   useEffect(() => writeJson(CRESTS_KEY, showCrests), [showCrests])
   useEffect(() => writeJson(ONBOARDED_KEY, onboarded), [onboarded])
@@ -184,8 +201,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, [kickoffAlerts, alertKey, subscribed])
   // And between visits: tell the iPhone where to read these games by itself.
   useEffect(() => {
-    void setAlertsFeed(kickoffAlerts, follows, country).catch(() => undefined)
-  }, [kickoffAlerts, follows, country])
+    void setAlertsFeed(kickoffAlerts, follows, country, timeZone).catch(() => undefined)
+  }, [kickoffAlerts, follows, country, timeZone])
   useEffect(() => writeJson(SEEN_KEY, seen), [seen])
   useEffect(() => writeJson(CHANGES_KEY, changes), [changes])
   useEffect(() => writeJson(LATER_KEY, watchLater), [watchLater])
@@ -218,9 +235,10 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setLoading(false)
   }, [follows, recentLive])
 
+  // Again when the clock changes: the week begins and ends at another moment.
   useEffect(() => {
     void refresh()
-  }, [refresh])
+  }, [refresh, timeZone])
 
   // Seasons turn over on their own dates; ask once a day which one each competition is in.
   useEffect(() => {
@@ -351,6 +369,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
   }, [follows, pollLive, refresh])
 
+  // The phone has travelled since this page was drawn: draw it again, so every day and time follows its new clock.
+  useEffect(() => {
+    if (timeZone) return
+    const drawnIn = phoneZone()
+    const look = () => {
+      if (document.visibilityState !== 'hidden' && phoneZone() !== drawnIn) window.location.reload()
+    }
+    document.addEventListener('visibilitychange', look)
+    return () => document.removeEventListener('visibilitychange', look)
+  }, [timeZone])
+
   const toggleFollow = useCallback((teamId: string) => {
     setFollows((prev) =>
       prev.includes(teamId) ? prev.filter((id) => id !== teamId) : [...prev, teamId],
@@ -368,6 +397,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setCountryState(next)
     // A fresh copy of the list, so every label worked out from it is worked out again.
     setSubscribed((prev) => [...prev])
+  }, [])
+
+  const chooseTimeZone = useCallback((next: string | null) => {
+    setZone(next)
+    setTimeZoneState(next)
   }, [])
 
   const setPrediction = useCallback((fixtureId: string, prediction: Prediction | null) => {
@@ -417,11 +451,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setFollows([...new Set(setup.follows.map(canonicalFollow))])
     setSubscribed(setup.subscribed)
     if (setup.country) chooseCountry(setup.country)
+    if (setup.timeZone) chooseTimeZone(setup.timeZone)
     setWatchLater(setup.watchLater)
     setHideScores(setup.hideScores)
     if (setup.players) setPlayers(setup.players.slice(0, MAX_PLAYERS))
     setOnboarded(true)
-  }, [chooseCountry])
+  }, [chooseCountry, chooseTimeZone])
 
   const clearAll = useCallback(async () => {
     await cancelAllAlerts().catch(() => undefined)
@@ -456,6 +491,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleSubscription,
       country,
       chooseCountry,
+      timeZone,
+      chooseTimeZone,
       hideScores,
       toggleHideScores,
       isRevealed,
@@ -495,6 +532,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleSubscription,
       country,
       chooseCountry,
+      timeZone,
+      chooseTimeZone,
       hideScores,
       toggleHideScores,
       isRevealed,
