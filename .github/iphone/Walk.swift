@@ -42,6 +42,17 @@ final class Walk: XCTestCase {
         }
     }
 
+    /// The same for a row of buttons that scrolls sideways.
+    private func bringSideways(_ thing: XCUIElement) {
+        let width = app.frame.width
+        for _ in 0..<8 {
+            let middle = thing.frame.midX
+            let height = thing.frame.midY / app.frame.height
+            let spot = { (x: CGFloat) in self.app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: height)) }
+            if middle > width - 24 { spot(0.75).press(forDuration: 0.05, thenDragTo: spot(0.35)) } else if middle < 24 { spot(0.35).press(forDuration: 0.05, thenDragTo: spot(0.75)) } else { return }
+        }
+    }
+
     @discardableResult
     private func press(_ thing: XCUIElement, _ name: String, wait: TimeInterval = 20) -> Bool {
         guard thing.waitForExistence(timeout: wait) else {
@@ -50,6 +61,7 @@ final class Walk: XCTestCase {
             return false
         }
         bring(thing)
+        bringSideways(thing)
         thing.tap()
         return true
     }
@@ -207,7 +219,8 @@ final class Walk: XCTestCase {
             press(list, "the time zone")
             sleep(2)
             shot("24-time-zones")
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap()
+            // A tap beside the list closes it.
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
             sleep(1)
         } else {
             XCTFail("No list of time zones")

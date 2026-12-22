@@ -20,7 +20,8 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] News license or licensed news API (~$50/mo) — free RSS is for personal use only
 - [ ] Privacy policy + Terms of Service (drafts by Claude, lawyer review)
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
-- [ ] Kickoff alerts that follow moved games while the app is closed: written for the iPhone, still to be tried on a real one. Android does not have it yet
+- [ ] Kickoff alerts that follow moved games while the app is closed: they ring and announce a move on a simulated iPhone; still to be tried on a real one. Android does not have it yet
+- [ ] "Add to Apple Calendar" on a real iPhone: the simulated one ignores calendar links, even from outside the app
 - [ ] Spanish, because Mexico is in the first launch
 - [ ] Decide crest/photo policy for the store build (text badges toggle exists)
 - [ ] Store listing: screenshots, description, age rating, data-sources page
