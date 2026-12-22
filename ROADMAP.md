@@ -18,7 +18,8 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Apple Developer enrollment ($99/yr) → Xcode → run on Julio's iPhone → TestFlight with client + a few fans (MAC-SETUP.md)
 - [ ] Vercel Pro ($20/mo) — Hobby plan is not allowed for commercial use
 - [ ] News license or licensed news API (~$50/mo) — free RSS is for personal use only
-- [ ] Privacy policy + Terms of Service (drafts by Claude, lawyer review)
+- [ ] Privacy policy: a first draft is written. It needs the owner's details and a lawyer's reading, then Spanish, a web page and a link in Settings
+- [ ] Terms of Service (draft by Claude, lawyer review)
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
 - [ ] Kickoff alerts that follow moved games while the app is closed: they ring and announce a move on a simulated iPhone; still to be tried on a real one. Android does not have it yet
 - [ ] Spanish: a fan in Mexico reads it through once
@@ -44,6 +45,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-21 — Version 1.8.1: the one-time calendar file from the website names every channel of a game, so it no longer hints at which apps a fan pays for. The server forgets an internet address after a day
 - 2026-12-21 — Version 1.8, in Spanish:
   - Every screen, message, alert, calendar and shared picture, with a choice in Settings and on the first screen. A phone set to Spanish gets it by itself
   - Spanish-language headlines (AS México, AS, ESPN Deportes), and broadcasts in Spanish first where there are both
