@@ -4,6 +4,7 @@
  * so it cannot come back unnoticed.
  * Run: npm test
  */
+import { readdirSync, readFileSync } from 'node:fs'
 import { BOOKS, COUNTRIES, guessCountry } from '../src/data/rights'
 import { accessFor, broadcastFromListing, coverageFor, destinationsForFixture, isKnownService, listingNote, mappedRouteIds, providerOf, setCountry } from '../src/data/watch'
 import { broadcastsFromNames, easternDay, listingSlugs, matchListings, nameScore } from '../src/services/broadcasts'
@@ -583,6 +584,16 @@ expect(carryClocks([ticking], [{ ...ticking, liveMinuteAt: '2026-09-19T14:30:40Z
 
 console.log('Readable on any color')
 expect(isLightColor('#FBF8F0') && !isLightColor('#0E3C29') && inkOn('#F58220') === '#121813' && inkOn('#1B2A6B') === '#FFFFFF', 'dark letters on light colors, white on dark ones')
+
+console.log('Pictures switched off')
+{
+  // The privacy text promises that no other company is asked for a picture then. The shared picture is drawn on the phone.
+  const files = readdirSync(new URL('../src', import.meta.url), { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.tsx'))
+  const pieces = files.flatMap((file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').split(/\n(?=(?:export )?(?:default )?function )/))
+  const drawing = pieces.filter((piece) => piece.includes('<img') && !piece.includes('share-preview'))
+  const heedless = drawing.filter((piece) => !piece.includes('showCrests')).map((piece) => /function (\w+)/.exec(piece)?.[1])
+  expect(drawing.length >= 5 && heedless.length === 0, `every part that shows a picture asks the switch first ${heedless.join()}`.trim())
+}
 
 console.log('Tonight on your apps')
 {

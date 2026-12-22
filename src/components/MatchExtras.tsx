@@ -172,8 +172,10 @@ export function TablePanel({ fixture }: { fixture: Fixture }) {
   )
 }
 
-/** Crest for a table row: our catalogue if we know the club, else the feed's tiny badge. */
+/** Crest for a table row: our catalogue if we know the club, else the feed's tiny badge. With Pictures off the name stands alone. */
 function TableBadge({ row }: { row: StandingRow }) {
+  const { showCrests } = useAppState()
+  if (!showCrests) return null
   const known = teamByProviderId(row.teamProviderId)
   const src = known?.badgeUrl ?? row.badgeUrl
   if (!src) return <span className="table-badge empty" aria-hidden="true" />

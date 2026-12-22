@@ -45,6 +45,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Head-to-head and form on the game page
 
 ## Done
+- 2026-12-21 — Version 1.8.2: with Pictures switched off, the tables show no crests either, so no other company is contacted
 - 2026-12-21 — Version 1.8.1: the one-time calendar file from the website names every channel of a game, so it no longer hints at which apps a fan pays for. The server forgets an internet address after a day
 - 2026-12-21 — Version 1.8, in Spanish:
   - Every screen, message, alert, calendar and shared picture, with a choice in Settings and on the first screen. A phone set to Spanish gets it by itself
