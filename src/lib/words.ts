@@ -88,6 +88,12 @@ export function nameFor(kind: keyof Speech['names'], key: string): string | unde
   return list && Object.hasOwn(list, key) ? list[key] : undefined
 }
 
+/** The other way round, for what a fan types: the source's own name for something, by its name in the fan's language. */
+export function sourceFor(kind: keyof Speech['names'], matches: (name: string) => boolean): string | undefined {
+  const list = speech?.names[kind]
+  return list && Object.keys(list).find((key) => matches(list[key]))
+}
+
 export function number(n: number): string {
   return n.toLocaleString(locale())
 }

@@ -5,13 +5,19 @@
  */
 import { getLeague } from '../data/leagues'
 import type { League, LeagueId, Team } from '../domain/types'
-import { countryName } from './text'
-import { capital, language, nameFor, t } from './words'
+import { countryName, foldText } from './text'
+import { capital, language, nameFor, sourceFor, t } from './words'
 
 /** "Saudi-Arabia" → "Saudi Arabia", "Arabia Saudita". */
 export function countryLabel(source: string | null | undefined): string {
   const name = countryName(source)
   return nameFor('countries', name) ?? name
+}
+
+/** What to ask the source for when a fan types a country in Spanish: "suiza" → "Switzerland". Anything else stays as typed. */
+export function sourceWords(typed: string): string {
+  const q = foldText(typed).trim()
+  return (q.length > 2 ? sourceFor('countries', (name) => foldText(name) === q) : undefined) ?? typed
 }
 
 /** A club or a national team as the source writes it: "Germany" → "Alemania", "Mexico U20" → "México Sub-20". */
