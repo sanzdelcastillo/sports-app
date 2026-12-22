@@ -58,7 +58,7 @@ extension Walk {
             ("70-widget-light", Moment(date: now, plan: plan("en", games: busy)), .light, false),
             ("71-widget-es-dark", Moment(date: now, plan: plan("es", games: busy)), .dark, false),
             ("72-widget-live-one-game", Moment(date: now.addingTimeInterval(4 * 3600), plan: plan("es", games: [busy[0]])), .light, false),
-            ("73-widget-tinted", Moment(date: now, plan: plan("en", games: Array(busy.dropFirst()))), .dark, true),
+            ("73-widget-tinted", Moment(date: now, plan: plan("en", games: Array(busy.dropFirst(2)))), .dark, true),
             ("74-widget-no-teams", Moment(date: now, plan: plan("en", games: [], follows: false)), .light, false),
             ("75-widget-no-games", Moment(date: now, plan: plan("es", games: [])), .dark, false),
         ]

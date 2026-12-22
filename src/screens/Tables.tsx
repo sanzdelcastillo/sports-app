@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { LeadersView } from '../components/LeadersView'
 import { SearchBox } from '../components/SearchBox'
 import { LeagueTableView } from '../components/MatchExtras'
 import { TeamCrest } from '../components/TeamCrest'
@@ -10,7 +11,8 @@ import type { LeagueId } from '../domain/types'
 import { countryLabel, leagueShort, leagueTitle, teamName } from '../lib/names'
 import { readJson, writeJson } from '../lib/storage'
 import { searchClubTables, searchTables, tableButtons } from '../lib/tableSearch'
-import { t } from '../lib/words'
+import { t, type Phrase } from '../lib/words'
+import type { LeadersOf } from '../services/leaders'
 import { entryTitle, leagueForEntry, loadLeagueDirectory, type DirectoryEntry } from '../services/leagues'
 import { useAppState } from '../stores/AppState'
 
@@ -18,6 +20,13 @@ const LAST_KEY = 'sfp.tablesLeague.v1'
 const RECENT_KEY = 'sfp.tablesRecent.v1'
 /** Tables looked up lately that keep a button of their own. */
 const RECENT = 4
+
+type View = 'table' | LeadersOf
+const VIEWS: { id: View; label: Phrase }[] = [
+  { id: 'table', label: 'Table|tab' },
+  { id: 'goals', label: 'Scorers' },
+  { id: 'assists', label: 'Assists' },
+]
 
 /** Every league table in one place: yours first, any other by name, country or club. */
 export function Tables() {
@@ -29,6 +38,7 @@ export function Tables() {
   const [open, setOpen] = useState<LeagueId | null>(() => readJson<LeagueId | null>(LAST_KEY, null))
   /** A club found by name: its row is marked and brought into view. */
   const [club, setClub] = useState<string | null>(null)
+  const [view, setView] = useState<View>('table')
   const q = query.trim()
 
   const { yours, others } = useMemo(() => tableButtons(follows, recent), [follows, recent])
@@ -37,6 +47,7 @@ export function Tables() {
   const show = (id: LeagueId, clubProviderId: string | null = null) => {
     setOpen(id)
     setClub(clubProviderId)
+    if (clubProviderId) setView('table')
     setQuery('')
     writeJson(LAST_KEY, id)
     if (![...yours, ...others].includes(id)) {
@@ -141,7 +152,14 @@ export function Tables() {
             {others.map(button)}
           </div>
           <div className="date-head">{leagueTitle(getLeague(league))}</div>
-          <LeagueTableView key={league} leagueId={league} club={club} />
+          <div className="tabs" role="tablist" aria-label={t('What to show')}>
+            {VIEWS.map(({ id, label }) => (
+              <button key={id} type="button" className="tab" role="tab" aria-selected={view === id} onClick={() => setView(id)}>
+                {t(label)}
+              </button>
+            ))}
+          </div>
+          {view === 'table' ? <LeagueTableView key={league} leagueId={league} club={club} /> : <LeadersView leagueId={league} of={view} />}
         </>
       )}
     </div>

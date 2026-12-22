@@ -546,6 +546,50 @@ const phrases = {
   'Everything on {service} this week': 'Todo lo de {service} esta semana',
   'Games anyone can watch': 'Partidos que cualquiera puede ver',
 
+  /* ---------- Before a game ---------- */
+  'Preview|tab': 'Previa',
+  'Who is out': 'Quién no juega',
+  'Past meetings': 'Enfrentamientos anteriores',
+  'Checking who is out…': 'Revisando quién no juega…',
+  "The list of injured players didn't load.": 'La lista de lesionados no cargó.',
+  'Nobody is on the list yet. Names come in the days before a game, and smaller competitions have no list.':
+    'Todavía no hay nadie en la lista. Los nombres llegan en los días previos, y las competencias chicas no tienen lista.',
+  'Nobody was on the list for this game.': 'No había nadie en la lista de este partido.',
+  'The list fills up in the days before the game.': 'La lista se va completando en los días previos al partido.',
+  'Nobody on the list': 'Nadie en la lista',
+  Out: 'Bajas',
+  Doubtful: 'En duda',
+  'Missed the last game': 'No jugaron el último partido',
+  'Looking up past meetings…': 'Buscando enfrentamientos anteriores…',
+  "Past meetings didn't load.": 'Los enfrentamientos anteriores no cargaron.',
+  'We know of no earlier game between these two.': 'No sabemos de ningún partido anterior entre estos dos.',
+  Draws: 'Empates',
+  'Wins in the last {n} games': 'Victorias en los últimos {n} partidos',
+  Show: 'Ver',
+  'Show {n} more': 'Ver {n} más',
+  '{team} on penalties': '{team} en penales',
+
+  /* ---------- Worth your time? ---------- */
+  'Worth my time?': '¿Vale la pena verlo?',
+  'Having a look, without telling you…': 'Lo revisamos sin contarte nada…',
+  "Yes. Don't miss this one.": 'Sí. No te lo pierdas.',
+  "Yes, it's a good game.": 'Sí, es un buen partido.',
+  'The highlights will do.': 'Con el resumen basta.',
+  'Worked out from the goals and chances. It says nothing about the score.': 'Se calcula con los goles y las llegadas. No dice nada del marcador.',
+
+  /* ---------- Top scorers ---------- */
+  'What to show': 'Qué mostrar',
+  Scorers: 'Goleadores',
+  'This list is covered': 'Esta lista está oculta',
+  'Goals and assists can give results away, and you have scores hidden.': 'Los goles y las asistencias pueden delatar un resultado, y tienes los marcadores ocultos.',
+  'You saved a {competition} game for later, and this list can give its result away.': 'Guardaste un partido de {competition} para después, y esta lista puede delatar el resultado.',
+  'Show the list': 'Mostrar la lista',
+  'Loading the players…': 'Cargando a los jugadores…',
+  "The list didn't load. Check your connection and try again.": 'La lista no cargó. Revisa tu conexión e intenta de nuevo.',
+  'There is no list for {competition}. Smaller competitions often have none.': 'No hay lista de {competition}. Las competencias chicas muchas veces no tienen.',
+  '{n} penalties': ['{n} de penal', '{n} de penal'],
+  'Updated through the day.': 'Se actualiza a lo largo del día.',
+
   /* ---------- Who shows what ---------- */
   'Who shows what': 'Quién transmite qué',
   'Every league, in three countries': 'Todas las ligas, en tres países',

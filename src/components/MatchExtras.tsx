@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getLeague } from '../data/leagues'
 import { getTeam, teamByProviderId } from '../data/teams'
 import { isLightColor } from '../lib/color'
 import { groupName, leagueName, leagueShort, sideName, teamName } from '../lib/names'
 import { language, said, t, type Phrase } from '../lib/words'
+import { loadNothing, useLoad } from '../lib/useLoad'
 import { useSpoilers } from '../lib/useSpoilers'
 import type { Fixture, LeagueId, Team } from '../domain/types'
 import { seasonLabel } from '../services/apiFootball'
@@ -27,43 +28,9 @@ import {
 import { openExternal } from '../native/external'
 import { useAppState } from '../stores/AppState'
 import { Covered } from './Covered'
+import { WhoIsOut } from './Preview'
 import { TeamCrest } from './TeamCrest'
-
-type Load<T> = { state: 'loading' } | { state: 'ready'; data: T | null } | { state: 'error'; busy: boolean }
-
-/**
- * Load something about a game. Asks again when the score or status changes, and keeps showing what it has while it
- * does, so a refresh never blinks. `loader` must be the same function on every render.
- */
-function useLoad<T>(fixture: Fixture, loader: (f: Fixture) => Promise<T | null>): [Load<T>, () => void] {
-  const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{ id: string; loader: unknown; load: Load<T> } | null>(null)
-  const game = useRef(fixture)
-  useEffect(() => {
-    game.current = fixture
-  }, [fixture])
-  const { id, status, homeScore, awayScore } = fixture
-  useEffect(() => {
-    let cancelled = false
-    loader(game.current)
-      .then((data) => {
-        if (!cancelled) setResult({ id, loader, load: { state: 'ready', data } })
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return
-        const busy = error instanceof Error && error.name === 'RateLimited'
-        setResult((prev) => (prev && prev.id === id && prev.loader === loader && prev.load.state === 'ready' ? prev : { id, loader, load: { state: 'error', busy } }))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [id, status, homeScore, awayScore, loader, attempt])
-  const retry = useCallback(() => setAttempt((n) => n + 1), [])
-  return [result && result.id === id && result.loader === loader ? result.load : { state: 'loading' }, retry]
-}
-
-/** For a covered panel: nothing to load. One function for every render, or the panel would reload forever. */
-const loadNothing = async () => null
+import { WorthIt } from './WorthIt'
 
 function Busy({ retry }: { retry: () => void }) {
   return (
@@ -319,13 +286,22 @@ export function LineupsPanel({ fixture }: { fixture: Fixture }) {
   if (load.state === 'error' && load.busy) return <Busy retry={retry} />
   // The source sometimes answers early with two empty team sheets; that is "not announced", not "0 of 11".
   const empty = load.state === 'ready' && load.data ? load.data.home.starters.length === 0 && load.data.away.starters.length === 0 : false
+  const out = (
+    <>
+      <h3 className="date-head">{t('Who is out')}</h3>
+      <WhoIsOut fixture={fixture} />
+    </>
+  )
   if (load.state === 'error' || !load.data || empty) {
     return (
-      <p className="disclaimer">
-        {fixture.status === 'scheduled'
-          ? t('Not announced yet. Lineups usually appear about an hour before kickoff.')
-          : t('No lineups were published for this game.')}
-      </p>
+      <>
+        <p className="disclaimer">
+          {fixture.status === 'scheduled'
+            ? t('Not announced yet. Lineups usually appear about an hour before kickoff.')
+            : t('No lineups were published for this game.')}
+        </p>
+        {out}
+      </>
     )
   }
   const data: MatchLineup = load.data
@@ -338,6 +314,7 @@ export function LineupsPanel({ fixture }: { fixture: Fixture }) {
       <p className="source-note">
         {t('Formations are as published by the clubs. Smaller leagues may not have them.')}
       </p>
+      {out}
     </section>
   )
 }
@@ -441,7 +418,9 @@ export function MatchPanel({ fixture }: { fixture: Fixture }) {
           if (saved) markWatched(fixture.id)
           reveal(fixture.id)
         }}
-      />
+      >
+        <WorthIt fixture={fixture} />
+      </Covered>
     )
   }
   if (load.state === 'loading') return <p className="disclaimer">{t('Loading what happened…')}</p>

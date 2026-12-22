@@ -4112,6 +4112,258 @@ html {
   font-weight: 500;
 }
 
+/* ---------- Before a game ---------- */
+
+/* Three things under one tab: air before the second and the third. */
+section > .display-head:not(:first-child) {
+  margin-top: 22px;
+}
+
+.out-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.out-side {
+  min-width: 0;
+}
+
+.out-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.out-title {
+  margin: 12px 0 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.out-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.out-list li {
+  padding: 4px 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.out-list strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.out-why {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.meet-tally {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.meet-tally dd {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.meet-tally dt {
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.meetings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.meeting {
+  padding: 8px 0;
+}
+
+.meeting + .meeting {
+  border-top: 1px solid var(--line);
+}
+
+.meeting-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.meeting-side {
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.meeting-side.away {
+  text-align: right;
+}
+
+.meeting-side.won {
+  font-weight: 700;
+}
+
+.meeting-score {
+  min-width: 48px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.meeting-score.text-btn {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--pitch-ink);
+}
+
+.meeting-pens {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ---------- Worth your time? ---------- */
+
+.later-item .worth-ask {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.covered .worth-ask {
+  margin: 0 0 8px;
+}
+
+.worth {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--paper-hi);
+  text-align: left;
+}
+
+.worth strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.covered .worth strong {
+  color: var(--ink);
+  text-transform: none;
+}
+
+.worth-marks {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+
+.worth-marks span {
+  width: 9px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.worth-marks .on {
+  background: var(--amber);
+}
+
+/* ---------- Top scorers ---------- */
+
+.leaders {
+  list-style: none;
+  margin: 0;
+  padding: 2px 14px;
+  overflow: hidden;
+}
+
+.leaders li + li {
+  border-top: 1px solid var(--line);
+}
+
+.leader {
+  display: grid;
+  grid-template-columns: 22px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 0;
+  color: var(--ink);
+}
+
+.leader.is-us {
+  margin: 0 -14px;
+  padding: 8px 14px;
+  background: var(--pitch-soft);
+}
+
+.leader-place {
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.leader-who {
+  min-width: 0;
+}
+
+.leader-who strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.leader-more {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.leader-total {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Your games in your calendar ---------- */
 
 .calendar-buttons {

@@ -5,6 +5,7 @@ import { EmptyState } from '../components/EmptyState'
 import { ChangeBadge, SaveLaterButton, Scoreboard, type CameFrom } from '../components/GameCard'
 import { CalendarPlusIcon } from '../components/icons'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
+import { PastMeetings, WhoIsOut } from '../components/Preview'
 import { AccessChip, AvailabilityBadge, OutletLink, RouteChips, WatchCta } from '../components/WatchCta'
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
@@ -18,13 +19,14 @@ import { Rich } from '../components/Rich'
 import { SharePanel } from '../components/SharePanel'
 import { useAppState } from '../stores/AppState'
 
-type Tab = 'match' | 'watch' | 'lineups' | 'table' | 'share' | 'calendar'
+type Tab = 'match' | 'watch' | 'preview' | 'lineups' | 'table' | 'share' | 'calendar'
 
 const TABS: { id: Tab; label: Phrase; when?: (f: Fixture) => boolean }[] = [
   { id: 'match', label: 'Match|tab', when: (f) => f.status !== 'scheduled' },
   { id: 'watch', label: 'Watch|tab' },
+  { id: 'preview', label: 'Preview|tab', when: (f) => f.status === 'scheduled' },
   { id: 'lineups', label: 'Lineups|tab' },
-  { id: 'table', label: 'Table|tab' },
+  { id: 'table', label: 'Table|tab', when: (f) => f.status !== 'scheduled' },
   { id: 'share', label: 'Share' },
   { id: 'calendar', label: 'Calendar', when: (f) => f.status === 'scheduled' },
 ]
@@ -167,10 +169,23 @@ export function GameDetail() {
         </section>
       ) : null}
 
+      {activeTab === 'preview' ? (
+        <section>
+          <h2 className="display-head">{t('Who is out')}</h2>
+          <WhoIsOut fixture={fixture} />
+          <h2 className="display-head">{t('Past meetings')}</h2>
+          <PastMeetings fixture={fixture} />
+          <h2 className="display-head">{t('Table and form')}</h2>
+          <TablePanel fixture={fixture} />
+        </section>
+      ) : null}
+
       {activeTab === 'table' ? (
         <section>
           <h2 className="display-head">{t('Table and form')}</h2>
           <TablePanel fixture={fixture} />
+          <h2 className="display-head">{t('Past meetings')}</h2>
+          <PastMeetings fixture={fixture} />
         </section>
       ) : null}
 

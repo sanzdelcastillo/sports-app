@@ -116,9 +116,12 @@ export const DAYS_AHEAD = 7
 
 export const daysAhead = (now = new Date()): string[] => Array.from({ length: DAYS_AHEAD }, (_, i) => dayFromNow(i, now))
 
-/** Friday to Sunday. What is left of it once it has begun. */
+/** The next Friday to Sunday. What is left of it once it has begun. */
 export function weekendDays(now = new Date()): string[] {
-  return daysAhead(now).filter((day) => [5, 6, 0].includes(new Date(`${day}T12:00:00Z`).getUTCDay()))
+  const days = daysAhead(now)
+  const weekday = (day: string) => new Date(`${day}T12:00:00Z`).getUTCDay()
+  const sunday = days.findIndex((day) => weekday(day) === 0)
+  return days.slice(0, sunday + 1).filter((day) => [5, 6, 0].includes(weekday(day)))
 }
 
 /** Running scores for a day's games. */

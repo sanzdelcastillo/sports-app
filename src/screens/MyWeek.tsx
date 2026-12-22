@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { FeaturedGame, GameCardSkeleton, GameRow } from '../components/GameCard'
 import { PlayerStrip } from '../components/PlayerStrip'
 import { TonightCard } from '../components/TonightCard'
+import { WorthIt } from '../components/WorthIt'
 import { getTeam } from '../data/teams'
 import { accessFor, coverageFor, currentBook, placeName } from '../data/watch'
 import type { DestinationId, Fixture, FixtureChange, LeagueId } from '../domain/types'
@@ -282,6 +283,7 @@ export function MyWeek() {
               {laterFixtures.map((fixture) => (
                 <div key={`later-${fixture.id}`} className="later-item">
                   <GameRow fixture={fixture} subscribed={subscribed} />
+                  <WorthIt fixture={fixture} />
                   <button type="button" className="cta later-done" onClick={() => markWatched(fixture.id)}>
                     {t('Watched it. Show the score')}
                   </button>

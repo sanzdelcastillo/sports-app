@@ -30,7 +30,13 @@ import { eventDetail, mapLineups, mapStandings, placeOf, seasonFor, shapeOf } fr
 import { mapFixture, statusOf, teamFromProvider } from '../src/services/apiFootball'
 import { inferStatus, involvesTeam, scoreLabel } from '../src/lib/status'
 import { liveClockLabel } from '../src/components/LiveClock'
-import { mapEvents, mapStats } from '../src/services/matchExtras'
+import { mapEvents, mapStats, type MatchEvent } from '../src/services/matchExtras'
+import { worthOf } from '../src/lib/worth'
+import { mapLeaders, type RawLeader } from '../src/services/leaders'
+import { absentees, mapMeetings, tally, type RawAbsence } from '../src/services/preview'
+import { anythingFree, freeOn, shownOn, weekendDays } from '../src/services/tonight'
+import { GUIDE, guideRows, OVER_FOR_NOW } from '../src/data/rights/guide'
+import { BOOKS } from '../src/data/rights'
 import { FOLLOWABLE_COMPETITIONS, getLeague, isWomensLeague, leagueIdFromFollow } from '../src/data/leagues'
 import { entryTitle, leagueForEntry, searchLeagues } from '../src/services/leagues'
 import { followInterests, isForYou, isWomensStory, mentionsClub, playerWords, type Headline } from '../src/services/news'
@@ -270,6 +276,84 @@ console.log('Commentary: English, Spanish or either')
   setVoice(null)
   setCountry('us')
   expect(decodeSetup(encodeSetup({ follows: ['ars'], subscribed: [], watchLater: [], hideScores: false, voice: 'any' }))?.voice === 'any' && decodeSetup(encodeSetup({ follows: ['ars'], subscribed: [], watchLater: [], hideScores: false }))?.voice === undefined, 'the choice moves to another phone with the rest')
+}
+
+console.log('Free games, one app, and who shows what')
+{
+  const onNbc = listed({ ...epl, id: 'n1' }, 'NBC')
+  const onUsa = listed({ ...epl, id: 'n2' }, 'USA Net')
+  const open = { ...epl, id: 'n3' }
+  const all = [onNbc, onUsa, open, buli, listed({ ...laliga, id: 'n4' }, 'ESPN+')]
+  expect(freeOn(buli)?.id === 'fandango' && freeOn(onNbc)?.id === 'nbc' && freeOn(onNbc)?.antenna === true, 'free on an app, or on broadcast TV with an antenna')
+  expect(freeOn(onUsa) === null && freeOn(open) === null, 'a cable game is not free, nor is one whose channel is not set')
+  const peacock = shownOn(all, 'peacock')
+  expect(peacock.sure.map((f) => f.id).join() === 'n1' && peacock.maybe.map((f) => f.id).join() === 'n3', 'Peacock: what it has for certain, and what it may still get')
+  expect(shownOn(all, 'youtube-tv').sure.map((f) => f.id).join() === 'n1,n2' && shownOn(all, 'youtube-tv').maybe.length === 1, 'a TV package: the games on the channels it carries')
+  expect(shownOn([{ ...onNbc, status: 'final' }], 'peacock').sure.length === 0, 'finished games are not on any list')
+  const at = (iso: string) => weekendDays(new Date(iso)).join()
+  expect(at('2026-12-22T17:00:00Z') === '2026-12-25,2026-12-26,2026-12-27' && at('2026-12-26T17:00:00Z') === '2026-12-26,2026-12-27' && at('2026-12-27T17:00:00Z') === '2026-12-27', 'the weekend is Friday to Sunday, and what is left of it once it has begun')
+  setCountry('ca')
+  expect(!anythingFree(), 'Canada has no free games on the list, so nothing promises any')
+  setCountry('us')
+  expect(anythingFree(), 'the U.S. does')
+  const inGuide = new Set([...GUIDE.flatMap((g) => g.ids), ...OVER_FOR_NOW])
+  const mapped = Object.values(BOOKS).flatMap((b) => [...Object.entries(b.map).filter(([, r]) => r?.length).map(([id]) => id), ...Object.keys(b.byClub)])
+  expect(mapped.every((id) => inGuide.has(id)), `"who shows what" leaves out nothing the app knows (missing: ${mapped.filter((id) => !inGuide.has(id)).join() || 'none'})`)
+  const rowsOf = (c: 'us' | 'ca' | 'mx') => GUIDE.flatMap((g) => guideRows(BOOKS[c], g))
+  const row = (c: 'us' | 'ca' | 'mx', id: string) => rowsOf(c).find((r) => r.league === id)?.lines
+  expect(row('us', 'epl')![0].either.join() === 'peacock,usa-network' && row('ca', 'ucl')![0].all.join() === 'dazn' && row('mx', 'laliga')![0].all.join() === 'sky-mx', 'the Premier League in the U.S., the Champions League in Canada, La Liga in Mexico')
+  expect(row('mx', 'ligamx')!.length === 9 && row('mx', 'ligamx')!.at(-1)!.clubs!.length === 0 && row('us', 'nwsl')![0].varies, 'Liga MX club by club, and the NWSL game by game')
+  const known = (c: 'us' | 'ca' | 'mx') => new Set(BOOKS[c].providers.map((p) => p.id))
+  expect((['us', 'ca', 'mx'] as const).every((c) => rowsOf(c).every((r) => r.lines.every((l) => [...l.all, ...l.either, ...l.some].every((id) => known(c).has(id))))), 'every outlet on the list is one the app can name')
+}
+
+console.log('Before a game, and top scorers')
+{
+  const side = (id: number, name: string, winner: boolean | null = null) => ({ id, name, winner })
+  const met = (id: number, date: string, home: [number, string], away: [number, string], score: [number, number], short = 'FT', winner?: 'home' | 'away') => ({
+    fixture: { id, date, status: { long: '', short, elapsed: 90 } },
+    league: { id: 39, name: 'Premier League', country: 'England', season: 2025, round: 'Regular Season - 1' },
+    teams: { home: side(...home, winner === 'home'), away: side(...away, winner === 'away') },
+    goals: { home: score[0], away: score[1] },
+  })
+  const [ars, che]: [number, string][] = [[42, 'Arsenal'], [49, 'Chelsea']]
+  const past = mapMeetings(
+    [
+      met(1, '2024-01-01T15:00:00Z', ars, che, [2, 0]),
+      met(2, '2025-03-01T15:00:00Z', che, ars, [1, 1], 'PEN', 'away'),
+      met(3, '2026-05-01T15:00:00Z', che, ars, [3, 2]),
+      met(4, '2026-09-19T14:00:00Z', ars, che, [9, 9]),
+      { ...met(5, '2026-08-01T15:00:00Z', ars, che, [0, 0], 'CANC'), goals: { home: null, away: null } },
+    ] as never,
+    { id: '4', kickoffUtc: '2026-09-19T14:00:00Z' },
+  )
+  expect(past.map((m) => m.game.id).join() === '3,2,1', 'past meetings: newest first, without the game itself and without one that was never played')
+  expect(past[1].onPens === 'away' && past[0].onPens === undefined, 'a shootout says who came through')
+  expect(JSON.stringify(tally(past, 'ars')) === '{"home":1,"draws":1,"away":1}' && JSON.stringify(tally(past.slice(0, 1), 'che')) === '{"home":1,"draws":0,"away":0}', 'wins counted for the clubs, wherever each game was played')
+  const out = (id: number, name: string, team: number, type: string, reason: string): RawAbsence => ({ player: { id, name, type, reason }, team: { id: team } })
+  const list = [out(1, 'B. Saka', 42, 'Questionable', 'Injury'), out(2, 'C.  Baleba', 42, 'Missing Fixture', 'Thigh Injury'), out(2, 'C. Baleba', 42, 'Missing Fixture', 'Thigh Injury'), out(3, 'M. Ugarte', 49, 'Missing Fixture', 'Knee Injury - ACL'), out(4, 'C. Wood', 49, 'Missing Fixture', 'Jumpers Knee')]
+  expect(absentees(list, '42').map((p) => `${p.name}:${p.reason}:${p.doubtful}`).join() === 'C. Baleba:thigh injury:false,B. Saka::true', 'who is out: each once, the sure ones first, and "injury" alone is not a reason')
+  expect(absentees(list, '49').map((p) => p.reason).join() === "ACL injury,jumper's knee", 'reasons in plain words')
+  const scorer = (id: number, name: string, ...lines: [team: number, club: string, goals: number, assists: number, games: number, pens: number][]): RawLeader => ({
+    player: { id, name },
+    statistics: lines.map(([t, club, goals, assists, games, pens]) => ({ team: { id: t, name: club }, games: { appearences: games }, goals: { total: goals, assists }, penalty: { scored: pens } })),
+  })
+  const raw = [scorer(1, 'E. Haaland', [50, 'Manchester City', 15, 0, 16, 1]), scorer(2, 'A. Edward', [66, 'Aston Villa', 8, 0, 15, 0]), scorer(3, 'H. Barnes', [34, 'Newcastle', 8, 3, 16, 1]), scorer(4, 'M. Moved', [40, 'Liverpool', 4, 1, 9, 0], [35, 'Bournemouth', 3, 2, 6, 0]), scorer(5, 'N. Obody', [40, 'Liverpool', 0, 9, 9, 0])]
+  expect(mapLeaders(raw, 'goals').map((r) => `${r.place}:${r.total}`).join() === '1:15,2:8,2:8,4:7', 'top scorers: level players share a place, and a move inside the league adds up')
+  expect(mapLeaders(raw, 'goals')[3].team === 'Bournemouth' && mapLeaders(raw, 'assists')[0].name === 'N. Obody', 'under the club they play for now, and assists have a list of their own')
+}
+
+console.log('Worth your time?')
+{
+  const goal = (minute: number, side: 'home' | 'away', kind: MatchEvent['kind'] = 'goal'): MatchEvent => ({ minute, side, kind, player: 'x' })
+  const game = (homeScore: number, awayScore: number, events: MatchEvent[], statusDetail = 'FT', stats: { label: string; home: number; away: number }[] = []) => worthOf({ homeScore, awayScore, statusDetail }, { events, stats })
+  expect(game(3, 2, [goal(10, 'home'), goal(20, 'away'), goal(50, 'away'), goal(70, 'home'), goal(90, 'home')]) === 'must', 'five goals and a late winner → do not miss it')
+  expect(game(2, 2, [goal(5, 'home'), goal(15, 'home'), goal(70, 'away'), goal(88, 'away')]) === 'must', 'two down and level at the end → the same')
+  expect(game(2, 1, [goal(10, 'home'), goal(40, 'away'), goal(60, 'home')]) === 'good', 'a close one with three goals → a good game')
+  expect(game(2, 0, [goal(10, 'home'), goal(40, 'home')]) === 'recap' && game(0, 0, []) === 'recap' && game(3, 0, [goal(10, 'home'), goal(40, 'home'), goal(80, 'home')]) === 'recap', 'quiet, or over early → the highlights will do')
+  expect(game(0, 0, [], 'Pens', [{ label: 'Shots', home: 22, away: 18 }]) === 'good', 'no goals, but chances and a shootout → worth it')
+  expect(game(1, 1, [goal(10, 'home'), goal(87, 'home', 'own-goal')]) === game(1, 1, [goal(10, 'home'), goal(87, 'away')]), 'an own goal counts for the side that got it, whoever the source names')
+  expect(worthOf({ homeScore: 4, awayScore: 3, statusDetail: 'FT' }, null) === 'must' && worthOf({ homeScore: 1, awayScore: 0, statusDetail: 'FT' }, null) === 'recap', 'without the details the result alone gives a careful answer')
 }
 
 console.log('Schedule changes between visits')

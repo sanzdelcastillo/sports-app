@@ -114,7 +114,12 @@ export function positionName(source: string | null | undefined): string | undefi
 /** "Knee Injury" → "knee injury", "lesión de rodilla". Nothing when we have no Spanish for it: the sentence reads well without. */
 export function injuryName(source: string | null | undefined): string {
   // "ACL" stays as it is.
-  if (language() === 'en') return (source ?? '').replace(/[A-Z][a-z][A-Za-z]*/g, (word) => word.toLowerCase())
+  if (language() === 'en') {
+    return (source ?? '')
+      .replace(/^Knee Injury - ACL$/i, 'ACL injury')
+      .replace(/^Jumpers\b/i, "Jumper's")
+      .replace(/[A-Z][a-z][A-Za-z]*/g, (word) => word.toLowerCase())
+  }
   const text = (source ?? '').trim().toLowerCase()
   const where = /^(.*) (?:injury|problems?|knock|strain|pain)$/.exec(text)?.[1]
   const part = where ? nameFor('terms', `body ${where}`) : undefined

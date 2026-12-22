@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
+import { BackLink } from '../components/BackLink'
+import type { CameFrom } from '../components/GameCard'
 import { Covered } from '../components/Covered'
 import { EmptyState } from '../components/EmptyState'
 import { GameRow } from '../components/GameCard'
@@ -60,6 +62,7 @@ function CareerBlock({ label, side, keeper, caps = false }: { label: string; sid
 
 export function Player() {
   const { id } = useParams<{ id: string }>()
+  const from = (useLocation().state as { from?: CameFrom } | null)?.from
   const { players, week, subscribed, isPlayerFollowed, followPlayer, unfollowPlayer, hideScores } = useAppState()
   const known = players.find((p) => p.id === id)
   const [season, setSeason] = useState<PlayerSeason | null>(null)
@@ -215,9 +218,7 @@ export function Player() {
   return (
     <div>
       <AppHeader />
-      <Link className="back" to="/">
-        ← {t('My Week')}
-      </Link>
+      <BackLink from={from ?? { to: '/', name: t('My Week') }} />
 
       <article className="card card-featured player-hero">
         <div className="player-hero-top">

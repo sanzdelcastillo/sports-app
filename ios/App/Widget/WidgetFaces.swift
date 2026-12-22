@@ -40,7 +40,7 @@ extension Font {
 struct Mark: View {
     /// One line or shape of the logo, drawn on its own square of 256 by 256.
     private struct Piece: Shape {
-        let draw: (inout Path) -> Void
+        let draw: @Sendable (inout Path) -> Void
 
         func path(in rect: CGRect) -> Path {
             var path = Path()
@@ -80,7 +80,8 @@ struct ChannelTag: View {
         let filled = game.mine && !game.channel.isEmpty && mode == .fullColor
         HStack(spacing: 3) {
             if game.mine && !game.channel.isEmpty { Image(systemName: "checkmark").font(.system(size: size - 2.5, weight: .heavy)) }
-            Text(game.channel.isEmpty ? unset : game.channel).font(.mono(size)).lineLimit(1).minimumScaleFactor(0.7)
+            // "Peacock or USA Network" takes two lines rather than letters nobody can read.
+            Text(game.channel.isEmpty ? unset : game.channel).font(.mono(size)).lineLimit(2).multilineTextAlignment(.leading).minimumScaleFactor(0.85)
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 3.5)
@@ -101,6 +102,28 @@ struct SideName: View {
             RoundedRectangle(cornerRadius: 1.5).fill(Ink.side(color)).frame(width: 4, height: size * 0.78)
                 .overlay(RoundedRectangle(cornerRadius: 1.5).strokeBorder(Ink.muted.opacity(0.45), lineWidth: 0.5))
             Text(name).font(.display(size, bold: false)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.62)
+        }
+    }
+}
+
+/// Both clubs, in letters of one size: the largest at which the longer name fits.
+struct Sides: View {
+    let game: WidgetPlan.Game
+    var size: CGFloat = 18
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            pair(size).fixedSize(horizontal: true, vertical: false)
+            pair(size * 0.88).fixedSize(horizontal: true, vertical: false)
+            pair(size * 0.78).fixedSize(horizontal: true, vertical: false)
+            pair(size * 0.78)
+        }
+    }
+
+    private func pair(_ size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            SideName(name: game.home, color: game.colors.first, size: size)
+            SideName(name: game.away, color: game.colors.last, size: size)
         }
     }
 }
@@ -148,10 +171,7 @@ struct NextGame: View {
             }
             Hour(moment: moment, game: game).padding(.top, 1)
             Spacer(minLength: 2)
-            VStack(alignment: .leading, spacing: 1) {
-                SideName(name: game.home, color: game.colors.first)
-                SideName(name: game.away, color: game.colors.last)
-            }
+            Sides(game: game)
             Spacer(minLength: 4)
             ChannelTag(game: game, unset: moment.plan.words.unset)
         }
@@ -169,7 +189,8 @@ struct LaterGame: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             let when = moment.isOn(game) ? moment.plan.words.live : "\(moment.day(game, short: true)) \(moment.hour(game)) \(moment.half(game))"
-            Kicker(text: game.channel.isEmpty ? when : "\(when) · \(game.channel)", size: 9)
+            // The narrow letters: day, hour and channel have to share one short line.
+            Text(game.channel.isEmpty ? when : "\(when) · \(game.channel)").font(.display(12, bold: false)).textCase(.uppercase).foregroundStyle(Ink.muted).lineLimit(1).minimumScaleFactor(0.85)
             Text("\(game.home) vs \(game.away)").font(.display(15, bold: false)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -178,10 +199,11 @@ struct LaterGame: View {
     }
 }
 
-/// The only game there is, with the whole width to itself.
+/// A game with the whole width to itself.
 struct WideGame: View {
     let moment: Moment
     let game: WidgetPlan.Game
+    var mark = true
 
     var body: some View {
         HStack(spacing: 15) {
@@ -197,11 +219,10 @@ struct WideGame: View {
                 HStack(spacing: 4) {
                     Kicker(text: game.league)
                     Spacer(minLength: 0)
-                    Mark()
+                    if mark { Mark() }
                 }
                 Spacer(minLength: 2)
-                SideName(name: game.home, color: game.colors.first, size: 24)
-                SideName(name: game.away, color: game.colors.last, size: 24)
+                Sides(game: game, size: 24)
                 Spacer(minLength: 2)
             }
         }
@@ -252,21 +273,35 @@ struct LargeFace: View {
                 Mark(size: 20)
             }
             .padding(.bottom, 8)
-            ViewThatFits(in: .vertical) {
-                list(6)
-                list(5)
-                list(4)
+            // A full week is a list. With only a few games there is room to show the next one large.
+            if moment.games.count > 4 {
+                ViewThatFits(in: .vertical) {
+                    list(moment.games.prefix(6))
+                    list(moment.games.prefix(5))
+                    list(moment.games.prefix(4))
+                }
+            } else if let first = moment.games.first {
+                Rectangle().fill(Ink.line).frame(height: 1)
+                open(first, WideGame(moment: moment, game: first, mark: false).frame(height: 104).padding(.vertical, 10))
+                ViewThatFits(in: .vertical) {
+                    list(moment.games.dropFirst().prefix(3))
+                    list(moment.games.dropFirst().prefix(2))
+                }
             }
             Spacer(minLength: 0)
         }
     }
 
-    private func list(_ most: Int) -> some View {
+    @ViewBuilder private func open(_ game: WidgetPlan.Game, _ face: some View) -> some View {
+        if let link = game.link { Link(destination: link) { face } } else { face }
+    }
+
+    private func list(_ games: ArraySlice<WidgetPlan.Game>) -> some View {
         VStack(spacing: 0) {
-            ForEach(moment.games.prefix(most), id: \.id) { game in
+            ForEach(games, id: \.id) { game in
                 VStack(spacing: 0) {
                     Rectangle().fill(Ink.line).frame(height: 1)
-                    if let link = game.link { Link(destination: link) { row(game) } } else { row(game) }
+                    open(game, row(game))
                 }
             }
         }
@@ -279,11 +314,7 @@ struct LargeFace: View {
                 Hour(moment: moment, game: game, size: 20)
             }
             .frame(width: 66, alignment: .leading)
-            VStack(alignment: .leading, spacing: 0) {
-                SideName(name: game.home, color: game.colors.first, size: 15)
-                SideName(name: game.away, color: game.colors.last, size: 15)
-            }
-            Spacer(minLength: 4)
+            Sides(game: game, size: 16).frame(maxWidth: .infinity, alignment: .leading)
             ChannelTag(game: game, unset: moment.plan.words.unset, size: 9).frame(maxWidth: 104, alignment: .trailing)
         }
         .padding(.vertical, 6)
