@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { GameCardSkeleton, GuideRow } from '../components/GameCard'
@@ -6,6 +6,7 @@ import { coverageFor, currentBook, servicesHere } from '../data/watch'
 import type { Fixture } from '../domain/types'
 import { count } from '../lib/text'
 import { formatKickoff } from '../lib/time'
+import { useChosenInView } from '../lib/useChosenInView'
 import { useDay } from '../lib/useDay'
 import { dayChip, dayFromNow, dayWord, evening, serviceOf } from '../services/tonight'
 import { useAppState } from '../stores/AppState'
@@ -29,10 +30,7 @@ export function Tonight() {
   const [params, setParams] = useSearchParams()
   const offset = Math.min(DAYS_AHEAD - 1, Math.max(0, Math.floor(Number(params.get('day'))) || 0))
   const setOffset = (day: number) => setParams(day ? { day: String(day) } : {}, { replace: true })
-  const days = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    days.current?.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' })
-  }, [offset])
+  const days = useChosenInView(offset)
   const [service, setService] = useState('all')
   const { games, failed, retry } = useDay(dayFromNow(offset))
 
