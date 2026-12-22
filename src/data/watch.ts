@@ -426,7 +426,7 @@ export function listingNote(fixture: Fixture): string {
     const read = fixture.broadcasts?.find((b) => b.by)
     if (read) {
       const who = read.by!
-      return read.checked ? t("From {who}'s own schedule, read on {day}.", { who, day: monthAndDay(read.checked) }) : t("From {who}'s own schedule.", { who })
+      return read.checked ? t('From the {who} schedule, read on {day}.', { who, day: monthAndDay(read.checked) }) : t('From the {who} schedule.', { who })
     }
     if (fixture.broadcasts?.length) return t('Listed for this game.')
   }

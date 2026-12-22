@@ -130,7 +130,7 @@ export function TablePanel({ fixture }: { fixture: Fixture }) {
           )
         })}
       </div>
-      <StandingsTable rows={focus} highlight={ids} season={table.season} gaps />
+      <StandingsTable rows={focus} highlight={ids} season={seasonLabel(getLeague(table.leagueId), table.season)} gaps />
       <p className="source-note">
         {t('{season} season. Form reads left to right, latest game last. The table can take a few hours to catch up after the final whistle.', {
           season: seasonLabel(getLeague(table.leagueId), table.season),
@@ -567,9 +567,15 @@ export function StandingsTable({ rows, highlight, season, gaps = false, form = f
                 const club = teamName(teamByProviderId(r.teamProviderId)) || sideName(r.team)
                 return (
                   <tr key={r.teamProviderId} data-club={r.teamProviderId} className={[highlight.has(r.teamProviderId) ? 'is-us' : '', gap ? 'after-gap' : ''].filter(Boolean).join(' ') || undefined}>
-                    <td className={place ? `rank place ${place.kind}` : 'rank'} title={place?.label}>
-                      {r.rank}
-                      {place ? <span className="sr-only">, {place.label}</span> : null}
+                    <td className={place ? `rank place ${place.kind}` : 'rank'}>
+                      {place ? (
+                        <>
+                          <span aria-hidden="true">{r.rank}</span>
+                          <span className="sr-only">{`${r.rank}, ${place.label}`}</span>
+                        </>
+                      ) : (
+                        r.rank
+                      )}
                     </td>
                     <td className="left">
                       <span className="club-cell">
@@ -668,7 +674,7 @@ export function LeagueTableView({ leagueId, club = null }: { leagueId: LeagueId;
           {t('Last five')}
         </button>
       </div>
-      <StandingsTable rows={table.rows} highlight={marked} season={table.season} form={form} />
+      <StandingsTable rows={table.rows} highlight={marked} season={seasonLabel(league, table.season)} form={form} />
       <p className="source-note">
         {[leagueName(league), t('{season} season', { season: seasonLabel(league, table.season) }), followsOne ? t('your clubs highlighted') : null].filter(Boolean).join(' · ')}.
         {form ? ` ${t('Latest game on the right.')}` : ''}

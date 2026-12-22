@@ -363,8 +363,7 @@ export function MyWeek() {
 
       {follows.length > 0 ? (
         <p className="week-foot mono-label">
-          {[clubs.length ? count(clubs.length, 'team') : null, follows.length > clubs.length ? count(follows.length - clubs.length, 'competition') : null, howFresh].filter(Boolean).join(' · ')}{' '}
-          ·{' '}
+          {[clubs.length ? count(clubs.length, 'team') : null, follows.length > clubs.length ? count(follows.length - clubs.length, 'competition') : null, howFresh].filter(Boolean).join(' · ')} <span aria-hidden="true">·</span>{' '}
           <button className="text-btn tap" type="button" disabled={loading} onClick={() => void refresh(true)}>
             {loading ? t('Refreshing…') : t('Refresh')}
           </button>

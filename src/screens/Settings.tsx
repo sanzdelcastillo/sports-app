@@ -226,7 +226,8 @@ export function Settings() {
 
       <h2 className="date-head">{t('Move to another phone')}</h2>
       <p className="disclaimer">{t('No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.')}</p>
-      <pre className="share-text setup-code" aria-label={t('Setup code')}>
+      {/* Read aloud it is a hundred loose letters. The button below says what it is for. */}
+      <pre className="share-text setup-code" aria-hidden="true">
         {code}
       </pre>
       <button type="button" className="cta wide" onClick={() => void copyCode()}>

@@ -209,8 +209,8 @@ const phrases = {
   'A TV channel. Needs an antenna or a TV package.': 'Es un canal de TV. Necesitas antena o un paquete de TV.',
   'Not in your apps.': 'No está en tus apps.',
   'No channel or app in {place} has been listed for this game yet.': 'Todavía no aparece ningún canal ni app en {place} para este partido.',
-  "From {who}'s own schedule, read on {day}.": 'Según el calendario de {who}, consultado el {day}.',
-  "From {who}'s own schedule.": 'Según el calendario de {who}.',
+  'From the {who} schedule, read on {day}.': 'Según el calendario de {who}, consultado el {day}.',
+  'From the {who} schedule.': 'Según el calendario de {who}.',
   'Listed for this game.': 'Confirmado en la guía de este partido.',
   'These two share the competition in {place}, so check which one has this game.': 'Estos dos se reparten la competencia en {place}: revisa cuál tiene este partido.',
   'Only some games of this competition are shown in {place}. Check whether this is one of them.': 'En {place} solo pasan algunos partidos de esta competencia. Revisa si este es uno de ellos.',
@@ -780,7 +780,6 @@ const phrases = {
   'Move to another phone': 'Pasar a otro teléfono',
   'No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.':
     'No necesitas cuenta. Copia este código, abre Pitchside en el otro teléfono y pégalo ahí, en esta misma sección.',
-  'Setup code': 'Código de configuración',
   'Copy my code': 'Copiar mi código',
   'Paste a code here': 'Pega un código aquí',
   Restore: 'Recuperar',

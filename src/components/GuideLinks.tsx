@@ -8,12 +8,12 @@ export function GuideLinks({ from }: { from: CameFrom }) {
   return (
     <nav className="guide-links" aria-label={t('Who shows what')}>
       {anythingFree() ? (
-        <Link className="card guide-link" to="/on/free" state={{ from }}>
+        <Link className="card guide-link" to="/on/free" state={{ from }} aria-label={`${t('Free this weekend')}. ${t('Games anyone can watch')}`}>
           <strong>{t('Free this weekend')}</strong>
           <span className="option-sub">{t('Games anyone can watch')}</span>
         </Link>
       ) : null}
-      <Link className="card guide-link" to="/who-shows-what" state={{ from }}>
+      <Link className="card guide-link" to="/who-shows-what" state={{ from }} aria-label={`${t('Who shows what')}. ${t('Every league, in three countries')}`}>
         <strong>{t('Who shows what')}</strong>
         <span className="option-sub">{t('Every league, in three countries')}</span>
       </Link>

@@ -124,6 +124,11 @@ input {
   font: inherit;
 }
 
+/* With large letters a hint can be longer than its box. */
+input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
 button {
   cursor: pointer;
 }
@@ -4146,7 +4151,7 @@ html {
 
 .shows-note,
 .shows-free {
-  margin-left: 6px;
+  margin-left: 2px;
   white-space: nowrap;
 }
 

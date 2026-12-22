@@ -34,11 +34,13 @@ export function TonightCard({ ready }: { ready: boolean }) {
         ? t('Nothing more today. See the days ahead')
         : [count(plan.yours.length, 'game'), live ? t('{n} on now', { n: live }) : null, !live && first ? whenFirst(plan.yours.length, formatKickoff(first.kickoffUtc).clock) : null].filter(Boolean).join(', ')
 
+  const title = t('{day} on your apps', { day: dayWord(useTomorrow ? 1 : 0) })
+
   return (
-    <Link className="card tonight-card" to={useTomorrow ? '/tonight?day=1' : '/tonight'}>
+    <Link className="card tonight-card" to={useTomorrow ? '/tonight?day=1' : '/tonight'} aria-label={`${title}. ${line}`}>
       <TvIcon width={22} height={22} aria-hidden="true" />
       <span className="tonight-words">
-        <strong>{t('{day} on your apps', { day: dayWord(useTomorrow ? 1 : 0) })}</strong>
+        <strong>{title}</strong>
         <span className="option-sub">{line}</span>
       </span>
       <span className="tonight-go" aria-hidden="true">

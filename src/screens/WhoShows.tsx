@@ -37,7 +37,13 @@ export function WhoShows() {
     return listParts(shown.map(outlet), join).map((part, i) => {
       if (typeof part === 'string') return <Fragment key={i}>{part}</Fragment>
       const id = shown[part]
-      const free = names.get(id)!.kind === 'free' ? <span className="shows-free">{t('free')}</span> : null
+      const free =
+        names.get(id)!.kind === 'free' ? (
+          <>
+            {' '}
+            <span className="shows-free">{t('free')}</span>
+          </>
+        ) : null
       if (!home) {
         return (
           <Fragment key={i}>
@@ -63,8 +69,7 @@ export function WhoShows() {
       {s.all.length ? <span className="shows-main">{outlets(s.all, andList)}</span> : null}
       {s.either.length ? (
         <span className="shows-main">
-          {outlets(s.either, orList)}
-          <span className="shows-note">{t('game by game')}</span>
+          {outlets(s.either, orList)} <span className="shows-note">{t('game by game')}</span>
         </span>
       ) : null}
       {s.some.length ? (
