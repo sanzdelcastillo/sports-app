@@ -69,18 +69,22 @@ if [[ "$GITHUB_REF_NAME" == *only-new* ]]; then
   exit $failed
 fi
 
+# A slow Mac needs two runs for the whole walk: iphone/first… and iphone/second….
 part 1 test1NewFan test2AlertsAndMemory
 
-xcrun simctl ui "$UDID" appearance dark
-part 2 test3Dark
-xcrun simctl ui "$UDID" appearance light
+if [[ "$GITHUB_REF_NAME" != *second* ]]; then
+  xcrun simctl ui "$UDID" appearance dark
+  part 2 test3Dark
+  xcrun simctl ui "$UDID" appearance light
 
-part 6 test8NewPages
-# As a fan who reads with larger letters has the phone.
-xcrun simctl ui "$UDID" content_size accessibility-medium
-part 7 test9LargerLetters
-xcrun simctl ui "$UDID" content_size large
-part 8 testVoiceOver
+  part 6 test8NewPages
+  # As a fan who reads with larger letters has the phone.
+  xcrun simctl ui "$UDID" content_size accessibility-medium
+  part 7 test9LargerLetters
+  xcrun simctl ui "$UDID" content_size large
+  part 8 testVoiceOver
+fi
+[[ "$GITHUB_REF_NAME" == *first* ]] && exit $failed
 
 practice_server
 part 3 test4AlertsRing

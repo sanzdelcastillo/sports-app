@@ -129,14 +129,18 @@ extension Walk {
     /// A fan with two clubs and one app, however the last part left the phone.
     func becomeAFan() {
         app.launch()
-        if find("Who do you follow?").waitForExistence(timeout: 25) {
+        // Whichever page comes first. On a slow Mac the very first start can take a minute.
+        let (welcome, week) = (find("Who do you follow?"), find("Your week in soccer"))
+        let since = Date()
+        while !welcome.exists, !week.exists, Date().timeIntervalSince(since) < 120 { sleep(1) }
+        if welcome.exists {
             press(find("Chelsea", .switch), "Chelsea")
             press(find("Liverpool", .switch), "Liverpool")
             press(find("Continue", .button), "Continue")
             press(find("Peacock", .switch), "Peacock")
             press(find("Build my week", .button), "Build my week")
         }
-        see("Your week in soccer", wait: 40)
+        see("Your week in soccer", wait: 90)
         sleep(8)
     }
 

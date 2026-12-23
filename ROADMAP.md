@@ -46,6 +46,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-22 — Version 1.18.1: an address with a slash at its end works too, a stranger can read where our data comes from, and the morning check looks at the pages for search engines
 - 2026-12-22 — Version 1.18:
   - A version for the stores without News and player photos, in case the owner or a store wants it so. Nothing of them is shown or even asked for (`src/lib/edition.ts`)
   - A page for every game a search engine can read: its channels in the three countries with what they cost, and its kickoff on five clocks, in English under `/soccer` and in Spanish under `/futbol`, with a page for each of the next ten days and a list of them all in `sitemap.xml`. Never a score. Hidden from search engines until the app has its own web address (`src/server/guide.ts`, `api/_guide.js`)

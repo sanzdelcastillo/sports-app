@@ -67,9 +67,11 @@ export function Sources() {
           <strong>{t('Mexico')}.</strong> {t('What the clubs and broadcasters announce. Each Liga MX club sells its own home games.')}
         </p>
         <p>{t('Who has each competition we read ourselves, last on {day}.', { day: longDay(currentBook().reviewedOn) })}</p>
-        <Link className="text-btn row-link" to="/who-shows-what" state={{ from: { to: '/sources', name: title } }}>
-          {t('Who shows what')} <Sign>›</Sign>
-        </Link>
+        {onboarded ? (
+          <Link className="text-btn row-link" to="/who-shows-what" state={{ from: { to: '/sources', name: title } }}>
+            {t('Who shows what')} <Sign>›</Sign>
+          </Link>
+        ) : null}
       </div>
 
       <h2 className="date-head">{t('Games, scores and tables')}</h2>

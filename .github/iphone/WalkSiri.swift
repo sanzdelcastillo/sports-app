@@ -21,7 +21,7 @@ extension Walk {
         app.launchEnvironment["PRACTICE_EVENING"] = "\(soon.hour ?? 20):\(soon.minute ?? 0)"
         app.launchEnvironment["PRACTICE_SIRI"] = "1"
         app.launch()
-        see("Your week in soccer", wait: 40, "The app forgot its fan")
+        see("Your week in soccer", wait: 90, "The app forgot its fan")
         sleep(6)
         XCUIDevice.shared.press(.home)
         let note = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Early games tomorrow'")).firstMatch
@@ -36,13 +36,17 @@ extension Walk {
 
     /// Asked twice: out loud, and through Apple's Shortcuts app, where every question an app can answer is listed.
     /// Siri on a simulated iPhone has its moods, so a picture is taken of whatever happens and only Shortcuts must work.
+    /// The answer needs iOS 26.2 (iphone.yml): from 26.5 on, a simulated iPhone runs no app's question, Apple's own
+    /// included (developer.apple.com/forums/thread/836585). A real one does.
     func testSiri() throws {
         becomeAFan()
         XCUIDevice.shared.press(.home)
         sleep(3)
         XCUIDevice.shared.siriService.activate(voiceRecognitionText: "What soccer is on tonight with Pitchside")
-        sleep(12)
-        shot("72-siri")
+        for second in [4, 6, 8] {
+            sleep(UInt32(second))
+            shot("72-siri-\(second)")
+        }
         tree("siri", home)
         XCUIDevice.shared.press(.home)
         sleep(2)
@@ -71,8 +75,20 @@ extension Walk {
         }
         shot("74-our-question")
         named("Soccer tonight").tap()
-        sleep(12)
+        // One of the two ways the answer can begin, wherever the phone writes it.
+        let words = NSPredicate(format: "label CONTAINS[c] 'None of your teams' OR label CONTAINS[c] ' against '")
+        let since = Date()
+        var answer = ""
+        while answer.isEmpty, Date().timeIntervalSince(since) < 45 {
+            for screen in [shortcuts, home] where answer.isEmpty {
+                let line = screen.descendants(matching: .any).matching(words).firstMatch
+                if line.exists { answer = line.label }
+            }
+            sleep(1)
+        }
         shot("75-the-answer")
+        print("WALK the answer: \(answer.isEmpty ? "none on the screen" : answer)")
         tree("answer", home)
+        tree("answer-shortcuts", shortcuts)
     }
 }

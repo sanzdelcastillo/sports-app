@@ -52,6 +52,8 @@ jobs:
       - name: Start a simulated iPhone
         run: |
           RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | sort -V | tail -1)
+          # From iOS 26.5 on a simulated iPhone runs no app's Siri question, not even Apple's own. 26.2 still does.
+          if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-26-2; fi
           UDID=$(xcrun simctl create Pitchside "${{ matrix.phone }}" "$RUNTIME")
           echo "${{ matrix.phone }} on $RUNTIME" | tee -a out/mac.txt
           echo "UDID=$UDID" >> "$GITHUB_ENV"
@@ -88,11 +90,16 @@ jobs:
       - name: Put them where they can be seen
         if: always()
         env:
-          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}
+          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}
         run: |
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
           printf '# Pitchside on a simulated %s\n\nMade from commit %s. Replaced by every new run.\n' "${{ matrix.phone }}" "$GITHUB_SHA" > README.md
           git init -q -b "$TARGET" && git add -A
           git -c user.name='Claude' -c user.email='noreply@anthropic.com' commit -qm "Pictures from a simulated ${{ matrix.phone }}, ${GITHUB_SHA::7} [skip ci]"
-          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$TARGET"
+          # A cloud Mac sometimes loses its connection for a moment.
+          for wait in 20 60 120 0; do
+            git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$TARGET" && exit 0
+            sleep $wait
+          done
+          exit 1

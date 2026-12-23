@@ -140,6 +140,12 @@ export async function check(now = Date.now()) {
   await run('Alerts and widget', async () => (Array.isArray((await get('/api/kickoffs?teams=33,40,42,49,50,529,541&country=us')).games) ? '' : 'the iPhone would get no kickoffs from the server'))
   const game = (week?.response ?? []).find((g) => Date.parse(g.fixture.date) > now)
   if (game) await run('Pictures of shared games', async () => ((await get(`/api/game?id=${game.fixture.id}&as=png`, async (r) => r.headers.get('content-type'))) === 'image/png' ? '' : 'the picture did not come back'))
+  await run('Pages for search engines', async () => {
+    const day = await get('/soccer', (r) => r.text())
+    if (!day.includes('<h1>')) return "today's page came back empty"
+    const link = /<h2><a href="([^"]+)"/.exec(day)?.[1]
+    return !link || (await get(link, (r) => r.text())).includes('"@type":"SportsEvent"') ? '' : 'the page of a game came back empty'
+  })
   await run('Lists of who shows what', async () => {
     const { readFileSync } = await import('node:fs')
     return listsTrouble(['rights/us', 'rights/ca', 'rights/mx', 'prices'].map((name) => readFileSync(new URL(`../src/data/${name}.ts`, import.meta.url), 'utf8')).join('\n'), now)
