@@ -26,7 +26,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Decide what goes into the stores: everything, without News and player photos, or without club crests too. All three are ready. See them on the website with `?edition=store` or `?edition=plain` at the end of the address; the choice is one word in `src/lib/edition.ts`
 - [ ] The app's own web address. Then: the domain in Vercel, and in its settings `PITCHSIDE_ORIGINS` and `PITCHSIDE_ADDRESS`, which opens the pages under `/soccer` and `/futbol` to search engines; the address in `src/lib/site.ts` and in the picture of `index.html`; `sitemap.xml` handed to Google Search Console and Bing; the App Store number in the pages for Apple's banner
 - [ ] Store listing: words and pictures are drafted in English and Spanish. Make the pictures again in April (`store/pictures.py`)
-- [ ] The Home Screen widget and the largest text sizes: tried on simulated iPhones, still to be tried on a real one
+- [ ] The Home Screen widget, the largest text sizes, the note before early games and Siri: tried on simulated iPhones, still to be tried on a real one. Siri needs iOS 26.2 there, because from 26.5 on a simulated iPhone runs no app's question
 
 ## Launch (v1 in stores)
 - [ ] Free / Plus split — agreed: Free = up to 3 clubs, week view, where to watch, calendar export. Plus ≈ $19.99/yr or $2.99/mo = unlimited clubs + competitions, live scores/clock, Match tab, lineups/tables, alerts, catch-up mode
