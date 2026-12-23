@@ -3,6 +3,8 @@ import XCTest
 /// The note the evening before an early game, and the question a fan can ask Siri.
 extension Walk {
     private var home: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
+    /// One of the two ways the answer can go, wherever the phone writes it.
+    private static var answer: NSPredicate { NSPredicate(format: "label CONTAINS[c] 'None of your teams' OR label CONTAINS[c] ' against '") }
 
     /// Tomorrow has two early games (server.py), and tonight's note about them comes in two minutes instead of at eight.
     func testEveningNote() throws {
@@ -43,10 +45,16 @@ extension Walk {
         XCUIDevice.shared.press(.home)
         sleep(3)
         XCUIDevice.shared.siriService.activate(voiceRecognitionText: "What soccer is on tonight with Pitchside")
-        for second in [4, 6, 8] {
-            sleep(UInt32(second))
-            shot("72-siri-\(second)")
+        // The first time, an iPhone asks whether Siri may answer for this app at all.
+        let turnOn = home.buttons["Turn On"].firstMatch
+        if turnOn.waitForExistence(timeout: 25) {
+            shot("72-siri-asks-first")
+            turnOn.tap()
         }
+        let spoken = home.descendants(matching: .any).matching(Self.answer).firstMatch
+        let heard = spoken.waitForExistence(timeout: 30)
+        shot("72-siri-answers")
+        print("WALK out loud: \(heard ? spoken.label : "no answer on the screen")")
         tree("siri", home)
         XCUIDevice.shared.press(.home)
         sleep(2)
@@ -75,13 +83,11 @@ extension Walk {
         }
         shot("74-our-question")
         named("Soccer tonight").tap()
-        // One of the two ways the answer can begin, wherever the phone writes it.
-        let words = NSPredicate(format: "label CONTAINS[c] 'None of your teams' OR label CONTAINS[c] ' against '")
         let since = Date()
         var answer = ""
         while answer.isEmpty, Date().timeIntervalSince(since) < 45 {
             for screen in [shortcuts, home] where answer.isEmpty {
-                let line = screen.descendants(matching: .any).matching(words).firstMatch
+                let line = screen.descendants(matching: .any).matching(Self.answer).firstMatch
                 if line.exists { answer = line.label }
             }
             sleep(1)
