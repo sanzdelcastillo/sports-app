@@ -19,12 +19,14 @@ interface Note {
 }
 const notes = new Map<number, Note>()
 let storeWorks = true
+let storeTakes = 0
 
 type Method = (options: never) => Promise<unknown>
 const plugins: Record<string, Record<string, Method>> = {
   Preferences: {
     keys: async () => {
       if (!storeWorks) throw new Error('not available')
+      if (storeTakes) await new Promise((done) => setTimeout(done, storeTakes))
       return { keys: [...store.keys()] }
     },
     get: async ({ key }: { key: string }) => ({ value: store.get(key) ?? null }),
@@ -241,6 +243,17 @@ await storage.hydrate()
 storage.writeJson('sfp.follows.v1', [])
 await settle()
 expect(store.get('sfp.follows.v1') === '["rma"]', 'the good copy is left alone')
+
+console.log('A settings store that does not answer in time')
+storeWorks = true
+storeTakes = 120
+cleared()
+const asked = Date.now()
+await storage.hydrate(30)
+expect(Date.now() - asked < 100, 'the first screen does not wait for it')
+await new Promise((done) => setTimeout(done, 150))
+expect(storage.readJson('sfp.follows.v1', null) === null, 'and an answer that comes too late changes nothing on the screen')
+storeTakes = 0
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`)

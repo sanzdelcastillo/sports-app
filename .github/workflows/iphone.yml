@@ -90,7 +90,7 @@ jobs:
       - name: Put them where they can be seen
         if: always()
         env:
-          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}
+          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}${{ contains(github.ref_name, 'only-first') && '-first' || '' }}
         run: |
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json

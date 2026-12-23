@@ -202,6 +202,45 @@ h3 {
   margin: 0;
 }
 
+/* A first screen that does not come. It says so after a while and offers a way out (index.html). */
+.slow-start {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ink-muted);
+  animation: slow-start 1ms 8s both;
+}
+
+.slow-start p {
+  margin: 0;
+}
+
+.slow-start a {
+  display: inline-block;
+  padding: 10px 6px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@keyframes slow-start {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+#root:not(:empty) ~ .slow-start {
+  display: none;
+}
+
 .app-shell {
   width: min(480px, 100%);
   margin: 0 auto;

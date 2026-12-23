@@ -37,6 +37,10 @@ app_log() {
   cat server.log >> out/kickoffs.txt || true
 }
 
+# iphone/only-first… opens the app on brand-new iPhones and spoils its first load, to see that the first screen always comes.
+if [[ "$GITHUB_REF_NAME" == *only-first* ]]; then
+  exec .github/iphone/first-open.sh
+fi
 # iphone/only-siri… walks through the evening note and Siri.
 if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   practice_server

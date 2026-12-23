@@ -1,0 +1,91 @@
+import Capacitor
+import os
+import UIKit
+import WebKit
+
+/// The screen the page lives in. It looks after the one thing a page cannot do for itself: being there.
+///
+/// An iPhone may stop a page's process at any moment. Capacitor then asks for the same page once more, but before the
+/// first page has arrived there is nothing to ask for once more, and the app would stay an empty sheet until the fan
+/// closes it. So this screen looks every second whether something has been drawn, and starts the page again if not.
+/// It looks again each time the fan comes back to the app, because a page can also get lost while nobody is looking.
+final class PageViewController: CAPBridgeViewController {
+    private static let log = Logger(subsystem: "com.pitchside.app", category: "page")
+    /// Seconds a load may take before it counts as lost. Longer every time, so that a slow phone does not start over for ever.
+    private static let patience = [10, 20, 40]
+
+    private var clock: Timer?
+    private var starts = 1
+    /// Seconds on the screen, not on the wall: while the app is in the background nothing is late.
+    private var waited = 0
+
+    #if DEBUG
+    /// The walk on a simulated iPhone (.github/iphone/first-open.sh) spoils the first load on purpose, or only looks on.
+    private let practice = ProcessInfo.processInfo.environment["PRACTICE_PAGE"] ?? ""
+    #endif
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        #if DEBUG
+        if practice.contains("lost") { webView?.stopLoading() }
+        if practice.contains("empty") { webView?.loadHTMLString("<div id=root></div>", baseURL: nil) }
+        #endif
+        keepLooking()
+        NotificationCenter.default.addObserver(self, selector: #selector(keepLooking), name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    @objc private func keepLooking() {
+        guard clock == nil else { return }
+        (starts, waited) = (1, 0)
+        clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.look() }
+        }
+    }
+
+    private func look() {
+        guard let webView = webView else { return }
+        waited += 1
+        webView.evaluateJavaScript("document.getElementById('root')?.childElementCount > 0") { [weak self] drawn, _ in
+            if drawn as? Bool == true { self?.isThere() }
+        }
+        #if DEBUG
+        if waited % 5 == 0 { describe(webView) }
+        if practice.contains("watch") { return }
+        #endif
+        // No address and nothing on its way: this load is lost already.
+        if waited >= 2, webView.url == nil, !webView.isLoading {
+            startAgain("nothing is on its way")
+        } else if starts <= Self.patience.count, waited >= Self.patience[starts - 1] {
+            startAgain("nothing drawn")
+        }
+    }
+
+    private func isThere() {
+        guard let clock = clock else { return }
+        clock.invalidate()
+        self.clock = nil
+        Self.log.notice("Drawn \(self.waited) s after start \(self.starts)")
+    }
+
+    private func startAgain(_ why: String) {
+        guard clock != nil, starts <= Self.patience.count else { return }
+        Self.log.error("\(why, privacy: .public) \(self.waited) s after start \(self.starts), so the page starts again")
+        starts += 1
+        waited = 0
+        loadWebView()
+    }
+
+    #if DEBUG
+    /// What the page has to say for itself while it is not there yet.
+    private func describe(_ webView: WKWebView) {
+        let (after, address, busy) = (waited, webView.url?.absoluteString ?? "no address", webView.isLoading)
+        let progress = Int(webView.estimatedProgress * 100)
+        Self.log.notice("After \(after) s: \(address, privacy: .public), \(busy ? "loading" : "not loading", privacy: .public), \(progress)%")
+        let question = "[document.readyState, document.scripts.length + ' scripts', 'theme ' + document.documentElement.dataset.theme, 'root ' + document.getElementById('root')?.childElementCount].join(', ')"
+        webView.evaluateJavaScript(question) { said, trouble in
+            let words = said as? String ?? trouble?.localizedDescription ?? "nothing"
+            Self.log.notice("The page asked after \(after) s says: \(words, privacy: .public)")
+        }
+    }
+    #endif
+}

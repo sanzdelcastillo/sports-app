@@ -61,18 +61,34 @@ export function writeJson<T>(key: string, value: T): void {
   }
 }
 
-/** Phone app only: put back anything localStorage has lost. Must finish before anything is written. */
-export async function hydrate(): Promise<void> {
+/**
+ * Phone app only: put back anything localStorage has lost. Must finish before anything is written.
+ * The first screen waits for this, so it never waits longer than `patience`: without an answer from the phone the app
+ * opens with what it has, and leaves the second copy alone.
+ */
+export async function hydrate(patience = 4000): Promise<void> {
   if (!isNative()) return
-  try {
+  let late = false
+  const putBack = async () => {
     const { keys } = await Preferences.keys()
     for (const key of keys) {
       if (!key.startsWith(PREFIX) || localStorage.getItem(key) !== null) continue
       const { value } = await Preferences.get({ key })
+      if (late) return
       if (value !== null) localStorage.setItem(key, value)
     }
+  }
+  let clock: ReturnType<typeof setTimeout> | undefined
+  const tooLong = new Promise<never>((_, giveUp) => {
+    clock = setTimeout(() => giveUp(new Error('The phone does not answer')), patience)
+  })
+  try {
+    await Promise.race([putBack(), tooLong])
   } catch {
+    late = true
     secondCopy = false
+  } finally {
+    clearTimeout(clock)
   }
 }
 
