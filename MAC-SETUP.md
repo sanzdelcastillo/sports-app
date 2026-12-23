@@ -12,6 +12,8 @@ Everything below runs on your Mac mini. Do it once; after that, shipping a new v
 That is all. The app already knows the address of its server, so no key or setting is needed on the Mac.
 Xcode downloads the rest of what it needs by itself the first time it opens the project; give it a few minutes.
 
+The app installs on the iPhone 8 and every newer one (iOS 16.4 or later). Older iPhones stopped at iOS 15, which the app is not built for.
+
 ## Build and run on your own iPhone
 
 ```
