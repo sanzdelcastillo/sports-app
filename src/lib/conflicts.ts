@@ -1,4 +1,5 @@
 import type { Fixture } from '../domain/types'
+import { fameOf } from '../services/tonight'
 import { MATCH_LENGTH_MS, overlapMs, parseUtc } from './time'
 import { t } from './words'
 
@@ -19,10 +20,10 @@ function clash(a: Fixture, b: Fixture): boolean {
 
 /**
  * Games still to come (or on now) that overlap by 30 minutes or more, as a plan: every game appears once, however many
- * are on together. Order of preference for the live one: a must-watch, then a game the fan can already reach, then the
- * earlier kickoff.
+ * are on together. Order of preference for the live one: a must-watch, then a game the fan can already reach, with one of
+ * their own clubs first, then the earlier kickoff, then the better-known sides.
  */
-export function findClashes(fixtures: Fixture[], canWatch: (f: Fixture) => boolean): Clash[] {
+export function findClashes(fixtures: Fixture[], canWatch: (f: Fixture) => boolean, own: (f: Fixture) => boolean = () => false): Clash[] {
   let left = fixtures
     .filter((f) => f.status === 'scheduled' || f.status === 'live')
     .sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc))
@@ -34,15 +35,20 @@ export function findClashes(fixtures: Fixture[], canWatch: (f: Fixture) => boole
       left = left.slice(1)
       continue
     }
-    const worth = (f: Fixture) => (f.mustWatch ? 2 : 0) + (canWatch(f) ? 1 : 0)
-    const live = together.reduce((best, f) => (worth(f) > worth(best) ? f : best))
+    const worth = (f: Fixture) => (f.mustWatch ? 6 : 0) + (canWatch(f) ? 3 : 0) + (own(f) ? 2 : 0)
+    const better = (f: Fixture, best: Fixture) => worth(f) - worth(best) || best.kickoffUtc.localeCompare(f.kickoffUtc) || fameOf(best) - fameOf(f)
+    const live = together.reduce((best, f) => (better(f, best) > 0 ? f : best))
     const later = left.filter((f) => f !== live && clash(live, f))
     const reason =
       live.mustWatch && !later.every((f) => f.mustWatch)
         ? t('Two of your teams')
-        : canWatch(live) && !later.every(canWatch)
-          ? t('In your apps')
-          : t('Starts first')
+        : own(live) && !later.every(own)
+          ? t('Your team')
+          : canWatch(live) && !later.every(canWatch)
+            ? t('In your apps')
+            : later.every((f) => f.kickoffUtc > live.kickoffUtc)
+              ? t('Starts first')
+              : t('The best-known sides')
     found.push({ live, later, reason })
     left = left.filter((f) => f !== live && !later.includes(f))
   }

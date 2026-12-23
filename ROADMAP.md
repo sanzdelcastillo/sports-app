@@ -45,6 +45,10 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-22 — Version 1.15:
+  - Why a game matters: one line before kickoff on the first screen and on the game's page. A derby by its name, what a cup round leads to, or what a win does to the table, claimed only where the points alone make it certain. Nothing of the table while results are covered, or while others in the league are playing
+  - "I have two hours": the best game for one, two or three hours from now or from any hour of today and tomorrow, on what the fan pays for, with the minute they would come in or leave. Saved games count too
+  - Games that overlap: the fan's own club goes first, when the first game ends, and one tap to save the others with their scores hidden
 - 2026-12-22 — Version 1.14, "My soccer bill" under Apps: what each of a fan's apps has of theirs in the next thirty days, what it costs, which one could be paused and until when, what would add the most games for the money, and the cheapest way to have it all. Worked out on the phone: the list of apps never leaves it. Prices are in `src/data/prices.ts`, to be read again every two months
 - 2026-12-22 — Version 1.13, the right channel:
   - Liga MX in the U.S. club by club as sold for 2026-27: Chivas, Tigres and Juárez at home on Telemundo, Universo and Peacock; Necaxa on FOX; the other fourteen on ViX or TUDN. Serie A and Bundesliga in Spanish on Peacock

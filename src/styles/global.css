@@ -816,6 +816,21 @@ h3 {
   padding: 8px 16px 12px;
 }
 
+/* Why the game matters: one line under the card, before kickoff. */
+.stakes {
+  margin: 0;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.card-featured .stakes {
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top-color: rgba(251, 248, 240, 0.16);
+}
+
 /* ---------- Scoreboard (game page) ---------- */
 
 .card.card-featured {
@@ -4176,6 +4191,71 @@ html {
 
 .shows-some .shows-outlet {
   font-weight: 500;
+}
+
+/* ---------- I have two hours ---------- */
+
+/* Two ways into the evening, one under the other. */
+.tonight-card + .tonight-card {
+  margin-top: -2px;
+}
+
+.view-toggle.time-toggle {
+  margin: 10px 0;
+}
+
+.time-from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.time-from .picker {
+  flex: 1;
+}
+
+.time-pick {
+  margin-bottom: 14px;
+}
+
+.time-pick .fixture {
+  margin-bottom: 0;
+}
+
+.time-fit {
+  margin: 8px 2px 0;
+  font-size: 14px;
+}
+
+.time-pick .stakes {
+  margin-top: 6px;
+  padding: 0 2px;
+  border-top: 0;
+}
+
+.time-pick .worth-ask {
+  margin-top: 8px;
+}
+
+.clash-plan {
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.clash-saved {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pitch-ink);
+}
+
+.clash-saved svg {
+  flex: none;
 }
 
 /* ---------- My soccer bill ---------- */

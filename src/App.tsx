@@ -5,6 +5,7 @@ import { SafetyNet } from './components/SafetyNet'
 import { Bill } from './screens/Bill'
 import { Clubs } from './screens/Clubs'
 import { Conflicts } from './screens/Conflicts'
+import { FreeTime } from './screens/FreeTime'
 import { GameDetail } from './screens/GameDetail'
 import { MyCalendar } from './screens/MyCalendar'
 import { MyWeek } from './screens/MyWeek'
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="/game/:id" element={<GameDetail />} />
             <Route path="/conflicts" element={<Conflicts />} />
             <Route path="/tonight" element={<Tonight />} />
+            <Route path="/two-hours" element={<FreeTime />} />
             <Route path="/on/:id" element={<OnService />} />
             <Route path="/who-shows-what" element={<WhoShows />} />
             <Route path="/bill" element={<Bill />} />

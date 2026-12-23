@@ -3,7 +3,7 @@ import { getLeague } from '../data/leagues'
 import { getTeam, teamByProviderId } from '../data/teams'
 import { isLightColor } from '../lib/color'
 import { groupName, leagueName, leagueShort, sideName, teamName } from '../lib/names'
-import { language, said, t, type Phrase } from '../lib/words'
+import { ordinal, said, t, type Phrase } from '../lib/words'
 import { loadNothing, useLoad } from '../lib/useLoad'
 import { useSpoilers } from '../lib/useSpoilers'
 import type { Fixture, LeagueId, Team } from '../domain/types'
@@ -148,13 +148,6 @@ function TableBadge({ row }: { row: StandingRow }) {
   const src = known?.badgeUrl ?? row.badgeUrl
   if (!src) return <span className="table-badge empty" aria-hidden="true" />
   return <img className="table-badge" src={src} alt="" loading="lazy" width={20} height={20} />
-}
-
-function ordinal(n: number): string {
-  if (language() === 'es') return `${n}.º`
-  const s = ['th', 'st', 'nd', 'rd']
-  const v = n % 100
-  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`
 }
 
 /* ---------- Lineups ---------- */

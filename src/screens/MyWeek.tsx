@@ -4,6 +4,7 @@ import { AppHeader } from '../components/AppHeader'
 import { ClubStrip } from '../components/ClubStrip'
 import { EmptyState } from '../components/EmptyState'
 import { FeaturedGame, GameCardSkeleton, GameRow } from '../components/GameCard'
+import { ClockIcon } from '../components/icons'
 import { PlayerStrip } from '../components/PlayerStrip'
 import { TonightCard } from '../components/TonightCard'
 import { WorthIt } from '../components/WorthIt'
@@ -142,11 +143,15 @@ export function MyWeek() {
   // Games caught in an overlap: the same plan the overlaps page shows.
   const overlaps = useMemo(
     () =>
-      findClashes(week.fixtures, (f) => {
-        const { state } = accessFor(f, subscribed)
-        return state === 'owned' || state === 'free'
-      }).reduce((n, c) => n + 1 + c.later.length, 0),
-    [week.fixtures, subscribed],
+      findClashes(
+        week.fixtures,
+        (f) => {
+          const { state } = accessFor(f, subscribed)
+          return state === 'owned' || state === 'free'
+        },
+        (f) => clubs.some((id) => involvesTeam(f, id)),
+      ).reduce((n, c) => n + 1 + c.later.length, 0),
+    [week.fixtures, subscribed, clubs],
   )
 
   const laterFixtures = useMemo(
@@ -233,6 +238,16 @@ export function MyWeek() {
           ) : null}
 
           <TonightCard ready={settled} />
+          <Link className="card tonight-card" to="/two-hours" aria-label={`${t('I have two hours')}. ${t('The best game for the time you have')}`}>
+            <ClockIcon width={22} height={22} aria-hidden="true" />
+            <span className="tonight-words">
+              <strong>{t('I have two hours')}</strong>
+              <span className="option-sub">{t('The best game for the time you have')}</span>
+            </span>
+            <span className="tonight-go" aria-hidden="true">
+              ›
+            </span>
+          </Link>
         </div>
 
         <aside className="week-side">

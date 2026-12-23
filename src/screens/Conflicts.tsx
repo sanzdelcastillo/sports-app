@@ -3,12 +3,15 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
 import { EmptyState } from '../components/EmptyState'
+import { CheckIcon } from '../components/icons'
 import { TeamCrest } from '../components/TeamCrest'
 import { getTeam } from '../data/teams'
 import { accessFor } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { findClashes } from '../lib/conflicts'
+import { aboutWhen, endOf } from '../lib/freeTime'
 import { leagueShort, matchupOf } from '../lib/names'
+import { involvesTeam } from '../lib/status'
 import { dayLabel, formatKickoff } from '../lib/time'
 import { t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
@@ -17,14 +20,18 @@ import { useAppState } from '../stores/AppState'
 const SHOWN = 6
 
 export function Conflicts() {
-  const { week, subscribed } = useAppState()
+  const { week, subscribed, follows, watchLater, toggleWatchLater } = useAppState()
   const clashes = useMemo(
     () =>
-      findClashes(week.fixtures, (f) => {
-        const { state } = accessFor(f, subscribed)
-        return state === 'owned' || state === 'free'
-      }),
-    [week.fixtures, subscribed],
+      findClashes(
+        week.fixtures,
+        (f) => {
+          const { state } = accessFor(f, subscribed)
+          return state === 'owned' || state === 'free'
+        },
+        (f) => follows.some((id) => !id.startsWith('league:') && involvesTeam(f, id)),
+      ),
+    [week.fixtures, subscribed, follows],
   )
 
   return (
@@ -51,6 +58,21 @@ export function Conflicts() {
                 <ClashLine key={fixture.id} fixture={fixture} subscribed={subscribed} />
               ))}
               {later.length > SHOWN ? <p className="source-note">{t('And {n} more, all on My Week.', { n: later.length - SHOWN })}</p> : null}
+              <p className="clash-plan">
+                {t('{game} ends about {time}. Start the next one then, from the beginning, where your app keeps the whole game.', {
+                  game: matchupOf(getTeam(live.homeTeamId), getTeam(live.awayTeamId)),
+                  time: formatKickoff(aboutWhen(endOf(live))).clock,
+                })}
+              </p>
+              {later.every((f) => watchLater.includes(f.id)) ? (
+                <p className="clash-saved" role="status">
+                  <CheckIcon width={15} height={15} aria-hidden="true" /> {later.length === 1 ? t('Saved for later. Its score stays hidden until you have watched it.') : t('Saved for later. Their scores stay hidden until you have watched them.')}
+                </p>
+              ) : (
+                <button type="button" className="cta secondary wide" onClick={() => later.filter((f) => !watchLater.includes(f.id)).forEach((f) => toggleWatchLater(f.id))}>
+                  {later.length === 1 ? t('Save it for later, score hidden') : t('Save the {n} for later, scores hidden', { n: later.length })}
+                </button>
+              )}
             </article>
           ))}
         </div>

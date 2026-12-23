@@ -13,6 +13,7 @@ import { LiveClock, liveClockLabel } from './LiveClock'
 import { Sign } from './Sign'
 import { TeamCrest } from './TeamCrest'
 import { AccessChip, OpenButton, WatchCta } from './WatchCta'
+import { WhyItMatters } from './WhyItMatters'
 
 /** "6:30" and "PM EST". An offset like "GMT+1" is left off: the top of the page says whose clock it is, and the column is narrow. */
 function splitTime(time: string): { clock: string; rest: string } {
@@ -280,6 +281,7 @@ export function FeaturedGame({ fixture, subscribed }: { fixture: Fixture; subscr
         {fixture.venue ? <div className="featured-venue">{fixture.venue}</div> : null}
       </Link>
       <Actions fixture={fixture} subscribed={subscribed} />
+      <WhyItMatters fixture={fixture} />
     </article>
   )
 }

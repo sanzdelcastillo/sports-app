@@ -8,6 +8,7 @@ import { CalendarPlusIcon } from '../components/icons'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
 import { PastMeetings, WhoIsOut } from '../components/Preview'
 import { AccessChip, AvailabilityBadge, OutletLink, RouteChips, WatchCta } from '../components/WatchCta'
+import { WhyItMatters } from '../components/WhyItMatters'
 import { getTeam } from '../data/teams'
 import type { Fixture } from '../domain/types'
 import { accessFor, currentBook, destinationsForFixture, listingNote, placeName } from '../data/watch'
@@ -111,6 +112,7 @@ export function GameDetail() {
           {fixture.mustWatch ? <span className="badge must"><Sign>★</Sign> {t('Must-watch')}</span> : null}
         </div>
         <HighlightLink fixture={fixture} />
+        <WhyItMatters fixture={fixture} />
       </article>
 
       <div className={`tabs ${visibleTabs.length >= 6 ? 'six' : visibleTabs.length === 5 ? 'five' : 'four'}`} role="tablist" aria-label={t('Game details')}>

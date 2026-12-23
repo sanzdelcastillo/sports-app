@@ -14,6 +14,9 @@ import type { DestinationId, Fixture, LeagueId } from '../src/domain/types'
 import { currentChanges, diffWeek, mergeChanges, snapshotWeek } from '../src/lib/changes'
 import { inkOn, isLightColor } from '../src/lib/color'
 import { buildBill, cheapestSet } from '../src/lib/bill'
+import { matchMinute, picksFor } from '../src/lib/freeTime'
+import { DERBIES, derbyOf, roundLine, tableLine } from '../src/lib/stakes'
+import { SPANISH } from '../src/words/es'
 import { PRICES } from '../src/data/prices'
 import { findClashes } from '../src/lib/conflicts'
 import { buildIcs, downloadGames, escapeIcs } from '../src/lib/ics'
@@ -28,7 +31,7 @@ import { isUpToDate } from './build-server.mjs'
 import { questions } from '../api/_fan.js'
 import { buildWeek } from '../src/services/fixtures'
 import { anyInPlay, applyLive, carryClocks, type LiveUpdate } from '../src/services/livescores'
-import { eventDetail, mapLineups, mapStandings, placeOf, seasonFor, shapeOf } from '../src/services/matchExtras'
+import { eventDetail, mapLineups, mapStandings, placeOf, seasonFor, shapeOf, type StandingRow } from '../src/services/matchExtras'
 import { mapFixture, statusOf, teamFromProvider } from '../src/services/apiFootball'
 import { inferStatus, involvesTeam, scoreLabel } from '../src/lib/status'
 import { liveClockLabel } from '../src/components/LiveClock'
@@ -280,6 +283,48 @@ console.log('The U.S. clubs of Liga MX, and Peacock in Spanish')
   expect(inCountry('us', seriea, ['peacock', 'paramount-plus']).label === 'In your apps · Paramount+', 'and a fan with both gets the one in English first')
   expect(accessFor(epl, ['peacock']).label.startsWith('Peacock or USA Network') && !/Spanish/.test(accessFor(listed(epl, 'Peacock'), ['peacock']).label), 'the Premier League there stays in English')
   expect(destinationsForFixture(listed(seriea, 'Paramount+'), []).filter((d) => !d.some).map((d) => d.id).join() === 'paramount-plus,peacock', 'nothing else is claimed')
+}
+
+console.log('Why a game matters')
+{
+  const club = (n: number, name: string) => teamFromProvider({ id: 970000 + n, name, country: 'England' }).id
+  const sides = ['Alfa', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel'].map((name, i) => ({ id: club(i, name), number: String(970000 + i), name }))
+  const table = (points: number[], more: Partial<Record<number, Partial<StandingRow>>> = {}): StandingRow[] =>
+    points.map((p, i) => ({ teamProviderId: sides[i].number, team: sides[i].name, rank: i + 1, played: 15, won: 0, drawn: 0, lost: 0, goalDiff: 0, points: p, form: 'WDLWD', note: i < 2 ? 'Promotion - Champions League (League phase)' : i > 5 ? 'Relegation - Second' : undefined, ...more[i] }))
+  const says = (a: number, b: number, rows: StandingRow[], mine: number[] = [], round = 'Regular Season - 16') => tableLine({ ...fixture('st', 'epl', 'Premier League'), homeTeamId: sides[a].id, awayTeamId: sides[b].id, round }, rows, new Set(mine.map((i) => sides[i].id)))
+  const usual = table([33, 31, 29, 25, 20, 14, 12, 5])
+  expect(says(0, 1, usual) === 'First against second, 2 points apart.' && says(1, 0, table([33, 33, 29, 25, 20, 14, 12, 5])) === 'First against second, level on points.', 'first against second')
+  expect(says(1, 4, usual) === 'As it stands, a win takes Bravo to the top of the table.' && says(2, 4, table([32, 31, 29, 25, 20, 14, 12, 5])) === 'As it stands, a win brings Charlie level with Alfa at the top.', 'to the top only when the points alone settle it, level when they do not')
+  expect(says(5, 0, usual) === 'As it stands, a win puts Alfa 5 points clear at the top.', 'how far clear')
+  expect(says(3, 6, table([40, 31, 29, 25, 20, 14, 12, 5])) === 'As it stands, a win lifts Golf out of the relegation places.' && !/relegation/.test(says(3, 6, table([40, 31, 29, 25, 20, 15, 12, 5])) ?? ''), 'out of the relegation places, and not when that would take goals')
+  expect(says(2, 4, table([40, 31, 29, 25, 20, 14, 12, 5])) === 'As it stands, a win takes Charlie into the places for the Champions League.', 'into the places for the big cup')
+  expect(says(3, 2, table([40, 31, 28, 27, 20, 14, 12, 5], { 3: { form: 'WWWWW' } })) === 'Delta have won their last five league games.' && says(4, 7, table([40, 31, 27, 25, 20, 14, 12, 2], { 7: { form: 'LDLLD' } })) === 'Hotel are without a win in their last five league games.', 'a run of five')
+  expect(says(4, 3, table([40, 34, 30, 26, 25, 24, 12, 5])) === '4th against 5th, one point apart.' && says(5, 2, table([50, 40, 30, 26, 25, 24, 12, 5])) === 'Charlie are 3rd, Foxtrot 6th.', 'neighbours in the table, and the plain places when there is nothing else')
+  expect(/Bravo/.test(says(0, 3, usual, [3]) ?? 'Bravo') === false && /Golf|Foxtrot/.test(says(6, 0, usual, [6]) ?? ''), "the fan's own side is spoken of first")
+  expect(says(0, 1, usual.map((r) => ({ ...r, played: 3 }))) === null && says(0, 1, []) === null, 'nothing while the season is young, or without a table')
+  const twice = [...usual.map((r) => ({ ...r, group: 'Liga MX: Apertura' })), ...usual.map((r) => ({ ...r, played: 0, points: 0, group: 'Liga MX: Clausura' }))]
+  expect(says(0, 1, twice, [], 'Clausura - 1') === null && says(0, 1, twice, [], 'Apertura - 9') !== null, 'Liga MX: the table of the tournament being played')
+  expect(roundLine('Final') === 'The final. The winner takes the trophy.' && roundLine('Semi-finals') === 'A place in the final is at stake.' && roundLine('Round of 16') === 'A place in the quarterfinals is at stake.' && roundLine('3rd Round') === 'A place in the next round is at stake.' && roundLine('Regular Season - 16') === null && roundLine('League Stage - 7') === null && roundLine('Group A - 1') === null, 'cup rounds, and no guess about anything else')
+  const derby = (a: string, b: string) => derbyOf({ homeTeamId: teamByProviderId(a)!.id, awayTeamId: teamByProviderId(b)!.id })
+  expect(derby('541', '529') === 'El Clásico' && derby('47', '42') === 'The North London derby' && derby('42', '49') === 'A London derby' && derby('42', '40') === null, 'a derby by its name, whoever is at home')
+  expect(DERBIES.every(([a, b, name]) => a !== b && Object.hasOwn(SPANISH.phrases, name)), 'every derby has its Spanish')
+}
+
+console.log('I have two hours')
+{
+  const now = Date.parse('2026-12-26T14:00:00Z')
+  const at = (id: string, time: string, more: Partial<Fixture> = {}): Fixture => ({ ...fixture(id, 'other', 'Soccer'), homeTeamId: 'ars', awayTeamId: 'che', kickoffUtc: `2026-12-26T${time}:00Z`, ...more })
+  const pick = (games: Fixture[], hours: number, kept: Fixture[] = [], follows: string[] = []) => picksFor(games, kept, follows, now, hours, now)
+  const [whole] = pick([at('w', '14:05')], 2)
+  expect(whole.fit === 'whole' && whole.minutes === 115 && pick([at('w', '14:20')], 2)[0].fit === 'first' && pick([at('w', '14:20')], 2)[0].minute === 83, 'a game that fits, and one the fan has to leave')
+  const on = pick([at('l', '13:00', { status: 'live', liveMinute: 44, livePeriod: '2H' })], 1)[0]
+  expect(on.fit === 'rest' && on.minute === 44 && pick([at('l', '13:00', { status: 'live', liveMinute: 45, livePeriod: 'HT' })], 1)[0].minute === null, 'a game that has begun, by its own clock')
+  expect(pick([at('late', '15:45')], 2).length === 0 && pick([at('late', '15:45')], 3)[0].fit === 'first' && pick([at('over', '11:00', { status: 'final' })], 2).length === 0, 'too little of a game is not offered, nor one that is over')
+  const other = at('o', '14:00', { homeTeamId: 'liv', awayTeamId: 'mci' })
+  expect(pick([other, at('mine', '14:10')], 2, [], ['che'])[0].fixture.id === 'mine', "the fan's own team comes first")
+  const saved = at('s', '09:00', { status: 'final', homeScore: 3, awayScore: 3 })
+  expect(pick([], 2, [saved])[0].saved && pick([], 2, [saved])[0].fit === 'whole' && pick([], 1, [saved])[0].fit === 'first' && pick([saved], 2, [saved]).length === 1, 'a game kept for later can start whenever the fan does')
+  expect(matchMinute(30) === 30 && matchMinute(55) === null && matchMinute(80) === 63 && matchMinute(140) === 90, 'minutes on the clock of the game, half-time left out')
 }
 
 console.log('My soccer bill')
@@ -802,6 +847,7 @@ expect(COUNTRIES.every((c) => BOOKS[c].providers.every((p) => [p.url, p.app ?? p
 
 console.log('Games that overlap')
 const at = (id: string, time: string, extra: Partial<Fixture> = {}) => ({ ...fixture(id, 'epl', 'Premier League'), kickoffUtc: `2026-12-26T${time}:00Z`, ...extra })
+expect(findClashes([at('a', '15:00'), at('b', '15:00'), at('c', '15:30')], () => true, (f) => f.id === 'c')[0].live.id === 'c' && findClashes([at('a', '15:00'), at('b', '15:00')], (f) => f.id === 'a', (f) => f.id === 'b')[0].live.id === 'a', "a game of the fan's own club goes first, but not before one they can watch")
 const plan = findClashes([at('a', '15:00'), at('b', '15:00'), at('c', '15:00'), at('d', '20:00')], (f) => f.id === 'b')
 expect(plan.length === 1 && plan[0].live.id === 'b' && plan[0].later.length === 2, 'games at once become one plan, led by the one in the fan\'s apps')
 expect(findClashes([at('a', '12:30'), at('b', '20:00')], () => true).length === 0 && findClashes([at('a', '15:00'), at('b', '15:00', { status: 'postponed' })], () => true).length === 0, 'no clash hours apart, or with a postponed game')
