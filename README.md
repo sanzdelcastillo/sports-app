@@ -142,11 +142,11 @@ There is no account. Teams, players, apps and settings are saved on the phone. T
 
 Pushing to a branch named `iphone/…` builds the iPhone app on a cloud Mac and walks a new fan through it on a simulated iPhone (`.github/workflows/iphone.yml`, `.github/iphone/Walk.swift`). The pictures land on the branches `iphone-pictures` and `iphone-pictures-small`. `walk.sh` also turns the phone dark and lets a kickoff alert ring and a game move while the app is closed. No Apple account needed.
 
-Two shorter runs exist: a branch with `only-widget` in its name tries the widget, one with `only-new` the widget, the newest screens and the largest letters. A run is cancelled when no Mac is free within 15 minutes: start it again from the Actions page, or add `intel` to the branch's name for an older, slower Mac that is usually free (its pictures land on `iphone-pictures-intel`).
+Shorter runs exist for a branch with one of these in its name: `only-widget` tries the widget, `only-new` the widget, the newest screens and the largest letters, `only-siri` the evening note and Siri (on iOS 26.2, because later simulated iPhones run no app's question), and `only-first` opens the app for the first time again and again, also with its first load spoiled on purpose. On an older Mac the whole walk needs two runs, `first` and `second`. A run is cancelled when no Mac is free within 15 minutes: start it again from the Actions page, or add `intel` to the branch's name for an older, slower Mac that is usually free (its pictures land on `iphone-pictures-intel`).
 
 `ios/App/Widget/` is the Home Screen widget. The app leaves it a plan of the week (`src/lib/widgetPlan.ts`), and between visits it asks `/api/kickoffs` for the next two weeks.
 
-`src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. `ios/App/App/KickoffRefresh.swift` keeps the alerts right between visits, at moments iOS chooses. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
+`src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. `ios/App/App/PageViewController.swift` starts the page again when its first screen does not come: Capacitor alone would leave the app empty. `ios/App/App/KickoffRefresh.swift` keeps the alerts right between visits, at moments iOS chooses. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
 
 ## Design
 
