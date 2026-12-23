@@ -1,0 +1,75 @@
+== 1 New phone, only looking on: Drawn 10 s after start 1
+   2026-12-23 02:32:01.846 Df App[39325:1d659] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:32:01.853 Df App[39325:1d659] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:32:06.845 Df App[39325:1d659] [com.pitchside.app:page] After 10 s: capacitor://localhost/welcome, not loading, 100%
+   2026-12-23 02:32:06.846 Df App[39325:1d659] [com.pitchside.app:page] Drawn 10 s after start 1
+   2026-12-23 02:32:06.846 Df App[39325:1d659] [com.pitchside.app:page] The page asked after 10 s says: complete, 1 scripts, theme light, root 1
+== 2 New phone on a busy Mac, only looking on: Drawn 7 s after start 1
+   2026-12-23 02:51:44.268 Df App[52728:27ea1] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:51:44.271 Df App[52728:27ea1] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:51:46.269 Df App[52728:27ea1] [com.pitchside.app:page] Drawn 7 s after start 1
+   (page process stopped 7 s after opening)
+== 3 Page process stopped, only looking on: NOTHING after 60 s
+   2026-12-23 02:53:15.153 Df App[53243:28c2d] [com.pitchside.app:page] After 5 s: no address, not loading, 0%
+   2026-12-23 02:53:15.154 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:20.151 Df App[53243:28c2d] [com.pitchside.app:page] After 10 s: no address, not loading, 0%
+   2026-12-23 02:53:20.155 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 10 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:25.151 Df App[53243:28c2d] [com.pitchside.app:page] After 15 s: no address, not loading, 0%
+   2026-12-23 02:53:25.152 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 15 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:30.152 Df App[53243:28c2d] [com.pitchside.app:page] After 20 s: no address, not loading, 0%
+   2026-12-23 02:53:30.152 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 20 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:35.153 Df App[53243:28c2d] [com.pitchside.app:page] After 25 s: no address, not loading, 0%
+   2026-12-23 02:53:35.159 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 25 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:40.152 Df App[53243:28c2d] [com.pitchside.app:page] After 30 s: no address, not loading, 0%
+   2026-12-23 02:53:40.153 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 30 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:45.152 Df App[53243:28c2d] [com.pitchside.app:page] After 35 s: no address, not loading, 0%
+   2026-12-23 02:53:45.152 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 35 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:50.152 Df App[53243:28c2d] [com.pitchside.app:page] After 40 s: no address, not loading, 0%
+   2026-12-23 02:53:50.152 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 40 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:53:55.151 Df App[53243:28c2d] [com.pitchside.app:page] After 45 s: no address, not loading, 0%
+   2026-12-23 02:53:55.152 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 45 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:54:00.151 Df App[53243:28c2d] [com.pitchside.app:page] After 50 s: no address, not loading, 0%
+   2026-12-23 02:54:00.152 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 50 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:54:05.151 Df App[53243:28c2d] [com.pitchside.app:page] After 55 s: no address, not loading, 0%
+   2026-12-23 02:54:05.152 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 55 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:54:10.151 Df App[53243:28c2d] [com.pitchside.app:page] After 60 s: no address, not loading, 0%
+   2026-12-23 02:54:10.153 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 60 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:54:15.152 Df App[53243:28c2d] [com.pitchside.app:page] After 65 s: no address, not loading, 0%
+   2026-12-23 02:54:15.153 Df App[53243:28c2d] [com.pitchside.app:page] The page asked after 65 s says: complete, 0 scripts, theme undefined, root undefined
+   (page process stopped 5 s after opening)
+== 4 Page process stopped: Drawn 1 s after start 2
+   2026-12-23 02:54:37.950 E  App[57125:2b385] [com.pitchside.app:page] nothing is on its way 2 s after start 1, so the page starts again
+   2026-12-23 02:54:38.953 Df App[57125:2b385] [com.pitchside.app:page] Drawn 1 s after start 2
+== 5 First load lost, only looking on: NOTHING after 40 s
+   2026-12-23 02:54:56.461 Df App[57445:2b7d4] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:54:56.462 Df App[57445:2b7d4] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:01.460 Df App[57445:2b7d4] [com.pitchside.app:page] After 10 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:01.461 Df App[57445:2b7d4] [com.pitchside.app:page] The page asked after 10 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:06.461 Df App[57445:2b7d4] [com.pitchside.app:page] After 15 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:06.461 Df App[57445:2b7d4] [com.pitchside.app:page] The page asked after 15 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:11.461 Df App[57445:2b7d4] [com.pitchside.app:page] After 20 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:11.469 Df App[57445:2b7d4] [com.pitchside.app:page] The page asked after 20 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:16.461 Df App[57445:2b7d4] [com.pitchside.app:page] After 25 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:16.462 Df App[57445:2b7d4] [com.pitchside.app:page] The page asked after 25 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:21.461 Df App[57445:2b7d4] [com.pitchside.app:page] After 30 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:21.462 Df App[57445:2b7d4] [com.pitchside.app:page] The page asked after 30 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:26.460 Df App[57445:2b7d4] [com.pitchside.app:page] After 35 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:26.461 Df App[57445:2b7d4] [com.pitchside.app:page] The page asked after 35 s says: complete, 0 scripts, theme undefined, root undefined
+== 6 First load lost: Drawn 1 s after start 2
+   2026-12-23 02:55:47.617 Df App[60049:2d041] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:47.618 Df App[60049:2d041] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:52.617 Df App[60049:2d041] [com.pitchside.app:page] After 10 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:52.617 Df App[60049:2d041] [com.pitchside.app:page] The page asked after 10 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:57.617 Df App[60049:2d041] [com.pitchside.app:page] After 15 s: capacitor://localhost, loading, 10%
+   2026-12-23 02:55:57.617 Df App[60049:2d041] [com.pitchside.app:page] The page asked after 15 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 02:55:58.617 E  App[60049:2d041] [com.pitchside.app:page] nothing drawn and nothing moving 16 s after start 1, so the page starts again
+   2026-12-23 02:55:59.617 Df App[60049:2d041] [com.pitchside.app:page] Drawn 1 s after start 2
+== 7 First load empty: Drawn 1 s after start 2
+   2026-12-23 02:56:14.935 E  App[61567:2dea9] [com.pitchside.app:page] nothing is on its way 2 s after start 1, so the page starts again
+   2026-12-23 02:56:15.935 Df App[61567:2dea9] [com.pitchside.app:page] Drawn 1 s after start 2
+== 8 Nothing wrong: Drawn 2 s after start 1
+   2026-12-23 02:56:30.151 Df App[61945:2e35e] [com.pitchside.app:page] Drawn 2 s after start 1
+== 9 New phone on a busy Mac: Drawn 9 s after start 1
+   2026-12-23 03:01:20.708 Df App[67239:320fd] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+   2026-12-23 03:01:20.710 Df App[67239:320fd] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+   2026-12-23 03:01:24.736 Df App[67239:320fd] [com.pitchside.app:page] Drawn 9 s after start 1
