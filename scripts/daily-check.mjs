@@ -67,7 +67,7 @@ export function channelsTrouble(events) {
 export function listsTrouble(source, now = Date.now()) {
   const days = [...source.matchAll(/reviewedOn: '(\d{4}-\d{2}-\d{2})'/g)].map((m) => Math.floor((now - Date.parse(m[1])) / DAY))
   const oldest = Math.max(...days)
-  return oldest > LISTS_GO_STALE ? `nobody has read the lists of who shows what for ${oldest} days, and rights change hands` : ''
+  return oldest > LISTS_GO_STALE ? `nobody has read one of the lists of who shows what, or of prices, for ${oldest} days, and both change` : ''
 }
 
 /** `about` is what /api/broadcasts?about=checks answers. */
@@ -142,7 +142,7 @@ export async function check(now = Date.now()) {
   if (game) await run('Pictures of shared games', async () => ((await get(`/api/game?id=${game.fixture.id}&as=png`, async (r) => r.headers.get('content-type'))) === 'image/png' ? '' : 'the picture did not come back'))
   await run('Lists of who shows what', async () => {
     const { readFileSync } = await import('node:fs')
-    return listsTrouble(['us', 'ca', 'mx'].map((c) => readFileSync(new URL(`../src/data/rights/${c}.ts`, import.meta.url), 'utf8')).join('\n'), now)
+    return listsTrouble(['rights/us', 'rights/ca', 'rights/mx', 'prices'].map((name) => readFileSync(new URL(`../src/data/${name}.ts`, import.meta.url), 'utf8')).join('\n'), now)
   })
   return results
 }

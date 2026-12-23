@@ -3,6 +3,7 @@ import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
 import { CountryChoice } from '../components/CountryChoice'
 import { GuideLinks } from '../components/GuideLinks'
+import { BillIcon } from '../components/icons'
 import { Sign } from '../components/Sign'
 import { TonightCard } from '../components/TonightCard'
 import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
@@ -32,6 +33,16 @@ export function Watch() {
         {t("Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.")}
       </p>
       <TonightCard ready />
+      <Link className="card tonight-card" to="/bill" aria-label={`${t('My soccer bill')}. ${t('What each app costs, and which you could pause')}`}>
+        <BillIcon width={22} height={22} aria-hidden="true" />
+        <span className="tonight-words">
+          <strong>{t('My soccer bill')}</strong>
+          <span className="option-sub">{t('What each app costs, and which you could pause')}</span>
+        </span>
+        <span className="tonight-go" aria-hidden="true">
+          ›
+        </span>
+      </Link>
       <GuideLinks from={{ to: '/watch', name: t('Apps') }} />
       <h2 className="date-head">{t('Where you watch')}</h2>
       <CountryChoice />

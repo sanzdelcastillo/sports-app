@@ -343,6 +343,24 @@ export function destinationsForFixture(fixture: Fixture, subscribed: Destination
   return destinations.length ? destinations : [UNKNOWN(fixture)]
 }
 
+/** The outlet itself, and every app or TV package that has it inside. */
+export function waysTo(id: DestinationId): DestinationId[] {
+  return [id, ...carriersOf(id)]
+}
+
+/**
+ * What it takes to be sure of a game: any one of `certain`, or else every one of `options`, because nobody has said yet
+ * which of those will have it. In the commentary the fan wants, where there is any.
+ */
+export function needsFor(fixture: Fixture): { certain: DestinationId[]; options: DestinationId[]; free: boolean } {
+  const { destinations, splitIds } = plan(fixture, [])
+  const every = destinations.filter((d) => !d.some && d.id !== 'other-tv')
+  const theirs = every.filter((d) => !foreign(d))
+  const pool = theirs.length ? theirs : every
+  const certain = pool.filter((d) => !splitIds.includes(d.id))
+  return { certain: certain.map((d) => d.id), options: pool.filter((d) => splitIds.includes(d.id)).map((d) => d.id), free: certain.some((d) => d.kind === 'free') }
+}
+
 /**
  * Every outlet that has this game for certain, for something others will read: "NBC, Peacock, Telemundo (Spanish)".
  * One channel picked for the fan would give away which apps they pay for. Nothing while nobody has said.

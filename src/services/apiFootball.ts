@@ -265,6 +265,21 @@ export async function fetchWeek(teamIds: string[], leagueIds: string[], from: Da
   return { fixtures, missing: data.missing ?? [] }
 }
 
+/** Everything these clubs and competitions have ahead, as far as the schedules go. For "My soccer bill". */
+export async function fetchAhead(teamIds: string[], leagueIds: string[]): Promise<Fixture[]> {
+  const sorted = (ids: string[]) => [...new Set(ids)].sort((a, b) => Number(a) - Number(b)).join(',')
+  const params = new URLSearchParams()
+  if (teamIds.length) params.set('teams', sorted(teamIds))
+  if (leagueIds.length) params.set('leagues', sorted(leagueIds))
+  const data = await takeTurn(() => ask<AfFixture[]>(`${API_ORIGIN}/api/ahead?${params}`, true))
+  if (!Array.isArray(data.response)) throw new Error('The season ahead did not arrive')
+  const mine = new Set(teamIds)
+  return data.response
+    .filter((r) => isWanted(r, mine))
+    .map(mapFixture)
+    .filter((f): f is Fixture => f !== null)
+}
+
 const NEXT_TTL_MS = 12 * 60 * 60 * 1000
 
 async function nextGame(key: string, question: string): Promise<Fixture | null> {

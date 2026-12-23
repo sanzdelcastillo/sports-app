@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
 import { SafetyNet } from './components/SafetyNet'
+import { Bill } from './screens/Bill'
 import { Clubs } from './screens/Clubs'
 import { Conflicts } from './screens/Conflicts'
 import { GameDetail } from './screens/GameDetail'
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="/tonight" element={<Tonight />} />
             <Route path="/on/:id" element={<OnService />} />
             <Route path="/who-shows-what" element={<WhoShows />} />
+            <Route path="/bill" element={<Bill />} />
             <Route path="/tables" element={<Tables />} />
             <Route path="/news" element={<News />} />
             <Route path="/player/:id" element={<Player key={location.pathname} />} />

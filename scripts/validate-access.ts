@@ -13,6 +13,8 @@ import { compact as compactListings } from '../api/broadcasts.js'
 import type { DestinationId, Fixture, LeagueId } from '../src/domain/types'
 import { currentChanges, diffWeek, mergeChanges, snapshotWeek } from '../src/lib/changes'
 import { inkOn, isLightColor } from '../src/lib/color'
+import { buildBill, cheapestSet } from '../src/lib/bill'
+import { PRICES } from '../src/data/prices'
 import { findClashes } from '../src/lib/conflicts'
 import { buildIcs, downloadGames, escapeIcs } from '../src/lib/ics'
 import { notificationId } from '../src/lib/alertText'
@@ -278,6 +280,30 @@ console.log('The U.S. clubs of Liga MX, and Peacock in Spanish')
   expect(inCountry('us', seriea, ['peacock', 'paramount-plus']).label === 'In your apps · Paramount+', 'and a fan with both gets the one in English first')
   expect(accessFor(epl, ['peacock']).label.startsWith('Peacock or USA Network') && !/Spanish/.test(accessFor(listed(epl, 'Peacock'), ['peacock']).label), 'the Premier League there stays in English')
   expect(destinationsForFixture(listed(seriea, 'Paramount+'), []).filter((d) => !d.some).map((d) => d.id).join() === 'paramount-plus,peacock', 'nothing else is claimed')
+}
+
+console.log('My soccer bill')
+{
+  const now = new Date('2026-12-22T12:00:00Z')
+  const on = (id: string, leagueId: LeagueId, day: string, ...names: string[]): Fixture => ({ ...fixture(id, leagueId, leagueId), kickoffUtc: `${day}T15:00:00Z`, ...(names.length ? { broadcasts: broadcastsFromNames(names) } : {}) })
+  const ahead = [on('b1', 'ucl', '2027-01-19'), on('b2', 'epl', '2026-12-26', 'USA Net'), on('b3', 'epl', '2026-12-27', 'NBC'), on('b4', 'epl', '2027-01-16'), on('b5', 'laliga', '2027-01-03', 'ESPN+'), on('b6', 'bundesliga', '2027-01-09'), on('b7', 'ucl', '2027-02-16'), on('b8', 'facup', '2027-02-13')]
+  const of = (mine: DestinationId[], follows: string[] = []) => buildBill(ahead, mine, follows, now)
+  const line = (mine: DestinationId[], id: DestinationId, follows: string[] = []) => of(mine, follows).lines.find((l) => l.id === id)!
+  const two = of(['peacock', 'paramount-plus'])
+  expect(two.games.length === 6 && two.owned === 2 && two.free === 1 && two.missing === 2 && two.pending === 1, 'thirty days of games, by who has them')
+  expect(two.cost === 21.98 && two.lines.length === 2 && line(['peacock'], 'peacock').only === 1 && line(['peacock'], 'peacock').maybe === 1, 'what it costs, what only that app has, and what could still land there')
+  expect(line(['espn-plus', 'espn-unlimited'], 'espn-plus').advice === 'spare' && line(['espn-plus'], 'espn-plus').advice === 'keep', 'an app inside another one is one too many')
+  const quiet = buildBill(ahead.filter((f) => f.id !== 'b1'), ['paramount-plus'], [], now).lines[0]
+  expect(quiet.advice === 'rest' && quiet.next?.id === 'b7', 'nothing next month: it can rest until the day of its next game')
+  expect(line(['apple-tv-mls'], 'apple-tv-mls', ['league:mls']).awaited === 'mls' && line(['apple-tv-mls'], 'apple-tv-mls', ['league:epl']).awaited === null, 'between two seasons it says so, instead of promising an empty year')
+  expect(two.extras[0].games > 0 && two.extras.every((e, i, all) => i === 0 || (all[i - 1].price?.monthly ?? 1e9) / all[i - 1].games <= (e.price?.monthly ?? 1e9) / e.games), 'what to add: the most games for the money first')
+  expect(two.cheapest!.ids.join() === 'peacock,paramount-plus,espn-plus,sling-blue' && two.cheapest!.cost === 81.96 && two.cheapest!.games === 5, 'the cheapest way to have it all covers a game whose channel is not set on both of them')
+  expect(cheapestSet([{ certain: 0b011, options: [] }, { certain: 0b110, options: [] }], [5, 9, 5]) === 0b010 && cheapestSet([{ certain: 0b001, options: [0b010, 0b100] }], [20, 5, 5]) === 0b110, 'one dear service can beat two cheap ones, and two cheap ones a dear one')
+  setCountry('mx')
+  const inMexico = buildBill([on('m1', 'laliga', '2027-01-03'), on('m2', 'ucl', '2027-01-19')], ['hbo-max'], [], now)
+  setCountry('us')
+  expect(inMexico.unsold.games === 1 && inMexico.unsold.on.join() === 'sky-mx' && inMexico.cheapest!.ids.join() === 'fox,hbo-max' && inMexico.lines[0].advice === 'wait', 'Mexico: a service without a price of its own is named, not priced')
+  expect(COUNTRIES.every((c) => Object.keys(PRICES[c].of).every((id) => BOOKS[c].providers.some((p) => p.id === id && ['subscription', 'bundle'].includes(p.kind)))), 'every price belongs to a service of that country')
 }
 
 console.log('Commentary: English, Spanish or either')

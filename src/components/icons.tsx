@@ -123,6 +123,16 @@ export function TvIcon(props: IconProps) {
   )
 }
 
+/** A till receipt. */
+export function BillIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>
+      <path d="M5.5 3.5h13v17l-2.6-1.7-2.2 1.7-1.7-1.7-1.7 1.7-2.2-1.7-2.6 1.7z" strokeLinejoin="round" />
+      <path d="M9 8.5h6M9 12.5h6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function GearIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" {...props}>

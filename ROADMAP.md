@@ -45,6 +45,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-22 — Version 1.14, "My soccer bill" under Apps: what each of a fan's apps has of theirs in the next thirty days, what it costs, which one could be paused and until when, what would add the most games for the money, and the cheapest way to have it all. Worked out on the phone: the list of apps never leaves it. Prices are in `src/data/prices.ts`, to be read again every two months
 - 2026-12-22 — Version 1.13, the right channel:
   - Liga MX in the U.S. club by club as sold for 2026-27: Chivas, Tigres and Juárez at home on Telemundo, Universo and Peacock; Necaxa on FOX; the other fourteen on ViX or TUDN. Serie A and Bundesliga in Spanish on Peacock
   - Canada: the channel of each La Liga, MLS, NWSL, Northern Super League and Canadian Premier League game on TSN, down to TSN 1 to 5, and TSN Premium apart from TSN
