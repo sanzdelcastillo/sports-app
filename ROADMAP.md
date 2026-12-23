@@ -46,7 +46,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
-- 2026-12-23 — Version 1.18.8: the channels no longer hang on GitHub's timetable, whose first rounds on December 23 did not come. When the last reading is more than 14 hours old the live server reads the broadcasters' schedules itself (`/api/broadcasts?about=schedules`). The morning check has four tries, and a weekly test that was dropped is made up for at the next reading
+- 2026-12-23 — Versions 1.18.8 and 1.18.9: the channels no longer hang on GitHub's timetable, whose first rounds on December 23 did not come. When the last reading of a broadcaster is more than 14 hours old the live server reads the broadcasters' schedules itself (`/api/broadcasts?about=schedules`). The morning check has four tries, and a weekly test that was dropped is made up for at the next reading
 - 2026-12-23 — Version 1.18.7: under "On other services" a small iPhone cut long names such as "Manchester United"; those rows now use the whole width of their box, and on the narrowest screens every name fits beside every button
 - 2026-12-23 — Version 1.18.6: a connection that hangs no longer leaves gray boxes. Every question to the server has a time limit and a second try (`src/lib/ask.ts`); after that the app says so, shows the saved week when there is one, and asks again every half minute by itself. A single stuck question could also freeze the live scores until the app was opened again
 - 2026-12-23 — Version 1.18.5: on an iPhone with iOS 16 a game's page could slide sideways, because that iOS gives every button wide margins of its own. Every button now names its own, and nothing is too wide on the smallest screens either

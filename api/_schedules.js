@@ -2,8 +2,9 @@
    and left on the branch "channels" of this project. Reading them from there means that a new week of channels needs
    no new version of the app.
    GitHub does not promise that its robots start: they can be late, and stop altogether after sixty quiet days. When the
-   last reading is too old, this server reads the pages itself (/api/broadcasts?about=schedules). Vercel's network keeps
-   that answer for six hours, so the pages are asked for a few times a day, however many fans there are.
+   last reading of a broadcaster is too old, this server reads the pages itself (/api/broadcasts?about=schedules).
+   Vercel's network keeps that answer for six hours, so the pages are asked for a few times a day, however many fans
+   there are.
    A schedule that nobody has renewed for a week is left out, and the app falls back to the other lists. */
 
 import { readAll } from '../scripts/read-schedules.mjs'
@@ -65,7 +66,7 @@ async function read() {
     wait = RETRY_MS
     complain(error)
   }
-  if (OWN && !sources.some((s) => Date.now() - Date.parse(s.readAt) < LATE_MS)) {
+  if (OWN && (!sources.length || sources.some((s) => Date.now() - Date.parse(s.readAt) > LATE_MS))) {
     const own = await Promise.race([ownReading(), new Promise((go) => setTimeout(go, PATIENCE_MS))])
     if (own) sources = newest(sources, own)
     else wait = RETRY_MS
