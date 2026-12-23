@@ -46,6 +46,9 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-23 — Version 1.18.5: on an iPhone with iOS 16 a game's page could slide sideways, because that iOS gives every button wide margins of its own. Every button now names its own, and nothing is too wide on the smallest screens either
+- 2026-12-23 — Version 1.18.4: the first screen always comes. A simulated iPhone stopped the page's process while the app was opening for the first time, and the app stayed empty. Now the iPhone app sees that nothing was drawn and starts the page again (`PageViewController.swift`), the app no longer waits for ever for the phone's own storage, and a page that takes more than eight seconds says so and offers "Try again". The oldest iPhone it installs on is now the iPhone 8 (iOS 16.4), the oldest the app is built for
+- 2026-12-22 — Version 1.18.3: words and dates that no longer break in two on small iPhones
 - 2026-12-22 — Version 1.18.2: shared pictures, the calendar and the pages for search engines name only the channels that are certain. A Chivas home game in the U.S. was announced on Telemundo and Universo before anybody had said which of the two gets it
 - 2026-12-22 — Version 1.18.1: an address with a slash at its end works too, a stranger can read where our data comes from, and the morning check looks at the pages for search engines
 - 2026-12-22 — Version 1.18:

@@ -13,7 +13,7 @@ part() { # part <number> <test>…
       | tee part.log | grep -E "error:|passed|failed|WALK|\*\*" | tail -40 && { cat part.log >> walk.log; return; }
     cat part.log >> walk.log
     # On a slow Mac Apple's test runner sometimes does not start at all. That says nothing about the app, so once more.
-    grep -q "failed to initialize for UI testing" part.log || break
+    grep -q "Test Case .* started" part.log && break
   done
   failed=1
 }

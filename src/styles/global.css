@@ -1272,6 +1272,7 @@ h3 {
 .icon-btn {
   width: 44px;
   height: 44px;
+  padding: 0;
   border-radius: var(--r-control);
   border: 1px solid var(--ink);
   background: transparent;
@@ -1448,8 +1449,10 @@ h3 {
   margin: 16px 0 12px;
 }
 
+/* Buttons name their own padding: an iPhone with iOS 16 otherwise gives each a wide one, and five tabs outgrow the page. */
 .tab {
   min-height: 44px;
+  padding: 0 4px;
   border: 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
@@ -1851,8 +1854,15 @@ h3 {
 }
 
 .tabs.five .tab {
+  padding: 0 2px;
   font-size: 15px;
   letter-spacing: 0.01em;
+}
+
+@media (max-width: 350px) {
+  .tabs.five .tab {
+    font-size: 14px;
+  }
 }
 
 /* ---------- Form and table ---------- */
@@ -1862,6 +1872,13 @@ h3 {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 12px;
+}
+
+/* A small iPhone set to larger display: five results do not fit beside a crest twice. */
+@media (max-width: 350px) {
+  .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .form-team {
@@ -3174,6 +3191,7 @@ html {
 
 .view-tab {
   min-height: 44px;
+  padding: 0 6px;
   border: 0;
   border-radius: 6px;
   background: transparent;

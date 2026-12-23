@@ -59,6 +59,8 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *only-old* ]]; then
             xcodebuild -downloadPlatform iOS -buildVersion 16.4 2>&1 | tr '\r' '\n' | tail -1 | tee -a out/mac.txt
             RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-16-4
+            # Everything on a fresh one is slow until this is done.
+            xcrun simctl runtime dyld_shared_cache update --all 2>&1 | tail -2 || true
             if [[ "$PHONE" == *Pro ]]; then PHONE='iPhone 8'; fi
           fi
           UDID=$(xcrun simctl create Pitchside "$PHONE" "$RUNTIME")
