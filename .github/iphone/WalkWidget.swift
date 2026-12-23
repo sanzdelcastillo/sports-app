@@ -126,32 +126,6 @@ extension Walk {
 
     // MARK: - The real one
 
-    /// A fan with two clubs and one app, however the last part left the phone.
-    func becomeAFan() {
-        app.launch()
-        // Whichever page comes first. On a slow Mac the very first start can take a minute.
-        let (welcome, week) = (find("Who do you follow?"), find("Your week in soccer"))
-        let since = Date()
-        while !welcome.exists, !week.exists, Date().timeIntervalSince(since) < 120 { sleep(1) }
-        if welcome.exists {
-            press(find("Chelsea", .switch), "Chelsea")
-            press(find("Liverpool", .switch), "Liverpool")
-            press(find("Continue", .button), "Continue")
-            press(find("Peacock", .switch), "Peacock")
-            press(find("Build my week", .button), "Build my week")
-        }
-        see("Your week in soccer", wait: 90)
-        sleep(8)
-    }
-
-    /// Everything on the screen, in words, for when something is not where it was expected.
-    func tree(_ name: String, _ screen: XCUIApplication) {
-        let words = XCTAttachment(string: screen.debugDescription)
-        words.name = "tree-\(name).txt"
-        words.lifetime = .keepAlways
-        add(words)
-    }
-
     /// Whether the middle of the gallery is still white. The widget's own paper color is a shade warmer.
     private func galleryIsBlank() -> Bool {
         guard let screen = XCUIScreen.main.screenshot().image.cgImage,

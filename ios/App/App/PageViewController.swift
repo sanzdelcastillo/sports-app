@@ -12,7 +12,7 @@ import WebKit
 final class PageViewController: CAPBridgeViewController {
     private static let log = Logger(subsystem: "com.pitchside.app", category: "page")
     /// Seconds a load may take before it counts as lost. Longer every time, so that a slow phone does not start over for ever.
-    private static let patience = [10, 20, 40]
+    private static let patience = [15, 30, 60]
 
     private var clock: Timer?
     private var starts = 1

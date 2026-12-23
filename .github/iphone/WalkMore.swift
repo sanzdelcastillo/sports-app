@@ -7,8 +7,8 @@ extension Walk {
     private func bar(_ name: String) -> XCUIElement { app.webViews.links.matching(NSPredicate(format: "label ==[c] %@", name)).firstMatch }
 
     /// What Apple's own checker finds on this screen, written down. It guesses a lot about web pages, so it fails nothing.
-    @available(iOS 17.0, *)
     private func audit(_ screen: String) {
+        guard #available(iOS 17.0, *) else { return }
         var found: [String: Int] = [:]
         try? app.performAccessibilityAudit { issue in
             let size = issue.element?.frame.size ?? .zero

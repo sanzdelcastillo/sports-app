@@ -57,7 +57,7 @@ jobs:
           PHONE='${{ matrix.phone }}'
           # iphone/only-old… tries the oldest iOS that can install the app. Apple keeps it for download.
           if [[ "$GITHUB_REF_NAME" == *only-old* ]]; then
-            xcodebuild -downloadPlatform iOS -buildVersion 16.4 2>&1 | tail -3 | tee -a out/mac.txt
+            xcodebuild -downloadPlatform iOS -buildVersion 16.4 2>&1 | tr '\r' '\n' | tail -1 | tee -a out/mac.txt
             RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-16-4
             if [[ "$PHONE" == *Pro ]]; then PHONE='iPhone 8'; fi
           fi
