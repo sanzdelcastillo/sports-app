@@ -4239,6 +4239,129 @@ var STILL_ON_MS = 3 * 60 * 60 * 1e3;
 // src/services/apiFootball.ts
 init_define_import_meta_env();
 
+// src/data/womensWorldCup.ts
+init_define_import_meta_env();
+var SIDES = [
+  ["BRA", "Brazil", 1726],
+  ["NZL", "New Zealand", 1716],
+  ["PRK", "North Korea", 21343],
+  ["P1", ["Austria", "El Salvador"]],
+  ["COL", "Colombia", 1737],
+  ["DEN", "Denmark", 1779],
+  ["ENG", "England", 1721],
+  ["MAR", "Morocco", 14461],
+  ["ESP", "Spain", 1736],
+  ["AUS", "Australia", 1722],
+  ["MWI", "Malawi", 22550],
+  ["ARG", "Argentina", 1782],
+  ["CAN", "Canada", 1717],
+  ["CHN", "China", 1723],
+  ["ITA", "Italy", 1748],
+  ["P2", ["Venezuela", "South Africa"]],
+  ["GER", "Germany", 1719],
+  ["KOR", "South Korea", 1728],
+  ["NOR", "Norway", 1724],
+  ["P3", ["Haiti", "Ghana"]],
+  ["FRA", "France", 1725],
+  ["ISL", "Iceland", 1746],
+  ["CMR", "Cameroon", 1738],
+  ["JAM", "Jamaica", 1785],
+  ["NED", "Netherlands", 1733],
+  ["ALG", "Algeria", 18257],
+  ["JPN", "Japan", 1720],
+  ["MEX", "Mexico", 1729],
+  ["USA", "USA", 1718],
+  ["PHI", "Philippines", 17892],
+  ["IRL", "Ireland", 14456],
+  ["SWE", "Sweden", 1739]
+];
+var CUP_SIDES = new Map(SIDES.map(([code, name, id]) => [code, { code, names: typeof name === "string" ? [name] : name, id }]));
+var CUP_GROUPS = Object.fromEntries("ABCDEFGH".split("").map((g, i) => [g, SIDES.slice(i * 4, i * 4 + 4).map(([code]) => code)]));
+var CUP_CITIES = {
+  RIO: { city: "Rio de Janeiro", stadium: "Maracan\xE3" },
+  SAO: { city: "S\xE3o Paulo", stadium: "Neo Qu\xEDmica Arena" },
+  BSB: { city: "Bras\xEDlia", stadium: "Man\xE9 Garrincha" },
+  BHZ: { city: "Belo Horizonte", stadium: "Mineir\xE3o" },
+  SSA: { city: "Salvador", stadium: "Arena Fonte Nova" },
+  FOR: { city: "Fortaleza", stadium: "Arena Castel\xE3o" },
+  REC: { city: "Recife", stadium: "Arena de Pernambuco" },
+  POA: { city: "Porto Alegre", stadium: "Beira-Rio" }
+};
+var GAMES = [
+  [1, "06-24T19:00", "A", "BRA", "NZL", "RIO"],
+  [2, "06-25T23:00", "A", "PRK", "P1", "SSA"],
+  [3, "06-25T16:00", "B", "COL", "DEN", "BSB"],
+  [4, "06-25T19:00", "B", "ENG", "MAR", "SAO"],
+  [5, "06-26T18:00", "C", "ESP", "AUS", "BHZ"],
+  [6, "06-26T21:00", "C", "MWI", "ARG", "POA"],
+  [7, "06-26T15:30", "D", "ITA", "P2", "FOR"],
+  [8, "06-27T00:00", "D", "CAN", "CHN", "RIO"],
+  [9, "06-27T15:30", "E", "GER", "P3", "REC"],
+  [10, "06-28T00:00", "E", "KOR", "NOR", "BSB"],
+  [11, "06-27T18:30", "F", "FRA", "ISL", "SSA"],
+  [12, "06-27T21:00", "F", "CMR", "JAM", "SAO"],
+  [13, "06-28T18:00", "G", "NED", "ALG", "FOR"],
+  [14, "06-28T21:00", "G", "JPN", "MEX", "BHZ"],
+  [15, "06-29T00:00", "H", "USA", "PHI", "POA"],
+  [16, "06-29T19:00", "H", "IRL", "SWE", "SSA"],
+  [17, "06-29T16:00", "A", "P1", "NZL", "REC"],
+  [18, "06-29T23:00", "A", "BRA", "PRK", "SAO"],
+  [19, "06-30T21:00", "B", "ENG", "COL", "BHZ"],
+  [20, "06-30T18:00", "B", "DEN", "MAR", "POA"],
+  [21, "07-01T00:00", "C", "ARG", "AUS", "RIO"],
+  [22, "07-01T17:00", "C", "ESP", "MWI", "BSB"],
+  [23, "07-01T23:00", "D", "P2", "CHN", "REC"],
+  [24, "07-01T20:00", "D", "CAN", "ITA", "SAO"],
+  [25, "07-02T19:00", "E", "GER", "KOR", "FOR"],
+  [26, "07-02T22:00", "E", "NOR", "P3", "SSA"],
+  [27, "07-02T16:00", "F", "JAM", "ISL", "BHZ"],
+  [28, "07-03T19:00", "F", "FRA", "CMR", "POA"],
+  [29, "07-03T16:00", "G", "ALG", "MEX", "REC"],
+  [30, "07-03T23:00", "G", "JPN", "NED", "RIO"],
+  [31, "07-04T16:00", "H", "SWE", "PHI", "FOR"],
+  [32, "07-04T19:00", "H", "USA", "IRL", "SAO"],
+  [33, "07-04T22:00", "A", "NZL", "PRK", "SSA"],
+  [34, "07-04T22:00", "A", "P1", "BRA", "BSB"],
+  [35, "07-05T19:00", "B", "MAR", "COL", "REC"],
+  [36, "07-05T19:00", "B", "DEN", "ENG", "RIO"],
+  [37, "07-05T22:00", "C", "ARG", "ESP", "BHZ"],
+  [38, "07-05T22:00", "C", "AUS", "MWI", "POA"],
+  [39, "07-06T23:00", "D", "P2", "CAN", "FOR"],
+  [40, "07-06T23:00", "D", "CHN", "ITA", "BSB"],
+  [41, "07-07T17:00", "E", "P3", "KOR", "REC"],
+  [42, "07-07T17:00", "E", "NOR", "GER", "BHZ"],
+  [43, "07-07T20:00", "F", "ISL", "CMR", "SSA"],
+  [44, "07-07T20:00", "F", "JAM", "FRA", "RIO"],
+  [45, "07-08T19:00", "G", "MEX", "NED", "FOR"],
+  [46, "07-08T19:00", "G", "ALG", "JPN", "SAO"],
+  [47, "07-09T00:00", "H", "SWE", "USA", "BSB"],
+  [48, "07-09T00:00", "H", "PHI", "IRL", "POA"],
+  [49, "07-10T23:00", "R16", "1A", "2B", "FOR"],
+  [50, "07-10T19:00", "R16", "1C", "2D", "REC"],
+  [51, "07-11T16:00", "R16", "1B", "2A", "BHZ"],
+  [52, "07-11T20:00", "R16", "1D", "2C", "SAO"],
+  [53, "07-12T19:00", "R16", "1E", "2F", "POA"],
+  [54, "07-12T23:00", "R16", "1G", "2H", "SSA"],
+  [55, "07-13T17:00", "R16", "1F", "2E", "FOR"],
+  [56, "07-13T21:00", "R16", "1H", "2G", "BSB"],
+  [57, "07-16T23:00", "QF", "W49", "W50", "BHZ"],
+  [58, "07-16T19:00", "QF", "W53", "W54", "RIO"],
+  [59, "07-17T20:00", "QF", "W51", "W52", "FOR"],
+  [60, "07-17T16:00", "QF", "W55", "W56", "SAO"],
+  [61, "07-20T19:00", "SF", "W57", "W58", "SAO"],
+  [62, "07-21T19:00", "SF", "W59", "W60", "RIO"],
+  [63, "07-24T19:00", "3RD", "L61", "L62", "SAO"],
+  [64, "07-25T19:00", "FINAL", "W61", "W62", "RIO"]
+];
+var CUP_GAMES = GAMES.map(([n, at, stage, home, away, city]) => ({ n, kickoffUtc: `2027-${at}:00.000Z`, stage, home, away, city }));
+var CUP_SEASON = 2027;
+var CUP_STARTS = CUP_GAMES[0].kickoffUtc;
+function cupGameOf(a, b) {
+  const code = (id) => SIDES.find(([, , number]) => number === id)?.[0];
+  const [x, y] = [code(a), code(b)];
+  return x && y ? CUP_GAMES.find((g) => g.stage.length === 1 && (g.home === x && g.away === y || g.home === y && g.away === x)) : void 0;
+}
+
 // src/lib/storage.ts
 init_define_import_meta_env();
 var import_preferences = __toESM(require_plugin_cjs4(), 1);
@@ -4305,13 +4428,14 @@ function mapFixture(f) {
   const away = teamFromProvider(f.teams.away, own);
   const short = f.fixture.status.short;
   const status = statusOf(short);
-  const kickoffUtc = new Date(f.fixture.date).toISOString();
+  const cup = String(f.league.id) === "8" && f.league.season === CUP_SEASON && !f.fixture.venue?.name && status === "scheduled" ? cupGameOf(f.teams.home.id, f.teams.away.id) : void 0;
+  const kickoffUtc = cup?.kickoffUtc ?? new Date(f.fixture.date).toISOString();
   return {
     id: String(f.fixture.id),
     leagueId,
     leagueName: getLeague(leagueId).name,
     kickoffUtc,
-    venue: f.fixture.venue?.name ?? "",
+    venue: f.fixture.venue?.name ?? (cup ? `${CUP_CITIES[cup.city].stadium}, ${CUP_CITIES[cup.city].city}` : ""),
     homeTeamId: home.id,
     awayTeamId: away.id,
     homeScore: f.goals.home,
@@ -6154,6 +6278,37 @@ var phrases = {
   "Sky Sports (Sky or izzi)": "Sky Sports (Sky o izzi)",
   "Pay TV (izzi, Totalplay, Megacable\u2026)": "TV de paga (izzi, Totalplay, Megacable\u2026)",
   "Pay TV": "TV de paga",
+  /* ---------- Women's World Cup ---------- */
+  "Women's World Cup 2027": "Mundial Femenil 2027",
+  "Groups, bracket and every kickoff in your time": "Grupos, llaves y todos los horarios en tu hora",
+  "Brazil, June 24 to July 25. Kickoffs in {zone}.": "Brasil, del 24 de junio al 25 de julio. Horarios en {zone}.",
+  "days to go until {game}": ["d\xEDa para {game}", "d\xEDas para {game}"],
+  "It is on now.": "Ya se est\xE1 jugando.",
+  "In {place}, every game is on {service}.": "En {place}, todos los partidos van por {service}.",
+  "In {place}, nobody has been named to show it yet.": "En {place} todav\xEDa no se sabe qui\xE9n lo transmite.",
+  "Follow every game": "Seguir todos los partidos",
+  "You follow all of it": "Lo sigues completo",
+  "All 32 teams": "Las 32 selecciones",
+  "And after the groups": "Y despu\xE9s de los grupos",
+  "First in the group": "Si queda primera",
+  "Second in the group": "Si queda segunda",
+  "Against the first in Group {group}.": "Contra la primera del Grupo {group}.",
+  "Against the second in Group {group}.": "Contra la segunda del Grupo {group}.",
+  Groups: "Grupos",
+  Schedule: "Calendario",
+  Bracket: "Llaves",
+  "Group {group}": "Grupo {group}",
+  "First in Group {group}": "1.\xAA del Grupo {group}",
+  "Second in Group {group}": "2.\xAA del Grupo {group}",
+  "Winner of game {n}": "Ganadora del {n}",
+  "Loser of game {n}": "Perdedora del {n}",
+  "Game {n}": "Partido {n}",
+  Semifinal: "Semifinal",
+  "Third place": "Tercer lugar",
+  "Final|round": "Final",
+  "First half of the bracket": "Primera mitad de las llaves",
+  "Second half of the bracket": "Segunda mitad de las llaves",
+  "Hours and cities from the schedule FIFA confirmed on December 11, 2026. Three places are decided in the play-offs of February 2027.": "Horarios y ciudades del calendario que la FIFA confirm\xF3 el 11 de diciembre de 2026. Tres lugares se deciden en el repechaje de febrero de 2027.",
   /* ---------- I have two hours ---------- */
   "I have one hour": "Tengo una hora",
   "I have two hours": "Tengo dos horas",

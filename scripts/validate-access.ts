@@ -32,7 +32,9 @@ import { questions } from '../api/_fan.js'
 import { buildWeek } from '../src/services/fixtures'
 import { anyInPlay, applyLive, carryClocks, type LiveUpdate } from '../src/services/livescores'
 import { eventDetail, mapLineups, mapStandings, placeOf, seasonFor, shapeOf, type StandingRow } from '../src/services/matchExtras'
-import { mapFixture, statusOf, teamFromProvider } from '../src/services/apiFootball'
+import { mapFixture, statusOf, teamFromProvider, type AfFixture } from '../src/services/apiFootball'
+import { CUP_CITIES, CUP_GAMES, CUP_GROUPS } from '../src/data/womensWorldCup'
+import { cupRows, cupTree, roadFrom, sideLabel } from '../src/lib/cup'
 import { inferStatus, involvesTeam, scoreLabel } from '../src/lib/status'
 import { liveClockLabel } from '../src/components/LiveClock'
 import { mapEvents, mapStats, type MatchEvent } from '../src/services/matchExtras'
@@ -308,6 +310,24 @@ console.log('Why a game matters')
   const derby = (a: string, b: string) => derbyOf({ homeTeamId: teamByProviderId(a)!.id, awayTeamId: teamByProviderId(b)!.id })
   expect(derby('541', '529') === 'El Clásico' && derby('47', '42') === 'The North London derby' && derby('42', '49') === 'A London derby' && derby('42', '40') === null, 'a derby by its name, whoever is at home')
   expect(DERBIES.every(([a, b, name]) => a !== b && Object.hasOwn(SPANISH.phrases, name)), 'every derby has its Spanish')
+}
+
+console.log("The Women's World Cup")
+{
+  const letters = Object.keys(CUP_GROUPS)
+  const pairs = new Set(CUP_GAMES.filter((g) => g.stage.length === 1).map((g) => [g.home, g.away].sort().join()))
+  expect(CUP_GAMES.length === 64 && pairs.size === 48 && letters.length === 8 && letters.every((l) => CUP_GROUPS[l].length === 4 && CUP_GAMES.filter((g) => g.stage === l).every((g) => CUP_GROUPS[l].includes(g.home) && CUP_GROUPS[l].includes(g.away))), 'eight groups of four, everyone against everyone once, 64 games')
+  expect(CUP_GAMES.every((g, i) => g.n === i + 1 && CUP_CITIES[g.city] && !Number.isNaN(Date.parse(g.kickoffUtc))) && CUP_GAMES[0].kickoffUtc === '2027-06-24T19:00:00.000Z' && CUP_GAMES[63].kickoffUtc === '2027-07-25T19:00:00.000Z', 'every game has its number, its hour and its city')
+  const slots = CUP_GAMES.filter((g) => g.stage === 'R16').flatMap((g) => [g.home, g.away])
+  expect(slots.length === 16 && letters.every((l) => slots.includes(`1${l}`) && slots.includes(`2${l}`)), 'the first two of each group go through, each to one game')
+  const leads = cupTree().flatMap((half) => [half.semi, ...half.quarters.flatMap((q) => [q.game, ...q.from])])
+  expect(leads.length === 14 && new Set(leads.map((g) => g.n)).size === 14 && roadFrom('H')[0].game.n === 56 && roadFrom('H')[1].rival === '1G', 'the bracket holds together from the round of 16 to the final')
+  const usa = CUP_GAMES.filter((g) => g.home === 'USA' || g.away === 'USA').map((g) => `${formatKickoff(g.kickoffUtc, 'America/New_York').day} ${formatKickoff(g.kickoffUtc, 'America/New_York').clock} ${CUP_CITIES[g.city].city}`)
+  expect(usa.join(' | ') === 'Mon, Jun 28 8:00 PM Porto Alegre | Sun, Jul 4 3:00 PM São Paulo | Thu, Jul 8 8:00 PM Brasília', 'the U.S. games, on the East Coast')
+  const row = (venue: string | null, home = 17892, away = 1718) => ({ fixture: { id: 1656959, date: '2027-06-28T18:00:00+00:00', venue: { name: venue }, status: { short: 'NS', elapsed: null } }, league: { id: 8, name: 'World Cup - Women', country: 'World', season: 2027, round: 'Group Stage - 1' }, teams: { home: { id: home, name: 'Philippines W' }, away: { id: away, name: 'USA W' } }, goals: { home: null, away: null } }) as unknown as AfFixture
+  expect(mapFixture(row(null))!.kickoffUtc === '2027-06-29T00:00:00.000Z' && /Porto Alegre/.test(mapFixture(row(null))!.venue) && mapFixture(row('Estádio Beira-Rio'))!.kickoffUtc === '2027-06-28T18:00:00.000Z', "the source's stand-in hour gives way to the real one, until it names the stadium itself")
+  const seen = cupRows([mapFixture(row(null))!]).filter((r) => r.fixture)
+  expect(seen.length === 1 && seen[0].game.n === 15 && sideLabel('P1') === 'Austria or El Salvador' && sideLabel('W49') === 'Winner of game 49' && sideLabel('2B') === 'Second in Group B', 'its games are found in the source, and open places are named by who can take them')
 }
 
 console.log('I have two hours')

@@ -5,6 +5,7 @@
  */
 import { getLeague, isHomeLeague, leagueFromProvider } from '../data/leagues'
 import { friendlyName, initials, registerTeams, teamByProviderId } from '../data/teams'
+import { CUP_CITIES, CUP_SEASON, cupGameOf } from '../data/womensWorldCup'
 import type { Fixture, FixtureStatus, League, LeagueId, Team } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
 import { countryName, searchWords } from '../lib/text'
@@ -187,13 +188,15 @@ export function mapFixture(f: AfFixture): Fixture | null {
   const away = teamFromProvider(f.teams.away, own)
   const short = f.fixture.status.short
   const status = statusOf(short)
-  const kickoffUtc = new Date(f.fixture.date).toISOString()
+  // Until a game of the Women's World Cup names its stadium, the source gives all of them the same stand-in hour.
+  const cup = String(f.league.id) === '8' && f.league.season === CUP_SEASON && !f.fixture.venue?.name && status === 'scheduled' ? cupGameOf(f.teams.home.id, f.teams.away.id) : undefined
+  const kickoffUtc = cup?.kickoffUtc ?? new Date(f.fixture.date).toISOString()
   return {
     id: String(f.fixture.id),
     leagueId,
     leagueName: getLeague(leagueId).name,
     kickoffUtc,
-    venue: f.fixture.venue?.name ?? '',
+    venue: f.fixture.venue?.name ?? (cup ? `${CUP_CITIES[cup.city].stadium}, ${CUP_CITIES[cup.city].city}` : ''),
     homeTeamId: home.id,
     awayTeamId: away.id,
     homeScore: f.goals.home,

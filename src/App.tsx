@@ -20,6 +20,7 @@ import { Tonight } from './screens/Tonight'
 import { Watch } from './screens/Watch'
 import { Welcome } from './screens/Welcome'
 import { WhoShows } from './screens/WhoShows'
+import { WorldCup } from './screens/WorldCup'
 import { onAlertTap } from './native/alerts'
 import { onWidgetTap } from './native/widget'
 import { useAppState } from './stores/AppState'
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/who-shows-what" element={<WhoShows />} />
             <Route path="/bill" element={<Bill />} />
             <Route path="/tables" element={<Tables />} />
+            <Route path="/world-cup" element={<WorldCup />} />
             <Route path="/news" element={<News />} />
             <Route path="/player/:id" element={<Player key={location.pathname} />} />
             <Route path="/clubs" element={<Clubs />} />

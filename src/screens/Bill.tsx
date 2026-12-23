@@ -62,7 +62,7 @@ function adviceLine(line: BillLine): string {
 
 function Games({ games }: { games: Fixture[] }) {
   return (
-    <details className="bill-games">
+    <details className="fold bill-games">
       <summary>{games.length === 1 ? t('See the game') : t('See the {n} games', { n: games.length })}</summary>
       <ul>
         {games.map((f) => {

@@ -7,8 +7,10 @@ import { FeaturedGame, GameCardSkeleton, GameRow } from '../components/GameCard'
 import { ClockIcon } from '../components/icons'
 import { PlayerStrip } from '../components/PlayerStrip'
 import { TonightCard } from '../components/TonightCard'
+import { WorldCupCard } from '../components/WorldCupCard'
 import { WorthIt } from '../components/WorthIt'
 import { getTeam } from '../data/teams'
+import { CUP_ENDS, CUP_SIDES, CUP_STARTS } from '../data/womensWorldCup'
 import { accessFor, coverageFor, currentBook, placeName } from '../data/watch'
 import type { DestinationId, Fixture, FixtureChange, LeagueId } from '../domain/types'
 import { currentChanges } from '../lib/changes'
@@ -87,6 +89,12 @@ export function MyWeek() {
     markWatched,
   } = useAppState()
 
+  // The Women's World Cup gets a line here in its last month of waiting, and a month earlier for a fan who follows it.
+  const [cupSoon] = useState(() => {
+    const cup = follows.includes('league:wwc') || follows.some((id) => [...CUP_SIDES.values()].some((side) => side.id && getTeam(id)?.providerId === String(side.id)))
+    const now = Date.now()
+    return now > Date.parse(CUP_STARTS) - (cup ? 60 : 30) * 86_400_000 && now < Date.parse(CUP_ENDS)
+  })
   const [view, setView] = useState<'week' | 'results'>('week')
   const [leagueFilter, setLeagueFilter] = useState<LeagueId | 'all'>('all')
 
@@ -238,6 +246,7 @@ export function MyWeek() {
           ) : null}
 
           <TonightCard ready={settled} />
+          {cupSoon ? <WorldCupCard from={{ to: '/', name: t('My Week') }} /> : null}
           <Link className="card tonight-card" to="/two-hours" aria-label={`${t('I have two hours')}. ${t('The best game for the time you have')}`}>
             <ClockIcon width={22} height={22} aria-hidden="true" />
             <span className="tonight-words">

@@ -5,8 +5,10 @@ import { LeadersView } from '../components/LeadersView'
 import { SearchBox } from '../components/SearchBox'
 import { LeagueTableView } from '../components/MatchExtras'
 import { TeamCrest } from '../components/TeamCrest'
+import { WorldCupCard } from '../components/WorldCupCard'
 import { getLeague } from '../data/leagues'
 import { followableTeams } from '../data/teams'
+import { CUP_ENDS } from '../data/womensWorldCup'
 import type { LeagueId } from '../domain/types'
 import { countryLabel, leagueShort, leagueTitle, teamName } from '../lib/names'
 import { readJson, writeJson } from '../lib/storage'
@@ -146,6 +148,7 @@ export function Tables() {
         </div>
       ) : (
         <>
+          {Date.now() < Date.parse(CUP_ENDS) ? <WorldCupCard from={{ to: '/tables', name: t('Tables') }} /> : null}
           <div ref={row} className="league-chips table-chips" role="tablist" aria-label={t('Choose a table')}>
             {yours.map(button)}
             {yours.length ? <span className="chip-rule" aria-hidden="true" /> : null}

@@ -45,6 +45,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-22 — Version 1.16, the 2027 Women's World Cup, under Tables: the eight groups, the 64 games on the fan's own clock, the bracket, one team's road through it, and where to watch in each country. Hours and cities come from the schedule FIFA confirmed on December 11 (`src/data/womensWorldCup.ts`), because the data source still gives every game the same stand-in hour. To do in February: the three teams from the play-offs
 - 2026-12-22 — Version 1.15:
   - Why a game matters: one line before kickoff on the first screen and on the game's page. A derby by its name, what a cup round leads to, or what a win does to the table, claimed only where the points alone make it certain. Nothing of the table while results are covered, or while others in the league are playing
   - "I have two hours": the best game for one, two or three hours from now or from any hour of today and tomorrow, on what the fan pays for, with the minute they would come in or leave. Saved games count too
