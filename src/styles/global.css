@@ -3903,6 +3903,18 @@ html {
   background: var(--paper);
 }
 
+/* Games in a list that opens run from edge to edge. As cards inside a card they had no room for "Manchester United". */
+.channel-list.elsewhere[open] {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.channel-list.elsewhere .guide-row {
+  margin: 0 -14px;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
 /* Setup step 2: a little air before the first TV package. */
 .app-row[data-first-bundle='true'] {
   margin-top: 14px;
@@ -5006,13 +5018,31 @@ section > .display-head:not(:first-child) {
   text-decoration: underline;
 }
 
-/* The smallest phones: a little less button, so "Bournemouth" fits. */
+/* The smallest phones: a little less of everything else, so "Wolverhampton" fits beside "Paramount+". */
 @media (max-width: 359px) {
+  .guide-row {
+    padding-right: 8px;
+  }
+
+  .guide-row .fixture-main {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .guide-row .fixture-body {
+    padding-left: 9px;
+    padding-right: 6px;
+  }
+
+  .guide-row .team-line {
+    gap: 6px;
+  }
+
   .guide-row .team-name {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .guide-open {
+    width: min-content;
     min-width: 64px;
     padding: 4px 7px;
     font-size: 12px;

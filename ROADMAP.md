@@ -46,6 +46,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-23 — Version 1.18.7: under "On other services" a small iPhone cut long names such as "Manchester United"; those rows now use the whole width of their box, and on the narrowest screens every name fits beside every button
 - 2026-12-23 — Version 1.18.6: a connection that hangs no longer leaves gray boxes. Every question to the server has a time limit and a second try (`src/lib/ask.ts`); after that the app says so, shows the saved week when there is one, and asks again every half minute by itself. A single stuck question could also freeze the live scores until the app was opened again
 - 2026-12-23 — Version 1.18.5: on an iPhone with iOS 16 a game's page could slide sideways, because that iOS gives every button wide margins of its own. Every button now names its own, and nothing is too wide on the smallest screens either
 - 2026-12-23 — Version 1.18.4: the first screen always comes. A simulated iPhone stopped the page's process while the app was opening for the first time, and the app stayed empty. Now the iPhone app sees that nothing was drawn and starts the page again (`PageViewController.swift`), the app no longer waits for ever for the phone's own storage, and a page that takes more than eight seconds says so and offers "Try again". The oldest iPhone it installs on is now the iPhone 8 (iOS 16.4), the oldest the app is built for
