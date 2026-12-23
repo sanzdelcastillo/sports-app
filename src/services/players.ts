@@ -1,6 +1,7 @@
 /** Players: search, squads, season statistics and injuries from API-Football. */
 import { getLeague } from '../data/leagues'
 import { teamByProviderId } from '../data/teams'
+import { askServer } from '../lib/ask'
 import { readJson, writeJson } from '../lib/storage'
 import { injuryName } from '../lib/names'
 import { formatKickoff } from '../lib/time'
@@ -427,9 +428,8 @@ export async function fetchWikiCareer(p: { id: string; name: string; fullName?: 
   const params = new URLSearchParams({ names: names.join('|') })
   if (p.birthDate) params.set('birth', p.birthDate)
   if (p.teamName) params.set('club', p.teamName)
-  const res = await fetch(`${API_ORIGIN}/api/career?${params}`)
-  if (!res.ok) return cached?.result ?? null
-  const data = (await res.json()) as { result: WikiCareer | null }
+  const { body: data } = await askServer<{ result: WikiCareer | null }>(`${API_ORIGIN}/api/career?${params}`)
+  if (!data) return cached?.result ?? null
   writeJson(key, { result: data.result, fetchedAt: new Date().toISOString() })
   return data.result
 }

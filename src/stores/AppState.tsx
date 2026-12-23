@@ -48,6 +48,8 @@ const PLAYERS_KEY = 'sfp.players.v1'
 
 /** How often scores refresh while a game of yours could be in play. The server's own copy is never older than this. */
 const LIVE_EVERY_MS = 30_000
+/** How soon to ask for the week again after nothing answered. */
+const ASK_AGAIN_MS = 30_000
 /** A game that has left the live list: ask for its result a few times quickly, then only now and then. */
 const settleWait = (tries: number) => (tries < 3 ? 25_000 : 180_000)
 
@@ -269,6 +271,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh()
   }, [refresh, timeZone])
+
+  // Nothing answered: ask again every half minute while the app is on screen. A connection comes back without saying so.
+  const unanswered = !loading && Boolean(rawWeek.error)
+  useEffect(() => {
+    if (!unanswered) return
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') void refresh()
+    }, ASK_AGAIN_MS)
+    return () => window.clearInterval(id)
+  }, [unanswered, refresh])
 
   // Seasons turn over on their own dates; ask once a day which one each competition is in.
   useEffect(() => {

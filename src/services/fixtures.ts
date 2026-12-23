@@ -1,6 +1,7 @@
 import { getLeague, leagueIdFromFollow } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { DataSource, Fixture } from '../domain/types'
+import { NoAnswer } from '../lib/ask'
 import { involvesTeam, isMustWatch, withInferredStatus } from '../lib/status'
 import { readJson, writeJson } from '../lib/storage'
 import { isInWindow, parseUtc, weekWindow } from '../lib/time'
@@ -158,9 +159,10 @@ export async function loadFollowedWeek(follows: string[], toFetch: string[] = fo
     fresh = week.fixtures
     missingDays = week.missing
     answered = missingDays.length ? [] : follows
-  } catch {
+  } catch (error) {
     const wanted = new Set(toFetch.length ? toFetch : follows)
-    const got = await oneByOne(targets.filter((t) => wanted.has(t.id)), start, end)
+    // The older way helps when our server says no. When nothing answers at all, ten more questions only make a fan wait.
+    const got = error instanceof NoAnswer ? { fixtures: [], answered: [] } : await oneByOne(targets.filter((t) => wanted.has(t.id)), start, end)
     // Only when nothing answered at all is something wrong. No games is a perfectly good answer.
     if (got.answered.length === 0) {
       return fromPhone(saved.length ? 'cached' : 'none', saved.length ? t("Can't reach the schedule right now. This is your week as you last saw it.") : t("Can't load your games right now. Check your connection, then tap Refresh."))

@@ -4420,6 +4420,9 @@ function cupGameOf(a, b) {
   return x && y ? CUP_GAMES.find((g) => g.stage.length === 1 && (g.home === x && g.away === y || g.home === y && g.away === x)) : void 0;
 }
 
+// src/lib/ask.ts
+init_define_import_meta_env();
+
 // src/lib/storage.ts
 init_define_import_meta_env();
 var import_preferences = __toESM(require_plugin_cjs4(), 1);

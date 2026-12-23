@@ -255,6 +255,51 @@ await new Promise((done) => setTimeout(done, 150))
 expect(storage.readJson('sfp.follows.v1', null) === null, 'and an answer that comes too late changes nothing on the screen')
 storeTakes = 0
 
+console.log('A connection that hangs or breaks')
+{
+  const { askServer, NoAnswer } = await import('../src/lib/ask')
+  const { loadFollowedWeek } = await import('../src/services/fixtures')
+  const realFetch = globalThis.fetch
+  let questions: string[] = []
+  /** What the pretend connection does with the first question, the second, and all after. */
+  const connection = (...does: ('hangs' | 'breaks' | 'nonsense' | number)[]) => {
+    questions = []
+    globalThis.fetch = (async (url: string, { signal }: RequestInit) => {
+      const now = does[Math.min(questions.length, does.length - 1)]
+      questions.push(String(url))
+      if (now === 'hangs') return new Promise((_, stop) => signal!.addEventListener('abort', () => stop(new DOMException('Aborted', 'AbortError'))))
+      if (now === 'breaks') throw new TypeError('Load failed')
+      return new Response(now === 'nonsense' ? '<html>' : '{"response":[]}', { status: typeof now === 'number' ? now : 200 })
+    }) as typeof fetch
+  }
+  const outcome = async () => {
+    try {
+      return (await askServer('/x', [0.03, 0.03])).status
+    } catch (error) {
+      return error instanceof NoAnswer ? 'no answer' : 'other'
+    }
+  }
+  connection('hangs', 200)
+  expect((await outcome()) === 200 && questions.length === 2, 'a question that hangs is asked again, and that answer counts')
+  connection('hangs')
+  expect((await outcome()) === 'no answer' && questions.length === 2, 'two silences are no connection, and nobody waits any longer')
+  connection('breaks', 200)
+  expect((await outcome()) === 200, 'a connection that breaks gets a second try too')
+  connection(500)
+  expect((await outcome()) === 500 && questions.length === 1, 'an answer that says no is an answer')
+  connection('nonsense')
+  expect((await outcome()) === 'other' && questions.length === 1, 'and so is one that makes no sense')
+
+  cleared()
+  connection('breaks')
+  const dead = await loadFollowedWeek(['ars', 'liv', 'mci'], ['ars', 'liv', 'mci'])
+  expect(Boolean(dead.error) && questions.every((u) => u.includes('/api/week')), 'without a connection the week is not asked for club by club as well')
+  connection(500)
+  await loadFollowedWeek(['ars', 'liv', 'mci'], ['ars', 'liv', 'mci'])
+  expect(questions.some((u) => u.includes('/fixtures?team=')), 'but it is when our server says no')
+  globalThis.fetch = realFetch
+}
+
 if (failures) {
   console.log(`\n${failures} check(s) failed`)
   process.exit(1)

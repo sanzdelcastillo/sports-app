@@ -1,6 +1,7 @@
 import { getLeague, isWomensLeague, leagueIdFromFollow } from '../data/leagues'
 import { getTeam } from '../data/teams'
 import type { Team } from '../domain/types'
+import { askServer } from '../lib/ask'
 import { readJson, writeJson } from '../lib/storage'
 import { leagueName, leagueShort, teamName } from '../lib/names'
 import { foldText } from '../lib/text'
@@ -39,12 +40,11 @@ export async function fetchHeadlines(force = false): Promise<NewsPayload> {
   const key = keyOf()
   const cached = readJson<NewsPayload | null>(key, null)
   if (!force && cached && cached.v === SHAPE && Date.now() - new Date(cached.fetchedAt).getTime() < TTL_MS) return cached
-  const res = await fetch(`${API_ORIGIN}/api/news${language() === 'es' ? '?lang=es' : ''}`)
-  if (!res.ok) {
+  const { body: raw, status } = await askServer<NewsPayload>(`${API_ORIGIN}/api/news${language() === 'es' ? '?lang=es' : ''}`)
+  if (!raw) {
     if (cached) return cached
-    throw new Error(`News ${res.status}`)
+    throw new Error(`News ${status}`)
   }
-  const raw = (await res.json()) as NewsPayload
   // The feeds sometimes carry the same story twice (home page and section page).
   const seen = new Set<string>()
   const items = (raw.items ?? []).filter((h) => {

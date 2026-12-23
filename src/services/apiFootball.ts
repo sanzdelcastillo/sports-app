@@ -7,6 +7,7 @@ import { getLeague, isHomeLeague, leagueFromProvider } from '../data/leagues'
 import { friendlyName, initials, registerTeams, teamByProviderId } from '../data/teams'
 import { CUP_CITIES, CUP_SEASON, cupGameOf } from '../data/womensWorldCup'
 import type { Fixture, FixtureStatus, League, LeagueId, Team } from '../domain/types'
+import { askServer } from '../lib/ask'
 import { readJson, writeJson } from '../lib/storage'
 import { countryName, searchWords } from '../lib/text'
 import { API_ORIGIN } from '../lib/site'
@@ -54,15 +55,15 @@ async function takeTurn<T>(job: () => Promise<T>): Promise<T> {
 }
 
 async function ask<T>(url: string, retry: boolean): Promise<Envelope<T>> {
-  const res = await fetch(url, { headers: { accept: 'application/json' } })
+  const res = await askServer<Envelope<T>>(url)
   if (res.status === 429) {
     if (!retry) throw new RateLimited()
     await new Promise((r) => setTimeout(r, 1500))
     return ask<T>(url, false)
   }
   if (res.status === 503) throw new NoDataKey()
-  if (!res.ok) throw new Error(`Football data ${res.status}`)
-  const data = (await res.json()) as Envelope<T>
+  const data = res.body
+  if (!data) throw new Error(`Football data ${res.status}`)
   const errs = data.errors
   if (errs && !Array.isArray(errs) && Object.keys(errs).length) {
     const msg = Object.values(errs)[0]
@@ -329,8 +330,7 @@ export function loadSeasons(): Promise<Seasons | null> {
   if (cached && Date.now() - new Date(cached.fetchedAt).getTime() < SEASONS_TTL_MS) return Promise.resolve(cached)
   seasonsJob ??= (async () => {
     try {
-      const res = await fetch(`${API_ORIGIN}/api/seasons`, { headers: { accept: 'application/json' } })
-      const data = res.ok ? ((await res.json()) as Partial<Seasons>) : null
+      const { body: data } = await askServer<Partial<Seasons>>(`${API_ORIGIN}/api/seasons`)
       if (!data?.seasons || Object.keys(data.seasons).length === 0) return cached
       const fresh: Seasons = { seasons: data.seasons, twoYears: data.twoYears ?? [], fetchedAt: new Date().toISOString() }
       writeJson(SEASONS_KEY, fresh)

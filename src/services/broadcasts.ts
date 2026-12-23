@@ -8,6 +8,7 @@
 import { getTeam } from '../data/teams'
 import { broadcastFromListing, currentBook, namesChannels } from '../data/watch'
 import type { Fixture, FixtureBroadcast, LeagueId } from '../domain/types'
+import { askServer } from '../lib/ask'
 import { readJson, writeJson } from '../lib/storage'
 import { API_ORIGIN } from './apiFootball'
 
@@ -269,10 +270,8 @@ async function fetchDay(day: string, slugs: string[]): Promise<Record<string, Li
   if (running) return running
   const job = (async () => {
     try {
-      const res = await fetch(`${API_ORIGIN}/api/broadcasts?leagues=${asked}&date=${day}${country === 'us' ? '' : `&country=${country}`}`, { headers: { accept: 'application/json' } })
-      if (!res.ok) return {}
-      const data = (await res.json()) as { leagues?: Record<string, ListingEvent[]> }
-      return data.leagues ?? {}
+      const { body } = await askServer<{ leagues?: Record<string, ListingEvent[]> }>(`${API_ORIGIN}/api/broadcasts?leagues=${asked}&date=${day}${country === 'us' ? '' : `&country=${country}`}`)
+      return body?.leagues ?? {}
     } catch {
       return {}
     } finally {
