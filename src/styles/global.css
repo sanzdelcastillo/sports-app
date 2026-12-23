@@ -449,6 +449,7 @@ h3 {
 
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
@@ -457,12 +458,13 @@ h3 {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: var(--r-control);
   border: 1px solid rgba(251, 248, 240, 0.35);
   color: var(--on-pitch);
   font-weight: 600;
   font-size: 14px;
+  white-space: nowrap;
   transition: background var(--t-fast) var(--ease);
 }
 
@@ -927,6 +929,11 @@ h3 {
   font-size: 12px;
   color: rgba(251, 248, 240, 0.72);
   margin: 4px 0 14px;
+}
+
+/* A date that would break in the middle moves to the next line whole. */
+.one-piece {
+  white-space: nowrap;
 }
 
 .card.card-featured .cta {
@@ -4983,10 +4990,6 @@ section > .display-head:not(:first-child) {
   white-space: normal;
 }
 
-[data-text] .hero-actions {
-  flex-wrap: wrap;
-}
-
 [data-text] .hero-stats {
   grid-template-columns: 1fr;
   gap: 4px;
@@ -5043,6 +5046,11 @@ section > .display-head:not(:first-child) {
   padding: 0 0 10px;
   border-right: 0;
   border-bottom: 1px solid currentcolor;
+}
+
+/* "AM EST" beside the time, "In 4 days" on a line of its own. */
+[data-text='larger'] .featured-rest + .featured-rest {
+  flex-basis: 100%;
 }
 
 [data-text='larger'] .guide-row {

@@ -100,7 +100,10 @@ export function GameDetail() {
           {leagueName(fixture.leagueId)}
         </div>
         <Scoreboard fixture={fixture} size="lg" names="full" />
-        <p className="venue">{[fixture.venue, formatKickoff(fixture.kickoffUtc).day].filter(Boolean).join(' · ')}</p>
+        <p className="venue">
+          {fixture.venue ? `${fixture.venue} · ` : null}
+          <span className="one-piece">{formatKickoff(fixture.kickoffUtc).day}</span>
+        </p>
         <div className="row-gap">
           <WatchCta fixture={fixture} subscribed={subscribed} wide />
           <SaveLaterButton fixture={fixture} />
