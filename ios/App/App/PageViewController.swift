@@ -70,6 +70,9 @@ final class PageViewController: CAPBridgeViewController {
         clock.invalidate()
         self.clock = nil
         Self.log.notice("Drawn \(self.waited) s after start \(self.starts)")
+        #if DEBUG
+        if practice.contains("bar") { followBar() }
+        #endif
     }
 
     private func startAgain(_ why: String) {
@@ -81,6 +84,15 @@ final class PageViewController: CAPBridgeViewController {
     }
 
     #if DEBUG
+    /// Which section the page itself calls lit, each time that changes, to hold against the pictures of the walk.
+    private func followBar(after last: String = "") {
+        webView?.evaluateJavaScript("[...document.querySelectorAll('.nav-item.active')].map((one) => one.textContent).join(' and ') + ' on ' + location.pathname") { [weak self] said, _ in
+            let words = said as? String ?? last
+            if words != last { Self.log.notice("The bar: \(words, privacy: .public)") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self?.followBar(after: words) }
+        }
+    }
+
     /// What the page has to say for itself while it is not there yet.
     private func describe(_ webView: WKWebView) {
         let (after, address, busy) = (waited, webView.url?.absoluteString ?? "no address", webView.isLoading)

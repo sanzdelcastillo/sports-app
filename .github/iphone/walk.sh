@@ -33,7 +33,7 @@ practice_server() {
 # What the app itself wrote down about its alerts and what Siri would say.
 app_log() {
   mkdir -p out/shots
-  xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'subsystem == "com.pitchside.app"' | tail -40 > out/kickoffs.txt || true
+  xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'subsystem == "com.pitchside.app"' | tail -80 > out/kickoffs.txt || true
   cat server.log >> out/kickoffs.txt || true
 }
 

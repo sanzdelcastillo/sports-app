@@ -158,6 +158,8 @@ final class Walk: XCTestCase {
     // MARK: - The walk
 
     func test1NewFan() throws {
+        // The app writes down which section it calls lit (PageViewController.swift): the pictures must agree.
+        app.launchEnvironment["PRACTICE_PAGE"] = "bar"
         app.launch()
         see("Who do you follow?", wait: 60, "The first screen never came")
         sleep(3)
