@@ -1,0 +1,7 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 01:38:46.895 Df App[46666:1f550] [com.pitchside.app:page] Drawn 4 s after start 1
+2026-12-23 01:42:54.562 Df App[46666:1f550] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 01:43:47.859 Df App[57235:25928] [com.pitchside.app:page] Drawn 4 s after start 1
+2026-12-23 01:44:35.257 Df App[57235:259cb] [com.pitchside.app:kickoffs] Read 4 games: 4 alerts waiting, 0 moved, 0 called off, 0 evening notes
+2026-12-23 01:44:49.531 Df App[57235:25928] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 01:46:37.951 Df App[63610:294ea] [com.pitchside.app:page] Drawn 3 s after start 1
