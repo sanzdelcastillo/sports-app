@@ -1125,6 +1125,55 @@ console.log('The weekly test of the channels, and what the morning check says ab
   expect(/has not run for 10 days/.test(tested({ at: '2026-12-19T09:41:00Z' })) && testTrouble({}, now) !== '', 'and a test that does not run any more')
 }
 
+console.log('When the channel robot is late')
+{
+  const { checks, readNow, setSchedules } = await import('../api/_schedules.js')
+  const realFetch = globalThis.fetch
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+  const said = (id: string, h: number) => ({ id, by: id, country: 'us', readAt: hoursAgo(h), games: [] })
+  let questions: string[] = []
+  /** The robot's file, what our own server would read, and how long that takes. */
+  const world = (robot: ReturnType<typeof said>[] | null, own: ReturnType<typeof said>[] | null, takes = 0) => {
+    questions = []
+    setSchedules(null)
+    globalThis.fetch = (async (input: string | URL) => {
+      const url = String(input)
+      questions.push(url)
+      if (url.includes('score.json')) return Response.json({ weeks: [] })
+      if (url.includes('about=schedules')) {
+        await new Promise((done) => setTimeout(done, takes))
+        return own ? Response.json({ sources: own }) : new Response('', { status: 502 })
+      }
+      return robot ? Response.json({ sources: robot }) : new Response('', { status: 404 })
+    }) as typeof fetch
+  }
+  const ages = async () => (await checks()).schedules.map((s) => `${s.by} ${Math.round((Date.now() - Date.parse(s.readAt)) / 3_600_000)}`).join()
+  const askedOurselves = () => questions.some((url) => url.includes('about=schedules'))
+
+  world([said('nbc', 3), said('tsn', 3)], [said('nbc', 0)])
+  expect((await ages()) === 'nbc 3,tsn 3' && !askedOurselves(), 'a robot that came this morning is believed, and nobody else is asked')
+  world([said('nbc', 30), said('tsn', 30)], [said('nbc', 0), said('tsn', 40)])
+  expect((await ages()) === 'nbc 0,tsn 30', 'when it is late the server reads the pages itself, and each broadcaster keeps its newest reading')
+  world(null, [said('nbc', 1)])
+  expect((await ages()) === 'nbc 1', 'also when its file is gone')
+  world([said('nbc', 30)], null)
+  expect((await ages()) === 'nbc 30', 'an old reading is better than none')
+  world([said('nbc', 30)], [said('nbc', 0)], 2700)
+  const asked = Date.now()
+  expect((await ages()) === 'nbc 30' && Date.now() - asked < 2650, 'nobody waits long for a reading that is just being made')
+
+  let readings = 0
+  const pages = async () => {
+    readings += 1
+    return { sources: [said('nbc', 0)], trouble: [] }
+  }
+  const [one, two] = await Promise.all([readNow(pages), readNow(pages)])
+  const three = await readNow(pages)
+  expect(readings === 1 && one.whole && two.sources.length === 1 && three.at === one.at, 'and the pages are read once an hour at most, whoever asks')
+  setSchedules(null)
+  globalThis.fetch = realFetch
+}
+
 if (failures) {
   console.log(`\n${failures} check(s) failed`)
   process.exit(1)

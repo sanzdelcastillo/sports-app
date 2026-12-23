@@ -4,7 +4,9 @@
 name: Daily check
 on:
   schedule:
-    - cron: '23 10 * * *'
+    # Four times within an hour and a half, because GitHub starts a round late, or not at all, when it is busy.
+    # Another look costs nothing: there is one note at a time, whoever finds the trouble first.
+    - cron: '23,53 10,11 * * *'
   workflow_dispatch:
     inputs:
       rehearse:

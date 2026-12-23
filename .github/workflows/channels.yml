@@ -1,5 +1,6 @@
 # Twice a day: what do the broadcasters say about their own games? See scripts/read-schedules.mjs.
-# Every Monday also: does the live app tell a fan the same? See scripts/channel-test.ts.
+# Every Monday also: does the live app tell a fan the same? See scripts/channel-test.ts. GitHub sometimes drops a round;
+# the test is then made up for at the next one.
 # Both leave what they found on the branch "channels", always as one commit in place of the last. The live server reads
 # it there (api/_schedules.js), so new channels reach every phone without a new version of the app.
 name: Channels
@@ -7,7 +8,6 @@ name: Channels
 on:
   schedule:
     - cron: '7 9,21 * * *'
-    - cron: '41 9 * * 1'
   workflow_dispatch:
     inputs:
       test:
@@ -31,17 +31,21 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: What was read last time
+      - name: What was read last time, and is the weekly test due
+        id: last
         run: |
           mkdir -p found
           if git fetch -q --depth=1 origin channels; then
             for file in schedules.json score.json; do git show FETCH_HEAD:$file > found/$file 2>/dev/null || rm -f found/$file; done
           fi
+          tested=$(jq -r '.weeks[0].at // empty' found/score.json 2>/dev/null || true)
+          days=$(( ($(date -u +%s) - $(date -u -d "${tested:-2000-01-01}" +%s)) / 86400 ))
+          if [ "$days" -ge 7 ] || { [ "$(date -u +%u)" = 1 ] && [ "$days" -ge 1 ]; }; then echo "test=due" >> "$GITHUB_OUTPUT"; fi
+          echo "The last weekly test was $days days ago"
       - name: Read the broadcasters' schedules
-        if: github.event.schedule != '41 9 * * 1'
         run: node scripts/read-schedules.mjs found
       - name: Test the live app against them
-        if: github.event.schedule == '41 9 * * 1' || inputs.test
+        if: steps.last.outputs.test == 'due' || inputs.test
         run: |
           npm ci --no-audit --no-fund
           npx tsx scripts/channel-test.ts found

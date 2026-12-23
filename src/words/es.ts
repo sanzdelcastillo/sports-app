@@ -1041,8 +1041,8 @@ const phrases = {
   'The weekly test of our channels': 'La prueba semanal de los canales',
   '{right} of {asked}': '{right} de {asked}',
   'channels right in the last test, {day}': 'canales correctos en la última prueba, {day}',
-  'Every Monday we ask the app where the games ahead are on, and compare its answers with what {broadcasters} publish themselves.':
-    'Cada lunes le preguntamos a la app dónde se ven los partidos que vienen y comparamos sus respuestas con lo que publican {broadcasters}.',
+  'Every week we ask the app where the games ahead are on, and compare its answers with what {broadcasters} publish themselves.':
+    'Cada semana le preguntamos a la app dónde se ven los partidos que vienen y comparamos sus respuestas con lo que publican {broadcasters}.',
   '{competition} in {place}': '{competition} en {place}',
   'Channels': 'Canales',
   "The channels ESPN lists for each game, NBC Sports' own schedule for the Premier League, and what Telemundo and TelevisaUnivision announce.":

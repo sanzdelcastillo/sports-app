@@ -1,7 +1,8 @@
 /* Reads the schedules in which broadcasters say themselves where each of their games is, and writes them in one form.
      node scripts/read-schedules.mjs [folder]      writes schedules.json there; keeps what it had for a page that fails
    .github/workflows/channels.yml runs it twice a day and leaves the result on the branch "channels", where the live
-   server reads it (api/_schedules.js). Only pages whose robots.txt lets anyone read them, one page every ten seconds.
+   server reads it (api/_schedules.js). When that robot is late the live server reads the pages with it, by itself.
+   Only pages whose robots.txt lets anyone read them, a few times a day, and never one right after the other.
    What it takes are facts about games: who plays, when, and on which channel. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

@@ -85,15 +85,18 @@ Match data is API-Football, Ultra plan (75,000 requests a day).
 
 ## The daily check
 
-`.github/workflows/daily-check.yml` asks the live app the questions a fan's phone asks, every morning: games, scores, tables, channels, headlines, the calendar (`scripts/daily-check.mjs`). When something is wrong it opens an issue named "Pitchside needs a look", which GitHub emails to the owner, and closes it when all is well again. Running it by hand with "rehearse" sends a test message. GitHub stops timetables in a repository nobody has changed for 60 days; its email about that has a button to start them again.
+`.github/workflows/daily-check.yml` asks the live app the questions a fan's phone asks, every morning: games, scores, tables, channels, headlines, the calendar (`scripts/daily-check.mjs`). When something is wrong it opens an issue named "Pitchside needs a look", which GitHub emails to the owner, and closes it when all is well again. Running it by hand with "rehearse" sends a test message.
+
+GitHub does not promise that a timetable is kept: a round can come late or not at all, and in a repository nobody has changed for 60 days all of them stop, with an email that has a button to start them again. So the check has four tries each morning, the weekly test of the channels is made up for at the next reading, and the live server reads the broadcasters' schedules itself when the last reading is more than 14 hours old.
 
 ## Where to watch
 
 Each country has a book of its own in `src/data/rights`: its services, which TV packages carry them, and who shows each competition. `src/data/watch.ts` reads the book of the country the fan chose and decides, from the best source to the weakest:
 
-1. **The listing for that game**, from ESPN's public feed (`api/_tv.js`). U.S. only. It is free but unofficial, and NBC's games often appear only days ahead.
-2. **The broadcaster's own schedule, read by hand** (`api/_listings.js`), for games the feed leaves blank. It lives on the server, so adding a week reaches every phone without an app update. As soon as the feed names a channel, the feed wins.
-3. **The competition's usual home** (`map` and `routes` in the book). Where a broadcaster splits a competition over several channels, the game reads "not set yet" until one is named. Channels marked `some` show only selected games and never claim one.
+1. **The broadcaster's own schedule, read by a robot** (`scripts/read-schedules.mjs`, `api/_schedules.js`): NBC's Premier League page, and TSN's pages for Canada. A broadcaster has the last word on its own channels. `.github/workflows/channels.yml` reads them twice a day and leaves them on the branch `channels`; `/api/broadcasts?about=schedules` is the server's own reading for when that robot is late.
+2. **The listing for that game**, from ESPN's public feed (`api/_tv.js`). U.S. only. It is free but unofficial, and NBC's games often appear only days ahead.
+3. **A schedule read by hand** (`api/_listings.js`): Telemundo, Liga MX, Mexico, and NBC as a spare. It lives on the server, so adding a week reaches every phone without an app update.
+4. **The competition's usual home** (`map` and `routes` in the book). Where a broadcaster splits a competition over several channels, the game reads "not set yet" until one is named. Channels marked `some` show only selected games and never claim one.
 
 `carriedBy` says which TV packages carry which channels, so a USA Network game counts as yours with YouTube TV.
 

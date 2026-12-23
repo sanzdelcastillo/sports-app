@@ -42,7 +42,7 @@ export function Sources() {
             <span>{t('channels right in the last test, {day}', { day: longDay(formatKickoff(test.at).dateKey) })}</span>
           </p>
           <p className="option-sub">
-            {t('Every Monday we ask the app where the games ahead are on, and compare its answers with what {broadcasters} publish themselves.', { broadcasters: andList([...new Set(test.by.map((row) => row.by))]) })}
+            {t('Every week we ask the app where the games ahead are on, and compare its answers with what {broadcasters} publish themselves.', { broadcasters: andList([...new Set(test.by.map((row) => row.by))]) })}
           </p>
           <ul className="test-rows">
             {test.by.map((row) => (

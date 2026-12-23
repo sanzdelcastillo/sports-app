@@ -1,31 +1,95 @@
 /* The schedules broadcasters publish about their own games, read twice a day by a robot (scripts/read-schedules.mjs)
    and left on the branch "channels" of this project. Reading them from there means that a new week of channels needs
-   no new version of the app. When the file cannot be read, or a schedule in it has not been renewed for a week, the
-   app does without: it falls back to the other lists. */
+   no new version of the app.
+   GitHub does not promise that its robots start: they can be late, and stop altogether after sixty quiet days. When the
+   last reading is too old, this server reads the pages itself (/api/broadcasts?about=schedules). Vercel's network keeps
+   that answer for six hours, so the pages are asked for a few times a day, however many fans there are.
+   A schedule that nobody has renewed for a week is left out, and the app falls back to the other lists. */
 
+import { readAll } from '../scripts/read-schedules.mjs'
 import { nameScore } from './_app.js'
 
 const WHERE = process.env.PITCHSIDE_SCHEDULES || 'https://raw.githubusercontent.com/sanzdelcastillo/sports-app/channels/schedules.json'
 const SCORE = new URL('score.json', WHERE).href
+/** Where this server's own reading is. A copy on somebody's own computer has none, unless it is told where. */
+const OWN = process.env.PITCHSIDE_OWN_READING ?? (process.env.PITCHSIDE_SCHEDULES ? '' : 'https://pitchside-multibrands1.vercel.app/api/broadcasts?about=schedules')
 const FRESH_MS = 10 * 60 * 1000
 const RETRY_MS = 60 * 1000
-const STALE_MS = 7 * 24 * 3600 * 1000
+const HOUR_MS = 3600 * 1000
+/** The robot comes every twelve hours. Two hours late is nothing unusual. */
+const LATE_MS = 14 * HOUR_MS
+const STALE_MS = 7 * 24 * HOUR_MS
+/** How long a fan's question may wait for a reading that is just being made. */
+const PATIENCE_MS = 2500
 
 let kept = { until: 0, sources: [] }
 let underway = null
 
+const complain = (error) => console.error(`[channels] the broadcasters' schedules ${error instanceof Error ? error.message : error}`)
+
+async function sourcesAt(url, patience) {
+  const r = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(patience) })
+  if (!r.ok) throw new Error(`answered ${r.status}`)
+  const { sources } = await r.json()
+  if (!Array.isArray(sources)) throw new Error('came back without schedules')
+  return sources
+}
+
+/** Of each broadcaster the newest reading. */
+export function newest(...lists) {
+  const best = new Map()
+  for (const s of lists.flat()) if (!best.has(s.id) || Date.parse(s.readAt) > Date.parse(best.get(s.id).readAt)) best.set(s.id, s)
+  return [...best.values()]
+}
+
+/** Lets work go on after the answer has left, where Vercel offers that. */
+const afterwards = (work) => globalThis[Symbol.for('@vercel/request-context')]?.get?.()?.waitUntil?.(work)
+
+let asking = null
+function ownReading() {
+  asking ??= sourcesAt(OWN, 90_000)
+    .catch((error) => void complain(error))
+    .finally(() => {
+      asking = null
+    })
+  afterwards(asking)
+  return asking
+}
+
 async function read() {
+  let { sources } = kept
+  let wait = FRESH_MS
   try {
-    const r = await fetch(WHERE, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) })
-    if (!r.ok) throw new Error(`answered ${r.status}`)
-    const { sources } = await r.json()
-    if (!Array.isArray(sources)) throw new Error('came back without schedules')
-    kept = { until: Date.now() + FRESH_MS, sources }
+    sources = newest(await sourcesAt(WHERE, 6000), sources)
   } catch (error) {
-    kept = { ...kept, until: Date.now() + RETRY_MS }
-    console.error(`[channels] the broadcasters' schedules ${error instanceof Error ? error.message : error}`)
+    wait = RETRY_MS
+    complain(error)
   }
-  return kept.sources
+  if (OWN && !sources.some((s) => Date.now() - Date.parse(s.readAt) < LATE_MS)) {
+    const own = await Promise.race([ownReading(), new Promise((go) => setTimeout(go, PATIENCE_MS))])
+    if (own) sources = newest(sources, own)
+    else wait = RETRY_MS
+  }
+  kept = { until: Date.now() + wait, sources }
+  return sources
+}
+
+let own = { at: 0, sources: [], whole: false }
+let reading = null
+
+/** Reads the broadcasters' pages now, or gives what this copy of the server read within the hour. */
+export function readNow(readPages = readAll) {
+  if (Date.now() - own.at < HOUR_MS) return own
+  reading ??= (async () => {
+    const before = await sourcesAt(WHERE, 6000).catch(() => own.sources)
+    const { sources, trouble } = await readPages({ before, wait: 2000 })
+    trouble.forEach(complain)
+    own = { at: Date.now(), sources, whole: trouble.length === 0 }
+    return own
+  })().finally(() => {
+    reading = null
+  })
+  return reading
 }
 
 async function sources() {
@@ -94,6 +158,6 @@ export async function checks() {
 }
 
 /** For tests: use these schedules instead of the file, or forget the ones that were read. */
-export function useSchedules(list) {
+export function setSchedules(list) {
   kept = list ? { until: Number.POSITIVE_INFINITY, sources: list } : { until: 0, sources: [] }
 }
