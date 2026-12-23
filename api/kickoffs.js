@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   const fan = await fanGames(req, res, { back: 1 })
   if (!fan) return
   const plan = planKickoffs(fan.rows, fan.teams, fan)
-  const { found, holes } = await channelsFor(plan.listings)
+  const { found, holes } = await channelsFor(plan.listings, fan.country)
   res.setHeader('content-type', 'application/json; charset=utf-8')
   res.setHeader('cache-control', holes ? 's-maxage=120' : 's-maxage=600, stale-while-revalidate=1800')
   res.status(200).json({ at: new Date().toISOString(), ...plan.write(found) })

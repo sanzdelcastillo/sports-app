@@ -6,11 +6,11 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
-- [ ] Channels ahead of time: add each new week of NBC's schedule to `api/_listings.js` (covers December 26 to January 3 today)
+- [ ] Channels in Spanish and in Mexico are still copied by hand into `api/_listings.js` every week (Telemundo, TelevisaUnivision, Mexico's TV guides). NBC's and TSN's schedules are read by a robot
 - [ ] The daily check writes to the owner when scores or channels stop: make sure its email arrives
 - [ ] Clear out the oldest deployments in Vercel (Julio)
 - [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV packages (`carriedBy` in src/data/rights) every couple of months
-- [ ] Canada and Mexico: read Liga MX's list again when the Clausura starts (January 8), find a source that names the channel of each game, and check both lists with a fan in each country
+- [ ] Canada and Mexico: read Liga MX's list again when the Clausura starts (January 8), and check both lists with a fan in each country. No page we may read by robot names the channels of Liga MX, or of DAZN, Sportsnet and OneSoccer in Canada
 - [ ] Listings source: ESPN's feed is unofficial. Try a licensed one before the store launch
 - [ ] Name clearance for "Pitchside": App Store, Google Play, USPTO, .app/.com, Instagram/X handles — keep a second name ready
 
@@ -45,6 +45,11 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-22 — Version 1.13, the right channel:
+  - Liga MX in the U.S. club by club as sold for 2026-27: Chivas, Tigres and Juárez at home on Telemundo, Universo and Peacock; Necaxa on FOX; the other fourteen on ViX or TUDN. Serie A and Bundesliga in Spanish on Peacock
+  - Canada: the channel of each La Liga, MLS, NWSL, Northern Super League and Canadian Premier League game on TSN, down to TSN 1 to 5, and TSN Premium apart from TSN
+  - A robot (`.github/workflows/channels.yml`) reads NBC's and TSN's own schedules twice a day and leaves them on the branch `channels`; the live server reads them there
+  - A weekly test (`scripts/channel-test.ts`) asks the live app about the games ahead and compares its answers with what the broadcasters publish. The score is in the app, on "Where our data comes from"
 - 2026-12-22 — Version 1.12: letters grow with the phone's own text size; a screen reader hears each game in one sentence and lands on the right place after a tap. Every well-known club wears its own color wherever there is no crest, letters can be read on white and yellow shirts, and the clock of a live game fits its column
 - 2026-12-22 — A daily check of the live app writes to the owner when scores, channels or anything else stops
 - 2026-12-22 — Version 1.11: the weekend as a picture for the group chat; a picture of its own for every shared game link, without the score

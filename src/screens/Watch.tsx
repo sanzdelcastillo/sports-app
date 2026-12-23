@@ -7,8 +7,9 @@ import { Sign } from '../components/Sign'
 import { TonightCard } from '../components/TonightCard'
 import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { currentBook, placeName, providers, type Provider } from '../data/watch'
+import { leagueShort } from '../lib/names'
 import { longDay } from '../lib/time'
-import { orList, said, t } from '../lib/words'
+import { andList, orList, said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 
 export function Watch() {
@@ -36,7 +37,10 @@ export function Watch() {
       <CountryChoice />
       {book.perGame ? null : (
         <p className="disclaimer country-note">
-          {t('{country} is new here. The app knows who shows each competition, not yet the channel of every single game.', { country: said(book.name) })}
+          {t('{country} is new here. The app knows who shows each competition, and the channel of each game in {competitions} once it is announced.', {
+            country: said(book.name),
+            competitions: andList(book.named.map(leagueShort)),
+          })}
         </p>
       )}
       {hasVoices() ? (

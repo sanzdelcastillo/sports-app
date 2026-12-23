@@ -89,6 +89,7 @@ export type DestinationId =
   | 'onefootball'
   | 'tubi'
   | 'golazo'
+  | 'telemundo-ahora'
   // TV packages that carry channels
   | 'youtube-tv'
   | 'hulu-live'
@@ -122,6 +123,7 @@ export type DestinationId =
   // Canada
   | 'dazn-plus'
   | 'tsn'
+  | 'tsn-plus'
   | 'onesoccer'
   | 'sportsnet'
   | 'rds'
@@ -221,7 +223,7 @@ export interface WatchDestination {
 /** One outlet named in the listing for a specific game. */
 export interface FixtureBroadcast {
   id: DestinationId
-  /** The listed name, kept for outlets we have no entry for. */
+  /** The listed name, kept for outlets we have no entry for, and for the number of a channel: "TSN4". */
   name?: string
   /** The page of this very game on the outlet's own site and in its app. It shows the score. */
   page?: string
@@ -253,7 +255,7 @@ export interface Fixture {
   season?: string
   /** Round or stage label from the source, e.g. "Regular Season - 5" or "Round of 32". */
   round?: string
-  /** U.S. outlets listed for this exact game. Absent until the broadcaster assigns it. */
+  /** Outlets listed for this exact game in the fan's country. Absent until the broadcaster assigns it. */
   broadcasts?: FixtureBroadcast[]
 }
 

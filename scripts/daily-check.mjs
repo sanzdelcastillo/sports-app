@@ -13,6 +13,9 @@ const HOUR = 3_600_000
 const LEAGUES = [39, 140, 135, 78, 61, 94, 88, 40, 2, 3, 848, 253, 262, 71, 128, 254, 307, 203, 188, 1, 4, 5, 9, 10, 13, 16]
 /** Those whose U.S. channels are nearly always listed a few days ahead, under the listing's own names. */
 const LISTED = { 39: 'eng.1', 140: 'esp.1', 135: 'ita.1', 2: 'uefa.champions', 253: 'usa.1' }
+/** The robot reads the broadcasters' schedules twice a day and tests our channels every Monday. */
+const SCHEDULES_GO_STALE = 3
+const TEST_GOES_STALE = 9
 /** How many days the lists of who shows what may go unread before someone should look at them again. */
 const LISTS_GO_STALE = 60
 
@@ -67,6 +70,23 @@ export function listsTrouble(source, now = Date.now()) {
   return oldest > LISTS_GO_STALE ? `nobody has read the lists of who shows what for ${oldest} days, and rights change hands` : ''
 }
 
+/** `about` is what /api/broadcasts?about=checks answers. */
+export function schedulesTrouble(about, now = Date.now()) {
+  const list = about?.schedules ?? []
+  if (!list.length) return "the live app cannot read the broadcasters' schedules"
+  const old = list.map((s) => ({ ...s, days: Math.floor((now - Date.parse(s.readAt)) / DAY) })).filter((s) => s.days >= SCHEDULES_GO_STALE)
+  return old.length ? old.map((s) => `the schedule of ${s.by} has not been read for ${s.days} days, so its new channels are missing`).join('; ') : ''
+}
+
+export function testTrouble(about, now = Date.now()) {
+  const last = about?.tests?.[0]
+  if (!last) return 'the weekly test of the channels has not run yet'
+  const days = Math.floor((now - Date.parse(last.at)) / DAY)
+  if (days >= TEST_GOES_STALE) return `the weekly test of the channels has not run for ${days} days`
+  if (!last.wrong && last.right >= last.asked * 0.9) return ''
+  return `the last weekly test found ${last.right} of ${last.asked} channels right. ${last.notes.slice(0, 5).join('. ')}`.replace(/\.$/, '')
+}
+
 export async function check(now = Date.now()) {
   const results = []
   const run = async (name, ask) => {
@@ -102,6 +122,9 @@ export async function check(now = Date.now()) {
     if (soon.length >= 6 && !events.length) return `the list of U.S. channels has nothing for ${soon.length} big games in the next four days`
     return channelsTrouble(events)
   })
+  let about = null
+  await run("Broadcasters' own schedules", async () => schedulesTrouble((about = await get('/api/broadcasts?about=checks')), now))
+  await run('Weekly test of the channels', async () => (about ? testTrouble(about, now) : ''))
   await run('Tables', async () => {
     const { seasons } = await get('/api/seasons')
     const table = await get(`/api/football/standings?league=39&season=${seasons['39']}`)

@@ -26,6 +26,8 @@ export interface Provider {
   es?: boolean
   /** An outlet in French, likewise. */
   fr?: boolean
+  /** Competitions it shows in Spanish only, on a service whose other games are in English. */
+  esIn?: LeagueId[]
   /** Broadcast TV: free for anyone with an antenna. */
   antenna?: boolean
   /** Competitions it shows with a choice of English or Spanish commentary on every game. */
@@ -42,11 +44,14 @@ export interface Route {
    * "one or the other", unless the fan has all of them.
    */
   split?: boolean
+  /** Has every game, whatever else a listing names: listings often give the TV channel and leave the app out. */
+  every?: boolean
 }
 
 export const one = (id: DestinationId): Route => ({ id })
 export const some = (id: DestinationId): Route => ({ id, some: true })
 export const split = (id: DestinationId): Route => ({ id, split: true })
+export const every = (id: DestinationId): Route => ({ id, every: true })
 
 /** Rights that are sold club by club: the clubs at home decide who shows the game. */
 export interface ByClub {
@@ -77,6 +82,8 @@ export interface RightsBook {
   voices: Voice[]
   /** True where every game's own channel is published. Elsewhere we only know who shows the competition. */
   perGame: boolean
+  /** The exceptions elsewhere: competitions whose games do name their channel, because the broadcaster says so. */
+  named: LeagueId[]
   noListing: string
   /** Opens the line on a game's page that says how sure the list is. */
   usual: string

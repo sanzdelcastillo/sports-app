@@ -74,7 +74,7 @@ export function planCard(row: AfFixture, fan: Fan, asked: string | null, now = n
   if (!game) return null
   const zone = isZone(asked) ? asked : HOME_ZONE[fan.country]
   const near = Math.abs(new Date(game.kickoffUtc).getTime() - now.getTime()) < 14 * 24 * 60 * 60 * 1000
-  const wanted = fan.country === 'us' && near ? listingsNeeded([game]) : { days: [], read: () => ({}) }
+  const wanted = near ? listingsNeeded([game]) : { days: [], read: () => ({}) }
   return {
     listings: wanted.days,
     write: (listings) => {

@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "iphone/**": false, "iphone-pictures*": false } },
+  "git": { "deploymentEnabled": { "iphone/**": false, "iphone-pictures*": false, "channels": false } },
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=31536000, immutable" }] }
   ],

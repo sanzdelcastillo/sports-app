@@ -91,7 +91,7 @@ export async function loadDays(days: string[], { fresh = false } = {}): Promise<
     const end = Math.max(...wanted.map((s) => s.end))
     const { fixtures: all, missing } = await fetchWeek([], competitionsHere(), new Date(from), new Date(end - 1))
     let games = all.map((f) => withInferredStatus(f)).filter((f) => f.status !== 'postponed')
-    if (currentBook().perGame) games = attachBroadcasts(games, await loadBroadcasts(games, { keep: false }))
+    games = attachBroadcasts(games, await loadBroadcasts(games, { keep: false }))
     games = [...games].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || fameOf(a) - fameOf(b))
     for (const s of wanted) {
       const fixtures = games.filter((f) => {

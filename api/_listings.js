@@ -3,11 +3,15 @@
    and goes back to "not set yet". Living on the server, a change here reaches every phone at once, no app update.
 
    To add a week: add the day (U.S. Eastern, YYYYMMDD) with one line per game: home, away, channels.
-   Club names are written the way the automatic listing writes them; see NAMES in scripts/validate-access.ts. */
+   Club names are written the way the automatic listing writes them; see NAMES in scripts/validate-access.ts.
+   A list with `country` is about Canada ('ca') or Mexico ('mx') instead of the U.S. A list with `adds` names more
+   channels for games that already have one, such as the broadcast in Spanish; it never names a game's only channel. */
 
 const PEACOCK = ['Peacock']
 const USA = ['USA Network']
 const NBC = ['NBC', 'Peacock']
+const TELEMUNDO = ['Telemundo']
+const UNIVERSO = ['Universo']
 
 export const CHECKED = [
   {
@@ -60,6 +64,28 @@ export const CHECKED = [
       ],
     },
   },
+  {
+    league: 'eng.1',
+    adds: true,
+    by: 'Telemundo',
+    source: 'https://nbcuniversalnewsgroup.com/telemundo/2026/12/21/telemundo-deportes-programming-premier-league-festive-fixtures-and-nfls-sunday-night-football-headline-holiday-sports-coverage/',
+    checked: '2026-12-22',
+    days: {
+      20261226: [
+        ['Aston Villa', 'Leeds United', UNIVERSO],
+        ['Everton', 'Sunderland', UNIVERSO],
+        ['Hull City', 'Liverpool', ['Telemundo', 'Universo']],
+        ['Newcastle United', 'Manchester City', ['Telemundo', 'Universo']],
+      ],
+      20261227: [
+        ['Coventry City', 'Chelsea', TELEMUNDO],
+        ['Manchester United', 'Nottingham Forest', TELEMUNDO],
+        ['Crystal Palace', 'Arsenal', TELEMUNDO],
+      ],
+      20261229: [['Everton', 'Manchester City', UNIVERSO]],
+      20261230: [['Aston Villa', 'Liverpool', UNIVERSO]],
+    },
+  },
 ]
 
 const plain = (name) =>
@@ -73,15 +99,23 @@ const plain = (name) =>
     .trim()
 
 /**
- * Fill in the games of one league-day that the automatic listing left without a channel.
- * Filled games say who published the channel (`by`) and when we read it (`checked`).
+ * Fill in the games of one league-day that the automatic listing left without a channel, then add what an `adds` list
+ * knows. Filled games say who published the channel (`by`) and when we read it (`checked`).
  */
-export function fillFromChecked(league, date, events, lists = CHECKED) {
-  const games = lists.filter((l) => l.league === league).flatMap((l) => (l.days[date] ?? []).map(([home, away, names]) => ({ home: plain(home), away: plain(away), names, by: l.by, checked: l.checked })))
-  if (!games.length) return events
+export function fillFromChecked(league, date, events, country = 'us', lists = CHECKED) {
+  const here = lists.filter((l) => l.league === league && (l.country ?? 'us') === country && l.days[date])
+  if (!here.length) return events
+  const find = (adds, ev) => {
+    for (const l of here.filter((one) => Boolean(one.adds) === adds)) {
+      const row = l.days[date].find(([home, away]) => plain(home) === plain(ev.home) && plain(away) === plain(ev.away))
+      if (row) return { names: row[2], by: l.by, checked: l.checked }
+    }
+    return null
+  }
   return events.map((ev) => {
-    if (ev.names.length) return ev
-    const hit = games.find((g) => g.home === plain(ev.home) && g.away === plain(ev.away))
-    return hit ? { ...ev, names: [...hit.names], by: hit.by, checked: hit.checked } : ev
+    const hit = ev.names.length ? null : find(false, ev)
+    const told = hit ? { ...ev, names: [...hit.names], by: hit.by, checked: hit.checked } : ev
+    const more = told.names.length ? find(true, ev) : null
+    return more ? { ...told, names: [...new Set([...told.names, ...more.names])] } : told
   })
 }

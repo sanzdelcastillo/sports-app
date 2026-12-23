@@ -54,10 +54,10 @@ async function cardOf(query) {
   const reply = await ask('fixtures', new URLSearchParams({ id }), 600)
   const row = reply.clean ? rowsOf(reply)[0] : null
   if (!row) return null
-  const country = query.get('c') || 'us'
-  const plan = planCard(row, { country: isCountry(country) ? country : 'us', language: query.get('l') === 'es' ? 'es' : 'en' }, query.get('z'))
+  const country = isCountry(query.get('c')) ? query.get('c') : 'us'
+  const plan = planCard(row, { country, language: query.get('l') === 'es' ? 'es' : 'en' }, query.get('z'))
   if (!plan) return null
-  const { found } = await channelsFor(plan.listings)
+  const { found } = await channelsFor(plan.listings, country)
   return plan.write(found)
 }
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
 import { SearchBox } from '../components/SearchBox'
+import { Sign } from '../components/Sign'
 import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { ZoneChoice } from '../components/ZoneChoice'
 import { currentBook, placeName, servicesHere } from '../data/watch'
@@ -268,6 +269,9 @@ export function Settings() {
             : t('Each game shows where that competition is usually shown in {place} in the {season} season, last checked on {day}.', blanks)}{' '}
           {t('Channels can change, so check before kickoff.')}
         </p>
+        <Link className="text-btn row-link" to="/sources" state={{ from: { to: '/settings', name: t('Settings') } }}>
+          {t('Where our data comes from')} <Sign>›</Sign>
+        </Link>
         <p>{t('Pitchside shows no video itself. Buttons open the app or channel. It is not connected with any league, club or broadcaster. Club crests and player pictures belong to their owners and are shown only to tell teams and players apart.')}</p>
       </div>
 

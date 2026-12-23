@@ -12,6 +12,7 @@ import { OnService } from './screens/OnService'
 import { Player } from './screens/Player'
 import { Settings } from './screens/Settings'
 import { ShareWeek } from './screens/ShareWeek'
+import { Sources } from './screens/Sources'
 import { Tables } from './screens/Tables'
 import { Tonight } from './screens/Tonight'
 import { Watch } from './screens/Watch'
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="/share" element={<ShareWeek />} />
             <Route path="/calendar" element={<MyCalendar />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/sources" element={<Sources />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </SafetyNet>

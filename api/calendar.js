@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   const fan = await fanGames(req, res, { back: DAYS_BACK })
   if (!fan) return
   const plan = planCalendar(fan.rows, fan.teams, fan)
-  const { found, holes } = await channelsFor(plan.listings)
+  const { found, holes } = await channelsFor(plan.listings, fan.country)
   res.setHeader('content-type', 'text/calendar; charset=utf-8')
   res.setHeader('content-disposition', 'inline; filename="pitchside.ics"')
   res.setHeader('cache-control', holes ? 's-maxage=300' : `s-maxage=${HOUR}, stale-while-revalidate=${12 * HOUR}`)

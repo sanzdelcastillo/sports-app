@@ -12,7 +12,7 @@ import type { DestinationId, Fixture, FixtureBroadcast, FixtureChange, Predictio
 import { diffWeek, mergeChanges, snapshotWeek } from '../lib/changes'
 import { guessCountry, isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
 import { canonicalFollow } from '../data/teams'
-import { currentBook, setCountry, setVoice } from '../data/watch'
+import { setCountry, setVoice } from '../data/watch'
 import { type Setup } from '../lib/setupCode'
 import { forgetEverything, readJson, writeJson } from '../lib/storage'
 import { phoneZone, setZone } from '../lib/time'
@@ -179,12 +179,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     }
   })
   // Per-game TV listings live beside the week so score updates and refreshes never drop them.
-  const [tv, setTv] = useState<Record<string, FixtureBroadcast[]>>(() => cachedBroadcasts(rawWeek.fixtures))
+  // They belong to one country: the same game is on other channels in the next.
+  const [tv, setTv] = useState<{ country: Country; games: Record<string, FixtureBroadcast[]> }>(() => ({ country, games: cachedBroadcasts(rawWeek.fixtures) }))
   const [tvTick, setTvTick] = useState(0)
   const week = useMemo<WeekResult>(() => {
-    const fixtures = attachBroadcasts(rawWeek.fixtures, tv)
+    const fixtures = tv.country === country ? attachBroadcasts(rawWeek.fixtures, tv.games) : rawWeek.fixtures
     return fixtures === rawWeek.fixtures ? rawWeek : { ...rawWeek, fixtures }
-  }, [rawWeek, tv])
+  }, [rawWeek, tv, country])
   const tvKey = useMemo(() => rawWeek.fixtures.map((f) => `${f.id}@${f.kickoffUtc}`).join('|'), [rawWeek.fixtures])
   const [loading, setLoading] = useState(true)
   const [liveFeed, setLiveFeed] = useState<'unknown' | 'on' | 'off'>('unknown')
@@ -284,14 +285,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     fixturesForTv.current = rawWeek.fixtures
   }, [rawWeek.fixtures])
   useEffect(() => {
-    // Only the U.S. has a list of channels game by game.
-    if (!currentBook().perGame) return
     let cancelled = false
     loadBroadcasts(fixturesForTv.current)
       .then((found) => {
         if (cancelled) return
         setTv((prev) => {
-          const next = { ...prev, ...found }
+          const next = { country, games: { ...(prev.country === country ? prev.games : {}), ...found } }
           return JSON.stringify(next) === JSON.stringify(prev) ? prev : next
         })
       })

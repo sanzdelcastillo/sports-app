@@ -219,6 +219,7 @@ const phrases = {
   'Only some games of this competition are shown in {place}, and this one is not listed yet.': 'En {place} solo pasan algunos partidos de esta competencia, y este todavía no aparece.',
   'The listing for this game is not out yet.': 'La guía de este partido todavía no sale.',
   'No listing named a channel for this game.': 'Ninguna guía publicó el canal de este partido.',
+  '{app} has this game whatever happens. The TV channel usually comes about a week ahead.': '{app} tiene este partido pase lo que pase. El canal de TV se suele anunciar una semana antes.',
   "This competition's usual U.S. home.": 'Aquí se transmite normalmente esta competencia en Estados Unidos.',
   "This competition's usual home in Canada.": 'Aquí se transmite normalmente esta competencia en Canadá.',
   "This competition's usual home in Mexico.": 'Aquí se transmite normalmente esta competencia en México.',
@@ -633,8 +634,8 @@ const phrases = {
   "Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.":
     'Agrega lo que ya pagas. Así cada partido dice si está en tus apps, si es gratis o si necesitas algo más. Solo sirve para marcar los partidos: no podemos revisar tus cuentas, y la lista nunca sale de este teléfono.',
   'Where you watch': 'Dónde ves los partidos',
-  '{country} is new here. The app knows who shows each competition, not yet the channel of every single game.':
-    '{country} es nuevo aquí. La app sabe quién pasa cada competencia, pero todavía no el canal de cada partido.',
+  '{country} is new here. The app knows who shows each competition, and the channel of each game in {competitions} once it is announced.':
+    '{country} es nuevo aquí. La app sabe quién transmite cada competencia, y el canal de cada partido de {competitions} en cuanto se anuncia.',
   'Streaming apps': 'Apps de streaming',
   'TV packages': 'Paquetes de TV',
   'One package covers every channel it carries, so a game on {channels} shows as yours. Packages change their channels now and then, so check yours if a game looks wrong.':
@@ -824,9 +825,37 @@ const phrases = {
   'Pay TV (izzi, Totalplay, Megacable…)': 'TV de paga (izzi, Totalplay, Megacable…)',
   'Pay TV': 'TV de paga',
 
+  /* ---------- Where our data comes from ---------- */
+  'Where our data comes from': 'De dónde salen los datos',
+  'The weekly test of our channels': 'La prueba semanal de los canales',
+  '{right} of {asked}': '{right} de {asked}',
+  'channels right in the last test, {day}': 'canales correctos en la última prueba, {day}',
+  'Every Monday we ask the app where the games ahead are on, and compare its answers with what {broadcasters} publish themselves.':
+    'Cada lunes le preguntamos a la app dónde se ven los partidos que vienen y comparamos sus respuestas con lo que publican {broadcasters}.',
+  '{competition} in {place}': '{competition} en {place}',
+  'Channels': 'Canales',
+  "The channels ESPN lists for each game, NBC Sports' own schedule for the Premier League, and what Telemundo and TelevisaUnivision announce.":
+    'Los canales que ESPN publica para cada partido, el calendario de NBC Sports para la Premier League, y lo que anuncian Telemundo y TelevisaUnivision.',
+  "TSN's own schedules, and what the other broadcasters announce.": 'Los calendarios de TSN, y lo que anuncian las demás televisoras.',
+  'What the clubs and broadcasters announce. Each Liga MX club sells its own home games.':
+    'Lo que anuncian los clubes y las televisoras. Cada club de la Liga MX vende por su cuenta sus partidos en casa.',
+  'Who has each competition we read ourselves, last on {day}.': 'Quién tiene cada competencia lo revisamos nosotros, la última vez el {day}.',
+  'Games, scores and tables': 'Partidos, marcadores y tablas',
+  'Kickoffs, scores, lineups, statistics, injuries, tables and top scorers come from API-Football. A game that moves is moved here within minutes of their list.':
+    'Los horarios, marcadores, alineaciones, estadísticas, lesionados, tablas y goleadores vienen de API-Football. Si un partido cambia de hora, aquí cambia minutos después que en su lista.',
+  'News and players': 'Noticias y jugadores',
+  'Headlines come from BBC Sport, Sky Sports, AS and ESPN Deportes. Tap one to read the story on their own site.':
+    'Los titulares vienen de BBC Sport, Sky Sports, AS y ESPN Deportes. Toca uno para leer la nota en su propio sitio.',
+  'Career totals come from Wikipedia, whose readers keep them up to date.': 'Los totales de carrera vienen de Wikipedia, donde los propios lectores los actualizan.',
+  'Crests, pictures and letters': 'Escudos, fotos y letras',
+  'Club crests and player pictures belong to their owners and are shown only to tell teams and players apart. Pitchside is not connected with any league, club or broadcaster.':
+    'Los escudos y las fotos de jugadores son de sus dueños y se muestran solo para distinguir equipos y jugadores. Pitchside no tiene relación con ninguna liga, club ni televisora.',
+  'The letters are Barlow Condensed and IBM Plex, both under the SIL Open Font License.':
+    'Las letras son Barlow Condensed e IBM Plex, las dos con la licencia SIL Open Font.',
+
   /* ---------- Services: the U.S. ---------- */
-  'About half of Premier League games live, plus every game shown on NBC. Games on USA Network are not here live.':
-    'Cerca de la mitad de los partidos de la Premier League en vivo, más todos los que pasa NBC. Los de USA Network no están aquí en vivo.',
+  'About half of Premier League games live, plus every game shown on NBC, but not those on USA Network. In Spanish: every Serie A and Bundesliga game, and Chivas, Tigres and Juárez at home.':
+    'Cerca de la mitad de los partidos de la Premier League en vivo, más todos los de NBC, pero no los de USA Network. En español: todos los de la Serie A y la Bundesliga, y los de Chivas, Tigres y Juárez en casa.',
   "Champions League, Europa League, Serie A, the Carabao Cup, England's Women's Super League and the Concacaf Champions Cup.":
     'Champions League, Europa League, Serie A, Carabao Cup, la liga femenil inglesa y la Copa de Campeones de Concacaf.',
   'La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app.': 'La Liga, Eredivisie, FA Cup y Copa del Rey, en la app de ESPN.',
@@ -835,7 +864,8 @@ const phrases = {
   'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers and the Concacaf Nations League.':
     'Todos los partidos de FOX, FS1, FS2 y FOX Deportes: torneos de selecciones, eliminatorias europeas y la Liga de Naciones de Concacaf.',
   'U.S. national team games shown on TNT, TBS and truTV.': 'Los partidos de la selección de Estados Unidos que pasan TNT, TBS y truTV.',
-  'In Spanish: most Liga MX clubs, plus games shown on Univision, UniMás and TUDN.': 'En español: la mayoría de los clubes de la Liga MX, más los partidos de Univision, UniMás y TUDN.',
+  'In Spanish: most Liga MX games of fourteen clubs, and games shown on Univision and UniMás. Some are only on the TUDN channel.':
+    'En español: la mayoría de los partidos de catorce clubes de la Liga MX, y los de Univision y UniMás. Algunos van solo por el canal TUDN.',
   'FIFA Club World Cup and selected Champions League games.': 'Mundial de Clubes y algunos partidos de la Champions League.',
   'Ligue 1, Copa Libertadores and the Turkish Süper Lig. Also inside Fubo and Fanatiz.': 'Ligue 1, Copa Libertadores y la Süper Lig de Turquía. También viene en Fubo y Fanatiz.',
   "The beIN SPORTS channels and Argentina's league, mostly in Spanish.": 'Los canales de beIN SPORTS y la liga argentina, casi todo en español.',
@@ -851,10 +881,17 @@ const phrases = {
   'Most Bundesliga games, free.': 'La mayoría de los partidos de la Bundesliga, gratis.',
   'MLS NEXT Pro, live and free.': 'MLS NEXT Pro, en vivo y gratis.',
   'Selected Ligue 1 games from beIN, free.': 'Algunos partidos de la Ligue 1 de beIN, gratis.',
-  'A free soccer channel from CBS with selected live games.': 'Un canal gratis de fútbol de CBS, con algunos partidos en vivo.',
+  'A free soccer channel from CBS with selected live games, some Liga MX in English among them.':
+    'Un canal gratis de fútbol de CBS con algunos partidos en vivo, entre ellos varios de la Liga MX en inglés.',
   'Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock.': 'TV abierta. Gratis con antena. Sus partidos de la Premier League también están en Peacock.',
   'The cable home of the Premier League: around half the games, not on Peacock live.': 'La casa de la Premier League en cable: cerca de la mitad de los partidos, que no están en vivo en Peacock.',
   'Shows some of the games that are otherwise only on Peacock.': 'Pasa algunos de los partidos que, si no, solo están en Peacock.',
+  "TSN's full streaming plan: every La Liga game, most of them on no TV channel, plus everything on the TSN channels.":
+    'El plan completo de TSN en streaming: todos los partidos de La Liga, casi todos fuera de la TV, más todo lo de los canales TSN.',
+  'In Spanish: a free sports channel from Telemundo with a Serie A or Bundesliga game on some weekends.':
+    'En español: un canal deportivo gratis de Telemundo, con algún partido de la Serie A o la Bundesliga ciertos fines de semana.',
+  'In Spanish. Broadcast TV, free with an antenna. Premier League, Serie A, Bundesliga and Liga MX games.':
+    'En español. TV abierta, gratis con antena. Partidos de la Premier League, la Serie A, la Bundesliga y la Liga MX.',
   'In Spanish. Broadcast TV, free with an antenna.': 'En español. TV abierta, gratis con antena.',
   'In Spanish. Cable channel from Telemundo.': 'En español. Canal de cable de Telemundo.',
   'Broadcast TV. Free with an antenna.': 'TV abierta. Gratis con antena.',
@@ -871,8 +908,8 @@ const phrases = {
     'Champions League, Europa League, Conference League, Bundesliga, Carabao Cup, la Championship inglesa y la Liga de Naciones de la UEFA.',
   'Everything on DAZN, plus the Premier League and Serie A through Fubo Sports.': 'Todo lo de DAZN, más la Premier League y la Serie A por Fubo Sports.',
   'Every Premier League game, and Serie A.': 'Todos los partidos de la Premier League, y la Serie A.',
-  "La Liga, NWSL and the Northern Super League, plus selected Champions League, MLS and Canada national-team games. On TV or in TSN's own app.":
-    'La Liga, NWSL y la Northern Super League, más algunos partidos de la Champions League, la MLS y las selecciones de Canadá. En la TV o en la app de TSN.',
+  'The five TSN channels, on TV or with TSN Standard: the Northern Super League, a La Liga game most weeks, and selected Champions League, NWSL, MLS and Canada national-team games.':
+    'Los cinco canales de TSN, en la TV o con TSN Standard: la Northern Super League, un partido de La Liga casi cada semana, y algunos de la Champions League, la NWSL, la MLS y las selecciones de Canadá.',
   "The Canadian Premier League, Canada's national teams, the Concacaf Champions Cup, Nations League and Gold Cup, plus selected Bundesliga and NWSL games.":
     'La Canadian Premier League, las selecciones de Canadá, la Copa de Campeones, la Liga de Naciones y la Copa Oro de Concacaf, más algunos partidos de la Bundesliga y la NWSL.',
   'Every MLS game and the Leagues Cup.': 'Todos los partidos de la MLS y la Leagues Cup.',

@@ -70,13 +70,13 @@ export async function fanGames(req, res, { back }) {
 }
 
 /** The channel listings of these league-days. A day the feed does not answer for counts as a hole. */
-export async function channelsFor(days) {
+export async function channelsFor(days, country = 'us') {
   const found = {}
   let holes = 0
   await Promise.all(
     days.map(async ({ slug, day }) => {
       try {
-        found[`${slug}|${day}`] = await listings(slug, day)
+        found[`${slug}|${day}`] = await listings(slug, day, country)
       } catch {
         holes += 1 // that day falls back to the competition's usual home, and is asked for again soon
       }

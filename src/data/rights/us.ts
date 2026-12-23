@@ -1,5 +1,5 @@
 import type { DestinationId, LeagueId } from '../../domain/types'
-import { one, some, split, type Provider, type RightsBook, type Route } from './types'
+import { every, one, some, split, type Provider, type RightsBook, type Route } from './types'
 
 /** The United States. The only country here where each game's own channel is published (services/broadcasts.ts). */
 
@@ -12,7 +12,8 @@ const PROVIDERS: Provider[] = [
     url: 'https://www.peacocktv.com/sports/premier-league',
     app: 'https://www.peacocktv.com/watch/home',
     kind: 'subscription',
-    blurb: 'About half of Premier League games live, plus every game shown on NBC. Games on USA Network are not here live.',
+    esIn: ['seriea', 'bundesliga', 'coppaitalia', 'supercoppa', 'ligamx'],
+    blurb: 'About half of Premier League games live, plus every game shown on NBC, but not those on USA Network. In Spanish: every Serie A and Bundesliga game, and Chivas, Tigres and Juárez at home.',
   },
   {
     id: 'paramount-plus',
@@ -73,7 +74,7 @@ const PROVIDERS: Provider[] = [
     app: 'https://vix.com/deportes',
     kind: 'subscription',
     es: true,
-    blurb: 'In Spanish: most Liga MX clubs, plus games shown on Univision, UniMás and TUDN.',
+    blurb: 'In Spanish: most Liga MX games of fourteen clubs, and games shown on Univision and UniMás. Some are only on the TUDN channel.',
   },
   {
     id: 'dazn',
@@ -214,14 +215,23 @@ const PROVIDERS: Provider[] = [
     shortName: 'Golazo',
     url: 'https://www.cbssports.com/watch/golazo-network/',
     kind: 'free',
-    blurb: 'A free soccer channel from CBS with selected live games.',
+    blurb: 'A free soccer channel from CBS with selected live games, some Liga MX in English among them.',
+  },
+  {
+    id: 'telemundo-ahora',
+    name: 'Telemundo Deportes Ahora',
+    shortName: 'Telemundo Deportes Ahora',
+    url: 'https://www.telemundo.com/deportes',
+    kind: 'free',
+    es: true,
+    blurb: 'In Spanish: a free sports channel from Telemundo with a Serie A or Bundesliga game on some weekends.',
   },
 
   /* ---------- TV channels ---------- */
   { id: 'nbc', name: 'NBC', shortName: 'NBC', url: 'https://www.nbcsports.com/soccer/premier-league', app: 'https://www.nbc.com/live', kind: 'linear', antenna: true, blurb: 'Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock.' },
   { id: 'usa-network', name: 'USA Network', shortName: 'USA Network', url: 'https://www.nbcsports.com/soccer/premier-league', app: 'https://www.usanetwork.com/', kind: 'linear', blurb: 'The cable home of the Premier League: around half the games, not on Peacock live.' },
   { id: 'nbcsn', name: 'NBC Sports Network', shortName: 'NBCSN', url: 'https://www.nbcsports.com/soccer/premier-league', kind: 'linear', blurb: 'Shows some of the games that are otherwise only on Peacock.' },
-  { id: 'telemundo', name: 'Telemundo', shortName: 'Telemundo', url: 'https://www.telemundo.com/deportes', kind: 'linear', antenna: true, es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna.' },
+  { id: 'telemundo', name: 'Telemundo', shortName: 'Telemundo', url: 'https://www.telemundo.com/deportes', kind: 'linear', antenna: true, es: true, blurb: 'In Spanish. Broadcast TV, free with an antenna. Premier League, Serie A, Bundesliga and Liga MX games.' },
   { id: 'universo', name: 'Universo', shortName: 'Universo', url: 'https://www.telemundo.com/deportes', kind: 'linear', es: true, blurb: 'In Spanish. Cable channel from Telemundo.' },
   { id: 'cbs', name: 'CBS', shortName: 'CBS', url: 'https://www.cbssports.com/soccer/', kind: 'linear', antenna: true, blurb: 'Broadcast TV. Free with an antenna.' },
   { id: 'cbs-sports', name: 'CBS Sports Network', shortName: 'CBS Sports Network', url: 'https://www.cbssports.com/soccer/', kind: 'linear', blurb: 'Cable channel with selected Champions League and Serie A games.' },
@@ -257,7 +267,7 @@ const CARRIED_BY: Partial<Record<DestinationId, DestinationId[]>> = {
   'fox-tv': ['fox', 'youtube-tv', 'hulu-live', 'fubo', 'directv', 'cable'],
   fs1: ['fox', 'youtube-tv', 'hulu-live', 'fubo', 'sling-blue', 'directv', 'cable'],
   fs2: ['fox', 'youtube-tv', 'hulu-live', 'fubo'],
-  'fox-deportes': ['fox'],
+  'fox-deportes': ['fox', 'fubo'],
   espn: ['espn-unlimited', 'youtube-tv', 'hulu-live', 'fubo', 'sling-orange', 'directv', 'cable'],
   espn2: ['espn-unlimited', 'youtube-tv', 'hulu-live', 'fubo', 'sling-orange', 'directv', 'cable'],
   'espn-deportes': ['espn-unlimited'],
@@ -267,7 +277,8 @@ const CARRIED_BY: Partial<Record<DestinationId, DestinationId[]>> = {
   trutv: ['hbo-max', 'youtube-tv', 'hulu-live', 'sling-blue', 'directv', 'cable'],
   'univision-tv': ['univision', 'youtube-tv', 'hulu-live', 'cable'],
   unimas: ['univision', 'youtube-tv', 'hulu-live'],
-  tudn: ['univision', 'youtube-tv', 'hulu-live'],
+  // Not inside ViX: TelevisaUnivision's own schedules name games that are on TUDN alone.
+  tudn: ['youtube-tv', 'hulu-live'],
   // Services that sit inside other services.
   'espn-plus': ['espn-unlimited', 'hulu-live', 'fubo', 'directv'],
   bein: ['fubo', 'fanatiz'],
@@ -285,10 +296,11 @@ const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
   // NBC splits every round: roughly half on Peacock, half on USA Network, a few on NBC (which Peacock also streams).
   epl: [split('peacock'), split('usa-network'), some('nbc'), some('telemundo'), some('universo')],
   laliga: [one('espn-plus'), some('espn-deportes')],
-  seriea: [one('paramount-plus'), some('cbs-sports')],
+  // Telemundo has Italy and Germany in Spanish through 2029, and Peacock streams every one of those league games.
+  seriea: [one('paramount-plus'), every('peacock'), some('cbs-sports'), some('telemundo'), some('universo')],
   ligue1: [one('bein'), some('tubi')],
   ucl: [one('paramount-plus'), some('cbs-sports'), some('dazn'), some('univision')],
-  bundesliga: [one('fandango'), some('usa-network')],
+  bundesliga: [one('fandango'), every('peacock'), some('usa-network'), some('telemundo'), some('universo')],
   eredivisie: [one('espn-plus')],
   primeira: [one('paramount-plus')],
   // Cups and continental competitions
@@ -300,8 +312,8 @@ const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
   uefasupercup: [one('paramount-plus')],
   copadelrey: [one('espn-plus'), some('espn-deportes')],
   supercopa: [one('espn-plus')],
-  coppaitalia: [one('paramount-plus')],
-  supercoppa: [one('paramount-plus')],
+  coppaitalia: [one('paramount-plus'), some('peacock'), some('telemundo')],
+  supercoppa: [one('paramount-plus'), some('peacock'), some('telemundo')],
   dfbpokal: [one('espn-plus')],
   leaguescup: [one('apple-tv-mls'), some('univision')],
   usopencup: [one('paramount-plus')],
@@ -339,9 +351,10 @@ export const US: RightsBook = {
   name: 'United States',
   place: 'the U.S.',
   season: '2026-27',
-  reviewedOn: '2026-12-21',
+  reviewedOn: '2026-12-22',
   voices: ['en', 'es'],
   perGame: true,
+  named: [],
   noListing: 'No U.S. listing yet',
   usual: "This competition's usual U.S. home.",
   providers: PROVIDERS,
@@ -350,12 +363,14 @@ export const US: RightsBook = {
   // watched in its own app, signed in with that package, so the button keeps pointing at the service.
   ownApp: ['espn-plus'],
   map: LEAGUE_ROUTES,
-  // Liga MX sells its U.S. rights club by club.
+  // Liga MX sells its U.S. rights club by club. Checked December 22, 2026 for the Clausura 2027 against Telemundo's own
+  // calendar (December 13), TelevisaUnivision's list of fourteen clubs and its weekly schedules, and FOX One's games.
   byClub: {
     ligamx: [
-      { clubs: ['Monterrey', 'Tijuana', 'Santos Laguna'], match: /monterrey|tijuana|santos/, routes: [split('fs1'), split('fs2'), split('fox-deportes')] },
-      { clubs: ['Chivas'], match: /guadalajara|chivas/, routes: [one('telemundo'), some('universo')] },
-      { clubs: [], match: /./, routes: [one('univision'), some('tudn'), some('paramount-plus')] },
+      { clubs: ['Chivas', 'Tigres', 'Juárez'], match: /guadalajara|chivas|tigres|juarez/, routes: [every('peacock'), split('telemundo'), split('universo')] },
+      { clubs: ['Necaxa'], match: /necaxa/, routes: [one('fox-deportes')] },
+      // TelevisaUnivision has the other fourteen, and puts each game on ViX, on TUDN, or on both. CBS adds some in English.
+      { clubs: [], match: /./, routes: [split('univision'), split('tudn'), some('univision-tv'), some('unimas'), some('golazo'), some('cbs-sports')] },
     ],
   },
   friendlies: [

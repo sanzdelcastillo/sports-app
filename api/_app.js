@@ -1400,6 +1400,7 @@ init_define_import_meta_env();
 var one = (id) => ({ id });
 var some = (id) => ({ id, some: true });
 var split = (id) => ({ id, split: true });
+var every = (id) => ({ id, every: true });
 
 // src/data/rights/ca.ts
 var PROVIDERS = [
@@ -1430,13 +1431,22 @@ var PROVIDERS = [
     blurb: "Every Premier League game, and Serie A."
   },
   {
+    id: "tsn-plus",
+    name: "TSN Premium",
+    shortName: "TSN Premium",
+    url: "https://www.tsn.ca/soccer",
+    app: "https://www.tsn.ca/live/",
+    kind: "subscription",
+    blurb: "TSN's full streaming plan: every La Liga game, most of them on no TV channel, plus everything on the TSN channels."
+  },
+  {
     id: "tsn",
     name: "TSN",
     shortName: "TSN",
     url: "https://www.tsn.ca/soccer",
     app: "https://www.tsn.ca/live/",
     kind: "subscription",
-    blurb: "La Liga, NWSL and the Northern Super League, plus selected Champions League, MLS and Canada national-team games. On TV or in TSN's own app."
+    blurb: "The five TSN channels, on TV or with TSN Standard: the Northern Super League, a La Liga game most weeks, and selected Champions League, NWSL, MLS and Canada national-team games."
   },
   {
     id: "onesoccer",
@@ -1502,14 +1512,15 @@ var PROVIDERS = [
 var CARRIED_BY = {
   dazn: ["dazn-plus"],
   fubo: ["dazn-plus"],
-  tsn: ["cable-ca"],
+  tsn: ["tsn-plus", "cable-ca"],
   rds: ["cable-ca"],
   sportsnet: ["cable-ca"]
 };
 var MAP = {
   epl: [one("fubo")],
   seriea: [one("fubo")],
-  laliga: [one("tsn"), some("rds")],
+  // TSN puts one or two games a round on TV and all the others on TSN Premium alone.
+  laliga: [split("tsn-plus"), split("tsn"), some("rds")],
   bundesliga: [one("dazn"), some("onesoccer")],
   ligue1: [one("bein")],
   superlig: [one("bein")],
@@ -1532,8 +1543,8 @@ var MAP = {
   // Women's competitions
   wwc: [one("netflix")],
   wsl: [one("sportsnet")],
-  nwsl: [some("tsn"), some("onesoccer")],
-  nsl: [one("tsn"), some("rds")],
+  nwsl: [some("tsn-plus"), some("tsn"), some("onesoccer")],
+  nsl: [split("tsn"), split("tsn-plus"), some("rds")],
   wusl: [one("dazn")],
   wcc: [one("onesoccer")],
   // National teams
@@ -1546,9 +1557,10 @@ var CA = {
   name: "Canada",
   place: "Canada",
   season: "2026-27",
-  reviewedOn: "2026-12-21",
+  reviewedOn: "2026-12-22",
   voices: ["en", "fr"],
   perGame: false,
+  named: ["laliga", "mls", "nwsl", "nsl", "canpl"],
   noListing: "Not listed for Canada yet",
   usual: "This competition's usual home in Canada.",
   providers: PROVIDERS,
@@ -1711,9 +1723,10 @@ var MX = {
   name: "Mexico",
   place: "Mexico",
   season: "2026-27",
-  reviewedOn: "2026-12-21",
+  reviewedOn: "2026-12-22",
   voices: [],
   perGame: false,
+  named: ["ligamx"],
   noListing: "Not listed for Mexico yet",
   usual: "This competition's usual home in Mexico.",
   providers: PROVIDERS2,
@@ -1729,7 +1742,7 @@ var MX = {
       { clubs: ["Le\xF3n", "Necaxa", "Pachuca", "Quer\xE9taro", "Tijuana"], match: /leon|necaxa|pachuca|queretaro|tijuana/, routes: [one("fox")] },
       { clubs: ["Am\xE9rica", "Cruz Azul"], match: /america|cruz azul/, routes: [one("univision"), one("tudn"), some("canal5")] },
       { clubs: ["Toluca"], match: /toluca/, routes: [one("univision"), one("tudn"), some("azteca7"), some("fox")] },
-      { clubs: ["Pumas", "Monterrey", "Atlas", "Santos Laguna"], match: /pumas|u\.?n\.?a\.?m|monterrey|atlas|santos/, routes: [one("univision"), one("tudn")] },
+      { clubs: ["Pumas", "Monterrey", "Atlas", "Santos Laguna"], match: /pumas|u\.?n\.?a\.?m|monterrey|atlas|santos/, routes: [one("univision"), one("tudn"), some("canal5")] },
       { clubs: [], match: /./, routes: [some("univision"), some("fox")] }
     ]
   },
@@ -1748,7 +1761,8 @@ var PROVIDERS3 = [
     url: "https://www.peacocktv.com/sports/premier-league",
     app: "https://www.peacocktv.com/watch/home",
     kind: "subscription",
-    blurb: "About half of Premier League games live, plus every game shown on NBC. Games on USA Network are not here live."
+    esIn: ["seriea", "bundesliga", "coppaitalia", "supercoppa", "ligamx"],
+    blurb: "About half of Premier League games live, plus every game shown on NBC, but not those on USA Network. In Spanish: every Serie A and Bundesliga game, and Chivas, Tigres and Ju\xE1rez at home."
   },
   {
     id: "paramount-plus",
@@ -1809,7 +1823,7 @@ var PROVIDERS3 = [
     app: "https://vix.com/deportes",
     kind: "subscription",
     es: true,
-    blurb: "In Spanish: most Liga MX clubs, plus games shown on Univision, UniM\xE1s and TUDN."
+    blurb: "In Spanish: most Liga MX games of fourteen clubs, and games shown on Univision and UniM\xE1s. Some are only on the TUDN channel."
   },
   {
     id: "dazn",
@@ -1948,13 +1962,22 @@ var PROVIDERS3 = [
     shortName: "Golazo",
     url: "https://www.cbssports.com/watch/golazo-network/",
     kind: "free",
-    blurb: "A free soccer channel from CBS with selected live games."
+    blurb: "A free soccer channel from CBS with selected live games, some Liga MX in English among them."
+  },
+  {
+    id: "telemundo-ahora",
+    name: "Telemundo Deportes Ahora",
+    shortName: "Telemundo Deportes Ahora",
+    url: "https://www.telemundo.com/deportes",
+    kind: "free",
+    es: true,
+    blurb: "In Spanish: a free sports channel from Telemundo with a Serie A or Bundesliga game on some weekends."
   },
   /* ---------- TV channels ---------- */
   { id: "nbc", name: "NBC", shortName: "NBC", url: "https://www.nbcsports.com/soccer/premier-league", app: "https://www.nbc.com/live", kind: "linear", antenna: true, blurb: "Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock." },
   { id: "usa-network", name: "USA Network", shortName: "USA Network", url: "https://www.nbcsports.com/soccer/premier-league", app: "https://www.usanetwork.com/", kind: "linear", blurb: "The cable home of the Premier League: around half the games, not on Peacock live." },
   { id: "nbcsn", name: "NBC Sports Network", shortName: "NBCSN", url: "https://www.nbcsports.com/soccer/premier-league", kind: "linear", blurb: "Shows some of the games that are otherwise only on Peacock." },
-  { id: "telemundo", name: "Telemundo", shortName: "Telemundo", url: "https://www.telemundo.com/deportes", kind: "linear", antenna: true, es: true, blurb: "In Spanish. Broadcast TV, free with an antenna." },
+  { id: "telemundo", name: "Telemundo", shortName: "Telemundo", url: "https://www.telemundo.com/deportes", kind: "linear", antenna: true, es: true, blurb: "In Spanish. Broadcast TV, free with an antenna. Premier League, Serie A, Bundesliga and Liga MX games." },
   { id: "universo", name: "Universo", shortName: "Universo", url: "https://www.telemundo.com/deportes", kind: "linear", es: true, blurb: "In Spanish. Cable channel from Telemundo." },
   { id: "cbs", name: "CBS", shortName: "CBS", url: "https://www.cbssports.com/soccer/", kind: "linear", antenna: true, blurb: "Broadcast TV. Free with an antenna." },
   { id: "cbs-sports", name: "CBS Sports Network", shortName: "CBS Sports Network", url: "https://www.cbssports.com/soccer/", kind: "linear", blurb: "Cable channel with selected Champions League and Serie A games." },
@@ -1984,7 +2007,7 @@ var CARRIED_BY3 = {
   "fox-tv": ["fox", "youtube-tv", "hulu-live", "fubo", "directv", "cable"],
   fs1: ["fox", "youtube-tv", "hulu-live", "fubo", "sling-blue", "directv", "cable"],
   fs2: ["fox", "youtube-tv", "hulu-live", "fubo"],
-  "fox-deportes": ["fox"],
+  "fox-deportes": ["fox", "fubo"],
   espn: ["espn-unlimited", "youtube-tv", "hulu-live", "fubo", "sling-orange", "directv", "cable"],
   espn2: ["espn-unlimited", "youtube-tv", "hulu-live", "fubo", "sling-orange", "directv", "cable"],
   "espn-deportes": ["espn-unlimited"],
@@ -1994,7 +2017,8 @@ var CARRIED_BY3 = {
   trutv: ["hbo-max", "youtube-tv", "hulu-live", "sling-blue", "directv", "cable"],
   "univision-tv": ["univision", "youtube-tv", "hulu-live", "cable"],
   unimas: ["univision", "youtube-tv", "hulu-live"],
-  tudn: ["univision", "youtube-tv", "hulu-live"],
+  // Not inside ViX: TelevisaUnivision's own schedules name games that are on TUDN alone.
+  tudn: ["youtube-tv", "hulu-live"],
   // Services that sit inside other services.
   "espn-plus": ["espn-unlimited", "hulu-live", "fubo", "directv"],
   bein: ["fubo", "fanatiz"]
@@ -2005,10 +2029,11 @@ var LEAGUE_ROUTES = {
   // NBC splits every round: roughly half on Peacock, half on USA Network, a few on NBC (which Peacock also streams).
   epl: [split("peacock"), split("usa-network"), some("nbc"), some("telemundo"), some("universo")],
   laliga: [one("espn-plus"), some("espn-deportes")],
-  seriea: [one("paramount-plus"), some("cbs-sports")],
+  // Telemundo has Italy and Germany in Spanish through 2029, and Peacock streams every one of those league games.
+  seriea: [one("paramount-plus"), every("peacock"), some("cbs-sports"), some("telemundo"), some("universo")],
   ligue1: [one("bein"), some("tubi")],
   ucl: [one("paramount-plus"), some("cbs-sports"), some("dazn"), some("univision")],
-  bundesliga: [one("fandango"), some("usa-network")],
+  bundesliga: [one("fandango"), every("peacock"), some("usa-network"), some("telemundo"), some("universo")],
   eredivisie: [one("espn-plus")],
   primeira: [one("paramount-plus")],
   // Cups and continental competitions
@@ -2020,8 +2045,8 @@ var LEAGUE_ROUTES = {
   uefasupercup: [one("paramount-plus")],
   copadelrey: [one("espn-plus"), some("espn-deportes")],
   supercopa: [one("espn-plus")],
-  coppaitalia: [one("paramount-plus")],
-  supercoppa: [one("paramount-plus")],
+  coppaitalia: [one("paramount-plus"), some("peacock"), some("telemundo")],
+  supercoppa: [one("paramount-plus"), some("peacock"), some("telemundo")],
   dfbpokal: [one("espn-plus")],
   leaguescup: [one("apple-tv-mls"), some("univision")],
   usopencup: [one("paramount-plus")],
@@ -2058,9 +2083,10 @@ var US = {
   name: "United States",
   place: "the U.S.",
   season: "2026-27",
-  reviewedOn: "2026-12-21",
+  reviewedOn: "2026-12-22",
   voices: ["en", "es"],
   perGame: true,
+  named: [],
   noListing: "No U.S. listing yet",
   usual: "This competition's usual U.S. home.",
   providers: PROVIDERS3,
@@ -2069,12 +2095,14 @@ var US = {
   // watched in its own app, signed in with that package, so the button keeps pointing at the service.
   ownApp: ["espn-plus"],
   map: LEAGUE_ROUTES,
-  // Liga MX sells its U.S. rights club by club.
+  // Liga MX sells its U.S. rights club by club. Checked December 22, 2026 for the Clausura 2027 against Telemundo's own
+  // calendar (December 13), TelevisaUnivision's list of fourteen clubs and its weekly schedules, and FOX One's games.
   byClub: {
     ligamx: [
-      { clubs: ["Monterrey", "Tijuana", "Santos Laguna"], match: /monterrey|tijuana|santos/, routes: [split("fs1"), split("fs2"), split("fox-deportes")] },
-      { clubs: ["Chivas"], match: /guadalajara|chivas/, routes: [one("telemundo"), some("universo")] },
-      { clubs: [], match: /./, routes: [one("univision"), some("tudn"), some("paramount-plus")] }
+      { clubs: ["Chivas", "Tigres", "Ju\xE1rez"], match: /guadalajara|chivas|tigres|juarez/, routes: [every("peacock"), split("telemundo"), split("universo")] },
+      { clubs: ["Necaxa"], match: /necaxa/, routes: [one("fox-deportes")] },
+      // TelevisaUnivision has the other fourteen, and puts each game on ViX, on TUDN, or on both. CBS adds some in English.
+      { clubs: [], match: /./, routes: [split("univision"), split("tudn"), some("univision-tv"), some("unimas"), some("golazo"), some("cbs-sports")] }
     ]
   },
   friendlies: [
@@ -3677,6 +3705,9 @@ function voiceNow() {
   if (picked && (picked === "any" || book.voices.includes(picked))) return picked;
   return book.voices.includes(language()) ? language() : "en";
 }
+function namesChannels(leagueId) {
+  return book.perGame || book.named.includes(leagueId);
+}
 function placeName() {
   return said(book.place);
 }
@@ -3709,6 +3740,7 @@ var LISTING_NAMES = {
   "cbs sports network": "cbs-sports",
   golazo: "golazo",
   "cbs sports golazo network": "golazo",
+  "telemundo deportes ahora": "telemundo-ahora",
   "espn+": "espn-plus",
   "espn select": "espn-plus",
   "espn unlimited": "espn-unlimited",
@@ -3746,11 +3778,28 @@ var LISTING_NAMES = {
   onefootball: "onefootball",
   fanatiz: "fanatiz",
   fubo: "fubo",
-  "fubo sports": "fubo"
+  "fubo sports": "fubo",
+  // Canada
+  tsn: "tsn",
+  "tsn premium": "tsn-plus",
+  "tsn+": "tsn-plus",
+  sportsnet: "sportsnet",
+  "sportsnet+": "sportsnet",
+  onesoccer: "onesoccer",
+  rds: "rds",
+  // Mexico
+  "vix premium": "univision",
+  "disney+": "disney-plus",
+  "disney+ premium": "disney-plus",
+  "canal 5": "canal5",
+  "azteca 7": "azteca7",
+  "claro sports": "claro-sports",
+  "sky sports": "sky-mx"
 };
 function broadcastFromListing(name) {
   const clean = name.trim();
   if (!clean) return null;
+  if (/^TSN ?[1-5](\/[1-5])*$/i.test(clean)) return { id: "tsn", name: clean.toUpperCase().replace(" ", "") };
   const id = LISTING_NAMES[clean.toLowerCase()];
   return id ? { id } : { id: "other-tv", name: clean };
 }
@@ -3762,6 +3811,9 @@ function availabilityFor(status) {
 }
 var inOwnApp = (id) => book.ownApp.includes(id);
 var spokenIn = (d) => d.es ? "es" : d.fr ? "fr" : "en";
+function tongueFor(provider, leagueId) {
+  return { es: provider?.es || leagueId !== void 0 && provider?.esIn?.includes(leagueId) || void 0, fr: provider?.fr };
+}
 function tongueOf(d) {
   return d.es ? ` (${t("Spanish|audio")})` : d.fr ? ` (${t("French|audio")})` : "";
 }
@@ -3797,16 +3849,16 @@ function whatItTakes(d) {
 }
 function plan(fixture, subscribed) {
   const owned = new Set(subscribed);
-  const listed = book.perGame && Boolean(fixture.broadcasts?.length);
+  const listed = namesChannels(fixture.leagueId) && Boolean(fixture.broadcasts?.length);
   let routes;
   if (listed) {
     routes = fixture.broadcasts.map((b) => ({ id: b.id, name: b.name, page: b.page }));
     if (fixture.leagueId === "epl" && routes.some((r) => r.id === "nbc") && !routes.some((r) => r.id === "peacock")) {
       routes.push({ id: "peacock" });
     }
-    if (fixture.broadcasts.some((b) => b.by)) {
-      for (const r of usualRoutes(fixture)) if (r.some && providerOf(r.id)?.es && !routes.some((x) => x.id === r.id)) routes.push(r);
-    }
+    const spoken = (id) => tongueFor(providerOf(id), fixture.leagueId).es;
+    const english2 = fixture.broadcasts.some((b) => b.by) && !routes.some((r) => spoken(r.id));
+    for (const r of usualRoutes(fixture)) if ((r.every || r.some && english2 && spoken(r.id)) && !routes.some((x) => x.id === r.id)) routes.push(r);
   } else {
     routes = usualRoutes(fixture);
   }
@@ -3818,11 +3870,13 @@ function plan(fixture, subscribed) {
     if (seen.has(key)) continue;
     seen.add(key);
     const provider = providerOf(route.id);
+    const { es, fr } = tongueFor(provider, fixture.leagueId);
     const how = route.id === "other-tv" ? { owned: false } : reach(route.id, owned);
+    const number = provider ? route.name : void 0;
     const dest = {
       id: route.id,
-      name: said(provider?.name ?? route.name ?? "TV"),
-      shortName: said(provider?.shortName ?? route.name ?? "TV"),
+      name: said(number ?? provider?.name ?? route.name ?? "TV"),
+      shortName: said((how.owned ? number : void 0) ?? provider?.shortName ?? route.name ?? "TV"),
       url: provider?.url ?? "https://www.google.com/search?q=" + encodeURIComponent(`${route.name ?? ""} live stream`),
       app: provider?.app,
       page: route.page,
@@ -3832,12 +3886,12 @@ function plan(fixture, subscribed) {
       owned: how.owned && !route.some,
       via: how.owned && how.via && !route.some ? { id: how.via.id, shortName: said(how.via.shortName), url: how.via.url, app: how.via.app, channelApps: how.via.channelApps } : void 0,
       carriers: carriersOf(route.id).map((c) => said(providerOf(c)?.shortName ?? c)),
-      es: provider?.es,
-      fr: provider?.fr,
+      es,
+      fr,
       both: provider?.both?.includes(fixture.leagueId),
       antenna: provider?.antenna,
       some: route.some,
-      listed: listed && !route.some
+      listed: listed && !route.some && !route.every
     };
     dest.note = noteFor(dest);
     destinations.push(dest);
@@ -3883,19 +3937,24 @@ function accessFor(fixture, subscribed) {
   if (destinations.length === 0) {
     return access("unknown", UNKNOWN(fixture), said(book.noListing), t("not confirmed yet"));
   }
-  const full = destinations.filter((d) => !d.some);
-  const options = full.filter((d) => splitIds.includes(d.id));
-  if (options.length) {
+  const every2 = destinations.filter((d) => !d.some);
+  const options = every2.filter((d) => splitIds.includes(d.id));
+  const certain = every2.filter((d) => !options.includes(d));
+  const settled = certain.some((d) => d.owned || d.kind === "free") || certain.length > 0 && !options.some((d) => d.owned);
+  const full = settled ? certain : every2;
+  if (options.length && !settled) {
     const names = options.map((d) => d.shortName);
     const either = orList(names.slice(0, 3));
     const two = orList(names.slice(0, 2));
     if (options.every((d) => d.owned)) {
+      const whole = options.find((d) => !d.via && options.every((x) => x === d || x.via?.id === d.id));
+      if (whole) return access("owned", whole, mineLabel(whole.shortName), whole.shortName);
       const carrier = options[0].via?.shortName;
       const sameCarrier = Boolean(carrier) && options.every((d) => d.via?.shortName === carrier);
       return access("owned", options[0], mineLabel(sameCarrier ? carrier : two), sameCarrier ? t("{channel} (on {package})", { channel: either, package: carrier }) : either, true);
     }
     const first = options.find((d) => d.owned) ?? options[0];
-    if (!book.perGame) return access("pending", first, two, either, true);
+    if (!namesChannels(fixture.leagueId)) return access("pending", first, two, either, true);
     return access("pending", first, t("{either} \xB7 not set yet", { either: two }), t("{either} (channel not set yet)", { either }), true);
   }
   const whereOf = (d) => {
@@ -4349,8 +4408,10 @@ var SLUGS = {
   l1191: "uefa.w.europa",
   l1217: "fifa.w.champions_cup"
 };
+var OURS = { nsl: "can.nsl", canpl: "can.cpl" };
 function listingSlugs(fixture) {
-  const known = SLUGS[fixture.leagueId];
+  if (!namesChannels(fixture.leagueId)) return [];
+  const known = SLUGS[fixture.leagueId] ?? (currentBook().perGame ? void 0 : OURS[fixture.leagueId]);
   if (known) return [known];
   const name = fixture.leagueName.toLowerCase();
   if (/^friendlies women/.test(name)) return ["fifa.friendly.w", "fifa.shebelieves"];
@@ -4438,6 +4499,7 @@ function broadcastsFromNames(names, by, checked, gameId) {
 }
 var FRESH_MS = 20 * 60 * 1e3;
 var KEEP_MS = 10 * 24 * 60 * 60 * 1e3;
+var shelf = (key) => currentBook().country === "us" ? key : `${currentBook().country}:${key}`;
 function groupByDay(fixtures) {
   const groups = /* @__PURE__ */ new Map();
   for (const fixture of fixtures) {
@@ -4452,10 +4514,10 @@ function groupByDay(fixtures) {
   }
   return groups;
 }
-function resolve(groups, cache) {
+function resolve(groups, cache, on = shelf) {
   const out = {};
   for (const [key, g] of groups) {
-    const entry = cache[key];
+    const entry = cache[on(key)];
     if (!entry) continue;
     for (const [fixtureId, ev] of matchListings(g.fixtures, entry.events)) {
       const list = broadcastsFromNames(ev.names, ev.by, ev.checked, /^\d+$/.test(ev.id ?? "") ? ev.id : void 0);
@@ -4468,7 +4530,7 @@ function listingsNeeded(fixtures) {
   const groups = groupByDay(fixtures);
   return {
     days: [...groups.values()].map(({ slug, day }) => ({ slug, day })),
-    read: (events) => resolve(groups, Object.fromEntries(Object.entries(events).map(([key, list]) => [key, { at: "", events: list }])))
+    read: (events) => resolve(groups, Object.fromEntries(Object.entries(events).map(([key, list]) => [key, { at: "", events: list }])), (key) => key)
   };
 }
 function attachBroadcasts(fixtures, tv) {
@@ -5537,6 +5599,7 @@ var phrases = {
   "Only some games of this competition are shown in {place}, and this one is not listed yet.": "En {place} solo pasan algunos partidos de esta competencia, y este todav\xEDa no aparece.",
   "The listing for this game is not out yet.": "La gu\xEDa de este partido todav\xEDa no sale.",
   "No listing named a channel for this game.": "Ninguna gu\xEDa public\xF3 el canal de este partido.",
+  "{app} has this game whatever happens. The TV channel usually comes about a week ahead.": "{app} tiene este partido pase lo que pase. El canal de TV se suele anunciar una semana antes.",
   "This competition's usual U.S. home.": "Aqu\xED se transmite normalmente esta competencia en Estados Unidos.",
   "This competition's usual home in Canada.": "Aqu\xED se transmite normalmente esta competencia en Canad\xE1.",
   "This competition's usual home in Mexico.": "Aqu\xED se transmite normalmente esta competencia en M\xE9xico.",
@@ -5926,7 +5989,7 @@ var phrases = {
   /* ---------- My apps ---------- */
   "Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.": "Agrega lo que ya pagas. As\xED cada partido dice si est\xE1 en tus apps, si es gratis o si necesitas algo m\xE1s. Solo sirve para marcar los partidos: no podemos revisar tus cuentas, y la lista nunca sale de este tel\xE9fono.",
   "Where you watch": "D\xF3nde ves los partidos",
-  "{country} is new here. The app knows who shows each competition, not yet the channel of every single game.": "{country} es nuevo aqu\xED. La app sabe qui\xE9n pasa cada competencia, pero todav\xEDa no el canal de cada partido.",
+  "{country} is new here. The app knows who shows each competition, and the channel of each game in {competitions} once it is announced.": "{country} es nuevo aqu\xED. La app sabe qui\xE9n transmite cada competencia, y el canal de cada partido de {competitions} en cuanto se anuncia.",
   "Streaming apps": "Apps de streaming",
   "TV packages": "Paquetes de TV",
   "One package covers every channel it carries, so a game on {channels} shows as yours. Packages change their channels now and then, so check yours if a game looks wrong.": "Un paquete cubre todos los canales que trae, as\xED que un partido en {channels} aparece como tuyo. Los paquetes cambian sus canales de vez en cuando: revisa el tuyo si algo no cuadra.",
@@ -6091,15 +6154,35 @@ var phrases = {
   "Sky Sports (Sky or izzi)": "Sky Sports (Sky o izzi)",
   "Pay TV (izzi, Totalplay, Megacable\u2026)": "TV de paga (izzi, Totalplay, Megacable\u2026)",
   "Pay TV": "TV de paga",
+  /* ---------- Where our data comes from ---------- */
+  "Where our data comes from": "De d\xF3nde salen los datos",
+  "The weekly test of our channels": "La prueba semanal de los canales",
+  "{right} of {asked}": "{right} de {asked}",
+  "channels right in the last test, {day}": "canales correctos en la \xFAltima prueba, {day}",
+  "Every Monday we ask the app where the games ahead are on, and compare its answers with what {broadcasters} publish themselves.": "Cada lunes le preguntamos a la app d\xF3nde se ven los partidos que vienen y comparamos sus respuestas con lo que publican {broadcasters}.",
+  "{competition} in {place}": "{competition} en {place}",
+  "Channels": "Canales",
+  "The channels ESPN lists for each game, NBC Sports' own schedule for the Premier League, and what Telemundo and TelevisaUnivision announce.": "Los canales que ESPN publica para cada partido, el calendario de NBC Sports para la Premier League, y lo que anuncian Telemundo y TelevisaUnivision.",
+  "TSN's own schedules, and what the other broadcasters announce.": "Los calendarios de TSN, y lo que anuncian las dem\xE1s televisoras.",
+  "What the clubs and broadcasters announce. Each Liga MX club sells its own home games.": "Lo que anuncian los clubes y las televisoras. Cada club de la Liga MX vende por su cuenta sus partidos en casa.",
+  "Who has each competition we read ourselves, last on {day}.": "Qui\xE9n tiene cada competencia lo revisamos nosotros, la \xFAltima vez el {day}.",
+  "Games, scores and tables": "Partidos, marcadores y tablas",
+  "Kickoffs, scores, lineups, statistics, injuries, tables and top scorers come from API-Football. A game that moves is moved here within minutes of their list.": "Los horarios, marcadores, alineaciones, estad\xEDsticas, lesionados, tablas y goleadores vienen de API-Football. Si un partido cambia de hora, aqu\xED cambia minutos despu\xE9s que en su lista.",
+  "News and players": "Noticias y jugadores",
+  "Headlines come from BBC Sport, Sky Sports, AS and ESPN Deportes. Tap one to read the story on their own site.": "Los titulares vienen de BBC Sport, Sky Sports, AS y ESPN Deportes. Toca uno para leer la nota en su propio sitio.",
+  "Career totals come from Wikipedia, whose readers keep them up to date.": "Los totales de carrera vienen de Wikipedia, donde los propios lectores los actualizan.",
+  "Crests, pictures and letters": "Escudos, fotos y letras",
+  "Club crests and player pictures belong to their owners and are shown only to tell teams and players apart. Pitchside is not connected with any league, club or broadcaster.": "Los escudos y las fotos de jugadores son de sus due\xF1os y se muestran solo para distinguir equipos y jugadores. Pitchside no tiene relaci\xF3n con ninguna liga, club ni televisora.",
+  "The letters are Barlow Condensed and IBM Plex, both under the SIL Open Font License.": "Las letras son Barlow Condensed e IBM Plex, las dos con la licencia SIL Open Font.",
   /* ---------- Services: the U.S. ---------- */
-  "About half of Premier League games live, plus every game shown on NBC. Games on USA Network are not here live.": "Cerca de la mitad de los partidos de la Premier League en vivo, m\xE1s todos los que pasa NBC. Los de USA Network no est\xE1n aqu\xED en vivo.",
+  "About half of Premier League games live, plus every game shown on NBC, but not those on USA Network. In Spanish: every Serie A and Bundesliga game, and Chivas, Tigres and Ju\xE1rez at home.": "Cerca de la mitad de los partidos de la Premier League en vivo, m\xE1s todos los de NBC, pero no los de USA Network. En espa\xF1ol: todos los de la Serie A y la Bundesliga, y los de Chivas, Tigres y Ju\xE1rez en casa.",
   "Champions League, Europa League, Serie A, the Carabao Cup, England's Women's Super League and the Concacaf Champions Cup.": "Champions League, Europa League, Serie A, Carabao Cup, la liga femenil inglesa y la Copa de Campeones de Concacaf.",
   "La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app.": "La Liga, Eredivisie, FA Cup y Copa del Rey, en la app de ESPN.",
   "Everything in ESPN+, plus games on ESPN, ESPN2, ESPN Deportes and ABC, in the ESPN app.": "Todo lo de ESPN+, m\xE1s los partidos de ESPN, ESPN2, ESPN Deportes y ABC, en la app de ESPN.",
   "Every MLS game and the Leagues Cup, included with a standard Apple TV subscription.": "Todos los partidos de la MLS y la Leagues Cup, incluidos con la suscripci\xF3n normal de Apple TV.",
   "Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers and the Concacaf Nations League.": "Todos los partidos de FOX, FS1, FS2 y FOX Deportes: torneos de selecciones, eliminatorias europeas y la Liga de Naciones de Concacaf.",
   "U.S. national team games shown on TNT, TBS and truTV.": "Los partidos de la selecci\xF3n de Estados Unidos que pasan TNT, TBS y truTV.",
-  "In Spanish: most Liga MX clubs, plus games shown on Univision, UniM\xE1s and TUDN.": "En espa\xF1ol: la mayor\xEDa de los clubes de la Liga MX, m\xE1s los partidos de Univision, UniM\xE1s y TUDN.",
+  "In Spanish: most Liga MX games of fourteen clubs, and games shown on Univision and UniM\xE1s. Some are only on the TUDN channel.": "En espa\xF1ol: la mayor\xEDa de los partidos de catorce clubes de la Liga MX, y los de Univision y UniM\xE1s. Algunos van solo por el canal TUDN.",
   "FIFA Club World Cup and selected Champions League games.": "Mundial de Clubes y algunos partidos de la Champions League.",
   "Ligue 1, Copa Libertadores and the Turkish S\xFCper Lig. Also inside Fubo and Fanatiz.": "Ligue 1, Copa Libertadores y la S\xFCper Lig de Turqu\xEDa. Tambi\xE9n viene en Fubo y Fanatiz.",
   "The beIN SPORTS channels and Argentina's league, mostly in Spanish.": "Los canales de beIN SPORTS y la liga argentina, casi todo en espa\xF1ol.",
@@ -6115,10 +6198,13 @@ var phrases = {
   "Most Bundesliga games, free.": "La mayor\xEDa de los partidos de la Bundesliga, gratis.",
   "MLS NEXT Pro, live and free.": "MLS NEXT Pro, en vivo y gratis.",
   "Selected Ligue 1 games from beIN, free.": "Algunos partidos de la Ligue 1 de beIN, gratis.",
-  "A free soccer channel from CBS with selected live games.": "Un canal gratis de f\xFAtbol de CBS, con algunos partidos en vivo.",
+  "A free soccer channel from CBS with selected live games, some Liga MX in English among them.": "Un canal gratis de f\xFAtbol de CBS con algunos partidos en vivo, entre ellos varios de la Liga MX en ingl\xE9s.",
   "Broadcast TV. Free with an antenna. Its Premier League games also stream on Peacock.": "TV abierta. Gratis con antena. Sus partidos de la Premier League tambi\xE9n est\xE1n en Peacock.",
   "The cable home of the Premier League: around half the games, not on Peacock live.": "La casa de la Premier League en cable: cerca de la mitad de los partidos, que no est\xE1n en vivo en Peacock.",
   "Shows some of the games that are otherwise only on Peacock.": "Pasa algunos de los partidos que, si no, solo est\xE1n en Peacock.",
+  "TSN's full streaming plan: every La Liga game, most of them on no TV channel, plus everything on the TSN channels.": "El plan completo de TSN en streaming: todos los partidos de La Liga, casi todos fuera de la TV, m\xE1s todo lo de los canales TSN.",
+  "In Spanish: a free sports channel from Telemundo with a Serie A or Bundesliga game on some weekends.": "En espa\xF1ol: un canal deportivo gratis de Telemundo, con alg\xFAn partido de la Serie A o la Bundesliga ciertos fines de semana.",
+  "In Spanish. Broadcast TV, free with an antenna. Premier League, Serie A, Bundesliga and Liga MX games.": "En espa\xF1ol. TV abierta, gratis con antena. Partidos de la Premier League, la Serie A, la Bundesliga y la Liga MX.",
   "In Spanish. Broadcast TV, free with an antenna.": "En espa\xF1ol. TV abierta, gratis con antena.",
   "In Spanish. Cable channel from Telemundo.": "En espa\xF1ol. Canal de cable de Telemundo.",
   "Broadcast TV. Free with an antenna.": "TV abierta. Gratis con antena.",
@@ -6133,7 +6219,7 @@ var phrases = {
   "Champions League, Europa League, Conference League, Bundesliga, the Carabao Cup, England's Championship and the UEFA Nations League.": "Champions League, Europa League, Conference League, Bundesliga, Carabao Cup, la Championship inglesa y la Liga de Naciones de la UEFA.",
   "Everything on DAZN, plus the Premier League and Serie A through Fubo Sports.": "Todo lo de DAZN, m\xE1s la Premier League y la Serie A por Fubo Sports.",
   "Every Premier League game, and Serie A.": "Todos los partidos de la Premier League, y la Serie A.",
-  "La Liga, NWSL and the Northern Super League, plus selected Champions League, MLS and Canada national-team games. On TV or in TSN's own app.": "La Liga, NWSL y la Northern Super League, m\xE1s algunos partidos de la Champions League, la MLS y las selecciones de Canad\xE1. En la TV o en la app de TSN.",
+  "The five TSN channels, on TV or with TSN Standard: the Northern Super League, a La Liga game most weeks, and selected Champions League, NWSL, MLS and Canada national-team games.": "Los cinco canales de TSN, en la TV o con TSN Standard: la Northern Super League, un partido de La Liga casi cada semana, y algunos de la Champions League, la NWSL, la MLS y las selecciones de Canad\xE1.",
   "The Canadian Premier League, Canada's national teams, the Concacaf Champions Cup, Nations League and Gold Cup, plus selected Bundesliga and NWSL games.": "La Canadian Premier League, las selecciones de Canad\xE1, la Copa de Campeones, la Liga de Naciones y la Copa Oro de Concacaf, m\xE1s algunos partidos de la Bundesliga y la NWSL.",
   "Every MLS game and the Leagues Cup.": "Todos los partidos de la MLS y la Leagues Cup.",
   "England's Women's Super League, plus selected FA Cup and Eredivisie games. On TV or in Sportsnet's own app.": "La liga femenil inglesa, m\xE1s algunos partidos de la FA Cup y la Eredivisie. En la TV o en la app de Sportsnet.",
@@ -6200,7 +6286,7 @@ function planCalendar(rows, clubs, fan, now = /* @__PURE__ */ new Date()) {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime();
     return away < LISTED_AHEAD_MS && away > -LISTED_BEHIND_MS;
   });
-  const wanted = fan.country === "us" ? listingsNeeded(near) : { days: [], read: () => ({}) };
+  const wanted = listingsNeeded(near);
   return {
     games: games.length,
     listings: wanted.days,
@@ -6217,7 +6303,7 @@ function planKickoffs(rows, clubs, fan, now = /* @__PURE__ */ new Date()) {
     const away = new Date(g.kickoffUtc).getTime() - now.getTime();
     return away > 0 && away < ALERTS_AHEAD_MS && (g.status === "scheduled" || g.status === "postponed");
   });
-  const wanted = fan.country === "us" ? listingsNeeded(games) : { days: [], read: () => ({}) };
+  const wanted = listingsNeeded(games);
   return {
     listings: wanted.days,
     write: (listings) => {
@@ -6277,7 +6363,7 @@ function planCard(row, fan, asked, now = /* @__PURE__ */ new Date()) {
   if (!game) return null;
   const zone2 = isZone(asked) ? asked : HOME_ZONE[fan.country];
   const near = Math.abs(new Date(game.kickoffUtc).getTime() - now.getTime()) < 14 * 24 * 60 * 60 * 1e3;
-  const wanted = fan.country === "us" && near ? listingsNeeded([game]) : { days: [], read: () => ({}) };
+  const wanted = near ? listingsNeeded([game]) : { days: [], read: () => ({}) };
   return {
     listings: wanted.days,
     write: (listings) => {
@@ -6300,6 +6386,7 @@ export {
   isCountry,
   isVoice,
   isZone,
+  nameScore,
   planCalendar,
   planCard,
   planKickoffs,

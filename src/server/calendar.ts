@@ -61,7 +61,7 @@ export function planCalendar(rows: AfFixture[], clubs: string[], fan: Fan, now =
     const away = new Date(g.kickoffUtc).getTime() - now.getTime()
     return away < LISTED_AHEAD_MS && away > -LISTED_BEHIND_MS
   })
-  const wanted = fan.country === 'us' ? listingsNeeded(near) : { days: [], read: () => ({}) }
+  const wanted = listingsNeeded(near)
   return {
     games: games.length,
     listings: wanted.days,
@@ -102,7 +102,7 @@ export function planKickoffs(rows: AfFixture[], clubs: string[], fan: Fan, now =
     const away = new Date(g.kickoffUtc).getTime() - now.getTime()
     return away > 0 && away < ALERTS_AHEAD_MS && (g.status === 'scheduled' || g.status === 'postponed')
   })
-  const wanted = fan.country === 'us' ? listingsNeeded(games) : { days: [], read: () => ({}) }
+  const wanted = listingsNeeded(games)
   return {
     listings: wanted.days,
     write: (listings: Record<string, ListingEvent[]>): { games: KickoffAlert[]; moved: MovedWords } => {

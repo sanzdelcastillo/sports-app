@@ -2,10 +2,10 @@ import type { DestinationId, LeagueId } from '../../domain/types'
 import { one, some, split, type Provider, type RightsBook, type Route } from './types'
 
 /**
- * Mexico. No listing names a channel for each game here, so this says who shows each competition.
- * Checked December 21, 2026 against FOX, Claro Sports and Concacaf announcements and Mexican rights guides from
- * August to December 2026. Liga MX clubs sell their home games one by one: the list is the one from the Apertura
- * 2026 and must be read again when the Clausura 2027 starts on January 8. Competitions nobody could be named for
+ * Mexico. This says who shows each competition. Liga MX games name their own channels once these are out, copied from
+ * the broadcasters' announcements each week (api/_listings.js). Checked December 21 and 22, 2026 against FOX, Claro Sports and Concacaf announcements and Mexican rights guides from
+ * August to December 2026. Liga MX clubs sell their home games one by one: Récord (August 21), Informador (October 22)
+ * and the guides for the Clausura 2027 (December 22) agree on who has whom. Competitions nobody could be named for
  * (Copa del Rey, Liga Portugal, the Women's World Cup) are left out.
  */
 const PROVIDERS: Provider[] = [
@@ -160,9 +160,10 @@ export const MX: RightsBook = {
   name: 'Mexico',
   place: 'Mexico',
   season: '2026-27',
-  reviewedOn: '2026-12-21',
+  reviewedOn: '2026-12-22',
   voices: [],
   perGame: false,
+  named: ['ligamx'],
   noListing: 'Not listed for Mexico yet',
   usual: "This competition's usual home in Mexico.",
   providers: PROVIDERS,
@@ -178,7 +179,7 @@ export const MX: RightsBook = {
       { clubs: ['León', 'Necaxa', 'Pachuca', 'Querétaro', 'Tijuana'], match: /leon|necaxa|pachuca|queretaro|tijuana/, routes: [one('fox')] },
       { clubs: ['América', 'Cruz Azul'], match: /america|cruz azul/, routes: [one('univision'), one('tudn'), some('canal5')] },
       { clubs: ['Toluca'], match: /toluca/, routes: [one('univision'), one('tudn'), some('azteca7'), some('fox')] },
-      { clubs: ['Pumas', 'Monterrey', 'Atlas', 'Santos Laguna'], match: /pumas|u\.?n\.?a\.?m|monterrey|atlas|santos/, routes: [one('univision'), one('tudn')] },
+      { clubs: ['Pumas', 'Monterrey', 'Atlas', 'Santos Laguna'], match: /pumas|u\.?n\.?a\.?m|monterrey|atlas|santos/, routes: [one('univision'), one('tudn'), some('canal5')] },
       { clubs: [], match: /./, routes: [some('univision'), some('fox')] },
     ],
   },

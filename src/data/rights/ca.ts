@@ -1,11 +1,11 @@
 import type { DestinationId, LeagueId } from '../../domain/types'
-import { one, some, type Provider, type RightsBook, type Route } from './types'
+import { one, some, split, type Provider, type RightsBook, type Route } from './types'
 
 /**
- * Canada. No listing names a channel for each game here, so this says who shows each competition.
- * Checked December 21, 2026 against DAZN's own Canadian list, Concacaf and Canada Soccer announcements, FIFA and
- * Netflix (Women's World Cup), and Canadian rights guides from the autumn of 2026. Competitions nobody could be
- * named for (the Women's Champions League, Copa del Rey, Coppa Italia, Liga MX, Copa Libertadores) are left out.
+ * Canada. This says who shows each competition; for those in `named`, TSN's own schedules also say which channel has
+ * each game (scripts/read-schedules.mjs). Checked December 21 and 22, 2026 against DAZN's own Canadian list, TSN's
+ * schedules, Concacaf and Canada Soccer announcements, FIFA and Netflix (Women's World Cup), and Canadian rights
+ * guides from the autumn of 2026. Competitions nobody could be named for (the Women's Champions League, Copa del Rey, Coppa Italia, Liga MX, Copa Libertadores) are left out.
  */
 const PROVIDERS: Provider[] = [
   {
@@ -35,13 +35,22 @@ const PROVIDERS: Provider[] = [
     blurb: 'Every Premier League game, and Serie A.',
   },
   {
+    id: 'tsn-plus',
+    name: 'TSN Premium',
+    shortName: 'TSN Premium',
+    url: 'https://www.tsn.ca/soccer',
+    app: 'https://www.tsn.ca/live/',
+    kind: 'subscription',
+    blurb: "TSN's full streaming plan: every La Liga game, most of them on no TV channel, plus everything on the TSN channels.",
+  },
+  {
     id: 'tsn',
     name: 'TSN',
     shortName: 'TSN',
     url: 'https://www.tsn.ca/soccer',
     app: 'https://www.tsn.ca/live/',
     kind: 'subscription',
-    blurb: "La Liga, NWSL and the Northern Super League, plus selected Champions League, MLS and Canada national-team games. On TV or in TSN's own app.",
+    blurb: 'The five TSN channels, on TV or with TSN Standard: the Northern Super League, a La Liga game most weeks, and selected Champions League, NWSL, MLS and Canada national-team games.',
   },
   {
     id: 'onesoccer',
@@ -108,7 +117,7 @@ const PROVIDERS: Provider[] = [
 const CARRIED_BY: Partial<Record<DestinationId, DestinationId[]>> = {
   dazn: ['dazn-plus'],
   fubo: ['dazn-plus'],
-  tsn: ['cable-ca'],
+  tsn: ['tsn-plus', 'cable-ca'],
   rds: ['cable-ca'],
   sportsnet: ['cable-ca'],
 }
@@ -116,7 +125,8 @@ const CARRIED_BY: Partial<Record<DestinationId, DestinationId[]>> = {
 const MAP: Partial<Record<LeagueId, Route[]>> = {
   epl: [one('fubo')],
   seriea: [one('fubo')],
-  laliga: [one('tsn'), some('rds')],
+  // TSN puts one or two games a round on TV and all the others on TSN Premium alone.
+  laliga: [split('tsn-plus'), split('tsn'), some('rds')],
   bundesliga: [one('dazn'), some('onesoccer')],
   ligue1: [one('bein')],
   superlig: [one('bein')],
@@ -139,8 +149,8 @@ const MAP: Partial<Record<LeagueId, Route[]>> = {
   // Women's competitions
   wwc: [one('netflix')],
   wsl: [one('sportsnet')],
-  nwsl: [some('tsn'), some('onesoccer')],
-  nsl: [one('tsn'), some('rds')],
+  nwsl: [some('tsn-plus'), some('tsn'), some('onesoccer')],
+  nsl: [split('tsn'), split('tsn-plus'), some('rds')],
   wusl: [one('dazn')],
   wcc: [one('onesoccer')],
   // National teams
@@ -154,9 +164,10 @@ export const CA: RightsBook = {
   name: 'Canada',
   place: 'Canada',
   season: '2026-27',
-  reviewedOn: '2026-12-21',
+  reviewedOn: '2026-12-22',
   voices: ['en', 'fr'],
   perGame: false,
+  named: ['laliga', 'mls', 'nwsl', 'nsl', 'canpl'],
   noListing: 'Not listed for Canada yet',
   usual: "This competition's usual home in Canada.",
   providers: PROVIDERS,

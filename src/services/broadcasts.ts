@@ -1,11 +1,12 @@
 /**
- * Per-game U.S. TV and streaming listings.
+ * TV and streaming listings, game by game: every competition in the U.S., and the few in Canada and Mexico whose
+ * broadcasters say it themselves (the `named` ones in data/rights).
  * The competition map in data/watch.ts says where a league usually lives; this says where one game actually is
  * (USA Network or Peacock? ESPN Deportes too?). Listings come through /api/broadcasts, are kept on the device,
  * and are matched to our fixtures by league, kickoff and club names. A game with no match simply has no listing.
  */
 import { getTeam } from '../data/teams'
-import { broadcastFromListing } from '../data/watch'
+import { broadcastFromListing, currentBook, namesChannels } from '../data/watch'
 import type { Fixture, FixtureBroadcast, LeagueId } from '../domain/types'
 import { readJson, writeJson } from '../lib/storage'
 import { API_ORIGIN } from './apiFootball'
@@ -86,6 +87,9 @@ const SLUGS: Partial<Record<LeagueId, string>> = {
   l1217: 'fifa.w.champions_cup',
 }
 
+/** Only in the lists we keep ourselves, for Canada. The feed does not know them. */
+const OURS: Partial<Record<LeagueId, string>> = { nsl: 'can.nsl', canpl: 'can.cpl' }
+
 /** Every competition the listings feed covers. */
 export function listedCompetitions(): LeagueId[] {
   return Object.keys(SLUGS)
@@ -93,7 +97,8 @@ export function listedCompetitions(): LeagueId[] {
 
 /** The listings feed's codes for a game's competition. Usually one; women's friendlies are split over two. */
 export function listingSlugs(fixture: Pick<Fixture, 'leagueId' | 'leagueName'>): string[] {
-  const known = SLUGS[fixture.leagueId]
+  if (!namesChannels(fixture.leagueId)) return []
+  const known = SLUGS[fixture.leagueId] ?? (currentBook().perGame ? undefined : OURS[fixture.leagueId])
   if (known) return [known]
   const name = fixture.leagueName.toLowerCase()
   if (/^friendlies women/.test(name)) return ['fifa.friendly.w', 'fifa.shebelieves']
@@ -236,6 +241,9 @@ interface DayEntry {
 }
 type Cache = Record<string, DayEntry>
 
+/** The same game is on other channels in another country, so each country has a shelf of its own. */
+const shelf = (key: string) => (currentBook().country === 'us' ? key : `${currentBook().country}:${key}`)
+
 /** Listings read this visit for games the fan does not follow: far too many to keep on the phone. */
 const thisVisit: Cache = {}
 
@@ -255,12 +263,13 @@ const inflight = new Map<string, Promise<Record<string, ListingEvent[]>>>()
 /** Every competition asked for on one day, in one trip. Competitions without an answer are simply absent. */
 async function fetchDay(day: string, slugs: string[]): Promise<Record<string, ListingEvent[]>> {
   const asked = [...slugs].sort().join(',')
-  const key = `${day}|${asked}`
+  const { country } = currentBook()
+  const key = `${country}|${day}|${asked}`
   const running = inflight.get(key)
   if (running) return running
   const job = (async () => {
     try {
-      const res = await fetch(`${API_ORIGIN}/api/broadcasts?leagues=${asked}&date=${day}`, { headers: { accept: 'application/json' } })
+      const res = await fetch(`${API_ORIGIN}/api/broadcasts?leagues=${asked}&date=${day}${country === 'us' ? '' : `&country=${country}`}`, { headers: { accept: 'application/json' } })
       if (!res.ok) return {}
       const data = (await res.json()) as { leagues?: Record<string, ListingEvent[]> }
       return data.leagues ?? {}
@@ -293,10 +302,10 @@ function groupByDay(fixtures: Fixture[]): Map<string, { slug: string; day: strin
 }
 
 /** The channels of `fixtures`, read out of league-days we have. */
-function resolve(groups: ReturnType<typeof groupByDay>, cache: Cache): Record<string, FixtureBroadcast[]> {
+function resolve(groups: ReturnType<typeof groupByDay>, cache: Cache, on: (key: string) => string = shelf): Record<string, FixtureBroadcast[]> {
   const out: Record<string, FixtureBroadcast[]> = {}
   for (const [key, g] of groups) {
-    const entry = cache[key]
+    const entry = cache[on(key)]
     if (!entry) continue
     for (const [fixtureId, ev] of matchListings(g.fixtures, entry.events)) {
       const list = broadcastsFromNames(ev.names, ev.by, ev.checked, /^\d+$/.test(ev.id ?? '') ? ev.id : undefined)
@@ -311,7 +320,7 @@ export function listingsNeeded(fixtures: Fixture[]): { days: { slug: string; day
   const groups = groupByDay(fixtures)
   return {
     days: [...groups.values()].map(({ slug, day }) => ({ slug, day })),
-    read: (events) => resolve(groups, Object.fromEntries(Object.entries(events).map(([key, list]) => [key, { at: '', events: list }]))),
+    read: (events) => resolve(groups, Object.fromEntries(Object.entries(events).map(([key, list]) => [key, { at: '', events: list }])), (key) => key),
   }
 }
 
@@ -329,7 +338,7 @@ export async function loadBroadcasts(fixtures: Fixture[], { keep = true } = {}):
   const cache = readCache()
   const now = Date.now()
   const stale = [...groups.entries()].filter(([key, g]) => {
-    const entry = cache[key]
+    const entry = cache[shelf(key)]
     if (!entry) return true
     const age = now - new Date(entry.at).getTime()
     // A finished day's listing does not change; keep it instead of asking again.
@@ -339,14 +348,17 @@ export async function loadBroadcasts(fixtures: Fixture[], { keep = true } = {}):
   const byDay = new Map<string, string[]>()
   for (const [, g] of stale) byDay.set(g.day, [...(byDay.get(g.day) ?? []), g.slug])
   const found: Cache = {}
+  const { country } = currentBook()
   await Promise.all(
     [...byDay].flatMap(([day, slugs]) =>
       Array.from({ length: Math.ceil(slugs.length / PER_TRIP) }, (_, i) => slugs.slice(i * PER_TRIP, (i + 1) * PER_TRIP)).map(async (some) => {
         const answer = await fetchDay(day, some)
-        for (const [slug, events] of Object.entries(answer)) if (Array.isArray(events)) found[`${slug}|${day}`] = { at: new Date().toISOString(), events }
+        for (const [slug, events] of Object.entries(answer)) if (Array.isArray(events)) found[shelf(`${slug}|${day}`)] = { at: new Date().toISOString(), events }
       }),
     ),
   )
+  // The fan chose another country while this was on its way: these channels are not theirs any more.
+  if (currentBook().country !== country) return {}
   if (keep && Object.keys(found).length) keepOnPhone(found)
   if (!keep) Object.assign(thisVisit, found)
   return resolve(groups, { ...cache, ...found })

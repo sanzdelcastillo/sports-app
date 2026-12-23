@@ -5,10 +5,11 @@ import { BackLink } from '../components/BackLink'
 import type { CameFrom } from '../components/GameCard'
 import { CheckIcon } from '../components/icons'
 import { SearchBox } from '../components/SearchBox'
+import { Sign } from '../components/Sign'
 import { BOOKS, COUNTRIES, type Country } from '../data/rights'
 import { GUIDE, guideRows, type GuideRow, type Shown } from '../data/rights/guide'
-import { isMine, tongueOf } from '../data/watch'
-import type { DestinationId } from '../domain/types'
+import { isMine, tongueFor, tongueOf } from '../data/watch'
+import type { DestinationId, LeagueId } from '../domain/types'
 import { leagueName, leagueShort } from '../lib/names'
 import { foldText } from '../lib/text'
 import { longDay } from '../lib/time'
@@ -26,15 +27,15 @@ export function WhoShows() {
   const title = t('Who shows what')
 
   const names = useMemo(() => new Map(book.providers.map((p) => [p.id, p])), [book])
-  const outlet = (id: DestinationId): string => {
+  const outlet = (id: DestinationId, league?: LeagueId): string => {
     const p = names.get(id)
-    return p ? said(p.shortName) + tongueOf({ es: p.es, fr: p.fr }) : ''
+    return p ? said(p.shortName) + tongueOf(tongueFor(p, league)) : ''
   }
 
   /** Outlets by name. In the fan's own country each opens what it shows this week, and those they have carry a tick. */
-  const outlets = (ids: DestinationId[], join: (names: string[]) => string): ReactNode => {
+  const outlets = (ids: DestinationId[], join: (names: string[]) => string, league?: LeagueId): ReactNode => {
     const shown = ids.filter((id) => names.has(id))
-    return listParts(shown.map(outlet), join).map((part, i) => {
+    return listParts(shown.map((id) => outlet(id, league)), join).map((part, i) => {
       if (typeof part === 'string') return <Fragment key={i}>{part}</Fragment>
       const id = shown[part]
       const free =
@@ -47,7 +48,7 @@ export function WhoShows() {
       if (!home) {
         return (
           <Fragment key={i}>
-            {outlet(id)}
+            {outlet(id, league)}
             {free}
           </Fragment>
         )
@@ -55,26 +56,26 @@ export function WhoShows() {
       return (
         <Link key={i} className="shows-outlet" to={`/on/${id}`} state={{ from: { to: '/who-shows-what', name: title } }}>
           {isMine(id, subscribed) ? <CheckIcon width={13} height={13} role="img" aria-label={t('In your apps')} /> : null}
-          {outlet(id)}
+          {outlet(id, league)}
           {free}
         </Link>
       )
     })
   }
 
-  const line = (s: Shown, key: number) => (
+  const line = (s: Shown, key: number, league?: LeagueId) => (
     <div key={key} className="shows-line">
       {s.clubs ? <span className="shows-who">{s.clubs.length ? t('{clubs} at home', { clubs: andList(s.clubs) }) : t('Every other club at home')}</span> : null}
       {s.varies ? <span className="shows-main">{t('Depends on the game. Each one names its channel.')}</span> : null}
-      {s.all.length ? <span className="shows-main">{outlets(s.all, andList)}</span> : null}
+      {s.all.length ? <span className="shows-main">{outlets(s.all, andList, league)}</span> : null}
       {s.either.length ? (
         <span className="shows-main">
-          {outlets(s.either, orList)} <span className="shows-note">{t('game by game')}</span>
+          {outlets(s.either, orList, league)} <span className="shows-note">{t('game by game')}</span>
         </span>
       ) : null}
       {s.some.length ? (
         <span className="shows-some">
-          {t('Some games:')} {outlets(s.some, andList)}
+          {t('Some games:')} {outlets(s.some, andList, league)}
         </span>
       ) : null}
     </div>
@@ -86,7 +87,7 @@ export function WhoShows() {
   const matches = (row: GuideRow) =>
     !q ||
     foldText(
-      [nameOf(row), row.league ? leagueShort(row.league) : '', ...row.lines.flatMap((s) => [...(s.clubs ?? []), ...[...s.all, ...s.either, ...s.some].map(outlet)])].join(' '),
+      [nameOf(row), row.league ? leagueShort(row.league) : '', ...row.lines.flatMap((s) => [...(s.clubs ?? []), ...[...s.all, ...s.either, ...s.some].map((id) => outlet(id, row.league))])].join(' '),
     ).includes(q)
   const groups = GUIDE.map((group) => ({ name: group.group, rows: guideRows(book, group).filter(matches) })).filter((group) => group.rows.length)
 
@@ -113,7 +114,7 @@ export function WhoShows() {
             {group.rows.map((row) => (
               <div key={row.league ?? row.lines[0].label} className="shows-row">
                 <h3>{nameOf(row)}</h3>
-                {row.lines.map(line)}
+                {row.lines.map((s, i) => line(s, i, row.league))}
               </div>
             ))}
           </div>
@@ -124,6 +125,9 @@ export function WhoShows() {
       <p className="lock-note">
         {t('Last checked on {day}. Rights change hands, and a competition nobody could be named for is left out.', { day: longDay(book.reviewedOn) })}
       </p>
+      <Link className="text-btn row-link" to="/sources" state={{ from: { to: '/who-shows-what', name: title } }}>
+        {t('Where our data comes from')} <Sign>›</Sign>
+      </Link>
     </div>
   )
 }

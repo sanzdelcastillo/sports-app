@@ -48,6 +48,10 @@ import { forgetVisitors, originAllowed, overLimit, remembered } from '../api/_gu
 // @ts-expect-error plain JS function module
 import { CHECKED, fillFromChecked } from '../api/_listings.js'
 // @ts-expect-error plain JS function module
+import { addSchedule } from '../api/_schedules.js'
+// @ts-expect-error plain JS function module
+import { eastern, hourOf, readAll, readNbc, readTsn, tsnChannel } from './read-schedules.mjs'
+// @ts-expect-error plain JS function module
 import { ask as askSource, bodyIsClean, forgetAnswers, freshness, isAppQuestion } from '../api/_source.js'
 // @ts-expect-error plain JS function module
 import { publicStatus } from '../api/football.js'
@@ -69,7 +73,8 @@ import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameChatUrl, gameShareText } from '../src/lib/shareGame'
 import { MOST_IN_PICTURE, weekendPlan } from '../src/lib/shareWeekend'
 import { page } from '../api/game.js'
-import { channelsTrouble, gamesTrouble, listsTrouble, report, scoresTrouble } from './daily-check.mjs'
+import { channelsTrouble, gamesTrouble, listsTrouble, report, schedulesTrouble, scoresTrouble, testTrouble } from './daily-check.mjs'
+import { judge } from './channel-test'
 import { planCard } from '../src/server/card'
 import { ageFrom, injuryLine, isCountrySide, mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
 
@@ -254,6 +259,26 @@ expect(inCountry('mx', homeOf('Tigres UANL')).label === 'Free on Azteca 7', 'Mex
 expect(inCountry('mx', homeOf('Club Queretaro')).destination.id === 'fox', 'Mexico: Querétaro at home is on FOX One')
 expect(inCountry('mx', homeOf('Leon')).destination.id === 'fox' && inCountry('mx', homeOf('Atletico San Luis')).destination.id === 'disney-plus', 'Mexico: León on FOX One, San Luis on Disney+')
 expect(inCountry('us', peacockGame, ['peacock']).state === 'owned', 'back in the U.S., the listing for the game counts again')
+const onTsn = (...names: string[]) => listed(laliga, ...names)
+expect(inCountry('ca', laliga, ['tsn-plus']).label === 'In your apps · TSN Premium' && inCountry('ca', laliga, ['cable-ca']).label === 'TSN or TSN Premium · not set yet', 'Canada: TSN Premium has all of La Liga; the TSN channels may get a game')
+expect(inCountry('ca', onTsn('TSN Premium'), ['cable-ca']).label === 'Needs TSN Premium' && inCountry('ca', onTsn('TSN4'), ['cable-ca']).label === 'In your apps · TSN4' && inCountry('ca', onTsn('TSN4')).label === 'Needs TSN', "Canada: TSN's own schedule says which, down to the number of the channel")
+expect(inCountry('ca', onTsn('TSN3/4'), ['tsn-plus']).where === 'TSN3/4 (on TSN Premium)' && /^From the TSN schedule/.test(inCountry('ca', { ...laliga, broadcasts: broadcastsFromNames(['TSN4'], 'TSN', '2026-12-22') }).note), 'Canada: and the game page says who said so')
+
+console.log('The U.S. clubs of Liga MX, and Peacock in Spanish')
+{
+  const mxAtHome = (name: string, mine: DestinationId[] = [], ...names: string[]) => inCountry('us', names.length ? listed(homeOf(name), ...names) : homeOf(name), mine)
+  expect(['Guadalajara Chivas', 'Tigres UANL', 'FC Juarez'].every((c) => mxAtHome(c).label === 'Needs Peacock (Spanish)' && mxAtHome(c, ['peacock']).label === 'In your apps · Peacock (Spanish)'), 'Chivas, Tigres and Juárez at home: Peacock has every one, in Spanish')
+  expect(mxAtHome('Tigres UANL', ['fubo']).state === 'owned' && mxAtHome('Tigres UANL', ['youtube-tv']).label === 'Telemundo or Universo · not set yet', 'with a TV package it depends on whether it carries both channels')
+  expect(/^Peacock has this game whatever happens/.test(inCountry('us', homeOf('Tigres UANL')).note) && /^The broadcaster has not said/.test(inCountry('us', homeOf('Atlas')).note), 'and the game page says which part is settled')
+  expect(mxAtHome('Club Necaxa', ['fox']).label === 'In your apps · FOX Deportes (Spanish)', 'Necaxa at home is on FOX')
+  expect(['Monterrey', 'Club Tijuana', 'Santos Laguna', 'Club America', 'Leon'].every((c) => mxAtHome(c, ['univision']).label === 'ViX or TUDN · not set yet' && mxAtHome(c, ['univision', 'youtube-tv']).state === 'owned'), 'the other fourteen are on ViX or on TUDN, and ViX alone is not a yes')
+  expect(mxAtHome('Cruz Azul', ['univision'], 'TUDN').state === 'missing' && mxAtHome('Leon', ['univision'], 'TUDN', 'ViX').state === 'owned', 'until TelevisaUnivision says which')
+  const seriea = fixture('ita-1', 'seriea', 'Serie A')
+  expect(inCountry('us', seriea, ['peacock']).label === 'In your apps · Peacock (Spanish)' && inCountry('us', listed(seriea, 'Paramount+'), ['peacock']).label === 'In your apps · Peacock (Spanish)', 'every Serie A game is on Peacock in Spanish, whatever the listing names')
+  expect(inCountry('us', seriea, ['peacock', 'paramount-plus']).label === 'In your apps · Paramount+', 'and a fan with both gets the one in English first')
+  expect(accessFor(epl, ['peacock']).label.startsWith('Peacock or USA Network') && !/Spanish/.test(accessFor(listed(epl, 'Peacock'), ['peacock']).label), 'the Premier League there stays in English')
+  expect(destinationsForFixture(listed(seriea, 'Paramount+'), []).filter((d) => !d.some).map((d) => d.id).join() === 'paramount-plus,peacock', 'nothing else is claimed')
+}
 
 console.log('Commentary: English, Spanish or either')
 {
@@ -276,7 +301,7 @@ console.log('Commentary: English, Spanish or either')
   setCountry('ca')
   setVoice('fr')
   const ligaInFrench = destinationsForFixture(laliga, ['cable-ca']).map((d) => d.id).join()
-  expect(voiceNow() === 'fr' && ligaInFrench === 'tsn,rds', 'Canada: French can be picked, and selected games still come after the sure ones')
+  expect(voiceNow() === 'fr' && ligaInFrench === 'tsn,tsn-plus,rds', 'Canada: French can be picked, and selected games still come after the sure ones')
   setVoice('es')
   expect(voiceNow() === 'en', 'Canada: Spanish cannot')
   setVoice(null)
@@ -952,12 +977,61 @@ expect(readCalendar('x'.repeat(70_000), null) === null, 'an oversized calendar l
 console.log("The broadcaster's own list")
 const blank = [{ date: '2026-12-26T12:30Z', home: 'Aston Villa', away: 'Leeds United', names: [] as string[] }, { date: '2026-12-26T15:00Z', home: 'Fulham', away: 'Brighton & Hove Albion', names: ['USA Net'] }]
 const filled = fillFromChecked('eng.1', '20261226', blank) as (typeof blank[number] & { by?: string })[]
-expect(filled[0].names.join() === 'USA Network' && filled[0].by === 'NBC Sports', 'a game the feed leaves blank gets the channel from the list we read')
+expect(filled[0].names.join() === 'USA Network,Universo' && filled[0].by === 'NBC Sports', 'a game the feed leaves blank gets the channel from the list we read, and the one in Spanish too')
 expect(filled[1].names.join() === 'USA Net' && !filled[1].by, 'as soon as the feed names a channel, the feed wins')
 expect(fillFromChecked('eng.1', '20261227', blank)[0].names.length === 0, 'a game moved to another day goes back to "not set yet"')
 expect((CHECKED as { days: Record<string, unknown[][]> }[]).every((l) => Object.entries(l.days).every(([day, games]) => /^20\d{6}$/.test(day) && games.every((g) => g.length === 3))), 'every line of the list is complete')
 const readByHand = { ...epl, broadcasts: broadcastsFromNames(['USA Network'], 'NBC Sports', '2026-12-21') }
 expect(accessFor(readByHand, ['peacock']).label === 'Needs USA Network' && accessFor(readByHand, ['youtube-tv']).state === 'owned', 'and it counts like any other listing')
+
+{
+  const mxList = [{ league: 'mex.1', country: 'mx', by: 'ViX', checked: '2027-01-07', days: { 20270108: [['Atlas', 'León', ['ViX Premium', 'TUDN']]] } }]
+  const mxGame = [{ date: '2027-01-09T03:00Z', home: 'Atlas', away: 'León', names: [] as string[] }]
+  expect(fillFromChecked('mex.1', '20270108', mxGame, 'mx', mxList)[0].names.join() === 'ViX Premium,TUDN' && fillFromChecked('mex.1', '20270108', mxGame, 'us', mxList)[0].names.length === 0, 'a list for Mexico is for Mexico alone')
+  const onlySpanish = [{ league: 'eng.1', adds: true, by: 'Telemundo', checked: '2026-12-22', days: { 20261226: [['Aston Villa', 'Leeds United', ['Universo']]] } }]
+  expect(fillFromChecked('eng.1', '20261226', blank, 'us', onlySpanish)[0].names.length === 0, 'the broadcast in Spanish never stands alone while the one in English is not named')
+}
+
+console.log("The broadcasters' schedules, read by a robot")
+{
+  expect(eastern(2026, 12, 26, 7, 30) === '2026-12-26T12:30:00.000Z' && eastern(2026, 8, 22, 15, 0) === '2026-08-22T19:00:00.000Z' && eastern(2027, 3, 14, 12, 0) === '2027-03-14T16:00:00.000Z', 'hours on the East Coast, summer and winter')
+  expect(hourOf('12pm').join() === '12,0' && hourOf('12:15 a.m.').join() === '0,15' && hourOf('Noon').join() === '12,0' && hourOf('7:48am').join() === '7,48' && hourOf('TBD') === null, 'hours the way the pages write them')
+  const now = new Date('2026-12-22T12:00:00Z')
+  const nbc = readNbc('<p>Saturday 26 December</p><p>7:30am: Aston Villa v Leeds United — USA — <a href="#">Watch on USA</a></p><p>10am: Fulham v Brighton &amp; Hove Albion — Watch live on Peacock</p><p>12:30pm: Hull City v Liverpool — NBC — Watch live on Peacock</p><p>Arsenal 3-0 Coventry City — Recap</p><p>Friday 1 January</p><p>3pm: Leeds United v Everton — USA</p><p>Tuesday 5 January</p><p>2:30pm: Fulham v Chelsea</p>', now)
+  expect(nbc.map((g: { day: string; home: string; names: string[] }) => `${g.day} ${g.home}: ${g.names.join('+')}`).join(' | ') === '20261226 Aston Villa: USA Network | 20261226 Fulham: Peacock | 20261226 Hull City: NBC+Peacock | 20270101 Leeds United: USA Network', "NBC's page: only games with a channel, and January is next year")
+  const table = (...rows: string[][]) => `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`
+  const tsn = readTsn(table(['Date', 'Time (ET)', 'Home', 'Away', 'Network'], ['Sunday, January 3, 2027', '10:15am', 'Real Madrid', 'Getafe', 'TSN4'], ['Sunday, January 3, 2027', '2:48pm', 'Celta', 'Deportivo', 'TSNP'], ['Monday, January 4, 2027', 'TBD', 'Real Betis', 'Alaves', 'TSNP']) + table(['Final', 'Home', 'Away', 'Time (ET)', 'Network'], ['Friday, December 18, 2026', 'Vancouver Whitecaps', 'New England', '9pm', 'TSN1']), 'esp.1', now)
+  expect(tsn.map((g: { at: string; names: string[] }) => `${g.at.slice(0, 16)} ${g.names[0]}`).join(' | ') === '2027-01-03T15:15 TSN4 | 2027-01-03T19:48 TSN Premium | 2026-12-19T02:00 TSN1', "TSN's tables, whatever the order of their columns")
+  expect(tsnChannel('TSN3/4').join() === 'TSN3/4' && tsnChannel('TSN+').join() === 'TSN Premium' && tsnChannel('CTV') === null, 'and its names for its own channels')
+  const rows = [{ ...nbc[0], by: 'NBC Sports', checked: '2026-12-22', family: ['USA Net', 'Peacock', 'NBC'] }]
+  const feed = [{ id: '7', date: '2026-12-26T12:30Z', home: 'Aston Villa', homeShort: 'Aston Villa', away: 'Leeds United', awayShort: 'Leeds', names: ['Peacock', 'Tele'] }]
+  expect(addSchedule(feed, rows)[0].names.join() === 'USA Network,Tele' && addSchedule(feed, rows)[0].id === '7', "a broadcaster's word about its own channels beats the feed, and other people's channels stay")
+  expect(addSchedule([], rows).length === 1 && accessFor({ ...epl, kickoffUtc: '2026-12-26T12:30:00Z', broadcasts: broadcastsFromNames(addSchedule([], rows)[0].names) }, []).label === 'Needs USA Network', 'where there is no feed, the schedule is the list')
+  const before = [{ id: 'tsn', by: 'TSN', country: 'ca', readAt: '2026-12-20T00:00:00Z', games: [{ league: 'esp.1', day: '20261220', at: '2026-12-20T15:00:00.000Z', home: 'Celta', away: 'Atletico Madrid', names: ['TSN4'] }, { league: 'esp.1', day: '20261201', at: '2026-12-01T15:00:00.000Z', home: 'Old', away: 'Game', names: ['TSN4'] }] }]
+  const get = async (url: string) => (/nbcsports/.test(url) ? '<p>Nothing here any more</p>' : table(['Date', 'Time (ET)', 'Home', 'Away', 'Network'], ['Sunday, January 3, 2027', '10:15am', 'Real Madrid', 'Getafe', 'TSN4']))
+  const { sources, trouble } = await readAll({ before, now, get, wait: 0 })
+  expect(sources.length === 1 && sources[0].games.length === 6 && sources[0].games[0].home === 'Celta' && trouble.length === 1 && /NBC/.test(trouble[0]), 'games just played are kept a few days, and a page nobody can read any more is reported')
+}
+
+console.log('The weekly test of the channels, and what the morning check says about it')
+{
+  const said = (...names: string[]) => ({ league: 'eng.1', day: '20261226', at: '2026-12-26T12:30:00Z', home: 'Aston Villa', away: 'Leeds United', names })
+  const nbcFamily = ['NBC', 'USA', 'USA Net', 'USA Network', 'Peacock']
+  const verdict = (theirs: string[], ...ours: string[]) => judge(said(...theirs), ours.length ? listed(epl, ...ours) : epl, nbcFamily).verdict
+  expect(verdict(['USA Network'], 'USA Net') === 'right' && verdict(['USA Network'], 'USA Net', 'Universo') === 'right' && verdict(['NBC', 'Peacock'], 'NBC') === 'right', 'the same channel under another name, or with the one in Spanish beside it, is right')
+  expect(verdict(['USA Network'], 'Peacock') === 'wrong' && verdict(['Peacock'], 'Peacock', 'NBC') === 'wrong' && verdict(['NBC', 'Peacock'], 'Peacock') === 'wrong', 'another channel, one too many or one too few is wrong')
+  expect(verdict(['USA Network']) === 'waiting' && judge(said('USA Network'), undefined).verdict === 'absent', 'and so is told apart from "not set yet" and from a game we do not have')
+  setCountry('ca')
+  const inCanada = (theirs: string, ours: string) => judge({ ...said(theirs), league: 'esp.1' }, listed(laliga, ours)).verdict
+  expect(inCanada('TSN4', 'TSN4') === 'right' && inCanada('TSN4', 'TSN1') === 'wrong' && inCanada('TSN Premium', 'TSN4') === 'wrong', 'in Canada down to the number of the channel')
+  setCountry('us')
+  const now = Date.parse('2026-12-29T10:23:00Z')
+  const read = (day: string) => ({ schedules: [{ by: 'TSN', readAt: `${day}T09:07:00Z` }], tests: [{ at: '2026-12-28T09:41:00Z', asked: 40, right: 40, wrong: 0, waiting: 0, absent: 0, notes: [] as string[] }] })
+  expect(schedulesTrouble(read('2026-12-29'), now) === '' && /TSN has not been read for 4 days/.test(schedulesTrouble(read('2026-12-25'), now)) && schedulesTrouble({}, now) !== '', 'a schedule nobody has read for three days is reported')
+  const tested = (last: object) => testTrouble({ tests: [{ ...read('2026-12-29').tests[0], ...last }] }, now)
+  expect(tested({}) === '' && tested({ right: 38, waiting: 2 }) === '' && /38 of 40/.test(tested({ right: 38, wrong: 2, notes: ['one', 'two'] })) && /30 of 40/.test(tested({ right: 30, waiting: 10 })), 'so are wrong channels, and too many that are missing')
+  expect(/has not run for 10 days/.test(tested({ at: '2026-12-19T09:41:00Z' })) && testTrouble({}, now) !== '', 'and a test that does not run any more')
+}
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`)

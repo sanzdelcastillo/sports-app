@@ -1,9 +1,13 @@
-/* Pitchside → U.S. TV and streaming listings (Vercel serverless function). See _tv.js for where they come from.
-     /api/broadcasts?league=eng.1&date=20261213            one competition
-     /api/broadcasts?leagues=eng.1,esp.1&date=20261213     several at once, one trip for the phone
+/* Pitchside → TV and streaming listings (Vercel serverless function). See _tv.js for where they come from.
+     /api/broadcasts?league=eng.1&date=20261213                    one competition in the U.S.
+     /api/broadcasts?leagues=eng.1,esp.1&date=20261213             several at once, one trip for the phone
+     /api/broadcasts?leagues=esp.1&date=20270103&country=ca        the channels in Canada, or in Mexico (mx)
+     /api/broadcasts?about=checks                                  whose schedules are read, and how the weekly tests went
    The date is the U.S. Eastern calendar day. Returns only what the app uses. */
 
+import { isCountry } from './_app.js'
 import { admit } from './_guard.js'
+import { checks } from './_schedules.js'
 import { DATE, LEAGUE, listings, listingsFor } from './_tv.js'
 
 export { compact } from './_tv.js'
@@ -25,15 +29,17 @@ export default async function handler(req, res) {
     res.send(JSON.stringify(body))
   }
   const query = new URL(req.url, 'http://localhost').searchParams
+  if (query.get('about') === 'checks') return reply(await checks())
   const date = query.get('date') || ''
   const league = query.get('league') || ''
   const several = (query.get('leagues') || '').split(',').filter(Boolean)
-  if (!DATE.test(date) || (several.length ? several.length > MAX_LEAGUES || !several.every((l) => LEAGUE.test(l)) : !LEAGUE.test(league))) {
+  const country = query.get('country') || 'us'
+  if (!isCountry(country) || !DATE.test(date) || (several.length ? several.length > MAX_LEAGUES || !several.every((l) => LEAGUE.test(l)) : !LEAGUE.test(league))) {
     return refuse(400, 'league or leagues, and date (YYYYMMDD), are required')
   }
   try {
-    if (!several.length) return reply({ league, date, events: await listings(league, date) })
-    const { found, missing } = await listingsFor([...new Set(several)], date)
+    if (!several.length) return reply({ league, date, events: await listings(league, date, country) })
+    const { found, missing } = await listingsFor([...new Set(several)], date, country)
     if (missing.length === several.length) return refuse(502, 'Listings source did not answer')
     reply({ date, leagues: found, missing }, missing.length === 0)
   } catch (error) {
