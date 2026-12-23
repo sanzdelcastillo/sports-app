@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { FOLLOWABLE_COMPETITIONS, getLeague, leagueFollowId, leagueIdFromFollow } from '../data/leagues'
 import { followableTeams, getTeam, registryVersion, shortLabel } from '../data/teams'
 import type { LeagueId, Team } from '../domain/types'
@@ -21,7 +21,9 @@ import { TeamCrest } from './TeamCrest'
  */
 export function ClubPicker({ compact = false }: { compact?: boolean }) {
   const { follows, followSet, toggleFollow, onboarded, country } = useAppState()
-  const [league, setLeague] = useState<LeagueId | 'competitions' | 'leagues' | 'players' | 'national'>(country === 'mx' ? 'ligamx' : 'epl')
+  // The player's page sends a fan with a full list straight to it.
+  const [asked] = useSearchParams()
+  const [league, setLeague] = useState<LeagueId | 'competitions' | 'leagues' | 'players' | 'national'>(asked.get('show') === 'players' ? 'players' : country === 'mx' ? 'ligamx' : 'epl')
   const leagueRow = useChosenInView(league)
   const [directory, setDirectory] = useState<DirectoryEntry[] | null>(null)
   const [leagueQuery, setLeagueQuery] = useState('')

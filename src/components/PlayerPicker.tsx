@@ -23,7 +23,6 @@ function FollowButton({ player }: { player: FollowedPlayer }) {
       className={`toggle${on ? ' on' : ''}`}
       aria-pressed={on}
       disabled={full}
-      title={full ? t('Up to {n} players', { n: MAX_PLAYERS }) : undefined}
       onClick={() => (on ? unfollowPlayer(player.id) : followPlayer(player))}
     >
       {on ? t('Following') : full ? t('Full') : t('Follow')}
@@ -114,6 +113,7 @@ export function PlayerPicker() {
           ? t("Up to {max} players. You'll get their season numbers, injury news and headlines. {n}/{max} so far.", { max: MAX_PLAYERS, n: players.length })
           : t("Up to {max} players. You'll get their season numbers and injury news. {n}/{max} so far.", { max: MAX_PLAYERS, n: players.length })}
       </p>
+      {players.length >= MAX_PLAYERS ? <p className="source-note">{t('That is the most Pitchside holds. Take one off the list to add another.')}</p> : null}
 
       {players.length > 0 ? (
         <>

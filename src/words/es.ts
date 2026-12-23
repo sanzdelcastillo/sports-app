@@ -417,7 +417,9 @@ const phrases = {
     'Hasta {max} jugadores. Verás sus números de la temporada, sus lesiones y sus noticias. Llevas {n} de {max}.',
   "Up to {max} players. You'll get their season numbers and injury news. {n}/{max} so far.":
     'Hasta {max} jugadores. Verás sus números de la temporada y sus lesiones. Llevas {n} de {max}.',
-  'Up to {n} players': 'Hasta {n} jugadores',
+  'That is the most Pitchside holds. Take one off the list to add another.': 'Es el máximo de Pitchside. Quita uno de la lista para agregar a otro.',
+  'You follow {n} players, the most Pitchside holds. Take one off <a>your list</a> to add this one.':
+    'Sigues a {n} jugadores, el máximo de Pitchside. Quita uno de <a>tu lista</a> para agregar a este.',
   Full: 'Lleno',
   'Your players': 'Tus jugadores',
   'Search a player (4+ letters)': 'Busca un jugador (4 letras o más)',

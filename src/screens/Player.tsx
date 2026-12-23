@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
 import type { CameFrom } from '../components/GameCard'
@@ -7,6 +7,7 @@ import { Covered } from '../components/Covered'
 import { EmptyState } from '../components/EmptyState'
 import { GameRow } from '../components/GameCard'
 import { HeadlineRow } from '../components/HeadlineRow'
+import { Rich } from '../components/Rich'
 import { PlayerFace } from '../components/PlayerFace'
 import { getLeague } from '../data/leagues'
 import { teamByProviderId } from '../data/teams'
@@ -26,6 +27,7 @@ import {
   fetchWikiCareer,
   injuryLine,
   isCountrySide,
+  MAX_PLAYERS,
   totals,
   type Career,
   type CareerTotals,
@@ -196,6 +198,7 @@ export function Player() {
   }
 
   const followed = isPlayerFollowed(id)
+  const full = !followed && players.length >= MAX_PLAYERS
   const club = season ? totals(season.rows, true) : null
   const all = season ? totals(season.rows) : null
   const age = ageFrom(season?.player.birthDate) ?? player?.age
@@ -244,14 +247,24 @@ export function Player() {
             type="button"
             className={`toggle${followed ? ' on' : ''}`}
             aria-pressed={followed}
+            // Nobody to add yet, or no room. A button that only looks alive leaves a fan pressing it.
+            disabled={!followed && (!player || full)}
             onClick={() => {
               if (followed) unfollowPlayer(id)
-              else if (player && !followPlayer(player)) setError(false)
+              else if (player) followPlayer(player)
             }}
           >
-            {followed ? t('Following') : t('Follow')}
+            {followed ? t('Following') : full ? t('Full') : t('Follow')}
           </button>
         </div>
+        {full ? (
+          <p className="player-limit">
+            <Rich
+              text={t('You follow {n} players, the most Pitchside holds. Take one off <a>your list</a> to add this one.', { n: MAX_PLAYERS })}
+              parts={{ a: (words) => <Link to="/clubs?show=players" className="inline-link">{words}</Link> }}
+            />
+          </p>
+        ) : null}
         {recentInjury || season?.player.injured ? (
           <div className="player-injury">
             {recentInjury ? injuryLine(recentInjury) : t('Listed as injured.')}

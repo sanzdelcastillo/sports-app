@@ -8,7 +8,8 @@ import { formatKickoff } from '../lib/time'
 import { t } from '../lib/words'
 import { AF, API_ORIGIN, getJson, PLAYER_PHOTO, seasonGuess, seasonOf } from './apiFootball'
 
-export const MAX_PLAYERS = 10
+/** Each one costs a question to the source every few hours, and a place in the strip on My Week. */
+export const MAX_PLAYERS = 30
 
 export interface FollowedPlayer {
   id: string
