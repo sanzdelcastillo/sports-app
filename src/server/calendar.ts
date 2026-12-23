@@ -5,7 +5,7 @@
 import { isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
 import { setCountry, setVoice } from '../data/watch'
 import type { Fixture } from '../domain/types'
-import { alertTime, alertWords, notificationId } from '../lib/alertText'
+import { alertTime, alertWords, eveningWords, notificationId, type EveningWords } from '../lib/alertText'
 import { buildIcs } from '../lib/ics'
 import { widgetGame, type WidgetGame } from '../lib/widgetPlan'
 import { locale, speak, t, type Language } from '../lib/words'
@@ -81,6 +81,8 @@ export interface KickoffAlert extends WidgetGame {
   title: string
   body: string
   matchup: string
+  /** "On Peacock": for the note the evening before an early game. */
+  where: string
   /** True for a game that will not be played then: no alert, and drop the one that was set. */
   off: boolean
 }
@@ -105,7 +107,7 @@ export function planKickoffs(rows: AfFixture[], clubs: string[], fan: Fan, now =
   const wanted = listingsNeeded(games)
   return {
     listings: wanted.days,
-    write: (listings: Record<string, ListingEvent[]>): { games: KickoffAlert[]; moved: MovedWords } => {
+    write: (listings: Record<string, ListingEvent[]>): { games: KickoffAlert[]; moved: MovedWords; evening: EveningWords } => {
       setFan(fan)
       const alerts = attachBroadcasts(games, wanted.read(listings)).map((g) => ({
         ...widgetGame(g, []),
@@ -115,7 +117,7 @@ export function planKickoffs(rows: AfFixture[], clubs: string[], fan: Fan, now =
         // A day without an hour has nothing to ring for yet.
         off: g.status === 'postponed' || g.statusDetail === 'Time TBD',
       }))
-      return { games: alerts, moved: { title: t('Kickoff moved'), body: t('{matchup} is now {now}. It was {was}.'), locale: locale() } }
+      return { games: alerts, moved: { title: t('Kickoff moved'), body: t('{matchup} is now {now}. It was {was}.'), locale: locale() }, evening: eveningWords() }
     },
   }
 }

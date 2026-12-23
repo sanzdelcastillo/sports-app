@@ -66,7 +66,7 @@ const written = new Set<string>()
 const counted = new Set<string>()
 const bare: string[] = []
 /** Names that are the same in every language, and signs. */
-const SAME = /^(Pitchside|Pitch|side|vs|English|Español|[^\p{L}]*)$/u
+const SAME = /^(Pitchside|Pitch|side|vs|Siri|English|Español|[^\p{L}]*)$/u
 const SPOKEN = new Set(['aria-label', 'title', 'placeholder', 'alt', 'body', 'actionLabel', 'label'])
 for (const file of files) {
   if (file.includes(`${path.sep}words${path.sep}`) || file.endsWith(`lib${path.sep}words.ts`)) continue

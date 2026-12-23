@@ -825,6 +825,17 @@ const phrases = {
   'Pay TV (izzi, Totalplay, Megacable…)': 'TV de paga (izzi, Totalplay, Megacable…)',
   'Pay TV': 'TV de paga',
 
+  /* ---------- The evening before an early game ---------- */
+  'Early games': 'Partidos tempraneros',
+  'A note at 8 in the evening when one of your games starts before 11 the next morning.':
+    'Un aviso a las 8 de la noche cuando uno de tus partidos empieza antes de las 11 de la mañana siguiente.',
+  'Early game tomorrow': 'Mañana hay partido temprano',
+  'Early games tomorrow': 'Mañana hay partidos temprano',
+  '{time}: {matchup}. {where}.': '{time}: {matchup}. {where}.',
+  'Say “What soccer is on tonight with Pitchside?” and Siri reads out your games, their time and the app.':
+    'Di “¿Qué fútbol hay esta noche con Pitchside?” y Siri te lee tus partidos, a qué hora son y en qué app.',
+  'Plus {n} more that morning.': 'Y {n} más esa mañana.',
+
   /* ---------- Women's World Cup ---------- */
   "Women's World Cup 2027": 'Mundial Femenil 2027',
   'Groups, bracket and every kickoff in your time': 'Grupos, llaves y todos los horarios en tu hora',

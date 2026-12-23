@@ -110,26 +110,64 @@ const game = (id: string, hours: number, status: Fixture['status'] = 'scheduled'
   status,
   broadcasts: [{ id: 'usa-network' }],
 })
-await alerts.scheduleKickoffAlerts([game('1', 5), game('2', 30), game('3', -1, 'live')], ['youtube-tv'])
+const kickoffs = { kickoffs: true, evenings: false }
+await alerts.scheduleAlerts([game('1', 5), game('2', 30), game('3', -1, 'live')], ['youtube-tv'], kickoffs)
 expect(notes.size === 2, 'one alert for each game still to come')
 const alert = notes.get(alerts.notificationId('1'))
 expect(alert?.schedule.at.getTime() === now + 5 * 3_600_000 - alerts.ALERT_LEAD_MINUTES * 60_000, 'fifteen minutes before kickoff')
 expect(Boolean(alert?.body.includes('USA Network (on YouTube TV)')), 'and it names the channel and the app that has it')
-await alerts.scheduleKickoffAlerts([game('1', 8), game('2', 30, 'postponed')], ['youtube-tv'])
+await alerts.scheduleAlerts([game('1', 8), game('2', 30, 'postponed')], ['youtube-tv'], kickoffs)
 expect(notes.size === 1 && notes.get(alerts.notificationId('1'))?.schedule.at.getTime() === now + 8 * 3_600_000 - alerts.ALERT_LEAD_MINUTES * 60_000, 'a moved game rings at its new time, a postponed one not at all')
 
 const moved = notes.get(alerts.notificationId('1'))
 expect(Boolean(moved?.sound), 'the alert makes a sound: without a name for one, an iPhone stays silent')
 expect(moved?.extra?.at === moved?.schedule.at.toISOString() && moved?.extra?.matchup === 'Arsenal vs Chelsea', 'it carries its own time, so the iPhone can tell later that the game moved')
 
+console.log('The evening before an early game')
+{
+  const { eveningNotes } = await import('../src/lib/alertText')
+  const { setZone } = await import('../src/lib/time')
+  setZone('America/New_York')
+  const noon = Date.parse('2026-12-24T17:00:00Z')
+  const on = (id: string, kickoffUtc: string, more: Partial<Fixture> = {}): Fixture => ({ ...game(id, 1), kickoffUtc, ...more })
+  const early = [on('21', '2026-12-26T15:00:00.000Z', { homeTeamId: 'liv', awayTeamId: 'mci' }), on('20', '2026-12-26T12:30:00.000Z'), on('22', '2026-12-26T17:30:00.000Z'), on('23', '2026-12-28T16:00:00.000Z')]
+  const [note, ...rest] = eveningNotes(early, ['youtube-tv'], noon)
+  expect(rest.length === 0 && note.at.toISOString() === '2026-12-26T01:00:00.000Z' && note.fixtureId === '20', 'at eight the evening before, for games that start before eleven')
+  expect(note.title === 'Early games tomorrow' && note.body === '7:30 AM: Arsenal vs Chelsea. On USA Network (on YouTube TV). Plus 1 more that morning.', 'the first game, where it is, and how many more')
+  expect(eveningNotes([on('20', '2026-12-26T12:30:00.000Z')], [], noon)[0].title === 'Early game tomorrow' && eveningNotes(early, [], Date.parse('2026-12-26T02:00:00Z')).length === 0, 'one game, one word; nothing once the evening has passed')
+  setZone('America/Los_Angeles')
+  expect(eveningNotes([on('24', '2026-12-26T17:30:00.000Z')], [], noon)[0].at.toISOString() === '2026-12-26T04:00:00.000Z', "on the fan's own clock")
+  const ids = new Set(Array.from({ length: 400 }, (_, i) => eveningNotes([on('20', new Date(Date.parse('2027-01-02T17:00:00Z') + i * 86_400_000).toISOString())], [], noon)[0].id))
+  expect(ids.size === 400 && Math.min(...ids) > 2_000_000_000 && Math.max(...ids) < 2_147_483_647, "one number a day, apart from every game's own")
+  setZone(null)
+
+  notes.clear()
+  const tomorrow = new Date(now + 3 * 86_400_000).toISOString().slice(0, 10)
+  setZone('UTC')
+  const soon = on('30', `${tomorrow}T08:00:00.000Z`)
+  await alerts.scheduleAlerts([soon], [], { kickoffs: true, evenings: true })
+  const both = [...notes.keys()]
+  await alerts.scheduleAlerts([soon], [], { kickoffs: false, evenings: true })
+  expect(both.length === 2 && notes.size === 1 && [...notes.keys()][0] > 2_000_000_000, 'either kind of alert by itself, or both')
+  await alerts.scheduleAlerts([{ ...soon, kickoffUtc: `${tomorrow}T15:00:00.000Z` }], [], { kickoffs: false, evenings: true })
+  expect(notes.size === 0, 'a game that moves to the afternoon takes its note with it')
+  setZone(null)
+
+  // The iPhone writes the note by itself when a game moves, so both halves must keep the same hours and numbers.
+  const swift = readFileSync(new URL('../ios/App/App/KickoffRefresh.swift', import.meta.url), 'utf8')
+  const { EARLY_BEFORE, EVENING, eveningWords } = await import('../src/lib/alertText')
+  expect(swift.includes(`earlyBefore = ${EARLY_BEFORE}`) && swift.includes(`eveningHour = ${EVENING}`) && swift.includes('firstEveningNote = 2_000_000_100'), 'the app and the iPhone keep the same hours and numbers')
+  expect(Object.keys(eveningWords()).every((word) => new RegExp(`let ${word}: String`).test(swift)) && ['{time}', '{matchup}', '{where}'].every((blank) => eveningWords().one.includes(blank) && swift.includes(blank)), 'and call the words by the same names')
+}
+
 console.log('Alerts that follow moved games while the app is closed')
 const feed = await import('../src/native/alertsFeed')
-await feed.setAlertsFeed(true, ['liv', 'ars', 'league:ucl'], 'us')
-const address = JSON.parse(store.get('sfp.alertsFeed.v1') ?? '{}') as { url?: string; whole?: boolean }
-expect(/^https:\/\/[^/]+\/api\/kickoffs\?teams=40,42&leagues=2&country=us$/.test(address.url ?? '') && address.whole === true, 'the iPhone knows where to read the next two weeks')
+await feed.setAlertsFeed(kickoffs, ['liv', 'ars', 'league:ucl'], 'us')
+const address = JSON.parse(store.get('sfp.alertsFeed.v1') ?? '{}') as { url?: string; whole?: boolean; kickoffs?: boolean; evenings?: boolean }
+expect(/^https:\/\/[^/]+\/api\/kickoffs\?teams=40,42&leagues=2&country=us$/.test(address.url ?? '') && address.whole === true && address.kickoffs === true && address.evenings === false, 'the iPhone knows where to read the next two weeks, and which alerts the fan wants')
 store.set('sfp.alertsChecked.v1', '"2026-12-21T12:00:00.000Z"')
 expect((await feed.lastChecked()) === '2026-12-21T12:00:00.000Z', 'and Settings can say when it last did')
-await feed.setAlertsFeed(false, ['liv'], 'us')
+await feed.setAlertsFeed({ kickoffs: false, evenings: false }, ['liv'], 'us')
 expect(!store.has('sfp.alertsFeed.v1'), 'alerts off: nothing left to read')
 
 console.log('The widget on the Home Screen')
@@ -156,8 +194,26 @@ console.log('The widget on the Home Screen')
   expect(names('Game') === Object.keys(one).sort().join() && names('Words') === Object.keys(words).sort().join(), 'the app and the widget call everything by the same names')
 }
 
+console.log('What Siri says')
+{
+  const read = (name: string) => readFileSync(new URL(`../ios/App/App/${name}`, import.meta.url), 'utf8')
+  const swift = read('SiriAnswers.swift')
+  const pairs = (name: string) => new Map([...read(name).matchAll(/^"((?:[^"\\]|\\.)*)" = "((?:[^"\\]|\\.)*)";$/gm)].map((m) => [m[1], m[2]]))
+  // The way Apple turns a Swift sentence into the name of its translation: numbers are %lld, everything else %@.
+  const blanks = (text: string) => text.replace(/\\\(((?:[^()]|\([^()]*\))*)\)/g, (_, inside: string) => (/count/.test(inside) ? '%lld' : '%@'))
+  const said = [...swift.matchAll(/String\(localized: "((?:[^"\\]|\\\((?:[^()]|\([^()]*\))*\))*)"/g)].map((m) => blanks(m[1]))
+  const shown = [...swift.matchAll(/(?:LocalizedStringResource = |IntentDescription\(|shortTitle: )"([^"]+)"/g)].map((m) => m[1])
+  const asked = [...swift.matchAll(/^ +"(.*\\\(\.applicationName\).*)",$/gm)].map((m) => m[1].replace('\\(.applicationName)', '${applicationName}'))
+  const [english, spanish] = ['en', 'es'].map((language) => ({ words: pairs(`${language}.lproj/Localizable.strings`), questions: pairs(`${language}.lproj/AppShortcuts.strings`) }))
+  const keys = [...said, ...shown].sort().join('|')
+  expect(said.length === 9 && [...english.words.keys()].sort().join('|') === keys && [...spanish.words.keys()].sort().join('|') === keys, 'every sentence of the answer is there in both languages, and no other')
+  expect(asked.length === 5 && [english, spanish].every(({ questions }) => [...questions.keys()].sort().join('|') === [...asked].sort().join('|') && [...questions.values()].every((q) => q.includes('${applicationName}'))), "so is every question, each with the app's name, as Apple wants")
+  const holes = (text: string) => (text.match(/%(?:\d\$)?(?:@|lld)/g) ?? []).length
+  expect([...spanish.words].every(([key, own]) => holes(key) === holes(own)), 'and no sentence loses a team or an hour on the way')
+}
+
 console.log('Erase everything')
-await feed.setAlertsFeed(true, ['liv'], 'us')
+await feed.setAlertsFeed(kickoffs, ['liv'], 'us')
 await storage.forgetEverything()
 expect(store.size === 0 && storage.readJson('sfp.follows.v1', null) === null, 'both copies are gone')
 storage.writeJson('sfp.follows.v1', [])

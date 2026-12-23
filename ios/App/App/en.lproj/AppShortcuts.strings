@@ -1,0 +1,6 @@
+/* What a fan can say to Siri. Apple wants the app's name in every phrase. The same list is in SiriAnswers.swift. */
+"What soccer is on tonight with ${applicationName}" = "What soccer is on tonight with ${applicationName}";
+"What soccer is on today with ${applicationName}" = "What soccer is on today with ${applicationName}";
+"What games are on tonight with ${applicationName}" = "What games are on tonight with ${applicationName}";
+"Ask ${applicationName} what soccer is on tonight" = "Ask ${applicationName} what soccer is on tonight";
+"My games tonight in ${applicationName}" = "My games tonight in ${applicationName}";

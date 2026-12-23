@@ -1,0 +1,13 @@
+/* What Siri says and what the Shortcuts app shows (SiriAnswers.swift). Everything else the app says is in src/words. */
+"What soccer is on tonight?" = "¿Qué fútbol hay esta noche?";
+"Tells you which of your teams' games are still to come today, at what time and on which app." = "Te dice qué partidos de tus equipos faltan hoy, a qué hora y en qué app.";
+"Soccer tonight" = "Fútbol esta noche";
+"Open Pitchside first and pick your teams." = "Primero abre Pitchside y elige tus equipos.";
+"None of your teams has a game in the next two weeks." = "Ninguno de tus equipos juega en las próximas dos semanas.";
+"None of your teams plays today. Next is %@ against %@, %@ at %@, %@." = "Hoy no juega ninguno de tus equipos. El próximo es %1$@ contra %2$@, el %3$@ a las %4$@, %5$@.";
+"You have %lld games today." = "Hoy tienes %lld partidos.";
+"On now: %@ against %@, %@." = "Ya se juega: %1$@ contra %2$@, %3$@.";
+"%@ against %@ at %@, %@." = "%1$@ contra %2$@ a las %3$@, %4$@.";
+"And %lld more." = "Y %lld más.";
+"with no channel announced yet" = "todavía sin canal anunciado";
+"on %@" = "en %@";

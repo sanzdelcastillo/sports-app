@@ -4054,15 +4054,27 @@ function notificationId(fixtureId) {
 function alertTime(fixture) {
   return new Date(parseUtc(fixture.kickoffUtc).getTime() - ALERT_LEAD_MINUTES * 6e4);
 }
+function whereWords(fixture, subscribed) {
+  const access2 = accessFor(fixture, subscribed);
+  return access2.state === "unknown" ? t("Check where to watch") : t("On {channel}", { channel: access2.where });
+}
 function alertWords(fixture, subscribed) {
   const home = getTeam(fixture.homeTeamId);
   const away = getTeam(fixture.awayTeamId);
-  const access2 = accessFor(fixture, subscribed);
-  const where = access2.state === "unknown" ? t("Check where to watch") : t("On {channel}", { channel: access2.where });
+  const where = whereWords(fixture, subscribed);
   return {
     title: t("{home} vs {away} in {minutes} min", { home: home?.shortName ?? t("Home"), away: away?.shortName ?? t("Away"), minutes: ALERT_LEAD_MINUTES }),
     body: `${leagueName(fixture.leagueId)}. ${where}.`,
-    matchup: matchupOf(home, away)
+    matchup: matchupOf(home, away),
+    where
+  };
+}
+function eveningWords() {
+  return {
+    title: t("Early game tomorrow"),
+    titleMore: t("Early games tomorrow"),
+    one: t("{time}: {matchup}. {where}.", { matchup: "{matchup}", time: "{time}", where: "{where}" }),
+    more: t("Plus {n} more that morning.", { n: "{n}" })
   };
 }
 
@@ -6278,6 +6290,14 @@ var phrases = {
   "Sky Sports (Sky or izzi)": "Sky Sports (Sky o izzi)",
   "Pay TV (izzi, Totalplay, Megacable\u2026)": "TV de paga (izzi, Totalplay, Megacable\u2026)",
   "Pay TV": "TV de paga",
+  /* ---------- The evening before an early game ---------- */
+  "Early games": "Partidos tempraneros",
+  "A note at 8 in the evening when one of your games starts before 11 the next morning.": "Un aviso a las 8 de la noche cuando uno de tus partidos empieza antes de las 11 de la ma\xF1ana siguiente.",
+  "Early game tomorrow": "Ma\xF1ana hay partido temprano",
+  "Early games tomorrow": "Ma\xF1ana hay partidos temprano",
+  "{time}: {matchup}. {where}.": "{time}: {matchup}. {where}.",
+  "Say \u201CWhat soccer is on tonight with Pitchside?\u201D and Siri reads out your games, their time and the app.": "Di \u201C\xBFQu\xE9 f\xFAtbol hay esta noche con Pitchside?\u201D y Siri te lee tus partidos, a qu\xE9 hora son y en qu\xE9 app.",
+  "Plus {n} more that morning.": "Y {n} m\xE1s esa ma\xF1ana.",
   /* ---------- Women's World Cup ---------- */
   "Women's World Cup 2027": "Mundial Femenil 2027",
   "Groups, bracket and every kickoff in your time": "Grupos, llaves y todos los horarios en tu hora",
@@ -6622,7 +6642,7 @@ function planKickoffs(rows, clubs, fan, now = /* @__PURE__ */ new Date()) {
         // A day without an hour has nothing to ring for yet.
         off: g.status === "postponed" || g.statusDetail === "Time TBD"
       }));
-      return { games: alerts, moved: { title: t("Kickoff moved"), body: t("{matchup} is now {now}. It was {was}."), locale: locale() } };
+      return { games: alerts, moved: { title: t("Kickoff moved"), body: t("{matchup} is now {now}. It was {was}."), locale: locale() }, evening: eveningWords() };
     }
   };
 }

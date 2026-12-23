@@ -18,7 +18,7 @@ import { forgetEverything, readJson, writeJson } from '../lib/storage'
 import { phoneZone, setZone } from '../lib/time'
 import { isZone } from '../lib/zones'
 import { bootTeams, learnUnknownClubs, rememberFollowed } from '../services/clubs'
-import { alertsPermitted, cancelAllAlerts, scheduleKickoffAlerts } from '../native/alerts'
+import { alertsPermitted, cancelAllAlerts, scheduleAlerts } from '../native/alerts'
 import { setAlertsFeed } from '../native/alertsFeed'
 import { setWidget } from '../native/widget'
 import { isNative } from '../native/platform'
@@ -38,6 +38,7 @@ const SPOILER_KEY = 'sfp.hideScores.v1'
 const CRESTS_KEY = 'sfp.showCrests.v1'
 const ONBOARDED_KEY = 'sfp.onboarded.v1'
 const ALERTS_KEY = 'sfp.kickoffAlerts.v1'
+const EVENINGS_KEY = 'sfp.eveningNotes.v1'
 const SEEN_KEY = 'sfp.seen.v1'
 const CHANGES_KEY = 'sfp.changes.v1'
 const LATER_KEY = 'sfp.watchLater.v1'
@@ -100,6 +101,9 @@ interface AppState {
   /** Kickoff alerts (native only): a notification 15 minutes before each followed game. */
   kickoffAlerts: boolean
   setKickoffAlerts: (on: boolean) => Promise<boolean>
+  /** A note at eight the evening before a game that starts before eleven (native only). */
+  eveningNotes: boolean
+  setEveningNotes: (on: boolean) => Promise<boolean>
   /** First-run flow finished. */
   onboarded: boolean
   finishOnboarding: () => void
@@ -163,6 +167,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [showCrests, setShowCrests] = useState<boolean>(() => readJson<boolean>(CRESTS_KEY, true))
   const [onboarded, setOnboarded] = useState<boolean>(() => readJson<boolean>(ONBOARDED_KEY, false))
   const [kickoffAlerts, setKickoffAlertsState] = useState<boolean>(() => readJson<boolean>(ALERTS_KEY, false))
+  const [eveningNotes, setEveningNotesState] = useState<boolean>(() => readJson<boolean>(EVENINGS_KEY, false))
   const [seen, setSeen] = useState<SeenMap>(() => readJson<SeenMap>(SEEN_KEY, {}))
   const [changes, setChanges] = useState<FixtureChange[]>(() =>
     readJson<FixtureChange[]>(CHANGES_KEY, []),
@@ -202,6 +207,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => writeJson(CRESTS_KEY, showCrests), [showCrests])
   useEffect(() => writeJson(ONBOARDED_KEY, onboarded), [onboarded])
   useEffect(() => writeJson(ALERTS_KEY, kickoffAlerts), [kickoffAlerts])
+  useEffect(() => writeJson(EVENINGS_KEY, eveningNotes), [eveningNotes])
 
   // Keep the notification queue in step with the schedule whenever alerts are on. Scores do not matter here,
   // only kickoffs and channels, so a goal does not rebuild the queue.
@@ -214,13 +220,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     forAlerts.current = week.fixtures
   }, [week.fixtures])
   useEffect(() => {
-    if (!isNative() || !kickoffAlerts) return
-    void scheduleKickoffAlerts(forAlerts.current, subscribed)
-  }, [kickoffAlerts, alertKey, subscribed])
+    if (!isNative() || !(kickoffAlerts || eveningNotes)) return
+    void scheduleAlerts(forAlerts.current, subscribed, { kickoffs: kickoffAlerts, evenings: eveningNotes })
+    // The hour of an evening follows the fan's clock.
+  }, [kickoffAlerts, eveningNotes, alertKey, subscribed, timeZone])
   // And between visits: tell the iPhone where to read these games by itself.
   useEffect(() => {
-    void setAlertsFeed(kickoffAlerts, follows, country, timeZone).catch(() => undefined)
-  }, [kickoffAlerts, follows, country, timeZone, voice])
+    void setAlertsFeed({ kickoffs: kickoffAlerts, evenings: eveningNotes }, follows, country, timeZone).catch(() => undefined)
+  }, [kickoffAlerts, eveningNotes, follows, country, timeZone, voice])
   // The same games for the widget on the Home Screen, alerts or not.
   useEffect(() => {
     void setWidget(forAlerts.current, subscribed, follows, country, timeZone).catch(() => undefined)
@@ -461,16 +468,25 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const toggleShowCrests = useCallback(() => setShowCrests((prev) => !prev), [])
   const finishOnboarding = useCallback(() => setOnboarded(true), [])
 
-  const setKickoffAlerts = useCallback(async (on: boolean) => {
-    if (!on) {
-      setKickoffAlertsState(false)
-      await cancelAllAlerts()
-      return false
-    }
-    const ok = await alertsPermitted()
-    setKickoffAlertsState(ok)
-    return ok
-  }, [])
+  // Switching one kind off leaves the other: the effect above files again what is still wanted.
+  const setKickoffAlerts = useCallback(
+    async (on: boolean) => {
+      const ok = on && (await alertsPermitted())
+      setKickoffAlertsState(ok)
+      if (!on && !eveningNotes) await cancelAllAlerts()
+      return ok
+    },
+    [eveningNotes],
+  )
+  const setEveningNotes = useCallback(
+    async (on: boolean) => {
+      const ok = on && (await alertsPermitted())
+      setEveningNotesState(ok)
+      if (!on && !kickoffAlerts) await cancelAllAlerts()
+      return ok
+    },
+    [kickoffAlerts],
+  )
 
   const applySetup = useCallback((setup: Setup) => {
     // decodeSetup has already introduced the clubs and leagues it carried, so these follows have names and games.
@@ -530,6 +546,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleShowCrests,
       kickoffAlerts,
       setKickoffAlerts,
+      eveningNotes,
+      setEveningNotes,
       onboarded,
       finishOnboarding,
       applySetup,
@@ -573,6 +591,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleShowCrests,
       kickoffAlerts,
       setKickoffAlerts,
+      eveningNotes,
+      setEveningNotes,
       onboarded,
       finishOnboarding,
       applySetup,

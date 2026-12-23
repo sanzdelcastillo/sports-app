@@ -1,11 +1,21 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import type { DestinationId, Fixture } from '../domain/types'
-import { ALERT_LEAD_MINUTES, alertTime, alertWords, notificationId } from '../lib/alertText'
+import { ALERT_LEAD_MINUTES, alertTime, alertWords, eveningNotes, notificationId } from '../lib/alertText'
 import { t } from '../lib/words'
 import { isNative } from './platform'
 
 export { ALERT_LEAD_MINUTES, notificationId }
 const CHANNEL_ID = 'kickoffs'
+/** iOS holds at most 64 waiting alerts for one app. */
+const MOST = 60
+
+/** Which alerts the fan switched on. */
+export interface AlertChoice {
+  /** Fifteen minutes before each game. */
+  kickoffs: boolean
+  /** The evening before a game that starts early. */
+  evenings: boolean
+}
 
 export async function alertsPermitted(): Promise<boolean> {
   if (!isNative()) return false
@@ -16,10 +26,10 @@ export async function alertsPermitted(): Promise<boolean> {
 }
 
 /**
- * Schedule one notification per upcoming followed game, 15 minutes before kickoff,
- * and drop any we scheduled before that no longer apply.
+ * Schedule one notification per upcoming followed game, 15 minutes before kickoff, and one the evening before a morning
+ * with early games; drop any we scheduled before that no longer apply.
  */
-export async function scheduleKickoffAlerts(fixtures: Fixture[], subscribed: DestinationId[]): Promise<number> {
+export async function scheduleAlerts(fixtures: Fixture[], subscribed: DestinationId[], choice: AlertChoice): Promise<number> {
   if (!isNative()) return 0
   try {
     await LocalNotifications.createChannel({
@@ -33,34 +43,32 @@ export async function scheduleKickoffAlerts(fixtures: Fixture[], subscribed: Des
   }
 
   const now = Date.now()
-  const wanted = fixtures
-    .filter((f) => f.status === 'scheduled' && alertTime(f).getTime() > now)
-    .slice(0, 60)
+  const evenings = choice.evenings ? eveningNotes(fixtures, subscribed, now) : []
+  const wanted = choice.kickoffs ? fixtures.filter((f) => f.status === 'scheduled' && alertTime(f).getTime() > now).slice(0, MOST - evenings.length) : []
 
   const pending = await LocalNotifications.getPending()
-  const keep = new Set(wanted.map((f) => notificationId(f.id)))
+  const keep = new Set([...wanted.map((f) => notificationId(f.id)), ...evenings.map((e) => e.id)])
   const stale = pending.notifications.filter((n) => !keep.has(n.id)).map((n) => ({ id: n.id }))
   if (stale.length) await LocalNotifications.cancel({ notifications: stale })
 
-  if (wanted.length === 0) return 0
-  await LocalNotifications.schedule({
-    notifications: wanted.map((f) => {
-      const { title, body, matchup } = alertWords(f, subscribed)
-      const at = alertTime(f)
-      return {
-        id: notificationId(f.id),
-        title,
-        body,
-        schedule: { at, allowWhileIdle: true },
-        channelId: CHANNEL_ID,
-        // Without a name here an iPhone shows the alert in silence; an unknown name plays its usual sound.
-        sound: 'default',
-        // `at` and `matchup` let the iPhone tell, while the app is closed, that a game has moved (KickoffRefresh.swift).
-        extra: { fixtureId: f.id, at: at.toISOString(), matchup },
-      }
-    }),
+  if (keep.size === 0) return 0
+  const beforeKickoff = wanted.map((f) => {
+    const { title, body, matchup } = alertWords(f, subscribed)
+    const at = alertTime(f)
+    // `at` and `matchup` let the iPhone tell, while the app is closed, that a game has moved (KickoffRefresh.swift).
+    return { id: notificationId(f.id), title, body, at, extra: { fixtureId: f.id, at: at.toISOString(), matchup } }
   })
-  return wanted.length
+  const theEveningBefore = evenings.map(({ id, title, body, at, fixtureId, about }) => ({ id, title, body, at, extra: { fixtureId, at: at.toISOString(), about } }))
+  await LocalNotifications.schedule({
+    notifications: [...beforeKickoff, ...theEveningBefore].map(({ at, ...note }) => ({
+      ...note,
+      schedule: { at, allowWhileIdle: true },
+      channelId: CHANNEL_ID,
+      // Without a name here an iPhone shows the alert in silence; an unknown name plays its usual sound.
+      sound: 'default',
+    })),
+  })
+  return keep.size
 }
 
 export async function cancelAllAlerts(): Promise<void> {

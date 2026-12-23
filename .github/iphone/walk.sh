@@ -18,6 +18,34 @@ part() { # part <number> <test>…
   failed=1
 }
 
+# A certificate that only this simulated iPhone trusts, for a server that only this Mac can reach.
+practice_server() {
+  mkdir -p tls
+  printf '[req]\ndistinguished_name=dn\n[dn]\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=keyCertSign,cRLSign\n[leaf]\nbasicConstraints=CA:FALSE\nsubjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n' > tls/openssl.cnf
+  openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -subj "/CN=Pitchside walk" -config tls/openssl.cnf -extensions ca -keyout tls/ca.key -out tls/ca.pem 2>/dev/null
+  openssl req -newkey rsa:2048 -nodes -subj "/CN=localhost" -config tls/openssl.cnf -keyout tls/localhost.key -out tls/localhost.csr 2>/dev/null
+  openssl x509 -req -sha256 -days 30 -in tls/localhost.csr -CA tls/ca.pem -CAkey tls/ca.key -CAcreateserial -extfile tls/openssl.cnf -extensions leaf -out tls/localhost.pem 2>/dev/null
+  xcrun simctl keychain "$UDID" add-root-cert tls/ca.pem
+  python3 .github/iphone/server.py tls > server.log 2>&1 &
+  server=$!
+}
+
+# What the app itself wrote down about its alerts and what Siri would say.
+app_log() {
+  mkdir -p out/shots
+  xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'subsystem == "com.pitchside.app"' | tail -40 > out/kickoffs.txt || true
+  cat server.log >> out/kickoffs.txt || true
+}
+
+# iphone/only-siri… walks through the evening note and Siri.
+if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
+  practice_server
+  part 1 testEveningNote
+  part 2 testSiri
+  app_log
+  kill $server 2>/dev/null
+  exit $failed
+fi
 # A branch named iphone/only-widget… walks through the widget alone, and iphone/only-new… through the newest pages.
 if [[ "$GITHUB_REF_NAME" == *only-widget* ]]; then
   part 1 test0StoreWidget test6WidgetPictures test7WidgetOnTheHomeScreen
@@ -54,16 +82,9 @@ part 7 test9LargerLetters
 xcrun simctl ui "$UDID" content_size large
 part 8 testVoiceOver
 
-# A certificate that only this simulated iPhone trusts, for a server that only this Mac can reach.
-mkdir -p tls
-printf '[req]\ndistinguished_name=dn\n[dn]\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=keyCertSign,cRLSign\n[leaf]\nbasicConstraints=CA:FALSE\nsubjectAltName=DNS:localhost\nextendedKeyUsage=serverAuth\n' > tls/openssl.cnf
-openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 -subj "/CN=Pitchside walk" -config tls/openssl.cnf -extensions ca -keyout tls/ca.key -out tls/ca.pem 2>/dev/null
-openssl req -newkey rsa:2048 -nodes -subj "/CN=localhost" -config tls/openssl.cnf -keyout tls/localhost.key -out tls/localhost.csr 2>/dev/null
-openssl x509 -req -sha256 -days 30 -in tls/localhost.csr -CA tls/ca.pem -CAkey tls/ca.key -CAcreateserial -extfile tls/openssl.cnf -extensions leaf -out tls/localhost.pem 2>/dev/null
-xcrun simctl keychain "$UDID" add-root-cert tls/ca.pem
-python3 .github/iphone/server.py tls > server.log 2>&1 &
-server=$!
+practice_server
 part 3 test4AlertsRing
+part 9 testEveningNote testSiri
 part 5 test0StoreWidget test6WidgetPictures test7WidgetOnTheHomeScreen
 
 # The whole phone in Spanish, as a fan in Mexico has it. It needs a restart to take that in.
@@ -75,10 +96,8 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --ba
 part 4 test5Spanish
 kill $server 2>/dev/null
 
-# What the app itself wrote down about its alerts, and what the phone made of the calendar link.
-mkdir -p out/shots
-xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'subsystem == "com.pitchside.app"' | tail -30 > out/kickoffs.txt || true
-cat server.log >> out/kickoffs.txt || true
+app_log
+# And what the phone made of the calendar link.
 xcrun simctl spawn "$UDID" log show --last 60m --style compact --predicate 'eventMessage CONTAINS[c] "webcal"' | cut -c1-400 | tail -40 > out/webcal.txt || true
 {
   echo "--- the same link, opened from outside the app"

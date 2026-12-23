@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import os
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -8,6 +9,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         KickoffRefresh.register()
+        #if DEBUG
+        // The walk on a simulated iPhone (.github/iphone) reads in the phone's log what Siri would say.
+        if ProcessInfo.processInfo.environment["PRACTICE_SIRI"] != nil {
+            Task { Logger(subsystem: "com.pitchside.app", category: "siri").notice("Siri would say: \(await SpokenGames.today(), privacy: .public)") }
+        }
+        #endif
         return true
     }
 

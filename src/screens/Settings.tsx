@@ -14,7 +14,7 @@ import { agoLabel, currentZone, longDay } from '../lib/time'
 import { andList, count, t, type Phrase } from '../lib/words'
 import { ALERT_LEAD_MINUTES } from '../native/alerts'
 import { followsMoves, lastChecked } from '../native/alertsFeed'
-import { isNative } from '../native/platform'
+import { isNative, platform } from '../native/platform'
 import { useAppState } from '../stores/AppState'
 
 /** Where "Send feedback" writes to. Until there is an address of our own the button stays away: mail must not reach a stranger. */
@@ -49,6 +49,8 @@ export function Settings() {
     clearAll,
     kickoffAlerts,
     setKickoffAlerts,
+    eveningNotes,
+    setEveningNotes,
   } = useAppState()
   const [alertNote, setAlertNote] = useState<string | null>(null)
   const [checked, setChecked] = useState<string | null>(null)
@@ -61,10 +63,9 @@ export function Settings() {
   const [note, setNote] = useState<string | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
 
-  async function toggleAlerts() {
-    const ok = await setKickoffAlerts(!kickoffAlerts)
-    if (!kickoffAlerts && !ok) setAlertNote(t('Notifications are off for Pitchside in your phone settings.'))
-    else setAlertNote(null)
+  async function toggleAlerts(on: boolean, set: (on: boolean) => Promise<boolean>) {
+    const ok = await set(!on)
+    setAlertNote(!on && !ok ? t('Notifications are off for Pitchside in your phone settings.') : null)
   }
 
   const blanks = { place: placeName(), season: currentBook().season, day: longDay(currentBook().reviewedOn) }
@@ -130,11 +131,28 @@ export function Settings() {
                 {kickoffAlerts && checked ? <span className="checked-at"> {t('Kickoffs last checked {ago}.', { ago: agoLabel(checked) })}</span> : null}
               </span>
             </span>
-            <button type="button" className={`toggle${kickoffAlerts ? ' on' : ''}`} aria-label={t('Kickoff alerts')} aria-pressed={kickoffAlerts} onClick={() => void toggleAlerts()}>
+            <button type="button" className={`toggle${kickoffAlerts ? ' on' : ''}`} aria-label={t('Kickoff alerts')} aria-pressed={kickoffAlerts} onClick={() => void toggleAlerts(kickoffAlerts, setKickoffAlerts)}>
               {kickoffAlerts ? t('On') : t('Off')}
             </button>
           </div>
+          <div className="card option-row">
+            <span>
+              <strong>{t('Early games')}</strong>
+              <span className="option-sub">{t('A note at 8 in the evening when one of your games starts before 11 the next morning.')}</span>
+            </span>
+            <button type="button" className={`toggle${eveningNotes ? ' on' : ''}`} aria-label={t('Early games')} aria-pressed={eveningNotes} onClick={() => void toggleAlerts(eveningNotes, setEveningNotes)}>
+              {eveningNotes ? t('On') : t('Off')}
+            </button>
+          </div>
           {alertNote ? <p className="source-note">{alertNote}</p> : null}
+          {platform() === 'ios' ? (
+            <div className="card option-row">
+              <span>
+                <strong>Siri</strong>
+                <span className="option-sub">{t('Say “What soccer is on tonight with Pitchside?” and Siri reads out your games, their time and the app.')}</span>
+              </span>
+            </div>
+          ) : null}
         </>
       ) : null}
 
