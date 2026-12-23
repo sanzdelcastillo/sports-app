@@ -19,7 +19,8 @@ jobs:
           - { phone: 'iPhone SE (3rd generation)', branch: iphone-pictures-small }
     name: ${{ matrix.phone }}
     # The newer Macs are often all taken. A branch with "intel" in its name asks for an older one, which is slower but usually free.
-    runs-on: ${{ contains(github.ref_name, 'intel') && 'macos-26-intel' || 'macos-26' }}
+    # "ios27" in the name builds with Apple's iOS 27 kit, which its store asks for from April 2027, and walks on iOS 27.
+    runs-on: ${{ contains(github.ref_name, 'ios27') && 'xcode-27' || contains(github.ref_name, 'intel') && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +64,12 @@ jobs:
             xcrun simctl runtime dyld_shared_cache update --all 2>&1 | tail -2 || true
             if [[ "$PHONE" == *Pro ]]; then PHONE='iPhone 8'; fi
           fi
-          UDID=$(xcrun simctl create Pitchside "$PHONE" "$RUNTIME")
+          # A newer iOS leaves old iPhones behind. Then the smallest one that it still knows.
+          UDID=$(xcrun simctl create Pitchside "$PHONE" "$RUNTIME") || {
+            xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['identifier']=='$RUNTIME'][0]; print('\n'.join(d['name'] for d in r['supportedDeviceTypes']))" | tee -a out/mac.txt
+            PHONE='iPhone 16e'
+            UDID=$(xcrun simctl create Pitchside "$PHONE" "$RUNTIME")
+          }
           echo "$PHONE on $RUNTIME" | tee -a out/mac.txt
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
@@ -99,7 +105,7 @@ jobs:
       - name: Put them where they can be seen
         if: always()
         env:
-          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}${{ contains(github.ref_name, 'only-first') && '-first' || '' }}${{ contains(github.ref_name, 'only-old') && '-old' || '' }}
+          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}${{ contains(github.ref_name, 'only-first') && '-first' || '' }}${{ contains(github.ref_name, 'only-old') && '-old' || '' }}${{ contains(github.ref_name, 'ios27') && '-ios27' || '' }}
         run: |
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
