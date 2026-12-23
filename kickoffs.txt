@@ -1,0 +1,4 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 02:01:45.393 Df App[1006:3e0e3] [com.pitchside.app:page] After 5 s: capacitor://localhost/welcome, loading, 40%
+2026-12-23 02:01:45.674 Df App[1006:3e0e3] [com.pitchside.app:page] Drawn 5 s after start 1
+2026-12-23 02:01:45.677 Df App[1006:3e0e3] [com.pitchside.app:page] The page asked after 5 s says: complete, 1 scripts, theme light, root 1
