@@ -41,6 +41,13 @@ app_log() {
 if [[ "$GITHUB_REF_NAME" == *only-first* ]]; then
   exec .github/iphone/first-open.sh
 fi
+# iphone/only-old… walks a new fan through the app on the oldest iOS that can install it (iphone.yml).
+if [[ "$GITHUB_REF_NAME" == *only-old* ]]; then
+  part 1 test1NewFan test2AlertsAndMemory
+  part 6 test8NewPages
+  app_log
+  exit $failed
+fi
 # iphone/only-siri… walks through the evening note and Siri.
 if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   practice_server

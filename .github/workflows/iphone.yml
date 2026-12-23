@@ -54,8 +54,15 @@ jobs:
           RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | sort -V | tail -1)
           # From iOS 26.5 on a simulated iPhone runs no app's Siri question, not even Apple's own. 26.2 still does.
           if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-26-2; fi
-          UDID=$(xcrun simctl create Pitchside "${{ matrix.phone }}" "$RUNTIME")
-          echo "${{ matrix.phone }} on $RUNTIME" | tee -a out/mac.txt
+          PHONE='${{ matrix.phone }}'
+          # iphone/only-old… tries the oldest iOS that can install the app. Apple keeps it for download.
+          if [[ "$GITHUB_REF_NAME" == *only-old* ]]; then
+            xcodebuild -downloadPlatform iOS -buildVersion 16.4 2>&1 | tail -3 | tee -a out/mac.txt
+            RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-16-4
+            if [[ "$PHONE" == *Pro ]]; then PHONE='iPhone 8'; fi
+          fi
+          UDID=$(xcrun simctl create Pitchside "$PHONE" "$RUNTIME")
+          echo "$PHONE on $RUNTIME" | tee -a out/mac.txt
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
@@ -90,7 +97,7 @@ jobs:
       - name: Put them where they can be seen
         if: always()
         env:
-          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}${{ contains(github.ref_name, 'only-first') && '-first' || '' }}
+          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}${{ contains(github.ref_name, 'only-first') && '-first' || '' }}${{ contains(github.ref_name, 'only-old') && '-old' || '' }}
         run: |
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json

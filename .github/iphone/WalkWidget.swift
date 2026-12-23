@@ -215,6 +215,8 @@ extension Walk {
         sleep(3)
         XCUIDevice.shared.press(.home)
         sleep(20) // it asks the server for the latest kickoffs
+        // When the icons had already stopped shaking, the button led to the first page of icons, and the widget is on ours.
+        if !home.icons["Pitchside"].firstMatch.isHittable { home.swipeLeft(); sleep(2) }
         shot("85-on-the-home-screen")
 
         let widget = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] ' vs '")).firstMatch
