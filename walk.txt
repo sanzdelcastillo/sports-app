@@ -1,0 +1,38 @@
+*** If you believe this error represents a bug, please attach the result bundle at /Users/runner/work/sports-app/sports-app/walk1.xcresult
+Testing failed:
+	Walk-Runner (21275) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out waiting for AX loaded notification))
+** TEST EXECUTE FAILED **
+WALK Apple Calendar is not open
+Test Case '-[Walk.Walk test1NewFan]' passed (342.528 seconds).
+WALK opened again in 11.8 s
+Test Case '-[Walk.Walk test2AlertsAndMemory]' passed (136.526 seconds).
+Test Suite 'Walk' passed at 2026-12-22 22:53:55.939.
+Test Suite 'Walk.xctest' passed at 2026-12-22 22:53:55.940.
+Test Suite 'Selected tests' passed at 2026-12-22 22:53:55.941.
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[Walk.Walk test4AlertsRing]' passed (79.343 seconds).
+Test Suite 'Walk' passed at 2026-12-22 22:55:45.511.
+Test Suite 'Walk.xctest' passed at 2026-12-22 22:55:45.512.
+Test Suite 'Selected tests' passed at 2026-12-22 22:55:45.513.
+Test Case '-[Walk.Walk testEveningNote]' passed (184.439 seconds).
+WALK out loud: no answer on the screen
+WALK the answer: none on the screen
+Test Case '-[Walk.Walk testSiri]' passed (156.594 seconds).
+Test Suite 'Walk' passed at 2026-12-22 23:01:39.802.
+Test Suite 'Walk.xctest' passed at 2026-12-22 23:01:39.803.
+Test Suite 'Selected tests' passed at 2026-12-22 23:01:39.804.
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-22 23:01:57.001350-0500 Walk-Runner[68009:184429] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-22 23:01:57.534665-0500 Walk-Runner[68009:184429] fopen failed for data file: errno = 2 (No such file or directory)
+Test Case '-[Walk.Walk test0StoreWidget]' passed (3.835 seconds).
+Test Case '-[Walk.Walk test6WidgetPictures]' passed (7.958 seconds).
+WALK the gallery had drawn the widget after 4 seconds
+/Users/runner/work/sports-app/sports-app/.github/iphone/WalkWidget.swift:221: error: -[Walk.Walk test7WidgetOnTheHomeScreen] : failed - The widget shows no game
+Test Case '-[Walk.Walk test7WidgetOnTheHomeScreen]' failed (137.535 seconds).
+Test Suite 'Walk' failed at 2026-12-22 23:04:24.590.
+Test Suite 'Walk.xctest' failed at 2026-12-22 23:04:24.591.
+Test Suite 'Selected tests' failed at 2026-12-22 23:04:24.592.
+Test Case '-[Walk.Walk test5Spanish]' passed (252.931 seconds).
+Test Suite 'Walk' passed at 2026-12-22 23:14:21.605.
+Test Suite 'Walk.xctest' passed at 2026-12-22 23:14:21.607.
+Test Suite 'Selected tests' passed at 2026-12-22 23:14:21.608.

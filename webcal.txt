@@ -1,0 +1,8 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-22 22:51:20.805 Df lsd[11608:1cff1] [com.apple.launchservices:open] pid 31930 requests to open URL with scheme webcal
+2026-12-22 22:51:20.813 Df lsd[11608:1cff1] [com.apple.launchservices:default] Found application: com.apple.mobilecal to handle url scheme: webcal
+2026-12-22 22:51:20.819 Df SpringBoard[11540:1cefd] [com.apple.FrontBoard:Common] [FBSystemService][0x8710] Received request to open "com.apple.mobilecal" with url "webcal:<private>" from lsd:11608 on behalf of App:31930.
+2026-12-22 22:51:20.823 Df SpringBoard[11540:946c] [com.apple.SpringBoard:Common] Handling OpenURL from App:31930: webcal://pitchside-multibrands1.vercel.app/calendar.ics?teams=49,541,9568&country=us
+2026-12-22 22:51:55.502 Df lsd[11608:1e183] [com.apple.launchservices:open] pid 11660 issuing open of calsubcal:webcal://pitchside-multibrands1.vercel.app/calendar.ics?teams%3D49,541,9568%26country%3Dus by com.apple.mobilecal, doc (null) on behalf of 0
+2026-12-22 23:14:40.565 Df log[85691:0] [com.apple.log:] log run noninteractively, parent: 76692 (launchd_sim), args: 'log' 'show' '--last' '60m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS[c] "webcal"'
+--- the same link, opened from outside the app
