@@ -3,13 +3,15 @@
      /api/game?id=1557532&as=png     the picture, 1200 by 630
      &l=es in Spanish · &c=mx whose channels · &z=America/Mexico_City whose clock
    Only the programs that make link previews are sent here (vercel.json knows them by name); a person who opens the same
-   link gets the app. There is never a score on a card. When anything goes wrong the chat gets the app's own card. */
+   link gets the app. There is never a score on a card. When anything goes wrong the chat gets the app's own card.
+     /api/game?as=day … as=page … as=map … as=robots     the pages for search engines, see _guide.js */
 
 import { fileURLToPath } from 'node:url'
 import { isCountry, isZone, planCard } from './_app.js'
 import { channelsFor, siteOf } from './_fan.js'
 import { rowsOf } from './_games.js'
 import { admit } from './_guard.js'
+import { guide, isGuide } from './_guide.js'
 import { ask, hasKey } from './_source.js'
 
 const LIMITS = { perMinute: 120, perHour: 2000, perDay: 10_000 }
@@ -62,8 +64,9 @@ async function cardOf(query) {
 }
 
 export default async function handler(req, res) {
-  if (!admit(req, res, 'game', LIMITS)) return
   const query = new URL(req.url, 'http://localhost').searchParams
+  if (isGuide(query.get('as'))) return guide(req, res, query)
+  if (!admit(req, res, 'game', LIMITS)) return
   const site = siteOf(req)
   const picture = query.get('as') === 'png'
   let card = null

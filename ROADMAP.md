@@ -23,8 +23,9 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
 - [ ] Kickoff alerts that follow moved games while the app is closed: they ring and announce a move on a simulated iPhone; still to be tried on a real one. Android does not have it yet
 - [ ] Spanish: a fan in Mexico reads it through once
-- [ ] Decide crest/photo policy for the store build (text badges toggle exists)
-- [ ] Store listing: words and pictures are drafted in English and Spanish. Make the pictures again in April (`store/pictures.py`), and add a data-sources page
+- [ ] Decide what goes into the stores: everything, without News and player photos, or without club crests too. All three are ready. See them on the website with `?edition=store` or `?edition=plain` at the end of the address; the choice is one word in `src/lib/edition.ts`
+- [ ] The app's own web address. Then: the domain in Vercel, and in its settings `PITCHSIDE_ORIGINS` and `PITCHSIDE_ADDRESS`, which opens the pages under `/soccer` and `/futbol` to search engines; the address in `src/lib/site.ts` and in the picture of `index.html`; `sitemap.xml` handed to Google Search Console and Bing; the App Store number in the pages for Apple's banner
+- [ ] Store listing: words and pictures are drafted in English and Spanish. Make the pictures again in April (`store/pictures.py`)
 - [ ] The Home Screen widget and the largest text sizes: tried on simulated iPhones, still to be tried on a real one
 
 ## Launch (v1 in stores)
@@ -45,6 +46,9 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-22 — Version 1.18:
+  - A version for the stores without News and player photos, in case the owner or a store wants it so. Nothing of them is shown or even asked for (`src/lib/edition.ts`)
+  - A page for every game a search engine can read: its channels in the three countries with what they cost, and its kickoff on five clocks, in English under `/soccer` and in Spanish under `/futbol`, with a page for each of the next ten days and a list of them all in `sitemap.xml`. Never a score. Hidden from search engines until the app has its own web address (`src/server/guide.ts`, `api/_guide.js`)
 - 2026-12-22 — Version 1.17, for the iPhone app:
   - Early games: a note at eight the evening before a morning with games that start before eleven, with a switch of its own in Settings. It follows a game that moves while the app is closed
   - Siri: "What soccer is on tonight with Pitchside?" reads out the fan's games of the day, their time and the app, in English or Spanish, without opening the app

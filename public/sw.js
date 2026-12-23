@@ -34,6 +34,9 @@ self.addEventListener('fetch', (event) => {
   // Server answers are never saved here. That includes calendar files, which open as pages of their own.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
 
+  // The pages for search engines are not the app: saved as its page they would open in its place without a connection.
+  if (/^\/(soccer|futbol)(\/|$)|^\/(robots\.txt|sitemap\.xml)$/.test(url.pathname)) return
+
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)

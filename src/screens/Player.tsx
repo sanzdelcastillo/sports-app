@@ -10,6 +10,7 @@ import { HeadlineRow } from '../components/HeadlineRow'
 import { PlayerFace } from '../components/PlayerFace'
 import { getLeague } from '../data/leagues'
 import { teamByProviderId } from '../data/teams'
+import { shows } from '../lib/edition'
 import { countryLabel, positionName, sideName, sourceLeague, teamName } from '../lib/names'
 import { wikiDay } from '../lib/time'
 import { useSpoilers } from '../lib/useSpoilers'
@@ -119,11 +120,13 @@ export function Player() {
         })
       })
       .catch(() => undefined)
-    fetchHeadlines()
-      .then((d) => {
-        if (!cancelled) setNews(d.items)
-      })
-      .catch(() => undefined)
+    if (shows.news) {
+      fetchHeadlines()
+        .then((d) => {
+          if (!cancelled) setNews(d.items)
+        })
+        .catch(() => undefined)
+    }
     return () => {
       cancelled = true
     }
@@ -428,20 +431,22 @@ export function Player() {
         </section>
       ) : null}
 
-      <section>
-        <div className="date-head">{t('In the news')}</div>
-        {news === null ? <p className="disclaimer">{t('Loading headlines…')}</p> : null}
-        {news && about.length === 0 ? <p className="disclaimer">{t('No recent headlines mention {player}.', { player: player?.name ?? '' })}</p> : null}
-        {newsCovered ? (
-          <Covered title={t('Headlines are covered')} body={t('They can give away a result you have hidden.')} action={t('Show headlines')} onShow={() => setShowNews(true)} />
-        ) : (
-          <div className="headlines">
-            {about.map((h) => (
-              <HeadlineRow key={h.link} h={h} />
-            ))}
-          </div>
-        )}
-      </section>
+      {shows.news ? (
+        <section>
+          <div className="date-head">{t('In the news')}</div>
+          {news === null ? <p className="disclaimer">{t('Loading headlines…')}</p> : null}
+          {news && about.length === 0 ? <p className="disclaimer">{t('No recent headlines mention {player}.', { player: player?.name ?? '' })}</p> : null}
+          {newsCovered ? (
+            <Covered title={t('Headlines are covered')} body={t('They can give away a result you have hidden.')} action={t('Show headlines')} onShow={() => setShowNews(true)} />
+          ) : (
+            <div className="headlines">
+              {about.map((h) => (
+                <HeadlineRow key={h.link} h={h} />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
       {hideScores ? <p className="source-note">{t("Season totals are shown even with scores hidden; they don't reveal any single result.")}</p> : null}
     </div>
   )

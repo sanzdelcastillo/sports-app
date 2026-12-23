@@ -5,31 +5,19 @@ import { BackLink } from '../components/BackLink'
 import { EmptyState } from '../components/EmptyState'
 import { GameCardSkeleton, type CameFrom } from '../components/GameCard'
 import { Sign } from '../components/Sign'
-import { PRICES, type Price } from '../data/prices'
+import { PRICES } from '../data/prices'
 import { getTeam } from '../data/teams'
 import { currentBook, providerOf, servicesHere } from '../data/watch'
 import type { DestinationId, Fixture } from '../domain/types'
 import { BILL_DAYS, buildBill, type Advice, type BillLine } from '../lib/bill'
+import { money, priceLine } from '../lib/money'
 import { leagueShort, matchupOf } from '../lib/names'
 import { formatKickoff, longDay } from '../lib/time'
-import { andList, count, locale, said, t, tn, type Phrase } from '../lib/words'
+import { andList, count, said, t, tn, type Phrase } from '../lib/words'
 import { loadAhead } from '../services/ahead'
 import { useAppState } from '../stores/AppState'
 
 const nameOf = (id: DestinationId) => said(providerOf(id)?.shortName ?? id)
-
-/** In the money of the country the fan picked, so a plain sign says enough. Cents only where there are any: "$81.96", "$328". */
-function money(amount: number): string {
-  const { currency } = PRICES[currentBook().country]
-  return new Intl.NumberFormat(locale(), { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount)
-}
-
-/** "Premium plan, $12.99 a month". */
-function priceLine(price: Price | undefined): string {
-  if (!price) return t('Price varies')
-  const blanks = { price: money(price.monthly), plan: price.plan ?? '' }
-  return price.plan ? t('{plan}: {price} a month', blanks) : t('{price} a month', blanks)
-}
 
 const BADGE: Record<Advice, [Phrase, string]> = {
   keep: ['Worth keeping', 'access-owned'],

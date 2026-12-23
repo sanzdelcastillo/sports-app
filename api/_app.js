@@ -2154,6 +2154,10 @@ function t(phrase, values) {
   const own = speech?.phrases[phrase];
   return typeof own === "string" ? smooth(fill(own, values)) : fill(english(phrase), values);
 }
+function count(n, one2, many = `${one2}s`) {
+  const own = speech?.things[one2];
+  return `${number(n)} ${own ? own[n === 1 ? 0 : 1] : n === 1 ? one2 : many}`;
+}
 function said(text) {
   const own = speech?.phrases[text];
   return typeof own === "string" ? own : text;
@@ -2161,6 +2165,9 @@ function said(text) {
 function nameFor(kind, key) {
   const list = speech?.names[kind];
   return list && Object.hasOwn(list, key) ? list[key] : void 0;
+}
+function number(n) {
+  return n.toLocaleString(locale());
 }
 function orList(names) {
   if (names.length < 2) return names.join("");
@@ -2371,6 +2378,12 @@ function formatKickoff(iso, timeZone = zone) {
     dateKey: formatter(timeZone, "dateKey", { year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").format(date),
     weekday
   };
+}
+function longDay(day) {
+  return formatter("UTC", "longDay", { month: "long", day: "numeric", year: "numeric" }).format(/* @__PURE__ */ new Date(`${day}T12:00:00Z`));
+}
+function monthAndDay(day) {
+  return formatter("UTC", "monthAndDay", { month: "long", day: "numeric" }).format(/* @__PURE__ */ new Date(`${day}T12:00:00Z`));
 }
 var MATCH_LENGTH_MS = 2.5 * 60 * 60 * 1e3;
 
@@ -3076,6 +3089,9 @@ var HOME_LEAGUES = /* @__PURE__ */ new Set([
 ]);
 function isHomeLeague(id) {
   return HOME_LEAGUES.has(id) || dynamic.get(id)?.kind === "League";
+}
+function isMappedProviderId(providerId) {
+  return providerId in PROVIDER_LEAGUE;
 }
 var REGISTRY_KEY = "sfp.leagueRegistry.v1";
 var dynamic = /* @__PURE__ */ new Map();
@@ -3872,11 +3888,11 @@ function plan(fixture, subscribed) {
     const provider = providerOf(route.id);
     const { es, fr } = tongueFor(provider, fixture.leagueId);
     const how = route.id === "other-tv" ? { owned: false } : reach(route.id, owned);
-    const number = provider ? route.name : void 0;
+    const number2 = provider ? route.name : void 0;
     const dest = {
       id: route.id,
-      name: said(number ?? provider?.name ?? route.name ?? "TV"),
-      shortName: said((how.owned ? number : void 0) ?? provider?.shortName ?? route.name ?? "TV"),
+      name: said(number2 ?? provider?.name ?? route.name ?? "TV"),
+      shortName: said((how.owned ? number2 : void 0) ?? provider?.shortName ?? route.name ?? "TV"),
       url: provider?.url ?? "https://www.google.com/search?q=" + encodeURIComponent(`${route.name ?? ""} live stream`),
       app: provider?.app,
       page: route.page,
@@ -3975,6 +3991,33 @@ function accessFor(fixture, subscribed) {
   }
   if (need.id === "other-tv") return access("missing", need, t("On {channel}", { channel: need.shortName }), whereOf(need));
   return access("missing", need, t("Needs {service}", { service: need.shortName + tongue(need) }), whereOf(need));
+}
+function listingNote(fixture) {
+  const named = namesChannels(fixture.leagueId);
+  if (named) {
+    const read = fixture.broadcasts?.find((b) => b.by);
+    if (read) {
+      const who = read.by;
+      return read.checked ? t("From the {who} schedule, read on {day}.", { who, day: monthAndDay(read.checked) }) : t("From the {who} schedule.", { who });
+    }
+    if (fixture.broadcasts?.length) return t("Listed for this game.");
+  }
+  const routes = usualRoutes(fixture);
+  if (!routes.length) return "";
+  const place = placeName();
+  const usual = said(book.usual);
+  if (!named) {
+    if (routes.some((r) => r.split)) return t("These two share the competition in {place}, so check which one has this game.", { place });
+    if (routes.every((r) => r.some)) return t("Only some games of this competition are shown in {place}. Check whether this is one of them.", { place });
+    return `${usual} ${t("There is no list of channels game by game here yet, so check before kickoff.")}`;
+  }
+  if (routes.some((r) => r.split) && fixture.status === "scheduled") {
+    const sure = routes.filter((r) => r.every).map((r) => said(providerOf(r.id)?.shortName ?? r.id));
+    if (sure.length) return t("{app} has this game whatever happens. The TV channel usually comes about a week ahead.", { app: andList(sure) });
+    return t("The broadcaster has not said which of these gets this game yet. That usually comes about a week ahead.");
+  }
+  if (routes.every((r) => r.some)) return t("Only some games of this competition are shown in {place}, and this one is not listed yet.", { place });
+  return `${usual} ${fixture.status === "scheduled" ? t("The listing for this game is not out yet.") : t("No listing named a channel for this game.")}`;
 }
 
 // src/lib/alertText.ts
@@ -4369,7 +4412,7 @@ var CUP_GAMES = GAMES.map(([n, at, stage, home, away, city]) => ({ n, kickoffUtc
 var CUP_SEASON = 2027;
 var CUP_STARTS = CUP_GAMES[0].kickoffUtc;
 function cupGameOf(a, b) {
-  const code = (id) => SIDES.find(([, , number]) => number === id)?.[0];
+  const code = (id) => SIDES.find(([, , number2]) => number2 === id)?.[0];
   const [x, y] = [code(a), code(b)];
   return x && y ? CUP_GAMES.find((g) => g.stage.length === 1 && (g.home === x && g.away === y || g.home === y && g.away === x)) : void 0;
 }
@@ -4377,6 +4420,15 @@ function cupGameOf(a, b) {
 // src/lib/storage.ts
 init_define_import_meta_env();
 var import_preferences = __toESM(require_plugin_cjs4(), 1);
+function readJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
 
 // src/services/apiFootball.ts
 var AF = `${API_ORIGIN}/api/football`;
@@ -4466,7 +4518,13 @@ function isWanted(row, clubs) {
   return clubs.has(String(row.teams.home.id)) || clubs.has(String(row.teams.away.id)) || !EARLY_ROUND.test(row.league.round ?? "");
 }
 var NEXT_TTL_MS = 12 * 60 * 60 * 1e3;
+var SEASONS_KEY = "sfp.seasons.v1";
 var SEASONS_TTL_MS = 24 * 60 * 60 * 1e3;
+function seasonLabel(league, season) {
+  const year = Number(season);
+  const across = readJson(SEASONS_KEY, null)?.twoYears.includes(league.providerId ?? "");
+  return across ? `${year}-${String((year + 1) % 100).padStart(2, "0")}` : String(year);
+}
 
 // src/services/broadcasts.ts
 init_define_import_meta_env();
@@ -5922,6 +5980,7 @@ var phrases = {
   "Nothing found for \u201C{words}\u201D. Try the city, the country or the full name.": "Nada con \u201C{words}\u201D. Prueba con la ciudad, el pa\xEDs o el nombre completo.",
   "No clubs to show yet. Check your connection and try again.": "Todav\xEDa no hay clubes que mostrar. Revisa tu conexi\xF3n e intenta de nuevo.",
   "Up to {max} players. You'll get their season numbers, injury news and headlines. {n}/{max} so far.": "Hasta {max} jugadores. Ver\xE1s sus n\xFAmeros de la temporada, sus lesiones y sus noticias. Llevas {n} de {max}.",
+  "Up to {max} players. You'll get their season numbers and injury news. {n}/{max} so far.": "Hasta {max} jugadores. Ver\xE1s sus n\xFAmeros de la temporada y sus lesiones. Llevas {n} de {max}.",
   "Up to {n} players": "Hasta {n} jugadores",
   Full: "Lleno",
   "Your players": "Tus jugadores",
@@ -6248,8 +6307,10 @@ var phrases = {
   Light: "Clara",
   Dark: "Oscura",
   "Scores, tables and headlines stay covered until you ask to see them.": "Los marcadores, las tablas y los titulares quedan ocultos hasta que pidas verlos.",
+  "Scores and tables stay covered until you ask to see them.": "Los marcadores y las tablas quedan ocultos hasta que pidas verlos.",
   Pictures: "Im\xE1genes",
   "Club crests, player photos and news pictures. Off shows text badges only.": "Escudos, fotos de jugadores e im\xE1genes de noticias. Si las apagas, solo ves letras.",
+  "Club crests. Off shows text badges only.": "Escudos de los clubes. Si los apagas, solo ves letras.",
   "Your teams and apps": "Tus equipos y tus apps",
   "Move to another phone": "Pasar a otro tel\xE9fono",
   "No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.": "No necesitas cuenta. Copia este c\xF3digo, abre Pitchside en el otro tel\xE9fono y p\xE9galo ah\xED, en esta misma secci\xF3n.",
@@ -6264,6 +6325,7 @@ var phrases = {
   "There is no account. Your teams, players, apps and settings are saved on this phone.": "No hay cuenta. Tus equipos, jugadores, apps y ajustes se guardan en este tel\xE9fono.",
   "To fetch your games, the app sends our server the teams, players and competitions you follow, never your name. The list of apps you pay for never leaves this phone. If you add the calendar, your calendar app asks our server for the same teams and competitions.": "Para traer tus partidos, la app le manda a nuestro servidor los equipos, jugadores y competencias que sigues, nunca tu nombre. La lista de apps que pagas nunca sale de este tel\xE9fono. Si agregas el calendario, tu app de calendario le pide a nuestro servidor esos mismos equipos y competencias.",
   "Pictures load straight from API-Football and the news sites, so those sites can see that a phone asked for one. Turn Pictures off above to stop that.": "Las im\xE1genes se cargan directo de API-Football y de los sitios de noticias, as\xED que esos sitios pueden ver que un tel\xE9fono pidi\xF3 una. Para evitarlo, apaga Im\xE1genes aqu\xED arriba.",
+  "Pictures load straight from API-Football, so it can see that a phone asked for one. Turn Pictures off above to stop that.": "Las im\xE1genes se cargan directo de API-Football, as\xED que puede ver que un tel\xE9fono pidi\xF3 una. Para evitarlo, apaga Im\xE1genes aqu\xED arriba.",
   About: "Acerca de",
   "Every game your teams play this week, in your time zone, and where to watch it in the U.S., Canada and Mexico.": "Todos los partidos de tus equipos esta semana, en tu hora, y d\xF3nde verlos en Estados Unidos, Canad\xE1 y M\xE9xico.",
   "Schedules, scores, lineups and tables come from API-Football.": "Los calendarios, marcadores, alineaciones y tablas vienen de API-Football.",
@@ -6499,7 +6561,52 @@ var phrases = {
   "Career totals come from Wikipedia, whose readers keep them up to date.": "Los totales de carrera vienen de Wikipedia, donde los propios lectores los actualizan.",
   "Crests, pictures and letters": "Escudos, fotos y letras",
   "Club crests and player pictures belong to their owners and are shown only to tell teams and players apart. Pitchside is not connected with any league, club or broadcaster.": "Los escudos y las fotos de jugadores son de sus due\xF1os y se muestran solo para distinguir equipos y jugadores. Pitchside no tiene relaci\xF3n con ninguna liga, club ni televisora.",
+  "Names and letters": "Nombres y letras",
+  "Club names and crests belong to their owners and are shown only to tell teams apart. Pitchside is not connected with any league, club or broadcaster.": "Los nombres y los escudos de los clubes son de sus due\xF1os y se muestran solo para distinguir equipos. Pitchside no tiene relaci\xF3n con ninguna liga, club ni televisora.",
+  "Club names belong to their owners and are used only to tell teams apart. Pitchside is not connected with any league, club or broadcaster.": "Los nombres de los clubes son de sus due\xF1os y se usan solo para distinguir equipos. Pitchside no tiene relaci\xF3n con ninguna liga, club ni televisora.",
   "The letters are Barlow Condensed and IBM Plex, both under the SIL Open Font License.": "Las letras son Barlow Condensed e IBM Plex, las dos con la licencia SIL Open Font.",
+  /* ---------- The version for the stores, shown on the website ---------- */
+  Preview: "Vista previa",
+  "Store version: without News and player photos.": "Versi\xF3n para las tiendas: sin Noticias ni fotos de jugadores.",
+  "Store version: without News, player photos and club crests.": "Versi\xF3n para las tiendas: sin Noticias, fotos de jugadores ni escudos.",
+  "Back to the full app": "Volver a la app completa",
+  /* ---------- Pages for search engines (src/server/guide.ts). In Spanish the clocks are Mexico City's and New York's ---------- */
+  "Eastern: New York, Toronto": "Este: Nueva York, Miami",
+  "Pacific: Los Angeles, Vancouver": "Pac\xEDfico: Los \xC1ngeles, Tijuana",
+  "Central: Chicago, Winnipeg": "Centro de EE. UU.: Chicago, Houston",
+  "Mountain: Denver, Calgary": "Monta\xF1a: Denver",
+  "Mexico City": "Ciudad de M\xE9xico",
+  "Soccer on TV today": "F\xFAtbol en TV hoy",
+  "Soccer on TV today, {day}": "F\xFAtbol en TV hoy, {day}",
+  "Soccer on TV, {day}": "F\xFAtbol en TV, {day}",
+  "{games} on {day}, each with its kickoff and its channel in the U.S., Canada and Mexico: {some}.": "{games} el {day}, cada uno con su hora y su canal en M\xE9xico, Estados Unidos y Canad\xE1: {some}.",
+  "{games} on {day}, each with its channel in the U.S., Canada and Mexico.": "{games} el {day}, cada uno con su canal en M\xE9xico, Estados Unidos y Canad\xE1.",
+  "No games on {day} in the competitions Pitchside follows.": "Sin partidos el {day} en las competencias que cubre Pitchside.",
+  Days: "D\xEDas",
+  "See only your teams, on your clock": "Ver solo tus equipos, a tu hora",
+  "A subscription service.": "Es un servicio de suscripci\xF3n.",
+  "Also inside {list}.": "Tambi\xE9n viene en {list}.",
+  "One of these. The broadcaster has not said which yet.": "En uno de estos. La televisora todav\xEDa no dice en cu\xE1l.",
+  "In {place} it is on {channels}.": "En {place} va por {channels}.",
+  "In {place}: {channels}.": "En {place}: {channels}.",
+  "No channel has been named in {place} yet.": "En {place} todav\xEDa no se anuncia el canal.",
+  "Round {n}": "Jornada {n}",
+  "{matchup} was due on {day}: {status}.": "{matchup} estaba previsto para el {day}: {status}.",
+  "{matchup} was played on {day}. Pitchside has the lineups, the goals and the table.": "{matchup} se jug\xF3 el {day}. En Pitchside est\xE1n las alineaciones, los goles y la tabla.",
+  "{matchup} is planned for {day}. The time is not set yet.": "{matchup} est\xE1 previsto para el {day}. Todav\xEDa no tiene hora.",
+  "{matchup} kicks off on {day} at {time} Eastern ({other} Pacific).": "{matchup} se juega el {day} a las {time}, hora del centro de M\xE9xico ({other} en el este de Estados Unidos).",
+  "{time} Eastern \xB7 {other} Pacific": "{time} centro de M\xE9xico \xB7 {other} este de EE. UU.",
+  "Where you are": "D\xF3nde est\xE1s",
+  "Prices are for the cheapest monthly plan with live soccer, as of {day}. Tax may be added.": "Los precios son del plan mensual m\xE1s barato con f\xFAtbol en vivo, al {day}. Puede haber impuestos aparte.",
+  "Kickoff time": "A qu\xE9 hora es",
+  "Your clock": "Tu hora",
+  "Open this game in Pitchside": "Abrir este partido en Pitchside",
+  "Pitchside shows every game of your teams, on your clock, and which of your apps has it.": "Pitchside te muestra todos los partidos de tus equipos, a tu hora, y en cu\xE1l de tus apps va cada uno.",
+  "More games that day": "M\xE1s partidos ese d\xEDa",
+  "{matchup}: TV channel and time, {day}": "{matchup}: a qu\xE9 hora es y d\xF3nde verlo, {day}",
+  "This game is not in our schedule": "Este partido no est\xE1 en nuestro calendario",
+  "It may have been called off, or the address may have a mistake.": "Puede que se haya cancelado o que la direcci\xF3n tenga un error.",
+  "Pitchside never shows the games itself and is not connected with any league, club or broadcaster.": "Pitchside no transmite partidos y no tiene relaci\xF3n con ninguna liga, club ni televisora.",
   /* ---------- Services: the U.S. ---------- */
   "About half of Premier League games live, plus every game shown on NBC, but not those on USA Network. In Spanish: every Serie A and Bundesliga game, and Chivas, Tigres and Ju\xE1rez at home.": "Cerca de la mitad de los partidos de la Premier League en vivo, m\xE1s todos los de NBC, pero no los de USA Network. En espa\xF1ol: todos los de la Serie A y la Bundesliga, y los de Chivas, Tigres y Ju\xE1rez en casa.",
   "Champions League, Europa League, Serie A, the Carabao Cup, England's Women's Super League and the Concacaf Champions Cup.": "Champions League, Europa League, Serie A, Carabao Cup, la liga femenil inglesa y la Copa de Campeones de Concacaf.",
@@ -6708,13 +6815,593 @@ function planCard(row, fan, asked, now = /* @__PURE__ */ new Date()) {
     }
   };
 }
+
+// src/server/guide.ts
+init_define_import_meta_env();
+
+// src/data/prices.ts
+init_define_import_meta_env();
+var PRICES = {
+  us: {
+    currency: "USD",
+    reviewedOn: "2026-12-22",
+    of: {
+      peacock: { monthly: 12.99, plan: "Premium" },
+      "paramount-plus": { monthly: 8.99, plan: "Essential" },
+      "espn-plus": { monthly: 13.99, plan: "ESPN Select" },
+      "espn-unlimited": { monthly: 31.99 },
+      "apple-tv-mls": { monthly: 14.99 },
+      fox: { monthly: 19.99 },
+      "hbo-max": { monthly: 18.49, plan: "Standard" },
+      univision: { monthly: 6.99, plan: "ViX Premium" },
+      dazn: { monthly: 34.99 },
+      fanatiz: { monthly: 9.99 },
+      "prime-video": { monthly: 8.99 },
+      netflix: { monthly: 8.99 },
+      "youtube-tv": { monthly: 89.99 },
+      "hulu-live": { monthly: 99.99 },
+      fubo: { monthly: 88.99, plan: "Pro" },
+      "sling-orange": { monthly: 45.99 },
+      "sling-blue": { monthly: 45.99 },
+      directv: { monthly: 94.99 }
+    }
+  },
+  ca: {
+    currency: "CAD",
+    reviewedOn: "2026-12-22",
+    of: {
+      dazn: { monthly: 34.99 },
+      "dazn-plus": { monthly: 54.99 },
+      fubo: { monthly: 31.49, plan: "Fubo Sports" },
+      tsn: { monthly: 24.99, plan: "TSN Standard" },
+      "tsn-plus": { monthly: 29.99 },
+      sportsnet: { monthly: 34.99 },
+      "apple-tv-mls": { monthly: 14.99 }
+    }
+  },
+  mx: {
+    currency: "MXN",
+    reviewedOn: "2026-12-22",
+    of: {
+      univision: { monthly: 149 },
+      fox: { monthly: 225 },
+      "hbo-max": { monthly: 179 },
+      "disney-plus": { monthly: 339 },
+      "prime-video": { monthly: 129 },
+      "apple-tv-mls": { monthly: 199 },
+      netflix: { monthly: 139 }
+    }
+  }
+};
+
+// src/lib/money.ts
+init_define_import_meta_env();
+function money(amount, several = false) {
+  const { currency } = PRICES[currentBook().country];
+  const text = new Intl.NumberFormat(locale(), { style: "currency", currency, currencyDisplay: several ? "symbol" : "narrowSymbol", minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount);
+  return text.replace(/\u00a0/g, " ");
+}
+function priceLine(price, several = false) {
+  if (!price) return t("Price varies");
+  const blanks = { price: money(price.monthly, several), plan: price.plan ?? "" };
+  return price.plan ? t("{plan}: {price} a month", blanks) : t("{price} a month", blanks);
+}
+
+// src/lib/stakes.ts
+init_define_import_meta_env();
+
+// src/services/matchExtras.ts
+init_define_import_meta_env();
+var LINEUP_TTL_MS = 10 * 60 * 1e3;
+var LINEUP_PREMATCH_TTL_MS = 3 * 60 * 1e3;
+var TABLE_TTL_MS = 60 * 60 * 1e3;
+var LIVE_REPORT_TTL_MS = 30 * 1e3;
+var FINAL_REPORT_TTL_MS = 24 * 60 * 60 * 1e3;
+var STATS = [
+  ["Ball Possession", "Possession"],
+  ["expected_goals", "Expected goals (xG)"],
+  ["Total Shots", "Shots"],
+  ["Shots on Goal", "Shots on target"],
+  ["Shots off Goal", "Shots off target"],
+  ["Blocked Shots", "Blocked shots"],
+  ["Shots insidebox", "Shots from inside the box"],
+  ["Shots outsidebox", "Shots from outside the box"],
+  ["Corner Kicks", "Corners"],
+  ["Fouls", "Fouls"],
+  ["Offsides", "Offsides"],
+  ["Yellow Cards", "Yellow cards"],
+  ["Red Cards", "Red cards"],
+  ["Goalkeeper Saves", "Saves"],
+  ["goals_prevented", "Goals prevented"],
+  ["Total passes", "Passes"],
+  ["Passes accurate", "Passes completed"],
+  ["Passes %", "Pass accuracy"],
+  ["Free Kicks", "Free kicks"]
+];
+var STAT_LABEL = new Map(STATS);
+
+// src/lib/stakes.ts
+var DERBIES = [
+  // England
+  [42, 47, "The North London derby"],
+  [40, 45, "The Merseyside derby"],
+  [33, 50, "The Manchester derby"],
+  [33, 40, "The North West derby"],
+  [34, 746, "The Tyne-Wear derby"],
+  [51, 52, "The M23 derby"],
+  [49, 36, "The West London derby"],
+  // Spain
+  [529, 541, "El Cl\xE1sico"],
+  [541, 530, "The Madrid derby"],
+  [536, 543, "The Seville derby"],
+  [531, 548, "The Basque derby"],
+  [529, 540, "The Barcelona derby"],
+  [532, 539, "The Valencia derby"],
+  [538, 544, "The Galician derby"],
+  // Italy
+  [489, 505, "The Milan derby"],
+  [497, 487, "The Rome derby"],
+  [496, 503, "The Turin derby"],
+  [496, 505, "The Derby d'Italia"],
+  // Germany
+  [157, 165, "Der Klassiker"],
+  [165, 174, "The Ruhr derby"],
+  [163, 192, "The Rhine derby"],
+  [175, 162, "The northern derby"],
+  // France, Portugal, the Netherlands, Scotland, Turkey
+  [85, 81, "Le Classique"],
+  [85, 114, "The Paris derby"],
+  [80, 1063, "The Rh\xF4ne derby"],
+  [84, 91, "The C\xF4te d\u2019Azur derby"],
+  [211, 212, "O Cl\xE1ssico"],
+  [211, 228, "The Lisbon derby"],
+  [194, 209, "De Klassieker"],
+  [247, 257, "The Old Firm derby"],
+  [249, 254, "The Edinburgh derby"],
+  [645, 611, "The Intercontinental derby"],
+  [645, 549, "An Istanbul derby"],
+  [611, 549, "An Istanbul derby"],
+  // Mexico
+  [2287, 2278, "The Cl\xE1sico Nacional"],
+  [2279, 2282, "The Cl\xE1sico Regio"],
+  [2287, 2295, "The Cl\xE1sico Joven"],
+  [2287, 2286, "The Cl\xE1sico Capitalino"],
+  [2278, 2283, "The Cl\xE1sico Tapat\xEDo"],
+  // The U.S. and Canada
+  [1605, 1616, "El Tr\xE1fico"],
+  [1604, 1602, "The Hudson River derby"],
+  [9568, 1598, "The Florida derby"],
+  [1597, 1600, "The Texas derby"],
+  [1596, 1605, "The California Cl\xE1sico"],
+  [2242, 1613, "The Hell Is Real derby"],
+  [1601, 1614, "The Canadian Classique"],
+  [1595, 1617, "A Cascadia derby"],
+  [1595, 1603, "A Cascadia derby"],
+  [1617, 1603, "A Cascadia derby"],
+  // Argentina and Brazil
+  [451, 435, "The Supercl\xE1sico"],
+  [436, 453, "The Avellaneda derby"],
+  [127, 124, "The Fla-Flu"],
+  [131, 121, "The Derby Paulista"],
+  [130, 119, "The Grenal"]
+];
+var LONDON = /* @__PURE__ */ new Set([42, 47, 49, 36, 55, 52, 48]);
+function derbyOf(fixture) {
+  const [a, b] = [fixture.homeTeamId, fixture.awayTeamId].map((id) => Number(getTeam(id)?.providerId ?? 0));
+  const known = DERBIES.find(([x, y]) => x === a && y === b || x === b && y === a);
+  if (known) return said(known[2]);
+  return LONDON.has(a) && LONDON.has(b) ? t("A London derby") : null;
+}
+function roundLine(round) {
+  const r = (round ?? "").trim().toLowerCase();
+  if (/^(?:cup )?final$/.test(r)) return t("The final. The winner takes the trophy.");
+  if (/3rd place|third place/.test(r)) return t("The game for third place.");
+  if (/semi-?finals?/.test(r)) return t("A place in the final is at stake.");
+  if (/quarter-?finals?/.test(r)) return t("A place in the semifinals is at stake.");
+  if (/round of 16|8th finals|1\/8/.test(r)) return t("A place in the quarterfinals is at stake.");
+  if (/round of 32|16th finals|1\/16|knockout (?:round )?play-?offs/.test(r)) return t("A place in the round of 16 is at stake.");
+  if (/round of (?:64|128)|32nd finals|\d(?:st|nd|rd|th) round|play-?offs?/.test(r)) return t("A place in the next round is at stake.");
+  return null;
+}
+
+// src/server/guide.ts
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
+var EASTERN = "America/New_York";
+var ROOT = { en: "/soccer", es: "/futbol" };
+var LANGUAGES = ["en", "es"];
+var ORDER = { en: ["us", "ca", "mx"], es: ["mx", "us", "ca"] };
+var CLOCKS = {
+  en: [
+    [EASTERN, "Eastern: New York, Toronto"],
+    ["America/Los_Angeles", "Pacific: Los Angeles, Vancouver"],
+    ["America/Chicago", "Central: Chicago, Winnipeg"],
+    ["America/Denver", "Mountain: Denver, Calgary"],
+    ["America/Mexico_City", "Mexico City"]
+  ],
+  es: [
+    ["America/Mexico_City", "Mexico City"],
+    [EASTERN, "Eastern: New York, Toronto"],
+    ["America/Chicago", "Central: Chicago, Winnipeg"],
+    ["America/Denver", "Mountain: Denver, Calgary"],
+    ["America/Los_Angeles", "Pacific: Los Angeles, Vancouver"]
+  ]
+};
+var speakFor = (country, tongue2) => setFan({ country, language: tongue2 });
+function inLanguage(tongue2, job) {
+  const [was, where] = [language(), currentBook().country];
+  speakFor(where, tongue2);
+  try {
+    return job();
+  } finally {
+    speakFor(where, was);
+  }
+}
+var guideDay = (at) => formatKickoff(new Date(at).toISOString(), EASTERN).dateKey;
+var later = (day, days) => new Date(Date.parse(`${day}T12:00:00Z`) + days * DAY_MS3).toISOString().slice(0, 10);
+var NOBODY = /* @__PURE__ */ new Set();
+var importance = new Map(Object.keys(LEAGUES).map((id, i) => [id, i]));
+function gamesOf2(rows, day) {
+  const games = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const game = isMappedProviderId(String(row.league.id)) && isWanted(row, NOBODY) ? mapFixture(row) : null;
+    if (game && (!day || guideDay(game.kickoffUtc) === day)) games.set(game.id, game);
+  }
+  const rank = (g) => importance.get(g.leagueId) ?? 999;
+  return [...games.values()].sort((a, b) => a.kickoffUtc.localeCompare(b.kickoffUtc) || rank(a) - rank(b) || a.id.localeCompare(b.id));
+}
+var titleOf = (game) => matchupOf(getTeam(game.homeTeamId), getTeam(game.awayTeamId));
+var slugOf = (text) => text.normalize("NFD").replace(new RegExp("\\p{Mn}", "gu"), "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+var pathOf = (game, tongue2) => inLanguage(tongue2, () => `${ROOT[tongue2]}/${guideDay(game.kickoffUtc)}/${slugOf(titleOf(game))}-${game.id}`);
+var dayPath = (day, today, tongue2) => day === today ? ROOT[tongue2] : `${ROOT[tongue2]}/${day}`;
+var gameIdIn = (slug) => /-(\d{1,9})$/.exec(slug)?.[1] ?? "";
+var escape3 = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+var STYLE = `
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-400.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-600.woff2) format('woff2')}
+:root{color-scheme:light dark;--paper:#f3efe4;--hi:#fbf8f0;--ink:#121813;--muted:#565e57;--line:#d3cec0;--green:#0e3c29;--button:#0e3c29;--mark:#b07a10}
+@media(prefers-color-scheme:dark){:root{--paper:#0e1411;--hi:#171f1a;--ink:#eceee8;--muted:#9ba59d;--line:#2c3630;--green:#a3dfbd;--button:#134a33;--mark:#e5a62e}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 'IBM Plex Sans',-apple-system,'Segoe UI',sans-serif}
+.page{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+a{color:var(--green)}
+h1,h2,h3,.brand,.cta{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1.1}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.brand{display:flex;align-items:center;gap:8px;min-height:44px;font-size:28px;letter-spacing:.01em;text-transform:uppercase;text-decoration:none;color:var(--green)}
+.brand b{color:var(--mark)}
+.tongue{display:inline-flex;align-items:center;min-height:44px}
+.trail{margin:8px 0 0;font-size:15px}
+.trail a{display:inline-flex;align-items:center;min-height:44px}
+h1{margin:6px 0 0;font-size:clamp(34px,9vw,48px);text-transform:uppercase;overflow-wrap:anywhere}
+h2{margin:32px 0 12px;font-size:26px;text-transform:uppercase;color:var(--green)}
+h3{margin:0;font-size:22px}
+p{margin:8px 0 0}
+.kind,.small{color:var(--muted);font-size:15px}
+.lead{font-size:19px}
+.card,.games>li{background:var(--hi);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.outlets,.games,.days,.more{list-style:none;margin:0;padding:0}
+.outlets li{padding:10px 0 0}
+.outlets strong{display:block}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 0;border-top:1px solid var(--line);font-weight:400;vertical-align:top}
+tr:first-child th,tr:first-child td{border-top:0}
+td{text-align:right;font-weight:600;padding-left:12px}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:24px;padding:12px 18px;border-radius:8px;background:var(--button);color:#fbf8f0;font-size:21px;text-decoration:none;text-align:center}
+.days{display:flex;gap:8px;margin:16px -16px 0;padding:0 16px 6px;overflow-x:auto}
+.days a,.days span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--hi);text-decoration:none;font-weight:600;white-space:nowrap}
+.days [aria-current]{background:var(--button);border-color:var(--button);color:#fbf8f0}
+.more li{border-top:1px solid var(--line)}
+.more a{display:block;padding:11px 0;font-weight:600;text-decoration:none}
+.more span{text-decoration:underline}
+.more small{display:block;color:var(--muted);font-size:15px;font-weight:400}
+.games h2{margin:0;font-size:22px;text-transform:none}
+.games h2 a{display:inline-flex;align-items:center;min-height:44px}
+.games time{font-size:15px;font-weight:600}
+.games .kind{margin:0}
+dl{margin:8px 0 0}
+dl div{display:flex;gap:10px;padding:3px 0}
+dt{flex:0 0 112px;color:var(--muted)}
+dd{margin:0}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px}
+@media(min-width:600px){.days{flex-wrap:wrap;margin-inline:0;padding-inline:0}}
+@media(max-width:380px){td{padding-left:8px}}
+`.replace(/\n/g, "");
+var OWN_CLOCK = `(function(){try{var r=document.getElementById('own'),t=r.querySelector('time'),p=function(s){return s.toLowerCase().replace(/[\\s.,]/g,'')},m=new Date(t.dateTime).toLocaleString(document.documentElement.lang==='es'?'es-MX':'en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).replace(/ de /g,' ');if([].some.call(r.parentNode.querySelectorAll('td'),function(d){return p(d.textContent)===p(m)}))return;t.textContent=m.charAt(0).toUpperCase()+m.slice(1);r.hidden=false}catch(e){}})()`;
+var DAY_IN_SIGHT = `(function(){var d=document.querySelector('.days [aria-current]'),l=d&&d.closest('ul');if(l)l.scrollLeft=d.offsetLeft-(l.clientWidth-d.offsetWidth)/2})()`;
+function sheet({ title, description, paths, useful, body, data = [], picture, script }, site) {
+  const tongue2 = language();
+  const [name, line, link] = [escape3(title), escape3(description), escape3(site.address + paths[tongue2])];
+  const other = tongue2 === "en" ? "es" : "en";
+  return `<!doctype html>
+<html lang="${tongue2}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name} \xB7 Pitchside</title>
+<meta name="description" content="${line}">
+${site.open && useful ? "" : '<meta name="robots" content="noindex">\n'}<link rel="canonical" href="${link}">
+${LANGUAGES.map((l) => `<link rel="alternate" hreflang="${l}" href="${escape3(site.address + paths[l])}">`).join("\n")}
+<link rel="alternate" hreflang="x-default" href="${escape3(site.address + paths.en)}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#f3efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1411" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pitchside">
+<meta property="og:url" content="${link}">
+<meta property="og:title" content="${name}">
+<meta property="og:description" content="${line}">
+<meta property="og:image" content="${escape3(site.address + (picture ?? "/og.png"))}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>${STYLE}</style>
+${data.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": data }).replace(/</g, "\\u003c")}</script>
+` : ""}</head>
+<body>
+<div class="page">
+<header class="top"><a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>Pitch<b>side</b></span></a><a class="tongue" href="${escape3(paths[other])}" hreflang="${other}" lang="${other}">${other === "es" ? "En espa\xF1ol" : "In English"}</a></header>
+<main>
+${body}
+</main>
+<footer><p>${escape3(t("Channels can change, so check before kickoff."))} ${escape3(t("Pitchside never shows the games itself and is not connected with any league, club or broadcaster."))}</p><p><a href="${ROOT[tongue2]}">${escape3(t("Soccer on TV today"))}</a><a href="/sources">${escape3(t("Where our data comes from"))}</a></p></footer>
+</div>
+${script ? `<script>${script}</script>
+` : ""}</body>
+</html>
+`;
+}
+var wholeDay = (day) => new Intl.DateTimeFormat(locale(), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(/* @__PURE__ */ new Date(`${day}T12:00:00Z`)).replace(language() === "es" ? "," : "\0", "");
+var shortDay = (day) => formatKickoff(`${day}T12:00:00Z`, "UTC").day;
+var onClock = (game, clock) => formatKickoff(game.kickoffUtc, CLOCKS[language()][clock][0]);
+var hourUnknown = (game) => game.statusDetail === "Time TBD";
+var isOver = (game, now) => game.status === "final" || game.status !== "postponed" && new Date(game.kickoffUtc).getTime() < now.getTime() - 4 * 60 * 60 * 1e3;
+function clockLine(game) {
+  if (game.status === "postponed") return said(game.statusDetail ?? "Postponed");
+  if (hourUnknown(game)) return said("Time TBD");
+  return t("{time} Eastern \xB7 {other} Pacific", { time: onClock(game, 0).clock, other: onClock(game, 1).clock });
+}
+function plan2(games, tongue2) {
+  const wanted = Object.fromEntries(
+    COUNTRIES.map((country) => {
+      speakFor(country, tongue2);
+      return [country, listingsNeeded(games)];
+    })
+  );
+  return {
+    listings: Object.fromEntries(COUNTRIES.map((c) => [c, wanted[c].days])),
+    /** The games as one country sees them. What is read about them has to be read before the next country is asked. */
+    seenFrom: (country, found, read) => {
+      speakFor(country, tongue2);
+      return read(attachBroadcasts(games, wanted[country].read(found[country] ?? {})));
+    }
+  };
+}
+function planDay(rows, day, tongue2, today) {
+  const games = gamesOf2(rows, day);
+  const { listings, seenFrom } = plan2(games, tongue2);
+  return {
+    listings,
+    write: (found, site) => {
+      const where = Object.fromEntries(COUNTRIES.map((c) => [c, seenFrom(c, found, (seen) => seen.map((g) => sureOutlets(g, 4) || said(currentBook().noListing)))]));
+      speakFor(ORDER[tongue2][0], tongue2);
+      const isToday = day === today;
+      const heading = isToday ? t("Soccer on TV today") : t("Soccer on TV, {day}", { day: shortDay(day) });
+      const biggest = [...games].sort((a, b) => (importance.get(a.leagueId) ?? 999) - (importance.get(b.leagueId) ?? 999)).slice(0, 3);
+      const description = games.length ? t("{games} on {day}, each with its kickoff and its channel in the U.S., Canada and Mexico: {some}.", { games: count(games.length, "game"), day: wholeDay(day), some: biggest.map(titleOf).join(", ") }) : t("No games on {day} in the competitions Pitchside follows.", { day: wholeDay(day) });
+      const names = { us: t("United States|button"), ca: t("Canada"), mx: t("Mexico") };
+      const days = Array.from({ length: 8 }, (_, i) => later(today, i));
+      const body = `<h1>${escape3(heading)}</h1>
+<p class="lead">${escape3(games.length ? t("{games} on {day}, each with its channel in the U.S., Canada and Mexico.", { games: count(games.length, "game"), day: wholeDay(day) }) : description)}</p>
+<nav aria-label="${escape3(t("Days"))}"><ul class="days">${days.map((d) => {
+        const label = escape3(d === today ? t("Today") : capital(shortDay(d)));
+        return `<li>${d === day ? `<span aria-current="page">${label}</span>` : `<a href="${dayPath(d, today, tongue2)}">${label}</a>`}</li>`;
+      }).join("")}</ul></nav>
+<ul class="games">
+${games.map(
+        (g, i) => `<li><time datetime="${g.kickoffUtc}">${escape3(clockLine(g))}</time>
+<h2><a href="${pathOf(g, tongue2)}">${escape3(titleOf(g))}</a></h2>
+<p class="kind">${escape3(leagueName(g.leagueId))}</p>
+<dl>${ORDER[tongue2].map((c) => `<div><dt>${escape3(names[c])}</dt><dd>${escape3(where[c][i])}</dd></div>`).join("")}</dl></li>`
+      ).join("\n")}
+</ul>
+<a class="cta" href="/">${escape3(t("See only your teams, on your clock"))}</a>`;
+      return sheet(
+        {
+          title: isToday ? t("Soccer on TV today, {day}", { day: shortDay(day) }) : heading,
+          description,
+          paths: { en: dayPath(day, today, "en"), es: dayPath(day, today, "es") },
+          useful: games.length > 0,
+          body,
+          script: DAY_IN_SIGHT
+        },
+        site
+      );
+    }
+  };
+}
+function outletNote(d, country) {
+  if (d.id === "other-tv") return t("Named in the listing for this game. We don't know this outlet well enough to say what it costs.");
+  if (d.kind === "free") return t("No subscription needed.");
+  const list = andList(d.carriers ?? []);
+  if (d.kind === "linear" && !d.antenna) return list ? t("A TV channel. Carried by {list}.", { list }) : t("A TV channel. Needs an antenna or a TV package.");
+  const price = PRICES[country].of[d.id];
+  return [d.kind === "linear" ? t("Broadcast TV. Free with an antenna.") : price ? `${priceLine(price, true)}.` : t("A subscription service."), list ? t("Also inside {list}.", { list }) : ""].filter(Boolean).join(" ");
+}
+function readPlace(game, country) {
+  const access2 = accessFor(game, []);
+  const known = access2.state !== "unknown";
+  const outlets = known ? destinationsForFixture(game, []).filter((d) => !d.some && d.id !== "unknown") : [];
+  const rows = outlets.map((d) => `<li><strong>${escape3(d.name + tongueOf(d))}</strong>${escape3(outletNote(d, country))}</li>`).join("");
+  const intro = !known ? said(currentBook().noListing) : access2.state === "pending" ? t("One of these. The broadcaster has not said which yet.") : "";
+  const note = listingNote(game);
+  return {
+    known,
+    sure: known && access2.state !== "pending" ? outlets.map((d) => d.name) : [],
+    line: known ? t("In {place} it is on {channels}.", { place: said(currentBook().place), channels: access2.state === "pending" ? sureOutlets(game) : andList(outlets.slice(0, 4).map((d) => d.shortName + tongueOf(d))) }) : t("No channel has been named in {place} yet.", { place: said(currentBook().place) }),
+    brief: known ? sureOutlets(game, 3) : "",
+    card: `<section class="card"><h3>${escape3(said(currentBook().name))}</h3>${intro ? `<p>${escape3(intro)}</p>` : ""}${rows ? `<ul class="outlets">${rows}</ul>` : ""}${note ? `<p class="small">${escape3(note)}</p>` : ""}</section>`
+  };
+}
+function kindOf(game) {
+  const round = /^(?:regular season|apertura|clausura|league stage|group stage) - (\d+)$/i.exec(game.round ?? "")?.[1];
+  return [leagueName(game.leagueId), derbyOf(game) ?? "", round ? t("Round {n}", { n: round }) : "", game.venue].filter(Boolean).join(" \xB7 ");
+}
+function opening(game, now) {
+  const matchup = titleOf(game);
+  const [first, second] = [onClock(game, 0), onClock(game, 1)];
+  const day = wholeDay(first.dateKey);
+  if (game.status === "postponed") return t("{matchup} was due on {day}: {status}.", { matchup, day, status: said(game.statusDetail ?? "Postponed").toLowerCase() });
+  if (isOver(game, now)) return t("{matchup} was played on {day}. Pitchside has the lineups, the goals and the table.", { matchup, day });
+  if (hourUnknown(game)) return t("{matchup} is planned for {day}. The time is not set yet.", { matchup, day });
+  return t("{matchup} kicks off on {day} at {time} Eastern ({other} Pacific).", { matchup, day, time: first.clock, other: second.clock });
+}
+function gameData(game, site, link, picture, sure, now) {
+  const team = (id) => ({ "@type": "SportsTeam", name: getTeam(id)?.name ?? "" });
+  const status = game.status !== "postponed" ? "EventScheduled" : game.statusDetail === "Cancelled" ? "EventCancelled" : "EventPostponed";
+  const event = {
+    "@type": "SportsEvent",
+    "@id": `${link}#game`,
+    name: titleOf(game),
+    sport: "Soccer",
+    startDate: game.kickoffUtc,
+    eventStatus: `https://schema.org/${status}`,
+    ...game.venue ? { location: { "@type": "Place", name: game.venue } } : {},
+    homeTeam: team(game.homeTeamId),
+    awayTeam: team(game.awayTeamId),
+    superEvent: { "@type": "SportsEvent", name: `${leagueName(game.leagueId)} ${seasonLabel(getLeague(game.leagueId), game.season ?? "")}`.trim() },
+    image: site.address + picture,
+    url: link
+  };
+  const services = COUNTRIES.flatMap((country) => sure[country].map((name) => ({ "@type": "BroadcastService", name, areaServed: country.toUpperCase() })));
+  if (!services.length || game.status === "postponed" || isOver(game, now)) return [event];
+  return [event, { "@type": "BroadcastEvent", name: titleOf(game), isLiveBroadcast: true, startDate: game.kickoffUtc, broadcastOfEvent: { "@id": `${link}#game` }, publishedOn: services }];
+}
+function planGame(rows, id, tongue2, now = /* @__PURE__ */ new Date()) {
+  const [game] = gamesOf2(rows.filter((r) => String(r.fixture.id) === id));
+  if (!game) return null;
+  const { listings, seenFrom } = plan2([game], tongue2);
+  const paths = { en: pathOf(game, "en"), es: pathOf(game, "es") };
+  const day = guideDay(game.kickoffUtc);
+  return {
+    path: paths[tongue2],
+    listings,
+    write: (found, site) => {
+      const places = Object.fromEntries(COUNTRIES.map((c) => [c, seenFrom(c, found, ([seen]) => readPlace(seen, c))]));
+      const order = ORDER[tongue2];
+      speakFor(order[0], tongue2);
+      const today = guideDay(now);
+      const over = isOver(game, now);
+      const ahead = !over && game.status !== "postponed";
+      const first = onClock(game, 0);
+      const lead = opening(game, now);
+      const picture = `/api/game?id=${game.id}&as=png&l=${tongue2}&c=${order[0]}`;
+      const link = site.address + paths[tongue2];
+      const rounds = roundLine(game.round);
+      const others = gamesOf2(rows, day).filter((g) => g.id !== game.id && !isOver(g, now)).sort((a, b) => Number(b.leagueId === game.leagueId) - Number(a.leagueId === game.leagueId)).slice(0, 8);
+      const dayName = day === today ? t("Soccer on TV today") : t("Soccer on TV, {day}", { day: shortDay(day) });
+      const dayLink = day < today ? ROOT[tongue2] : dayPath(day, today, tongue2);
+      const body = `<nav class="trail" aria-label="${escape3(t("Where you are"))}"><a href="${dayLink}">${escape3(day < today ? t("Soccer on TV today") : dayName)}</a></nav>
+<h1>${escape3(titleOf(game))}</h1>
+<p class="kind">${escape3(kindOf(game))}</p>
+<p class="lead">${escape3(lead)}${ahead ? ` ${escape3(places[order[0]].line)}` : ""}</p>
+${ahead && rounds ? `<p>${escape3(rounds)}</p>
+` : ""}${ahead ? `<h2>${escape3(t("Where to watch"))}</h2>
+${order.map((c) => places[c].card).join("\n")}
+<p class="small">${escape3(t("Prices are for the cheapest monthly plan with live soccer, as of {day}. Tax may be added.", { day: longDay(PRICES[order[0]].reviewedOn) }))}</p>
+` : ""}${ahead && !hourUnknown(game) ? `<h2>${escape3(t("Kickoff time"))}</h2>
+<div class="card"><table>
+${CLOCKS[tongue2].map(([zone2, label]) => {
+        const at = formatKickoff(game.kickoffUtc, zone2);
+        return `<tr><th scope="row">${escape3(t(label))}</th><td><time datetime="${game.kickoffUtc}">${escape3(`${capital(at.day)}, ${at.clock}`)}</time></td></tr>`;
+      }).join("\n")}
+<tr id="own" hidden><th scope="row">${escape3(t("Your clock"))}</th><td><time datetime="${game.kickoffUtc}"></time></td></tr>
+</table></div>
+` : ""}<a class="cta" href="/game/${game.id}">${escape3(t("Open this game in Pitchside"))}</a>
+<p class="small">${escape3(t("Pitchside shows every game of your teams, on your clock, and which of your apps has it."))}</p>
+${others.length ? `<h2>${escape3(t("More games that day"))}</h2>
+<ul class="more">${others.map((g) => `<li><a href="${pathOf(g, tongue2)}"><span>${escape3(titleOf(g))}</span><small>${escape3(`${clockLine(g)} \xB7 ${leagueName(g.leagueId)}`)}</small></a></li>`).join("")}</ul>
+` : ""}`;
+      const sure = Object.fromEntries(COUNTRIES.map((c) => [c, ahead ? places[c].sure : []]));
+      const brief = order.filter((c) => places[c].brief).map((c) => t("In {place}: {channels}.", { place: said(BOOKS[c].place), channels: places[c].brief }));
+      return sheet(
+        {
+          title: ahead ? t("{matchup}: TV channel and time, {day}", { matchup: titleOf(game), day: first.monthDay }) : titleOf(game),
+          description: [lead, ...ahead ? brief : []].join(" "),
+          paths,
+          useful: ahead && COUNTRIES.some((c) => places[c].known),
+          body,
+          picture,
+          script: ahead && !hourUnknown(game) ? OWN_CLOCK : void 0,
+          data: [
+            ...gameData(game, site, link, picture, sure, now),
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: t("Soccer on TV today"), item: site.address + ROOT[tongue2] },
+                ...day > today ? [{ "@type": "ListItem", position: 2, name: dayName, item: `${site.address}${dayLink}` }] : [],
+                { "@type": "ListItem", position: day > today ? 3 : 2, name: titleOf(game), item: link }
+              ]
+            }
+          ]
+        },
+        site
+      );
+    }
+  };
+}
+function lostPage(tongue2, site) {
+  speakFor(ORDER[tongue2][0], tongue2);
+  return sheet(
+    {
+      title: t("This game is not in our schedule"),
+      description: t("It may have been called off, or the address may have a mistake."),
+      paths: ROOT,
+      useful: false,
+      body: `<h1>${escape3(t("This game is not in our schedule"))}</h1>
+<p class="lead">${escape3(t("It may have been called off, or the address may have a mistake."))}</p>
+<a class="cta" href="${ROOT[tongue2]}">${escape3(t("Soccer on TV today"))}</a>`
+    },
+    site
+  );
+}
+function sitemap(rows, today, days, site, now = /* @__PURE__ */ new Date()) {
+  const last = later(today, days - 1);
+  const shown = (game) => COUNTRIES.some((country) => {
+    speakFor(country, "en");
+    return accessFor(game, []).state !== "unknown";
+  });
+  const pages = Array.from({ length: days }, (_, i) => later(today, i)).map((day) => ({ en: dayPath(day, today, "en"), es: dayPath(day, today, "es") }));
+  for (const game of gamesOf2(rows)) {
+    const day = guideDay(game.kickoffUtc);
+    if (day < today || day > last || isOver(game, now) || game.status === "postponed" || !shown(game)) continue;
+    pages.push({ en: pathOf(game, "en"), es: pathOf(game, "es") });
+  }
+  const link = (path) => escape3(site.address + path);
+  const entry = (paths, tongue2) => `<url><loc>${link(paths[tongue2])}</loc>${LANGUAGES.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${link(paths[l])}"/>`).join("")}</url>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pages.flatMap((paths) => LANGUAGES.map((l) => entry(paths, l))).join("\n")}
+</urlset>
+`;
+}
 export {
+  COUNTRIES as COUNTRY_LIST,
+  gameIdIn,
+  guideDay,
   isCountry,
   isVoice,
   isZone,
+  lostPage,
   nameScore,
   planCalendar,
   planCard,
+  planDay,
+  planGame,
   planKickoffs,
-  setFan
+  setFan,
+  sitemap
 };

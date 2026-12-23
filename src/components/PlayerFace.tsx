@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { shows } from '../lib/edition'
 import type { FollowedPlayer } from '../services/players'
 import { useAppState } from '../stores/AppState'
 
@@ -11,7 +12,7 @@ function initials(name: string): string {
 export function PlayerFace({ player, size = 'md' }: { player: Pick<FollowedPlayer, 'name' | 'photo'>; size?: 'sm' | 'md' | 'lg' }) {
   const { showCrests } = useAppState()
   const [failed, setFailed] = useState(false)
-  const show = showCrests && player.photo && !failed
+  const show = shows.photos && showCrests && player.photo && !failed
   return (
     <span className={`player-face ${size}`} aria-hidden="true">
       {show ? <img src={player.photo} alt="" loading="lazy" onError={() => setFailed(true)} /> : <span className="player-initials">{initials(player.name)}</span>}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getTeam } from '../data/teams'
 import type { Team } from '../domain/types'
+import { shows } from '../lib/edition'
 import { countryLabel, positionName, sideName, teamName } from '../lib/names'
 import { t } from '../lib/words'
 import { fetchSquad, MAX_PLAYERS, searchPlayers, type FollowedPlayer } from '../services/players'
@@ -109,7 +110,9 @@ export function PlayerPicker() {
   return (
     <div className="player-picker">
       <p className="disclaimer">
-        {t("Up to {max} players. You'll get their season numbers, injury news and headlines. {n}/{max} so far.", { max: MAX_PLAYERS, n: players.length })}
+        {shows.news
+          ? t("Up to {max} players. You'll get their season numbers, injury news and headlines. {n}/{max} so far.", { max: MAX_PLAYERS, n: players.length })
+          : t("Up to {max} players. You'll get their season numbers and injury news. {n}/{max} so far.", { max: MAX_PLAYERS, n: players.length })}
       </p>
 
       {players.length > 0 ? (

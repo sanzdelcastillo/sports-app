@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
+import { PreviewStrip } from './components/PreviewStrip'
 import { SafetyNet } from './components/SafetyNet'
+import { isPreview, shows } from './lib/edition'
 import { Bill } from './screens/Bill'
 import { Clubs } from './screens/Clubs'
 import { Conflicts } from './screens/Conflicts'
@@ -48,8 +50,8 @@ export default function App() {
     onWidgetTap((fixtureId) => navigate(`/game/${fixtureId}`))
   }, [navigate])
 
-  // Shared game links open for anyone; everything else waits for the welcome flow.
-  const guestOk = location.pathname === '/welcome' || location.pathname.startsWith('/game/')
+  // Shared game links open for anyone, and so does the page that says where our data comes from; the rest waits for the welcome flow.
+  const guestOk = location.pathname === '/welcome' || location.pathname === '/sources' || location.pathname.startsWith('/game/')
   if (!onboarded && !guestOk) {
     return <Navigate to="/welcome" replace />
   }
@@ -61,6 +63,7 @@ export default function App() {
   return (
     <div className={`app-shell${wide ? ' route-wide' : ' route-narrow'}`}>
       <main>
+        {isPreview ? <PreviewStrip /> : null}
         <SafetyNet resetKey={location.pathname}>
           <Routes>
             <Route path="/welcome" element={<Welcome />} />
@@ -74,7 +77,7 @@ export default function App() {
             <Route path="/bill" element={<Bill />} />
             <Route path="/tables" element={<Tables />} />
             <Route path="/world-cup" element={<WorldCup />} />
-            <Route path="/news" element={<News />} />
+            <Route path="/news" element={shows.news ? <News /> : <Navigate to="/" replace />} />
             <Route path="/player/:id" element={<Player key={location.pathname} />} />
             <Route path="/clubs" element={<Clubs />} />
             <Route path="/follows" element={<Navigate to="/clubs" replace />} />

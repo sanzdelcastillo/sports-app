@@ -42,6 +42,12 @@ function serverFiles(): Plugin {
     const url = new URL(req.url ?? '/', 'http://localhost')
     // Same rewrites as vercel.json.
     if (url.pathname === '/calendar.ics') url.pathname = '/api/calendar'
+    const [, page, day, slug] = /^\/(soccer|futbol|robots\.txt|sitemap\.xml)(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(url.pathname) ?? []
+    if (page) {
+      const as = page === 'robots.txt' ? 'robots' : page === 'sitemap.xml' ? 'map' : slug ? 'page' : 'day'
+      const asked = new URLSearchParams({ as, l: page === 'futbol' ? 'es' : 'en', ...(day ? { day } : {}), ...(slug ? { slug } : {}) })
+      return void run('game', `/api/game?${asked}`, req, res)
+    }
     const [, api, file, ...rest] = url.pathname.split('/')
     if (api !== 'api' || !FILES.includes(file)) return next()
     // /api/football/<path>?x=1 → /api/football?path=<path>&x=1

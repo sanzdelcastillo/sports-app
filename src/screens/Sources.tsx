@@ -6,14 +6,17 @@ import type { CameFrom } from '../components/GameCard'
 import { Sign } from '../components/Sign'
 import { BOOKS } from '../data/rights'
 import { currentBook } from '../data/watch'
+import { shows } from '../lib/edition'
 import { leagueShort } from '../lib/names'
 import { formatKickoff, longDay } from '../lib/time'
 import { andList, said, t } from '../lib/words'
 import { lastChannelTest, type ChannelTest } from '../services/checks'
+import { useAppState } from '../stores/AppState'
 
 /** Where everything in the app comes from, and how often its channels turn out to be right. */
 export function Sources() {
   const state = useLocation().state as { from?: CameFrom } | null
+  const { onboarded } = useAppState()
   const [test, setTest] = useState<ChannelTest | null>(null)
   useEffect(() => {
     let here = true
@@ -29,7 +32,7 @@ export function Sources() {
   return (
     <div>
       <AppHeader />
-      <BackLink from={state?.from ?? { to: '/settings', name: t('Settings') }} />
+      <BackLink from={state?.from ?? (onboarded ? { to: '/settings', name: t('Settings') } : { to: '/', name: 'Pitchside' })} />
       <h1 className="page-title">{title}</h1>
 
       {test ? (
@@ -74,15 +77,21 @@ export function Sources() {
         <p>{t('Kickoffs, scores, lineups, statistics, injuries, tables and top scorers come from API-Football. A game that moves is moved here within minutes of their list.')}</p>
       </div>
 
-      <h2 className="date-head">{t('News and players')}</h2>
+      <h2 className="date-head">{shows.news ? t('News and players') : t('Players')}</h2>
       <div className="card about">
-        <p>{t('Headlines come from BBC Sport, Sky Sports, AS and ESPN Deportes. Tap one to read the story on their own site.')}</p>
+        {shows.news ? <p>{t('Headlines come from BBC Sport, Sky Sports, AS and ESPN Deportes. Tap one to read the story on their own site.')}</p> : null}
         <p>{t('Career totals come from Wikipedia, whose readers keep them up to date.')}</p>
       </div>
 
-      <h2 className="date-head">{t('Crests, pictures and letters')}</h2>
+      <h2 className="date-head">{shows.photos ? t('Crests, pictures and letters') : t('Names and letters')}</h2>
       <div className="card about">
-        <p>{t('Club crests and player pictures belong to their owners and are shown only to tell teams and players apart. Pitchside is not connected with any league, club or broadcaster.')}</p>
+        <p>
+          {shows.photos
+            ? t('Club crests and player pictures belong to their owners and are shown only to tell teams and players apart. Pitchside is not connected with any league, club or broadcaster.')
+            : shows.crests
+              ? t('Club names and crests belong to their owners and are shown only to tell teams apart. Pitchside is not connected with any league, club or broadcaster.')
+              : t('Club names belong to their owners and are used only to tell teams apart. Pitchside is not connected with any league, club or broadcaster.')}
+        </p>
         <p>{t('The letters are Barlow Condensed and IBM Plex, both under the SIL Open Font License.')}</p>
       </div>
     </div>

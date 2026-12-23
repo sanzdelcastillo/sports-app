@@ -10,6 +10,7 @@ import {
 } from 'react'
 import type { DestinationId, Fixture, FixtureBroadcast, FixtureChange, Prediction, SeenMap } from '../domain/types'
 import { diffWeek, mergeChanges, snapshotWeek } from '../lib/changes'
+import { shows } from '../lib/edition'
 import { guessCountry, isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
 import { canonicalFollow } from '../data/teams'
 import { setCountry, setVoice } from '../data/watch'
@@ -95,7 +96,7 @@ interface AppState {
   /** Games the fan asked to see while scores are hidden. For this visit only. */
   isRevealed: (fixtureId: string) => boolean
   reveal: (fixtureId: string) => void
-  /** Club crests and player photos on; off shows text badges only. */
+  /** Pictures on: club crests, player photos and the news sites' own. Off shows text badges only. */
   showCrests: boolean
   toggleShowCrests: () => void
   /** Kickoff alerts (native only): a notification 15 minutes before each followed game. */
@@ -542,7 +543,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       toggleHideScores,
       isRevealed,
       reveal,
-      showCrests,
+      showCrests: showCrests && shows.crests,
       toggleShowCrests,
       kickoffAlerts,
       setKickoffAlerts,

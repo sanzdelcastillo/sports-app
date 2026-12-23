@@ -415,6 +415,8 @@ const phrases = {
   'No clubs to show yet. Check your connection and try again.': 'Todavía no hay clubes que mostrar. Revisa tu conexión e intenta de nuevo.',
   "Up to {max} players. You'll get their season numbers, injury news and headlines. {n}/{max} so far.":
     'Hasta {max} jugadores. Verás sus números de la temporada, sus lesiones y sus noticias. Llevas {n} de {max}.',
+  "Up to {max} players. You'll get their season numbers and injury news. {n}/{max} so far.":
+    'Hasta {max} jugadores. Verás sus números de la temporada y sus lesiones. Llevas {n} de {max}.',
   'Up to {n} players': 'Hasta {n} jugadores',
   Full: 'Lleno',
   'Your players': 'Tus jugadores',
@@ -775,8 +777,10 @@ const phrases = {
   Light: 'Clara',
   Dark: 'Oscura',
   'Scores, tables and headlines stay covered until you ask to see them.': 'Los marcadores, las tablas y los titulares quedan ocultos hasta que pidas verlos.',
+  'Scores and tables stay covered until you ask to see them.': 'Los marcadores y las tablas quedan ocultos hasta que pidas verlos.',
   Pictures: 'Imágenes',
   'Club crests, player photos and news pictures. Off shows text badges only.': 'Escudos, fotos de jugadores e imágenes de noticias. Si las apagas, solo ves letras.',
+  'Club crests. Off shows text badges only.': 'Escudos de los clubes. Si los apagas, solo ves letras.',
   'Your teams and apps': 'Tus equipos y tus apps',
   'Move to another phone': 'Pasar a otro teléfono',
   'No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.':
@@ -794,6 +798,8 @@ const phrases = {
     'Para traer tus partidos, la app le manda a nuestro servidor los equipos, jugadores y competencias que sigues, nunca tu nombre. La lista de apps que pagas nunca sale de este teléfono. Si agregas el calendario, tu app de calendario le pide a nuestro servidor esos mismos equipos y competencias.',
   'Pictures load straight from API-Football and the news sites, so those sites can see that a phone asked for one. Turn Pictures off above to stop that.':
     'Las imágenes se cargan directo de API-Football y de los sitios de noticias, así que esos sitios pueden ver que un teléfono pidió una. Para evitarlo, apaga Imágenes aquí arriba.',
+  'Pictures load straight from API-Football, so it can see that a phone asked for one. Turn Pictures off above to stop that.':
+    'Las imágenes se cargan directo de API-Football, así que puede ver que un teléfono pidió una. Para evitarlo, apaga Imágenes aquí arriba.',
   About: 'Acerca de',
   'Every game your teams play this week, in your time zone, and where to watch it in the U.S., Canada and Mexico.':
     'Todos los partidos de tus equipos esta semana, en tu hora, y dónde verlos en Estados Unidos, Canadá y México.',
@@ -1055,8 +1061,59 @@ const phrases = {
   'Crests, pictures and letters': 'Escudos, fotos y letras',
   'Club crests and player pictures belong to their owners and are shown only to tell teams and players apart. Pitchside is not connected with any league, club or broadcaster.':
     'Los escudos y las fotos de jugadores son de sus dueños y se muestran solo para distinguir equipos y jugadores. Pitchside no tiene relación con ninguna liga, club ni televisora.',
+  'Names and letters': 'Nombres y letras',
+  'Club names and crests belong to their owners and are shown only to tell teams apart. Pitchside is not connected with any league, club or broadcaster.':
+    'Los nombres y los escudos de los clubes son de sus dueños y se muestran solo para distinguir equipos. Pitchside no tiene relación con ninguna liga, club ni televisora.',
+  'Club names belong to their owners and are used only to tell teams apart. Pitchside is not connected with any league, club or broadcaster.':
+    'Los nombres de los clubes son de sus dueños y se usan solo para distinguir equipos. Pitchside no tiene relación con ninguna liga, club ni televisora.',
   'The letters are Barlow Condensed and IBM Plex, both under the SIL Open Font License.':
     'Las letras son Barlow Condensed e IBM Plex, las dos con la licencia SIL Open Font.',
+
+  /* ---------- The version for the stores, shown on the website ---------- */
+  Preview: 'Vista previa',
+  'Store version: without News and player photos.': 'Versión para las tiendas: sin Noticias ni fotos de jugadores.',
+  'Store version: without News, player photos and club crests.': 'Versión para las tiendas: sin Noticias, fotos de jugadores ni escudos.',
+  'Back to the full app': 'Volver a la app completa',
+
+  /* ---------- Pages for search engines (src/server/guide.ts). In Spanish the clocks are Mexico City's and New York's ---------- */
+  'Eastern: New York, Toronto': 'Este: Nueva York, Miami',
+  'Pacific: Los Angeles, Vancouver': 'Pacífico: Los Ángeles, Tijuana',
+  'Central: Chicago, Winnipeg': 'Centro de EE. UU.: Chicago, Houston',
+  'Mountain: Denver, Calgary': 'Montaña: Denver',
+  'Mexico City': 'Ciudad de México',
+  'Soccer on TV today': 'Fútbol en TV hoy',
+  'Soccer on TV today, {day}': 'Fútbol en TV hoy, {day}',
+  'Soccer on TV, {day}': 'Fútbol en TV, {day}',
+  '{games} on {day}, each with its kickoff and its channel in the U.S., Canada and Mexico: {some}.':
+    '{games} el {day}, cada uno con su hora y su canal en México, Estados Unidos y Canadá: {some}.',
+  '{games} on {day}, each with its channel in the U.S., Canada and Mexico.': '{games} el {day}, cada uno con su canal en México, Estados Unidos y Canadá.',
+  'No games on {day} in the competitions Pitchside follows.': 'Sin partidos el {day} en las competencias que cubre Pitchside.',
+  Days: 'Días',
+  'See only your teams, on your clock': 'Ver solo tus equipos, a tu hora',
+  'A subscription service.': 'Es un servicio de suscripción.',
+  'Also inside {list}.': 'También viene en {list}.',
+  'One of these. The broadcaster has not said which yet.': 'En uno de estos. La televisora todavía no dice en cuál.',
+  'In {place} it is on {channels}.': 'En {place} va por {channels}.',
+  'In {place}: {channels}.': 'En {place}: {channels}.',
+  'No channel has been named in {place} yet.': 'En {place} todavía no se anuncia el canal.',
+  'Round {n}': 'Jornada {n}',
+  '{matchup} was due on {day}: {status}.': '{matchup} estaba previsto para el {day}: {status}.',
+  '{matchup} was played on {day}. Pitchside has the lineups, the goals and the table.': '{matchup} se jugó el {day}. En Pitchside están las alineaciones, los goles y la tabla.',
+  '{matchup} is planned for {day}. The time is not set yet.': '{matchup} está previsto para el {day}. Todavía no tiene hora.',
+  '{matchup} kicks off on {day} at {time} Eastern ({other} Pacific).':
+    '{matchup} se juega el {day} a las {time}, hora del centro de México ({other} en el este de Estados Unidos).',
+  '{time} Eastern · {other} Pacific': '{time} centro de México · {other} este de EE. UU.',
+  'Where you are': 'Dónde estás',
+  'Prices are for the cheapest monthly plan with live soccer, as of {day}. Tax may be added.': 'Los precios son del plan mensual más barato con fútbol en vivo, al {day}. Puede haber impuestos aparte.',
+  'Kickoff time': 'A qué hora es',
+  'Your clock': 'Tu hora',
+  'Open this game in Pitchside': 'Abrir este partido en Pitchside',
+  'Pitchside shows every game of your teams, on your clock, and which of your apps has it.': 'Pitchside te muestra todos los partidos de tus equipos, a tu hora, y en cuál de tus apps va cada uno.',
+  'More games that day': 'Más partidos ese día',
+  '{matchup}: TV channel and time, {day}': '{matchup}: a qué hora es y dónde verlo, {day}',
+  'This game is not in our schedule': 'Este partido no está en nuestro calendario',
+  'It may have been called off, or the address may have a mistake.': 'Puede que se haya cancelado o que la dirección tenga un error.',
+  'Pitchside never shows the games itself and is not connected with any league, club or broadcaster.': 'Pitchside no transmite partidos y no tiene relación con ninguna liga, club ni televisora.',
 
   /* ---------- Services: the U.S. ---------- */
   'About half of Premier League games live, plus every game shown on NBC, but not those on USA Network. In Spanish: every Serie A and Bundesliga game, and Chivas, Tigres and Juárez at home.':

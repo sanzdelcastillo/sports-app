@@ -14,6 +14,8 @@ import { attachBroadcasts, listingsNeeded, type ListingEvent } from '../services
 import { SPANISH } from '../words/es'
 
 export { isCountry, isVoice }
+/** Every country the app knows the channels of. */
+export { COUNTRIES as COUNTRY_LIST } from '../data/rights'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 /** Channels are published about ten days ahead; further out the competition's usual home is the best anyone knows. */

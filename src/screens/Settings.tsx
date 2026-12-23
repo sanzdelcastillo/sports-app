@@ -7,6 +7,7 @@ import { Sign } from '../components/Sign'
 import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { ZoneChoice } from '../components/ZoneChoice'
 import { currentBook, placeName, servicesHere } from '../data/watch'
+import { shows } from '../lib/edition'
 import { chooseLanguage, LANGUAGES, readLanguage, type LanguageChoice } from '../lib/language'
 import { decodeSetup, encodeSetup, type Setup } from '../lib/setupCode'
 import { readTheme, setTheme, type ThemeChoice } from '../lib/theme'
@@ -211,21 +212,27 @@ export function Settings() {
       <div className="card option-row">
         <span>
           <strong>{t('Hide scores')}</strong>
-          <span className="option-sub">{t('Scores, tables and headlines stay covered until you ask to see them.')}</span>
+          <span className="option-sub">
+            {shows.news ? t('Scores, tables and headlines stay covered until you ask to see them.') : t('Scores and tables stay covered until you ask to see them.')}
+          </span>
         </span>
         <button type="button" className={`toggle${hideScores ? ' on' : ''}`} aria-label={t('Hide scores')} aria-pressed={hideScores} onClick={toggleHideScores}>
           {hideScores ? t('On') : t('Off')}
         </button>
       </div>
-      <div className="card option-row">
-        <span>
-          <strong>{t('Pictures')}</strong>
-          <span className="option-sub">{t('Club crests, player photos and news pictures. Off shows text badges only.')}</span>
-        </span>
-        <button type="button" className={`toggle${showCrests ? ' on' : ''}`} aria-label={t('Pictures')} aria-pressed={showCrests} onClick={toggleShowCrests}>
-          {showCrests ? t('On') : t('Off')}
-        </button>
-      </div>
+      {shows.crests ? (
+        <div className="card option-row">
+          <span>
+            <strong>{t('Pictures')}</strong>
+            <span className="option-sub">
+              {shows.photos ? t('Club crests, player photos and news pictures. Off shows text badges only.') : t('Club crests. Off shows text badges only.')}
+            </span>
+          </span>
+          <button type="button" className={`toggle${showCrests ? ' on' : ''}`} aria-label={t('Pictures')} aria-pressed={showCrests} onClick={toggleShowCrests}>
+            {showCrests ? t('On') : t('Off')}
+          </button>
+        </div>
+      ) : null}
 
       <h2 className="date-head">{t('Your teams and apps')}</h2>
       <div className="row-gap">
@@ -272,7 +279,13 @@ export function Settings() {
       <div className="card about">
         <p>{t('There is no account. Your teams, players, apps and settings are saved on this phone.')}</p>
         <p>{t('To fetch your games, the app sends our server the teams, players and competitions you follow, never your name. The list of apps you pay for never leaves this phone. If you add the calendar, your calendar app asks our server for the same teams and competitions.')}</p>
-        <p>{t('Pictures load straight from API-Football and the news sites, so those sites can see that a phone asked for one. Turn Pictures off above to stop that.')}</p>
+        {shows.crests ? (
+          <p>
+            {shows.news
+              ? t('Pictures load straight from API-Football and the news sites, so those sites can see that a phone asked for one. Turn Pictures off above to stop that.')
+              : t('Pictures load straight from API-Football, so it can see that a phone asked for one. Turn Pictures off above to stop that.')}
+          </p>
+        ) : null}
       </div>
 
       <h2 className="date-head">{t('About')}</h2>

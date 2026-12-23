@@ -3,4 +3,5 @@
  */
 export * from './calendar'
 export * from './card'
+export * from './guide'
 export { nameScore } from '../services/broadcasts'

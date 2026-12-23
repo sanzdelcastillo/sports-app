@@ -4,7 +4,7 @@
  * widget is left the right games.
  * Run: npm test
  */
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import type { Fixture } from '../src/domain/types'
 
 /** The phone's own settings store, which survives when an iPhone clears the app's web storage. */
@@ -210,6 +210,19 @@ console.log('What Siri says')
   expect(asked.length === 5 && [english, spanish].every(({ questions }) => [...questions.keys()].sort().join('|') === [...asked].sort().join('|') && [...questions.values()].every((q) => q.includes('${applicationName}'))), "so is every question, each with the app's name, as Apple wants")
   const holes = (text: string) => (text.match(/%(?:\d\$)?(?:@|lld)/g) ?? []).length
   expect([...spanish.words].every(([key, own]) => holes(key) === holes(own)), 'and no sentence loses a team or an hour on the way')
+}
+
+console.log('The version for the stores')
+{
+  const { EDITIONS } = await import('../src/lib/edition')
+  expect(!EDITIONS.store.news && !EDITIONS.store.photos && EDITIONS.store.crests, 'the store version leaves out News and player photos, and keeps the crests')
+  expect(Object.values(EDITIONS.full).every(Boolean) && !Object.values(EDITIONS.plain).some(Boolean), 'the full app has everything, the plain one nothing that belongs to somebody else')
+  const files = (folder: string): string[] => readdirSync(new URL(`../src/${folder}/`, import.meta.url)).filter((f) => f.endsWith('.tsx')).map((f) => `${folder}/${f}`)
+  const all = [...files('components'), ...files('screens')].map((name) => ({ name, code: readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8') }))
+  const loose = (uses: RegExp, asks: string, itself: string[] = []) => all.filter(({ name, code }) => uses.test(code) && !code.includes(asks) && !itself.includes(name)).map(({ name }) => name)
+  expect(loose(/src=\{player\.(photo|cutoutUrl)\}/, 'shows.photos').length === 0, 'every place that draws a player photo asks first', loose(/src=\{player\.(photo|cutoutUrl)\}/, 'shows.photos').join(', '))
+  expect(loose(/<HeadlineRow|fetchHeadlines\(/, 'shows.news', ['screens/News.tsx']).length === 0, 'so does every place with headlines; the News page itself is closed by its address', loose(/<HeadlineRow|fetchHeadlines\(/, 'shows.news', ['screens/News.tsx']).join(', '))
+  expect(/path="\/news" element=\{shows\.news \?/.test(readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')), 'and it is closed')
 }
 
 console.log('Erase everything')

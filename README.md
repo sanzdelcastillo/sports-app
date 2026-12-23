@@ -32,7 +32,7 @@ npm run build    # type check and bundle
 npm run check:doors   # which "Open in…" buttons open the service's own iPhone app (needs a connection)
 ```
 
-`scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. `scripts/validate-words.ts` reads the code for phrases without Spanish, words on a screen that skip the list, and Spanish nobody uses. A new repair gets a new check.
+`scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. `scripts/validate-guide.ts` reads the pages for search engines. `scripts/validate-words.ts` reads the code for phrases without Spanish, words on a screen that skip the list, and Spanish nobody uses. A new repair gets a new check.
 
 ## Screens
 
@@ -42,6 +42,9 @@ npm run check:doors   # which "Open in…" buttons open the service's own iPhone
 | Tonight on your apps | Every game of a day the fan can watch with what they have, whoever plays. Seven days, one button per app |
 | Free this weekend, and everything on one app | One service at a time, or everything free, for the weekend or seven days |
 | Who shows what | Where each competition is shown in each of the three countries |
+| I have two hours | The best game for the time the fan has, now or at any hour of today and tomorrow |
+| My soccer bill | What each of the fan's apps has of theirs next month, what it costs, and which could be paused |
+| Women's World Cup | The 2027 groups, the 64 games on the fan's clock, the bracket and one team's road |
 | Tables | Every league table, its top scorers and its assists: yours first, any other by league, country or club |
 | Game | Before: who is out and past meetings. During and after: running score, lineups, table and form. Always: where to watch, share card, calendar |
 | Following | Search or browse any club, country, competition or player. Men's and women's |
@@ -52,6 +55,7 @@ npm run check:doors   # which "Open in…" buttons open the service's own iPhone
 | Your games in your calendar | One calendar that keeps itself up to date, for Apple, Google or any other |
 | Share my week | The weekend as a picture, the week as text |
 | Settings | Language, country, time zone, appearance, hidden scores, pictures, move to another phone, privacy, erase |
+| Where our data comes from | Every source, and how the last weekly test of our channels went |
 
 ## How the data flows
 
@@ -66,6 +70,8 @@ The phone never talks to the data source. It asks Pitchside's own server files i
 | `/calendar.ics` (`/api/calendar`) | A fan's calendar, read again by their phone every few hours |
 | `/api/kickoffs` | The next two weeks of kickoff alerts, read by the iPhone app while it is closed |
 | `/api/game` | What a chat shows for a shared game: a picture and a line of text. `vercel.json` sends only the chats' own readers there; people get the app |
+| `/soccer`, `/futbol`, `/sitemap.xml`, `/robots.txt` (`/api/game?as=…`) | Pages a search engine can read: one for every game and one for each of the next ten days. Hidden from search engines until `PITCHSIDE_ADDRESS` is set |
+| `/api/ahead` | Everything a fan has ahead, for "My soccer bill" |
 | `/api/news`, `/api/career`, `/api/ics` | Headlines, career totals from Wikipedia, calendar files |
 
 - `_source.js` is the only file that spends the data plan. It reuses answers, never keeps an error, and stops the less important questions when the day's allowance runs low.

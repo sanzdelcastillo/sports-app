@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { getLeague } from '../data/leagues'
 import { getTeam, teamByProviderId } from '../data/teams'
 import { isLightColor } from '../lib/color'
+import { shows } from '../lib/edition'
 import { groupName, leagueName, leagueShort, sideName, teamName } from '../lib/names'
 import { ordinal, said, t, type Phrase } from '../lib/words'
 import { loadNothing, useLoad } from '../lib/useLoad'
@@ -155,7 +156,7 @@ function TableBadge({ row }: { row: StandingRow }) {
 function PlayerPhoto({ player }: { player: LineupPlayer }) {
   const { showCrests } = useAppState()
   const [failed, setFailed] = useState(false)
-  if (!showCrests || !player.cutoutUrl || failed) {
+  if (!shows.photos || !showCrests || !player.cutoutUrl || failed) {
     return (
       <span className="player-photo fallback" aria-hidden="true">
         {player.number ?? '·'}
