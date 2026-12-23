@@ -12,7 +12,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         #if DEBUG
         // The walk on a simulated iPhone (.github/iphone) reads in the phone's log what Siri would say.
         if ProcessInfo.processInfo.environment["PRACTICE_SIRI"] != nil {
-            Task { Logger(subsystem: "com.pitchside.app", category: "siri").notice("Siri would say: \(await SpokenGames.today(), privacy: .public)") }
+            Task {
+                let words = await SpokenGames.today()
+                Logger(subsystem: "com.pitchside.app", category: "siri").notice("Siri would say: \(words, privacy: .public)")
+            }
         }
         #endif
         return true
