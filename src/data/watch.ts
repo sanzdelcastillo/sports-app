@@ -361,6 +361,12 @@ export function needsFor(fixture: Fixture): { certain: DestinationId[]; options:
   return { certain: certain.map((d) => d.id), options: pool.filter((d) => splitIds.includes(d.id)).map((d) => d.id), free: certain.some((d) => d.kind === 'free') }
 }
 
+/** The outlets that have this game for certain. Those a broadcaster still has to choose between are not among them. */
+export function sureDestinations(fixture: Fixture): WatchDestination[] {
+  const { destinations, splitIds } = plan(fixture, [])
+  return destinations.filter((d) => !d.some && !splitIds.includes(d.id))
+}
+
 /**
  * Every outlet that has this game for certain, for something others will read: "NBC, Peacock, Telemundo (Spanish)".
  * One channel picked for the fan would give away which apps they pay for. Nothing while nobody has said.
@@ -369,8 +375,7 @@ export function sureOutlets(fixture: Fixture, most = 4): string {
   const access = accessFor(fixture, [])
   if (access.state === 'unknown') return ''
   if (access.state === 'pending') return access.where
-  const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== 'unknown' && !d.some)
-  return [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, most).join(', ')
+  return [...new Set(sureDestinations(fixture).map((d) => d.shortName + tongueOf(d)))].slice(0, most).join(', ')
 }
 
 export interface Access {

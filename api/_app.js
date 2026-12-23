@@ -3930,12 +3930,15 @@ function destinationsForFixture(fixture, subscribed) {
   const { destinations } = plan(fixture, subscribed);
   return destinations.length ? destinations : [UNKNOWN(fixture)];
 }
+function sureDestinations(fixture) {
+  const { destinations, splitIds } = plan(fixture, []);
+  return destinations.filter((d) => !d.some && !splitIds.includes(d.id));
+}
 function sureOutlets(fixture, most = 4) {
   const access2 = accessFor(fixture, []);
   if (access2.state === "unknown") return "";
   if (access2.state === "pending") return access2.where;
-  const sure = destinationsForFixture(fixture, []).filter((d) => d.id !== "unknown" && !d.some);
-  return [...new Set(sure.map((d) => d.shortName + tongueOf(d)))].slice(0, most).join(", ");
+  return [...new Set(sureDestinations(fixture).map((d) => d.shortName + tongueOf(d)))].slice(0, most).join(", ");
 }
 function doorOf(d, mine) {
   if (!mine) return { shortName: d.shortName, url: d.url };
@@ -7234,7 +7237,7 @@ function outletNote(d, country) {
 function readPlace(game, country) {
   const access2 = accessFor(game, []);
   const known = access2.state !== "unknown";
-  const outlets = known ? destinationsForFixture(game, []).filter((d) => !d.some && d.id !== "unknown") : [];
+  const outlets = !known ? [] : access2.state === "pending" ? destinationsForFixture(game, []).filter((d) => !d.some) : sureDestinations(game);
   const rows = outlets.map((d) => `<li><strong>${escape3(d.name + tongueOf(d))}</strong>${escape3(outletNote(d, country))}</li>`).join("");
   const intro = !known ? said(currentBook().noListing) : access2.state === "pending" ? t("One of these. The broadcaster has not said which yet.") : "";
   const note = listingNote(game);
@@ -7267,7 +7270,8 @@ function gameData(game, site, link, picture, sure, now) {
     "@id": `${link}#game`,
     name: titleOf(game),
     sport: "Soccer",
-    startDate: game.kickoffUtc,
+    // The day alone while the hour is not set.
+    startDate: hourUnknown(game) ? guideDay(game.kickoffUtc) : game.kickoffUtc,
     eventStatus: `https://schema.org/${status}`,
     ...game.venue ? { location: { "@type": "Place", name: game.venue } } : {},
     homeTeam: team(game.homeTeamId),
@@ -7277,7 +7281,7 @@ function gameData(game, site, link, picture, sure, now) {
     url: link
   };
   const services = COUNTRIES.flatMap((country) => sure[country].map((name) => ({ "@type": "BroadcastService", name, areaServed: country.toUpperCase() })));
-  if (!services.length || game.status === "postponed" || isOver(game, now)) return [event];
+  if (!services.length || game.status === "postponed" || hourUnknown(game) || isOver(game, now)) return [event];
   return [event, { "@type": "BroadcastEvent", name: titleOf(game), isLiveBroadcast: true, startDate: game.kickoffUtc, broadcastOfEvent: { "@id": `${link}#game` }, publishedOn: services }];
 }
 function planGame(rows, id, tongue2, now = /* @__PURE__ */ new Date()) {

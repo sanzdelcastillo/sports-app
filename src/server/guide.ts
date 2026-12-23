@@ -10,7 +10,7 @@ import { getLeague, isMappedProviderId, LEAGUES } from '../data/leagues'
 import { PRICES } from '../data/prices'
 import { BOOKS, COUNTRIES, type Country } from '../data/rights'
 import { getTeam } from '../data/teams'
-import { accessFor, currentBook, destinationsForFixture, listingNote, sureOutlets, tongueOf } from '../data/watch'
+import { accessFor, currentBook, destinationsForFixture, listingNote, sureDestinations, sureOutlets, tongueOf } from '../data/watch'
 import type { Fixture, WatchDestination } from '../domain/types'
 import { priceLine } from '../lib/money'
 import { leagueName, matchupOf } from '../lib/names'
@@ -339,7 +339,7 @@ function outletNote(d: WatchDestination, country: Country): string {
 function readPlace(game: Fixture, country: Country) {
   const access = accessFor(game, [])
   const known = access.state !== 'unknown'
-  const outlets = known ? destinationsForFixture(game, []).filter((d) => !d.some && d.id !== 'unknown') : []
+  const outlets = !known ? [] : access.state === 'pending' ? destinationsForFixture(game, []).filter((d) => !d.some) : sureDestinations(game)
   const rows = outlets.map((d) => `<li><strong>${escape(d.name + tongueOf(d))}</strong>${escape(outletNote(d, country))}</li>`).join('')
   const intro = !known ? said(currentBook().noListing) : access.state === 'pending' ? t('One of these. The broadcaster has not said which yet.') : ''
   const note = listingNote(game)
@@ -379,7 +379,8 @@ function gameData(game: Fixture, site: Site, link: string, picture: string, sure
     '@id': `${link}#game`,
     name: titleOf(game),
     sport: 'Soccer',
-    startDate: game.kickoffUtc,
+    // The day alone while the hour is not set.
+    startDate: hourUnknown(game) ? guideDay(game.kickoffUtc) : game.kickoffUtc,
     eventStatus: `https://schema.org/${status}`,
     ...(game.venue ? { location: { '@type': 'Place', name: game.venue } } : {}),
     homeTeam: team(game.homeTeamId),
@@ -389,7 +390,7 @@ function gameData(game: Fixture, site: Site, link: string, picture: string, sure
     url: link,
   }
   const services = COUNTRIES.flatMap((country) => sure[country].map((name) => ({ '@type': 'BroadcastService', name, areaServed: country.toUpperCase() })))
-  if (!services.length || game.status === 'postponed' || isOver(game, now)) return [event]
+  if (!services.length || game.status === 'postponed' || hourUnknown(game) || isOver(game, now)) return [event]
   return [event, { '@type': 'BroadcastEvent', name: titleOf(game), isLiveBroadcast: true, startDate: game.kickoffUtc, broadcastOfEvent: { '@id': `${link}#game` }, publishedOn: services }]
 }
 

@@ -94,6 +94,15 @@ console.log('The page of a game')
   JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(html)![1])
 }
 
+{
+  const chivas = row(12, '2026-12-27T01:00:00Z', [2278, 'Guadalajara Chivas'], [2287, 'Club America'], { league: 262, name: 'Liga MX', round: 'Clausura - 1' })
+  const words = text(planGame([chivas], '12', 'en', now)!.write(none, open))
+  expect(words.includes('In the U.S. it is on Peacock (Spanish).') && !/Telemundo|Universo/.test(words), 'a channel still to be chosen is not announced', words.slice(0, 500))
+  expect(words.includes('Peacock has this game whatever happens. The TV channel usually comes about a week ahead.'), 'and the page says that it is coming')
+  const hour = planGame([row(9, '2026-12-26T05:00:00Z', HULL, LIVERPOOL, { status: { long: '', short: 'TBD', elapsed: null } })], '9', 'en', now)!.write(found, open)
+  expect(hour.includes('"startDate":"2026-12-26"') && !hour.includes('BroadcastEvent'), 'a machine gets the day alone while the hour is not set')
+}
+
 console.log('The page of a day')
 {
   const page = planDay(rows, '2026-12-26', 'en', '2026-12-23')
