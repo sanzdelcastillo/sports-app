@@ -95,7 +95,7 @@ if [[ "$GITHUB_REF_NAME" != *second* ]]; then
   xcrun simctl ui "$UDID" content_size large
   part 8 testVoiceOver
 fi
-[[ "$GITHUB_REF_NAME" == *first* ]] && exit $failed
+[[ "$GITHUB_REF_NAME" == *first* ]] && { app_log; exit $failed; }
 
 practice_server
 part 3 test4AlertsRing

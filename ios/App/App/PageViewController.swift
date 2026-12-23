@@ -7,17 +7,20 @@ import WebKit
 ///
 /// An iPhone may stop a page's process at any moment. Capacitor then asks for the same page once more, but before the
 /// first page has arrived there is nothing to ask for once more, and the app would stay an empty sheet until the fan
-/// closes it. So this screen looks every second whether something has been drawn, and starts the page again if not.
+/// closes it. So this screen looks every second whether something has been drawn, and starts the page again when it was
+/// not and nothing moves any more. A page that is only slow keeps moving, and is left alone.
 /// It looks again each time the fan comes back to the app, because a page can also get lost while nobody is looking.
 final class PageViewController: CAPBridgeViewController {
     private static let log = Logger(subsystem: "com.pitchside.app", category: "page")
-    /// Seconds a load may take before it counts as lost. Longer every time, so that a slow phone does not start over for ever.
+    /// Seconds without any progress before a load counts as lost. Longer every time, so that no phone starts over for ever.
     private static let patience = [15, 30, 60]
 
     private var clock: Timer?
     private var starts = 1
-    /// Seconds on the screen, not on the wall: while the app is in the background nothing is late.
+    /// Both in seconds on the screen, not on the wall: while the app is in the background nothing is late.
     private var waited = 0
+    private var still = 0
+    private var progress = 0.0
 
     #if DEBUG
     /// The walk on a simulated iPhone (.github/iphone/first-open.sh) spoils the first load on purpose, or only looks on.
@@ -36,7 +39,7 @@ final class PageViewController: CAPBridgeViewController {
 
     @objc private func keepLooking() {
         guard clock == nil else { return }
-        (starts, waited) = (1, 0)
+        (starts, waited, still) = (1, 0, 0)
         clock = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.look() }
         }
@@ -45,6 +48,8 @@ final class PageViewController: CAPBridgeViewController {
     private func look() {
         guard let webView = webView else { return }
         waited += 1
+        still = webView.estimatedProgress == progress ? still + 1 : 0
+        progress = webView.estimatedProgress
         webView.evaluateJavaScript("document.getElementById('root')?.childElementCount > 0") { [weak self] drawn, _ in
             if drawn as? Bool == true { self?.isThere() }
         }
@@ -55,8 +60,8 @@ final class PageViewController: CAPBridgeViewController {
         // No address and nothing on its way: this load is lost already.
         if waited >= 2, webView.url == nil, !webView.isLoading {
             startAgain("nothing is on its way")
-        } else if starts <= Self.patience.count, waited >= Self.patience[starts - 1] {
-            startAgain("nothing drawn")
+        } else if starts <= Self.patience.count, still >= Self.patience[starts - 1] {
+            startAgain("nothing drawn and nothing moving")
         }
     }
 
@@ -71,7 +76,7 @@ final class PageViewController: CAPBridgeViewController {
         guard clock != nil, starts <= Self.patience.count else { return }
         Self.log.error("\(why, privacy: .public) \(self.waited) s after start \(self.starts), so the page starts again")
         starts += 1
-        waited = 0
+        (waited, still) = (0, 0)
         loadWebView()
     }
 
