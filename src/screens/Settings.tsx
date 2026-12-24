@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AlertSwitch } from '../components/AlertSwitch'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
 import { GoalSwitches } from '../components/GoalSwitches'
@@ -54,7 +55,6 @@ export function Settings() {
     eveningNotes,
     setEveningNotes,
   } = useAppState()
-  const [alertNote, setAlertNote] = useState<string | null>(null)
   const [checked, setChecked] = useState<string | null>(null)
   useEffect(() => {
     void lastChecked().then(setChecked)
@@ -64,11 +64,6 @@ export function Settings() {
   const [pasted, setPasted] = useState('')
   const [note, setNote] = useState<string | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
-
-  async function toggleAlerts(on: boolean, set: (on: boolean) => Promise<boolean>) {
-    const ok = await set(!on)
-    setAlertNote(!on && !ok ? t('Notifications are off for Pitchside in your phone settings.') : null)
-  }
 
   const blanks = { place: placeName(), season: currentBook().season, day: longDay(currentBook().reviewedOn) }
   const setup = useMemo<Setup>(() => ({ follows, subscribed, watchLater, hideScores, players, country, timeZone: timeZone ?? undefined, voice: voice ?? undefined }), [follows, subscribed, watchLater, hideScores, players, country, timeZone, voice])
@@ -124,30 +119,15 @@ export function Settings() {
       {isNative() ? (
         <>
           <h2 className="date-head">{t('Alerts')}</h2>
-          <div className="card option-row">
-            <span>
-              <strong>{t('Kickoff alerts')}</strong>
-              <span className="option-sub">
-                {t('{n} minutes before each of your games, with where to watch.', { n: ALERT_LEAD_MINUTES })}{' '}
-                {followsMoves() ? t('If a kickoff moves while the app is closed, the alert moves with it and you are told.') : t('Open the app every few days so moved kickoffs are picked up.')}
-                {kickoffAlerts && checked ? <span className="checked-at"> {t('Kickoffs last checked {ago}.', { ago: agoLabel(checked) })}</span> : null}
-              </span>
-            </span>
-            <button type="button" className={`toggle${kickoffAlerts ? ' on' : ''}`} aria-label={t('Kickoff alerts')} aria-pressed={kickoffAlerts} onClick={() => void toggleAlerts(kickoffAlerts, setKickoffAlerts)}>
-              {kickoffAlerts ? t('On') : t('Off')}
-            </button>
-          </div>
-          <div className="card option-row">
-            <span>
-              <strong>{t('Early games')}</strong>
-              <span className="option-sub">{t('A note at 8 in the evening when one of your games starts before 11 the next morning.')}</span>
-            </span>
-            <button type="button" className={`toggle${eveningNotes ? ' on' : ''}`} aria-label={t('Early games')} aria-pressed={eveningNotes} onClick={() => void toggleAlerts(eveningNotes, setEveningNotes)}>
-              {eveningNotes ? t('On') : t('Off')}
-            </button>
-          </div>
-          <GoalSwitches refused={setAlertNote} />
-          {alertNote ? <p className="source-note">{alertNote}</p> : null}
+          <AlertSwitch className="card" name={t('Kickoff alerts')} on={kickoffAlerts} set={setKickoffAlerts}>
+            {t('{n} minutes before each of your games, with where to watch.', { n: ALERT_LEAD_MINUTES })}{' '}
+            {followsMoves() ? t('If a kickoff moves while the app is closed, the alert moves with it and you are told.') : t('Open the app every few days so moved kickoffs are picked up.')}
+            {kickoffAlerts && checked ? <span className="checked-at"> {t('Kickoffs last checked {ago}.', { ago: agoLabel(checked) })}</span> : null}
+          </AlertSwitch>
+          <AlertSwitch className="card" name={t('Early games')} on={eveningNotes} set={setEveningNotes}>
+            {t('A note at 8 in the evening when one of your games starts before 11 the next morning.')}
+          </AlertSwitch>
+          <GoalSwitches />
           {platform() === 'ios' ? (
             <div className="card option-row">
               <span>

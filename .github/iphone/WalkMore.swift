@@ -108,3 +108,26 @@ extension Walk {
         shot("99-large-settings")
     }
 }
+
+extension Walk {
+    /// The fan says no. The switch then says why nothing will ring, and leads to the place where that can be changed.
+    func testSayingNo() throws {
+        becomeAFan()
+        press(app.webViews.links["Settings"].firstMatch, "the gear")
+        see("Kickoff alerts")
+        press(find("Kickoff alerts", .switch), "Kickoff alerts")
+        let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"].firstMatch
+        guard no.waitForExistence(timeout: 60) else {
+            shot("missing-question")
+            return XCTFail("The iPhone never asked about alerts")
+        }
+        no.tap()
+        XCTAssertTrue(findWith("Notifications are off for Pitchside").waitForExistence(timeout: 10), "The app does not say why nothing will ring")
+        shot("27-said-no")
+        press(find("Open settings", .link), "Open settings")
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 40), "The settings of the iPhone did not open")
+        sleep(4)
+        shot("28-settings-of-the-iphone")
+    }
+}

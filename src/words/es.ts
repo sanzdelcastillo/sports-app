@@ -773,6 +773,9 @@ const phrases = {
   'Open the app every few days so moved kickoffs are picked up.': 'Abre la app cada pocos días para que se entere de los cambios de hora.',
   'Kickoffs last checked {ago}.': 'Horarios revisados {ago}.',
   'Notifications are off for Pitchside in your phone settings.': 'Las notificaciones de Pitchside están apagadas en la configuración de tu teléfono.',
+  'Open settings': 'Abrir Configuración',
+  'Your phone asks you first. No question on the screen? Close Pitchside, open it again and tap once more.':
+    'Tu teléfono te pregunta primero. ¿No ves la pregunta? Cierra Pitchside, vuelve a abrir la app y toca otra vez.',
   Viewing: 'Preferencias',
   'Channels are different in each country. Pick yours, then check your apps.': 'Los canales son distintos en cada país. Elige el tuyo y luego revisa tus apps.',
   'United States': 'Estados Unidos',

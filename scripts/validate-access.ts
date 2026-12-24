@@ -51,7 +51,7 @@ import { followInterests, isForYou, isWomensStory, mentionsClub, playerWords, ty
 // @ts-expect-error plain JS function module
 import { mergeFeeds, parseRss, sizedPictures } from '../api/news.js'
 // @ts-expect-error plain JS function module
-import { forgetVisitors, originAllowed, overLimit, remembered } from '../api/_guard.js'
+import { admit, forgetVisitors, originAllowed, overLimit, remembered } from '../api/_guard.js'
 // @ts-expect-error plain JS function module
 import { CHECKED, fillFromChecked } from '../api/_listings.js'
 // @ts-expect-error plain JS function module
@@ -1010,6 +1010,13 @@ const from1 = (origin?: string) => originAllowed({ headers: { host: 'pitchside-m
 expect(from1('capacitor://localhost') && from1('https://localhost') && from1('https://pitchside-multibrands1.vercel.app') && !from1('https://evil.example') && !from1('https://pitchside-fake.vercel.app'), 'the site and both phone apps may ask, other sites may not')
 let refused = 0
 for (let i = 0; i < 40; i += 1) if (overLimit({ headers: { 'x-real-ip': '203.0.113.9' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000 + i)) refused += 1
+const knock = (method: string) => {
+  let status = 200
+  const reply = { setHeader: () => undefined, status: (code: number) => ((status = code), reply), json: () => reply, end: () => reply }
+  admit({ method, headers: {} }, reply, 'test', null)
+  return status
+}
+expect(knock('GET') === 200 && knock('HEAD') === 200 && knock('POST') === 405, 'a calendar app may ask first whether the calendar is there, and nobody may write to it')
 expect(refused === 10 && !overLimit({ headers: { 'x-real-ip': '203.0.113.10' } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, 1_000_000), 'one greedy visitor is slowed down, the next one is not')
 {
   const visit = (address: string, now: number) => overLimit({ headers: { 'x-real-ip': address } }, 'test', { perMinute: 30, perHour: 100, perDay: 200 }, now)

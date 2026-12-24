@@ -3,6 +3,7 @@ import { t, type Phrase } from '../lib/words'
 import { goalsOffered, myAddress } from '../native/goals'
 import type { NoteKind } from '../server/goalNotes'
 import { useAppState } from '../stores/AppState'
+import { AlertSwitch } from './AlertSwitch'
 
 const KINDS: { kind: NoteKind; label: Phrase; about: Phrase }[] = [
   { kind: 'goals', label: 'Goals', about: 'The moment it counts, with the scorer and the app the game is on.' },
@@ -12,7 +13,7 @@ const KINDS: { kind: NoteKind; label: Phrase; about: Phrase }[] = [
 ]
 
 /** The alerts that come from our server while a game is on. They stay away until the server can send them. */
-export function GoalSwitches({ refused }: { refused: (note: string | null) => void }) {
+export function GoalSwitches() {
   const { goalKinds, setGoalKinds, hideScores } = useAppState()
   const [offered, setOffered] = useState(false)
   useEffect(() => {
@@ -27,11 +28,6 @@ export function GoalSwitches({ refused }: { refused: (note: string | null) => vo
   }, [])
   if (!offered) return null
 
-  async function toggle(kind: NoteKind, on: boolean) {
-    const ok = await setGoalKinds(on ? goalKinds.filter((k) => k !== kind) : [...goalKinds, kind])
-    refused(!on && !ok ? t('Notifications are off for Pitchside in your phone settings.') : null)
-  }
-
   return (
     <div className="card goal-switches">
       <p className="option-sub">
@@ -39,17 +35,11 @@ export function GoalSwitches({ refused }: { refused: (note: string | null) => vo
         {hideScores ? ` ${t('You hide scores, so only the lineups ring.')}` : ''}
       </p>
       {KINDS.map(({ kind, label, about }) => {
-        const on = goalKinds.includes(kind)
+        const others = goalKinds.filter((k) => k !== kind)
         return (
-          <div key={kind} className="option-row">
-            <span>
-              <strong>{t(label)}</strong>
-              <span className="option-sub">{t(about)}</span>
-            </span>
-            <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label={t(label)} aria-pressed={on} onClick={() => void toggle(kind, on)}>
-              {on ? t('On') : t('Off')}
-            </button>
-          </div>
+          <AlertSwitch key={kind} name={t(label)} on={goalKinds.includes(kind)} set={(on) => setGoalKinds(on ? [...others, kind] : others)}>
+            {t(about)}
+          </AlertSwitch>
         )
       })}
       <p className="source-note">{t('For these, our server keeps the address Apple gave this phone and the teams you follow, and nothing else. Switch them all off and it forgets both.')}</p>

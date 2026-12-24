@@ -57,6 +57,12 @@ if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   kill $server 2>/dev/null
   exit $failed
 fi
+# iphone/only-no… says no when the iPhone asks about alerts.
+if [[ "$GITHUB_REF_NAME" == *only-no* ]]; then
+  part 1 testSayingNo
+  app_log
+  exit $failed
+fi
 # iphone/only-goals… walks through the goal alerts and the score on the lock screen.
 goal_parts() {
   export UDID GOALS="$PWD/goals"

@@ -1615,6 +1615,35 @@ h3 {
   color: var(--ink-muted);
 }
 
+/* What a press on the switch of an alert came to, when that is not simply "On". It goes under the row, so the switch stays where the finger is. */
+.alert-row {
+  flex-wrap: wrap;
+}
+
+.alert-row > span:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.alert-note {
+  flex: 0 0 100%;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.alert-note:empty {
+  position: absolute;
+}
+
+.alert-note a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: -10px;
+  font-weight: 600;
+  color: var(--pitch);
+}
+
 .share-text {
   margin: 0;
   padding: 14px;

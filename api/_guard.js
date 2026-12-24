@@ -89,7 +89,8 @@ export function admit(req, res, name, limits, methods = ['GET']) {
     res.status(204).end()
     return false
   }
-  if (!methods.includes(req.method)) return refuse(405, `${methods.join(' or ')} only`)
+  // HEAD is GET without the page itself: some calendar apps and link previews knock that way first. Node leaves the body out by itself.
+  if (!methods.includes(req.method === 'HEAD' ? 'GET' : req.method)) return refuse(405, `${methods.join(' or ')} only`)
   if (!originAllowed(req)) return refuse(403, 'Not allowed from this site')
   if (limits && overLimit(req, name, limits)) {
     res.setHeader('retry-after', '60')

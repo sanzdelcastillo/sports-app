@@ -770,6 +770,9 @@ const phrases: Same<typeof SPANISH.phrases> = {
   'Open the app every few days so moved kickoffs are picked up.': "Ouvrez l'appli tous les quelques jours pour qu'elle voie les changements d'heure.",
   'Kickoffs last checked {ago}.': 'Heures vérifiées {ago}.',
   'Notifications are off for Pitchside in your phone settings.': 'Les notifications de Pitchside sont désactivées dans les réglages de votre téléphone.',
+  'Open settings': 'Ouvrir les réglages',
+  'Your phone asks you first. No question on the screen? Close Pitchside, open it again and tap once more.':
+    "Votre téléphone vous demande d'abord votre accord. La question n'apparaît pas? Fermez Pitchside, rouvrez l'appli et touchez encore une fois.",
   Viewing: 'Affichage',
   'Channels are different in each country. Pick yours, then check your apps.': "Les chaînes changent d'un pays à l'autre. Choisissez le vôtre, puis vérifiez vos applis.",
   'United States': 'États-Unis',
