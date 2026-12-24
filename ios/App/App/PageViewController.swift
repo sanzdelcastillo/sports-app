@@ -33,6 +33,11 @@ final class PageViewController: CAPBridgeViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // iOS 27 blurs the edges of whatever scrolls. The page keeps clear of the clock by itself, and with the dark theme
+        // the blur drew a light stripe across the top.
+        if #available(iOS 26.0, *), let page = webView?.scrollView {
+            for edge in [page.topEdgeEffect, page.bottomEdgeEffect, page.leftEdgeEffect, page.rightEdgeEffect] { edge.isHidden = true }
+        }
         #if DEBUG
         if practice.contains("lost") { webView?.stopLoading() }
         if practice.contains("empty") { webView?.loadHTMLString("<div id=root></div>", baseURL: nil) }
