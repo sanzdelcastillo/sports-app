@@ -1,7 +1,7 @@
 {
   "name": "pitchside",
   "private": true,
-  "version": "1.19.0",
+  "version": "1.19.1",
   "type": "module",
   "description": "Every game your teams play this week, in your time zone, and where to watch each one. Never streams video.",
   "scripts": {

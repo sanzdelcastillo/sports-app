@@ -25,7 +25,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Spanish: a fan in Mexico reads it through once. French: a fan in Quebec does, and the lawyer says what Quebec asks to have in French
 - [ ] Decide what goes into the stores: everything, without News and player photos, or without club crests too. All three are ready. See them on the website with `?edition=store` or `?edition=plain` at the end of the address; the choice is one word in `src/lib/edition.ts`
 - [ ] The app's own web address. Then: the domain in Vercel, and in its settings `PITCHSIDE_ORIGINS` and `PITCHSIDE_ADDRESS`, which opens the pages under `/soccer`, `/futbol` and `/fr/soccer` to search engines; the address in `src/lib/site.ts` and in the picture of `index.html`; `sitemap.xml` handed to Google Search Console and Bing; the App Store number in the pages for Apple's banner
-- [ ] Store listing: words and pictures are drafted in English and Spanish. Make the pictures again in April (`store/pictures.py`)
+- [ ] Store listing: words and pictures are drafted in English, Spanish and French. Make the pictures again in April (`store/pictures.py`)
 - [ ] The Home Screen widget, the largest text sizes, the note before early games and Siri: tried on simulated iPhones, still to be tried on a real one. Siri needs iOS 26.2 there, because from 26.5 on a simulated iPhone runs no app's question
 
 ## Launch (v1 in stores)
@@ -46,6 +46,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-24 — Version 1.19.1: goal alerts and the lock screen are told to our server by the phone itself, so they also work for a fan who locks the phone at once; no blurred stripe across the top on iOS 27; the App Store pictures in French
 - 2026-12-24 — Version 1.19:
   - The whole app in French for Quebec and the rest of French-speaking Canada: every screen, the names of countries, clubs and competitions, the 24-hour clock, search, shared pictures and links, the calendar, the widget, what Siri says, and headlines from La Presse, RDS and RMC Sport. The pages for search engines are under `/fr/soccer`
   - Goal alerts and the score on the lock screen, built and switched off until there is an Apple account (README, "Goal alerts")

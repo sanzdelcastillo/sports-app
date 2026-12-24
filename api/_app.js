@@ -7833,7 +7833,7 @@ var phrases2 = {
   "You follow": "Vous suivez",
   "Next game for everything you follow": "Prochain match de tout ce que vous suivez",
   "Next {date}": "Le {date}",
-  "No date yet": "Pas encore de date",
+  "No date yet": "Date \xE0 venir",
   "No game": "Aucun match",
   "Your week in numbers": "Votre semaine en chiffres",
   Games: "Matchs",
