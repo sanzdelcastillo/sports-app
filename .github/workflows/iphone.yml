@@ -52,10 +52,16 @@ jobs:
 
       - name: Start a simulated iPhone
         run: |
-          RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | sort -V | tail -1)
+          # The newest iOS. One made for a single new iPhone has that iPhone's number at its end ("iOS-27-2-iPhone19-4").
+          RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9]+-[0-9]+( |$)' | tr -d ' ' | sort -V | tail -1)
           # From iOS 26.5 on a simulated iPhone runs no app's Siri question, not even Apple's own. 26.2 still does.
           if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-26-2; fi
           PHONE='${{ matrix.phone }}'
+          # "duo" in the name: the iPhone that folds, with the iOS made for it.
+          if [[ "$GITHUB_REF_NAME" == *duo* ]]; then
+            RUNTIME=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9]+-[0-9]+-iPhone[^ ]*' | tail -1)
+            PHONE='iPhone Duo'
+          fi
           # iphone/only-old… tries the oldest iOS that can install the app. Apple keeps it for download.
           if [[ "$GITHUB_REF_NAME" == *only-old* ]]; then
             xcodebuild -downloadPlatform iOS -buildVersion 16.4 2>&1 | tr '\r' '\n' | tail -1 | tee -a out/mac.txt
@@ -105,7 +111,7 @@ jobs:
       - name: Put them where they can be seen
         if: always()
         env:
-          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}${{ contains(github.ref_name, 'only-first') && '-first' || '' }}${{ contains(github.ref_name, 'only-old') && '-old' || '' }}${{ contains(github.ref_name, 'ios27') && '-ios27' || '' }}
+          TARGET: ${{ matrix.branch }}${{ contains(github.ref_name, 'intel') && '-intel' || '' }}${{ contains(github.ref_name, 'second') && '-second' || '' }}${{ contains(github.ref_name, 'only-first') && '-first' || '' }}${{ contains(github.ref_name, 'only-old') && '-old' || '' }}${{ contains(github.ref_name, 'ios27') && '-ios27' || '' }}${{ contains(github.ref_name, 'duo') && '-duo' || '' }}
         run: |
           cp -R out /tmp/pictures && cd /tmp/pictures
           echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
