@@ -24,7 +24,7 @@ final class Walk: XCTestCase {
         app.webViews.descendants(matching: kind).matching(NSPredicate(format: "label ==[c] %@ OR label BEGINSWITH[c] %@", words, words)).firstMatch
     }
 
-    private func findWith(_ words: String, _ kind: XCUIElement.ElementType = .any) -> XCUIElement {
+    func findWith(_ words: String, _ kind: XCUIElement.ElementType = .any) -> XCUIElement {
         app.webViews.descendants(matching: kind).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
     }
 
