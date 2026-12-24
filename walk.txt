@@ -1,0 +1,7 @@
+WALK now watching
+/Users/runner/work/sports-app/sports-app/.github/iphone/WalkMore.swift:156: error: -[Walk.Walk testAskForAlerts] : Failed to get matching snapshots: Timed out while evaluating UI query.
+Test Case '-[Walk.Walk testAskForAlerts]' failed (226.552 seconds).
+Test Suite 'Walk' failed at 2026-12-23 22:36:10.732.
+Test Suite 'Walk.xctest' failed at 2026-12-23 22:36:10.742.
+Test Suite 'Selected tests' failed at 2026-12-23 22:36:10.742.
+** TEST EXECUTE FAILED **
