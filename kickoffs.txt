@@ -1,0 +1,27 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 19:44:30.628 Df App[24628:12f68] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 19:44:32.165 Df App[24628:12f68] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 19:44:41.626 Df App[24628:12f68] [com.pitchside.app:page] After 10 s: capacitor://localhost, loading, 10%
+2026-12-23 19:44:41.631 Df App[24628:12f68] [com.pitchside.app:page] The page asked after 10 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 19:44:51.624 Df App[24628:12f68] [com.pitchside.app:page] After 15 s: capacitor://localhost/welcome, not loading, 100%
+2026-12-23 19:44:51.639 Df App[24628:12f68] [com.pitchside.app:page] Drawn 15 s after start 1
+2026-12-23 19:44:51.658 Df App[24628:12f68] [com.pitchside.app:page] The page asked after 15 s says: complete, 1 scripts, theme light, root 1
+2026-12-23 19:48:53.736 Df App[24628:12f68] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 19:50:19.430 Df App[30732:17585] [com.pitchside.app:page] After 5 s: capacitor://localhost, not loading, 100%
+2026-12-23 19:50:19.975 Df App[30732:17585] [com.pitchside.app:page] The page asked after 5 s says: complete, 1 scripts, theme light, root 0
+2026-12-23 19:50:21.147 Df App[30732:17585] [com.pitchside.app:page] Drawn 6 s after start 1
+2026-12-23 19:50:49.349 Df App[31647:17dc0] [com.pitchside.app:page] Drawn 4 s after start 1
+2026-12-23 19:50:56.890 Df App[31647:18041] [com.pitchside.app:goals] On the lock screen: 1557532
+2026-12-23 19:51:12.678 Df App[31647:184f8] [com.pitchside.app:goals] The lock screen now says 0 to 0, the clock runs
+2026-12-23 19:51:28.696 Df App[31647:1872f] [com.pitchside.app:goals] The lock screen now says 0 to 1, the clock runs
+2026-12-23 19:51:44.670 Df App[31647:18932] [com.pitchside.app:goals] The lock screen now says 0 to 1, Half-time
+127.0.0.1 - - [23/Dec/2026 19:47:25] "GET /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 19:48:17] "OPTIONS /goals HTTP/1.1" 200 -
+THE PHONE ASKED {"token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "clubs": ["49", "40"], "quiet": [], "kinds": ["goals"], "hide": false, "country": "us", "voice": null, "language": "en", "test": true}
+127.0.0.1 - - [23/Dec/2026 19:48:17] "POST /goals HTTP/1.1" 200 -
+Notification sent to 'com.pitchside.app'
+127.0.0.1 - - [23/Dec/2026 19:48:55] "OPTIONS /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 19:48:56] "GET /goals HTTP/1.1" 200 -
+THE PHONE ASKED {"token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "clubs": ["49", "40"], "quiet": [], "kinds": ["goals", "ends"], "hide": false, "country": "us", "voice": null, "language": "en", "test": true}
+127.0.0.1 - - [23/Dec/2026 19:48:56] "POST /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 19:50:51] "GET /goals HTTP/1.1" 200 -

@@ -1,0 +1,11 @@
+    t =   262.19s Failed to construct element query matching interruption. Interrupting element Alert, foreground application Application 'com.apple.springboard', element application: (null). If your test failed after this unhandled interruption, please file a bug and attach your .xcresult bundle.
+    t =   317.75s Failed to construct element query matching interruption. Interrupting element BannerNotification, {{8.0, 58.7}, {386.0, 78.7}}, identifier: 'NotificationShortLookView', foreground application Application 'com.apple.springboard', element application: (null). If your test failed after this unhandled interruption, please file a bug and attach your .xcresult bundle.
+Test Case '-[Walk.Walk testGoalAlerts]' passed (330.962 seconds).
+Test Suite 'Walk' passed at 2026-12-23 19:49:05.118.
+Test Suite 'Walk.xctest' passed at 2026-12-23 19:49:05.119.
+Test Suite 'Selected tests' passed at 2026-12-23 19:49:05.120.
+** TEST EXECUTE SUCCEEDED **
+Test Case '-[Walk.Walk testLockScreen]' passed (209.345 seconds).
+Test Suite 'Walk' passed at 2026-12-23 19:53:18.362.
+Test Suite 'Walk.xctest' passed at 2026-12-23 19:53:18.365.
+Test Suite 'Selected tests' passed at 2026-12-23 19:53:18.368.
