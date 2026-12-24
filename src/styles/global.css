@@ -5343,3 +5343,14 @@ section > .display-head:not(:first-child) {
 .lock-button.on {
   border-color: var(--pitch);
 }
+
+/* On the dark card the button to the channel comes first, so this one is only an outline. */
+.card.card-featured .cta.lock-button {
+  background: transparent;
+  color: var(--on-pitch);
+  border-color: rgba(251, 248, 240, 0.35);
+}
+
+.card.card-featured .cta.lock-button.on {
+  background: rgba(251, 248, 240, 0.14);
+}
