@@ -131,3 +131,46 @@ extension Walk {
         shot("28-settings-of-the-iphone")
     }
 }
+
+extension Walk {
+    /// Which alerts does this iPhone show, and when? Some are filed by the app, some are sent by the Mac.
+    func testAskForAlerts() throws {
+        app.launchEnvironment["PRACTICE_ASK"] = "look"
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func seen(_ words: String) -> XCUIElement { home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch }
+        becomeAFan()
+        press(app.webViews.links["Settings"].firstMatch, "the gear")
+        see("Kickoff alerts")
+        press(find("Kickoff alerts", .switch), "Kickoff alerts")
+        if home.buttons["Allow"].waitForExistence(timeout: 900) { home.buttons["Allow"].tap() }
+        sleep(4)
+        shot("10-alerts-on")
+        app.terminate()
+        app.launchEnvironment["PRACTICE_KICKOFFS"] = "https://localhost:8443/kickoffs"
+        app.launch()
+        see("Your week in soccer", wait: 120, "The app forgot its fan")
+        sleep(10)
+        XCUIDevice.shared.press(.home)
+        print("WALK now watching")
+        let start = Date()
+        let rang = seen("Arsenal v Chelsea").waitForExistence(timeout: 240)
+        print("WALK the kickoff alert \(rang ? "was seen" : "was not seen") after \(Int(Date().timeIntervalSince(start))) s")
+        shot("11-kickoff-alert")
+        let mac = seen("From the Mac").waitForExistence(timeout: 100)
+        print("WALK the alert sent by the Mac \(mac ? "was seen" : "was not seen") after \(Int(Date().timeIntervalSince(start))) s")
+        shot("12-from-the-mac")
+        app.activate()
+        sleep(12)
+        XCUIDevice.shared.press(.home)
+        let moved = seen("Kickoff moved").waitForExistence(timeout: 120)
+        print("WALK the note about the move \(moved ? "was seen" : "was not seen") after \(Int(Date().timeIntervalSince(start))) s")
+        shot("13-moved")
+        // Everything that came, in the list that hangs behind the clock.
+        home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.005)).press(forDuration: 0.1, thenDragTo: home.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.9)))
+        sleep(4)
+        shot("14-list-of-alerts")
+        tree("alerts", home)
+        app.activate()
+        sleep(12)
+    }
+}
