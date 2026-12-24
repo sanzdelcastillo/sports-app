@@ -1,0 +1,4 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 23:21:55.681 Df SpringBoard[4928:4904] [com.apple.SpringBoard:Common] Handling OpenURL from App:31059: webcal://pitchside-multibrands1.vercel.app/calendar.ics?teams=49,541,9568&country=us
+2026-12-23 23:45:03.483 Df log[89428:0] [com.apple.log:] log run noninteractively, parent: 82667 (launchd_sim), args: 'log' 'show' '--last' '60m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS[c] "webcal"'
+--- the same link, opened from outside the app

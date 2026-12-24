@@ -1,0 +1,43 @@
+2026-12-23 23:17:14.116 xcodebuild[27849:80505] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+WALK Apple Calendar is open
+Test Case '-[Walk.Walk test1NewFan]' passed (296.268 seconds).
+2026-12-23 23:22:05.369 xcodebuild[27849:80505] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+WALK opened again in 18.7 s
+Test Case '-[Walk.Walk test2AlertsAndMemory]' passed (118.206 seconds).
+Test Suite 'Walk' passed at 2026-12-23 23:24:02.330.
+Test Suite 'Walk.xctest' passed at 2026-12-23 23:24:02.337.
+Test Suite 'Selected tests' passed at 2026-12-23 23:24:02.337.
+** TEST EXECUTE SUCCEEDED **
+2026-12-23 23:24:33.025 xcodebuild[48763:132056] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[Walk.Walk test4AlertsRing]' passed (95.922 seconds).
+Test Suite 'Walk' passed at 2026-12-23 23:26:07.806.
+Test Suite 'Walk.xctest' passed at 2026-12-23 23:26:07.812.
+Test Suite 'Selected tests' passed at 2026-12-23 23:26:07.812.
+2026-12-23 23:26:35.943 xcodebuild[54347:146073] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-23 23:28:05.721 xcodebuild[54347:146073] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[Walk.Walk testEveningNote]' passed (210.064 seconds).
+2026-12-23 23:30:03.924 xcodebuild[54347:146073] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+WALK out loud: no answer on the screen
+/Users/runner/work/sports-app/sports-app/.github/iphone/WalkSiri.swift:82: error: -[Walk.Walk testSiri] : failed - The Shortcuts app does not list Pitchside's question
+Test Case '-[Walk.Walk testSiri]' failed (167.071 seconds).
+Test Suite 'Walk' failed at 2026-12-23 23:32:49.849.
+Test Suite 'Walk.xctest' failed at 2026-12-23 23:32:49.860.
+Test Suite 'Selected tests' failed at 2026-12-23 23:32:49.861.
+** TEST EXECUTE FAILED **
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-23 23:33:53.369106-0500 Walk-Runner[75575:197707] fopen failed for data file: errno = 2 (No such file or directory)
+2026-12-23 23:33:54.467742-0500 Walk-Runner[75575:197707] fopen failed for data file: errno = 2 (No such file or directory)
+Test Case '-[Walk.Walk test0StoreWidget]' passed (3.087 seconds).
+Test Case '-[Walk.Walk test6WidgetPictures]' passed (2.197 seconds).
+2026-12-23 23:33:59.249 xcodebuild[74893:195754] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+WALK the gallery had drawn the widget after 6 seconds
+WALK the widget says: Coventry City vs Chelsea, Sun, Dec 27 9:00 AM, USA Network
+Test Case '-[Walk.Walk test7WidgetOnTheHomeScreen]' passed (133.367 seconds).
+Test Suite 'Walk' passed at 2026-12-23 23:36:11.286.
+Test Suite 'Walk.xctest' passed at 2026-12-23 23:36:11.305.
+Test Suite 'Selected tests' passed at 2026-12-23 23:36:11.307.
+2026-12-23 23:40:12.837 xcodebuild[83163:217841] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[Walk.Walk test5Spanish]' passed (279.090 seconds).
+Test Suite 'Walk' passed at 2026-12-23 23:44:42.005.
+Test Suite 'Walk.xctest' passed at 2026-12-23 23:44:42.008.
+Test Suite 'Selected tests' passed at 2026-12-23 23:44:42.008.

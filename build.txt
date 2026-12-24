@@ -1,0 +1,2 @@
+** TEST BUILD SUCCEEDED **
+/Users/runner/work/sports-app/sports-app/node_modules/@capacitor/filesystem/ios/Sources/FilesystemPlugin/LegacyFilesystemImplementation.swift:77:13: warning: initialization of immutable value 'responseType' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
