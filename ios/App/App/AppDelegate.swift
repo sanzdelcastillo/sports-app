@@ -24,20 +24,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     #if DEBUG
+    /// Asks the iPhone every five seconds what it allows, without waiting for the answer to the last question, and writes down how long each answer took.
     private static func watchPermission() {
         let log = Logger(subsystem: "com.pitchside.app", category: "ask")
-        Task { @MainActor in
-            for n in 0..<100 {
-                let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus.rawValue
+        let center = UNUserNotificationCenter.current()
+        for n in 0..<240 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(n * 5)) {
+                let asked = Date()
                 let scenes = UIApplication.shared.connectedScenes.map { "\($0.activationState.rawValue)" }.joined(separator: ",")
-                log.notice("After \(n * 3) s: permission \(status), app \(UIApplication.shared.applicationState.rawValue), scenes \(scenes, privacy: .public)")
-                if n == 4, ProcessInfo.processInfo.environment["PRACTICE_ASK"] == "now" {
-                    log.notice("The app asks by itself")
-                    UNUserNotificationCenter.current().requestAuthorization(options: [.badge, .alert, .sound]) { granted, trouble in
-                        log.notice("The answer to the app: \(granted), \(trouble?.localizedDescription ?? "no trouble", privacy: .public)")
-                    }
+                log.notice("Question \(n), app \(UIApplication.shared.applicationState.rawValue), scenes \(scenes, privacy: .public)")
+                center.getNotificationSettings { settings in
+                    log.notice("Answer \(n) after \(Date().timeIntervalSince(asked), format: .fixed(precision: 1)) s: permission \(settings.authorizationStatus.rawValue)")
                 }
-                try? await Task.sleep(for: .seconds(3))
             }
         }
     }

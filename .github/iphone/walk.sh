@@ -58,22 +58,20 @@ if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   exit $failed
 fi
 if [[ "$GITHUB_REF_NAME" == *only-alerts* ]]; then
-  mkdir -p out/shots diag
-  part 1 testCalendarThenAlerts
-  xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate '(process == "SpringBoard" OR process == "usernotificationsd" OR process == "App" OR process == "MobileCal" OR process == "lsd" OR process == "dataaccessd") AND (eventMessage CONTAINS[c] "webcal" OR eventMessage CONTAINS[c] "mobilecal" OR eventMessage CONTAINS[c] "openurl" OR eventMessage CONTAINS[c] "open url")' | cut -c1-600 | tail -250 > out/system-says-calendar.txt || true
-  # The same address, opened by the Mac instead of by the app.
-  xcrun simctl terminate "$UDID" com.pitchside.app || true
-  { echo "From the Mac:"; xcrun simctl openurl "$UDID" "webcal://pitchside-multibrands1.vercel.app/calendar.ics?teams=33,49&country=US"; echo "exit $?"; } > out/opened-by-the-mac.txt 2>&1
-  sleep 12
-  xcrun simctl io "$UDID" screenshot --type=jpeg out/shots/50-opened-by-the-mac.jpg || true
-  xcrun simctl spawn "$UDID" launchctl list | grep -i "mobilecal\|springboard" >> out/opened-by-the-mac.txt || true
-  # A phone without a memory of our question.
-  xcrun simctl uninstall "$UDID" com.pitchside.app || true
-  part 2 testAskForAlerts
-  xcrun xcresulttool export diagnostics --path walk2.xcresult --output-path diag 2>&1 | tail -2
-  find diag -type f | head -40 > out/diag.txt
-  find diag -name '*pitchside*' -type f -size -3000k -exec grep -aE "⚡️|ermission|ERROR|error" {} + | cut -c1-400 | tail -300 > out/app-says.txt || true
-  xcrun simctl spawn "$UDID" log show --last 16m --style compact --predicate '(process == "SpringBoard" OR process == "usernotificationsd" OR process == "App") AND (eventMessage CONTAINS[c] "pitchside") AND (eventMessage CONTAINS[c] "uthoriz" OR eventMessage CONTAINS[c] "ermission" OR eventMessage CONTAINS[c] "alert" OR eventMessage CONTAINS[c] "ompt")' | cut -c1-500 | tail -260 > out/system-says.txt || true
+  mkdir -p out/shots
+  look() {
+    echo "== $1, $(date +%T), $(uptime)"
+    ps axo pid,etime,time,pcpu,command | grep -i "usernotif\|SpringBoard\|AlertService" | grep -v grep | cut -c1-200
+    ps axo pcpu,command | sort -rn | head -8 | cut -c1-150
+  }
+  look "before the walk" > out/mac-look.txt 2>&1
+  ( sleep 330; look "in the middle" >> out/mac-look.txt 2>&1; pid=$(pgrep -f "usernotificationsd" | head -1); [ -n "$pid" ] && sample "$pid" 3 -file out/sample-usernotificationsd.txt > /dev/null 2>&1; xcrun simctl spawn "$UDID" launchctl list | grep -i "notif\|alert" >> out/mac-look.txt 2>&1 ) &
+  part 1 testAskForAlerts
+  look "after the walk" >> out/mac-look.txt 2>&1
+  xcrun simctl spawn "$UDID" log show --last 40m --style compact --predicate 'process == "usernotificationsd"' | cut -c1-260 > unotif.txt || true
+  { wc -l unotif.txt; head -120 unotif.txt; echo ...; tail -160 unotif.txt; } > out/usernotificationsd.txt || true
+  xcrun simctl spawn "$UDID" log show --last 40m --style compact --predicate 'process == "App" AND (subsystem CONTAINS "UserNotifications" OR category == "ask")' | cut -c1-260 > appask.txt || true
+  { wc -l appask.txt; head -150 appask.txt; echo ...; tail -150 appask.txt; } > out/app-ask.txt || true
   app_log
   exit $failed
 fi
