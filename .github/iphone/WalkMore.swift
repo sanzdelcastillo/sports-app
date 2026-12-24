@@ -108,3 +108,34 @@ extension Walk {
         shot("99-large-settings")
     }
 }
+
+extension Walk {
+    /// Looks closely at the one moment when the iPhone asks whether the app may send alerts.
+    func testAskForAlerts() throws {
+        app.launchEnvironment["PRACTICE_ASK"] = "look"
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        becomeAFan()
+        press(app.webViews.links["Settings"].firstMatch, "the gear")
+        see("Kickoff alerts")
+        sleep(2)
+        shot("10-before")
+        press(find("Kickoff alerts", .switch), "Kickoff alerts")
+        for n in 1...3 {
+            sleep(n == 1 ? 2 : 10)
+            shot("1\(n)-asked")
+        }
+        tree("home", home)
+        tree("app", app)
+        print("WALK alerts \(home.alerts.count), with Allow \(home.buttons["Allow"].exists), in the app \(app.alerts.count)")
+        // Once more, without the page: the app asks by itself.
+        app.terminate()
+        app.launchEnvironment["PRACTICE_ASK"] = "now"
+        app.launch()
+        sleep(45)
+        shot("14-asked-by-the-app-itself")
+        tree("home-later", home)
+        if home.buttons["Allow"].exists { home.buttons["Allow"].tap() }
+        sleep(3)
+        shot("15-end")
+    }
+}
