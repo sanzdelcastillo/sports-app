@@ -57,6 +57,16 @@ if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   kill $server 2>/dev/null
   exit $failed
 fi
+if [[ "$GITHUB_REF_NAME" == *only-alerts* ]]; then
+  part 1 testAskForAlerts
+  mkdir -p out diag
+  xcrun xcresulttool export diagnostics --path walk1.xcresult --output-path diag 2>&1 | tail -2
+  find diag -type f | head -40 > out/diag.txt
+  find diag -name '*pitchside*' -type f -size -3000k -exec grep -aE "⚡️|ermission|ERROR|error" {} + | cut -c1-400 | tail -300 > out/app-says.txt || true
+  xcrun simctl spawn "$UDID" log show --last 12m --style compact --predicate '(process == "SpringBoard" OR process == "usernotificationsd" OR process == "App") AND (eventMessage CONTAINS[c] "pitchside") AND (eventMessage CONTAINS[c] "uthoriz" OR eventMessage CONTAINS[c] "ermission" OR eventMessage CONTAINS[c] "alert" OR eventMessage CONTAINS[c] "ompt")' | cut -c1-500 | tail -200 > out/system-says.txt || true
+  app_log
+  exit $failed
+fi
 # iphone/only-goals… walks through the goal alerts and the score on the lock screen.
 goal_parts() {
   export UDID GOALS="$PWD/goals"
