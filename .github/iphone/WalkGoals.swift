@@ -48,8 +48,8 @@ extension Walk {
         practise()
         becomeAFan()
         app.open(URL(string: "pitchside://game/\(game)")!)
-        let button = find("Show the score on your lock screen", .button)
-        press(button, "Show the score on your lock screen", wait: 60)
+        // A button that stays pressed is a switch to the iPhone.
+        press(find("Show the score on your lock screen", .switch), "Show the score on your lock screen", wait: 60)
         sleep(3)
         shot("83-on-the-lock-screen")
         see("On your lock screen", wait: 20, "The iPhone did not take the score")
