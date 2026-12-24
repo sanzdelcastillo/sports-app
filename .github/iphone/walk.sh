@@ -86,7 +86,7 @@ if [[ "$GITHUB_REF_NAME" == *only-french* ]]; then
   set_language fr-CA fr_CA
   part 1 testFrench
   part 2 testFrenchShortcut
-  part 3 test6WidgetPictures
+  part 3 test0StoreWidget test6WidgetPictures
   app_log
   exit $failed
 fi

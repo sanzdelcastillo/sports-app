@@ -118,8 +118,15 @@ extension Walk {
             game("2027-01-17T16:00:00Z", "La Liga", "Málaga", "Real Madrid", "Sky Sports", ["#0A5DA6", "#FFFFFF"]),
             game("2027-01-24T03:00:00Z", "Liga MX", "Tigres", "Chivas", "Azteca 7", ["#F9B233", "#CD1731"]),
         ]
+        let french = [
+            game("2026-12-26T17:30:00Z", "Premier League", "Hull City", "Liverpool", "Fubo", ["#F5A12D", "#C8102E"]),
+            game("2026-12-27T19:00:00Z", "Premier League", "Crystal Palace", "Arsenal", "Fubo", ["#1B458F", "#EF0107"]),
+            game("2027-01-02T20:00:00Z", "La Liga", "Espanyol", "Barcelone", "TSN Premium", ["#007FC8", "#004D98"]),
+            game("2027-01-03T15:15:00Z", "La Liga", "Real Madrid", "Getafe", "TSN Premium", ["#FFFFFF", "#005999"]),
+        ]
         for (name, language, now, games, zone) in [
             ("store-widget-en", "en", "2026-12-26T14:41:00Z", english, "America/New_York"),
+            ("store-widget-fr", "fr", "2026-12-26T14:41:00Z", french, "America/Toronto"),
             ("store-widget-es", "es", "2027-01-16T15:41:00Z", spanish, "America/Mexico_City"),
         ] {
             let moment = Moment(date: try XCTUnwrap(Dates.moment(now)), plan: plan(language, games: games, zone: zone))

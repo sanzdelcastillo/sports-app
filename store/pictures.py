@@ -9,7 +9,7 @@ circles in their colors.
 What each picture says and shows is in pictures.json. Apple's sizes: 1320 x 2868 for iPhone, 2064 x 2752 for iPad.
 
 The widget draws itself on a simulated iPhone (test0StoreWidget in .github/iphone/WalkWidget.swift): push main to
-iphone/only-store, then copy shots/store-widget-en.png and -es.png from the branch iphone-pictures to widget/en.png and es.png.
+iphone/only-store, then copy shots/store-widget-en.png, -es.png and -fr.png from the branch iphone-pictures to widget/en.png and so on.
 """
 import asyncio, io, json, os, re, sys
 from pathlib import Path
@@ -33,7 +33,7 @@ STATUS = '''<svg width="66" height="13" viewBox="0 0 66 13" fill="currentColor">
 
 def face(family, weight, folder):
     out = []
-    for part, letters in (('latin-ext', 'U+0100-02BA'), ('latin', 'U+0000-00FF,U+2000-206F,U+20AC')):
+    for part, letters in (('latin-ext', 'U+0100-02BA'), ('latin', 'U+0000-00FF,U+0152-0153,U+2000-206F,U+20AC')):
         out.append(f"@font-face{{font-family:'{family}';font-weight:{weight};src:url('{(FONTS / folder / 'files' / f'{folder}-{part}-{weight}-normal.woff2').as_uri()}') format('woff2');unicode-range:{letters}}}")
     return ''.join(out)
 
@@ -83,7 +83,7 @@ async def screen(browser, kind, language, fan, words):
     }
     phone = await browser.new_context(
         viewport={'width': k['screen'][0], 'height': k['screen'][1]}, device_scale_factor=3, is_mobile=True, has_touch=True, user_agent=SAFARI,
-        timezone_id=fan['zone'], locale='en-US' if language == 'en' else 'es-MX', color_scheme='light', reduced_motion='reduce',
+        timezone_id=fan['zone'], locale={'en': 'en-US', 'es': 'es-MX', 'fr': 'fr-CA'}[language], color_scheme='light', reduced_motion='reduce',
         storage_state={'cookies': [], 'origins': [{'origin': BASE, 'localStorage': [{'name': n, 'value': json.dumps(v)} for n, v in choices.items()]}]})
     page = await phone.new_page()
     if words.get('at'):
@@ -113,7 +113,7 @@ async def main(out, only):
 
         async def make(kind, language, picture):
             name = f"{language}-{kind}-{picture['name']}"
-            if (only and not any(o in name for o in only)) or kind not in picture.get('on', KINDS):
+            if (only and not any(o in name for o in only)) or kind not in picture.get('on', KINDS) or language not in picture:
                 return
             async with busy:
                 k, words = KINDS[kind], picture[language]
@@ -136,7 +136,7 @@ async def main(out, only):
                 html.unlink()
                 print(name)
 
-        await asyncio.gather(*[make(kind, language, picture) for kind in KINDS for language in ('en', 'es') for picture in plan['pictures']])
+        await asyncio.gather(*[make(kind, language, picture) for kind in KINDS for language in plan['fans'] for picture in plan['pictures']])
         await browser.close()
 
 
