@@ -78,8 +78,17 @@ jobs:
           }
           echo "$PHONE on $RUNTIME" | tee -a out/mac.txt
           echo "UDID=$UDID" >> "$GITHUB_ENV"
+          # The iOS 27 on these Macs has never run either.
+          if [[ "$GITHUB_REF_NAME" == *ios27* ]]; then xcrun simctl runtime dyld_shared_cache update --all 2>&1 | tail -2 || true; fi
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # The first start keeps the Mac busy for minutes more, and a question about alerts would wait just as long.
+          for wait in $(seq 0 10 600); do
+            busy=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+            if (( busy < 12 )); then break; fi
+            sleep 10
+          done
+          echo "The walk begins $wait seconds after the start, with a load of $busy" | tee -a out/mac.txt
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 
       - name: Walk through the app
