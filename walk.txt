@@ -1,0 +1,145 @@
+2026-12-23 20:15:39.385 xcodebuild[6562:26612] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+WALK Apple Calendar is not open
+Test Case '-[Walk.Walk test1NewFan]' passed (282.448 seconds).
+2026-12-23 20:20:23.738 xcodebuild[6562:26612] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+WALK opened again in 69.1 s
+Walk.swift:243: error: -[Walk.Walk test2AlertsAndMemory] : failed - The iPhone never asked about alerts
+Walk.swift:254: error: -[Walk.Walk test2AlertsAndMemory] : XCTAssertTrue failed - The iPhone did not check the kickoffs by itself
+Test Case '-[Walk.Walk test2AlertsAndMemory]' failed (218.918 seconds).
+Test Suite 'Walk' failed at 2026-12-23 20:23:58.275.
+Test Suite 'Walk.xctest' failed at 2026-12-23 20:23:58.282.
+Test Suite 'Selected tests' failed at 2026-12-23 20:23:58.283.
+** TEST EXECUTE FAILED **
+2026-12-23 20:26:28.322 xcodebuild[27189:82026] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Walk.swift:278: error: -[Walk.Walk test3Dark] : Failed to launch <XCUIApplicationImpl: 0x109a165c0 com.pitchside.app at /Users/runner/work/sports-app/sports-app/build/Build/Products/Debug-iphonesimulator/App.app> via Xcode: Timed out while launching application via Xcode.
+Test Case '-[Walk.Walk test3Dark]' failed (245.928 seconds).
+Test Suite 'Walk' failed at 2026-12-23 20:29:37.882.
+Test Suite 'Walk.xctest' failed at 2026-12-23 20:29:37.889.
+Test Suite 'Selected tests' failed at 2026-12-23 20:29:37.889.
+2026-12-23 20:30:48.854 xcodebuild[32628:98069] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[Walk.Walk test8NewPages]' passed (229.541 seconds).
+Test Suite 'Walk' passed at 2026-12-23 20:34:37.093.
+Test Suite 'Walk.xctest' passed at 2026-12-23 20:34:37.098.
+Test Suite 'Selected tests' passed at 2026-12-23 20:34:37.098.
+** TEST EXECUTE SUCCEEDED **
+2026-12-23 20:35:12.043 xcodebuild[44623:127531] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+Test Case '-[Walk.Walk test9LargerLetters]' passed (99.800 seconds).
+Test Suite 'Walk' passed at 2026-12-23 20:36:50.609.
+Test Suite 'Walk.xctest' passed at 2026-12-23 20:36:50.609.
+Test Suite 'Selected tests' passed at 2026-12-23 20:36:50.610.
+2026-12-23 20:37:23.985 xcodebuild[50003:141315] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+WALK audit of my-week: 1x Hit area is too small | kind 48, 112 x 18 | Kickoffs in EST
+WALK audit of my-week: 1x Hit area is too small | kind 48, 121 x 19 | Check USA Network
+WALK audit of my-week: 1x Hit area is too small | kind 48, 212 x 19 | The best game for the time you have
+WALK audit of my-week: 1x Hit area is too small | kind 48, 235 x 19 | Nothing more today. See the days ahead
+WALK audit of my-week: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of my-week: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of my-week: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of my-week: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of my-week: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of my-week: 9 remarks
+WALK audit of game: 1x Hit area is too small | kind 48, 102 x 18 | Premier League
+WALK audit of game: 1x Hit area is too small | kind 48, 162 x 18 | In your apps · Peacock
+WALK audit of game: 1x Hit area is too small | kind 48, 188 x 18 | Portman Road · Wed, Dec 30
+WALK audit of game: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of game: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of game: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of game: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of game: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of game: 1x Hit area is too small | kind 48, 59 x 18 | Upcoming
+WALK audit of game: 9 remarks
+WALK audit of preview: 2x Hit area is too small | kind 48, 144 x 18 | Missed the last game
+WALK audit of preview: 1x Hit area is too small | kind 48, 162 x 18 | In your apps · Peacock
+WALK audit of preview: 1x Hit area is too small | kind 48, 188 x 18 | Portman Road · Wed, Dec 30
+WALK audit of preview: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of preview: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of preview: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of preview: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of preview: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of preview: 1x Hit area is too small | kind 48, 59 x 18 | Upcoming
+WALK audit of preview: 1x Hit area is too small | kind 48, 64 x 19 | back injury
+WALK audit of preview: 1x Hit area is too small | kind 48, 65 x 19 | knee injury
+WALK audit of preview: 1x Hit area is too small | kind 48, 66 x 19 | thigh injury
+WALK audit of preview: 2x Hit area is too small | kind 48, 95 x 19 | hamstring injury
+WALK audit of preview: 15 remarks
+WALK audit of tables: 1x Hit area is too small | kind 48, 130 x 18 | 2, Champions League
+WALK audit of tables: 1x Hit area is too small | kind 48, 130 x 19 | 1, Champions League
+WALK audit of tables: 1x Hit area is too small | kind 48, 130 x 19 | 3, Champions League
+WALK audit of tables: 1x Hit area is too small | kind 48, 130 x 19 | 4, Champions League
+WALK audit of tables: 1x Hit area is too small | kind 48, 15 x 18 | GD
+WALK audit of tables: 1x Hit area is too small | kind 48, 17 x 18 | 16
+WALK audit of tables: 1x Hit area is too small | kind 48, 17 x 19 | +7
+WALK audit of tables: 1x Hit area is too small | kind 48, 17 x 19 | 11
+WALK audit of tables: 3x Hit area is too small | kind 48, 17 x 19 | 16
+WALK audit of tables: 1x Hit area is too small | kind 48, 18 x 22 | 29
+WALK audit of tables: 1x Hit area is too small | kind 48, 18 x 22 | 30
+WALK audit of tables: 1x Hit area is too small | kind 48, 18 x 22 | 31
+WALK audit of tables: 1x Hit area is too small | kind 48, 18 x 22 | 37
+WALK audit of tables: 1x Hit area is too small | kind 48, 23 x 18 | Pts
+WALK audit of tables: 1x Hit area is too small | kind 48, 25 x 18 | +11
+WALK audit of tables: 1x Hit area is too small | kind 48, 25 x 19 | +14
+WALK audit of tables: 1x Hit area is too small | kind 48, 25 x 19 | +21
+WALK audit of tables: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of tables: 1x Hit area is too small | kind 48, 267 x 19 | Groups, bracket and every kickoff in your time
+WALK audit of tables: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of tables: 1x Hit area is too small | kind 48, 30 x 18 | Club
+WALK audit of tables: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of tables: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of tables: 1x Hit area is too small | kind 48, 47 x 19 | Arsenal
+WALK audit of tables: 1x Hit area is too small | kind 48, 56 x 19 | Liverpool
+WALK audit of tables: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of tables: 1x Hit area is too small | kind 48, 8 x 18 | #
+WALK audit of tables: 1x Hit area is too small | kind 48, 8 x 18 | D
+WALK audit of tables: 1x Hit area is too small | kind 48, 8 x 18 | L
+WALK audit of tables: 1x Hit area is too small | kind 48, 8 x 18 | P
+WALK audit of tables: 1x Hit area is too small | kind 48, 8 x 18 | W
+WALK audit of tables: 1x Hit area is too small | kind 48, 9 x 18 | 3
+WALK audit of tables: 1x Hit area is too small | kind 48, 9 x 18 | 4
+WALK audit of tables: 1x Hit area is too small | kind 48, 9 x 18 | 9
+WALK audit of tables: 1x Hit area is too small | kind 48, 9 x 19 | 1
+WALK audit of tables: 2x Hit area is too small | kind 48, 9 x 19 | 3
+WALK audit of tables: 2x Hit area is too small | kind 48, 9 x 19 | 4
+WALK audit of tables: 1x Hit area is too small | kind 48, 9 x 19 | 5
+WALK audit of tables: 1x Hit area is too small | kind 48, 9 x 19 | 8
+WALK audit of tables: 1x Hit area is too small | kind 48, 9 x 19 | 9
+WALK audit of tables: 45 remarks
+WALK audit of following: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of following: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of following: 1x Hit area is too small | kind 48, 28 x 18 | Premier League table
+WALK audit of following: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of following: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of following: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of following: 6 remarks
+WALK audit of apps: 1x Hit area is too small | kind 48, 235 x 19 | Nothing more today. See the days ahead
+WALK audit of apps: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of apps: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of apps: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of apps: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of apps: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of apps: 6 remarks
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 122 x 19 | CBS Sports Network
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 126 x 19 | Telemundo (Spanish)
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 127 x 19 | Telemundo (Spanish)
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 151 x 19 | ESPN Deportes (Spanish)
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 27 x 19 | NBC
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 29 x 19 | and
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of who-shows-what: 2x Hit area is too small | kind 48, 8 x 19 | ,
+WALK audit of who-shows-what: 3x Hit area is too small | kind 48, 82 x 19 | Some games:
+WALK audit of who-shows-what: 1x Hit area is too small | kind 48, 86 x 19 | game by game
+WALK audit of who-shows-what: 17 remarks
+WALK audit of settings: 1x Hit area is too small | kind 48, 26 x 16 | APPS
+WALK audit of settings: 1x Hit area is too small | kind 48, 263 x 19 | The same as your phone, or the one you pick.
+WALK audit of settings: 1x Hit area is too small | kind 48, 28 x 16 | NEWS
+WALK audit of settings: 1x Hit area is too small | kind 48, 37 x 16 | TABLES
+WALK audit of settings: 1x Hit area is too small | kind 48, 45 x 16 | MY WEEK
+WALK audit of settings: 1x Hit area is too small | kind 48, 57 x 16 | FOLLOWING
+WALK audit of settings: 6 remarks
+Test Case '-[Walk.Walk testVoiceOver]' passed (312.604 seconds).
+Test Suite 'Walk' passed at 2026-12-23 20:42:35.101.
+Test Suite 'Walk.xctest' passed at 2026-12-23 20:42:35.101.
+Test Suite 'Selected tests' passed at 2026-12-23 20:42:35.102.

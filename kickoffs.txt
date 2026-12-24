@@ -1,0 +1,43 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 20:16:03.601 Df App[9318:84be] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 20:16:03.834 Df App[9318:84be] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 20:16:08.575 Df App[9318:84be] [com.pitchside.app:page] After 10 s: capacitor://localhost, not loading, 100%
+2026-12-23 20:16:10.315 Df App[9318:84be] [com.pitchside.app:page] The page asked after 10 s says: complete, 1 scripts, theme light, root 0
+2026-12-23 20:16:11.842 Df App[9318:84be] [com.pitchside.app:page] Drawn 13 s after start 1
+2026-12-23 20:16:11.881 Df App[9318:84be] [com.pitchside.app:page] The bar:  on /welcome
+2026-12-23 20:17:47.222 Df App[9318:84be] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 20:18:11.144 Df App[9318:84be] [com.pitchside.app:page] The bar:  on /tonight
+2026-12-23 20:18:26.647 Df App[9318:84be] [com.pitchside.app:page] The bar: Tables on /tables
+2026-12-23 20:18:34.483 Df App[9318:84be] [com.pitchside.app:page] The bar: News on /news
+2026-12-23 20:18:41.263 Df App[9318:84be] [com.pitchside.app:page] The bar: Following on /clubs
+2026-12-23 20:18:48.550 Df App[9318:84be] [com.pitchside.app:page] The bar: Following on /watch
+2026-12-23 20:18:49.071 Df App[9318:84be] [com.pitchside.app:page] The bar: Apps on /watch
+2026-12-23 20:18:56.404 Df App[9318:84be] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 20:19:10.393 Df App[9318:84be] [com.pitchside.app:page] The bar:  on /game/1557543
+2026-12-23 20:19:35.808 Df App[9318:84be] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 20:19:35.860 Df App[9318:84be] [com.pitchside.app:page] The bar:  on /game/1557543
+2026-12-23 20:19:44.706 Df App[9318:84be] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 20:19:44.706 Df App[9318:84be] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 20:19:57.241 Df App[9318:84be] [com.pitchside.app:page] The bar:  on /calendar
+2026-12-23 20:19:57.242 Df App[9318:84be] [com.pitchside.app:page] The bar:  on /calendar
+2026-12-23 20:20:56.131 Df App[18622:e6e1] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 20:20:56.137 Df App[18622:e6e1] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 20:21:05.896 Df App[18622:e6e1] [com.pitchside.app:page] After 10 s: capacitor://localhost, loading, 10%
+2026-12-23 20:21:11.041 Df App[18622:e6e1] [com.pitchside.app:page] The page asked after 10 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 20:21:27.266 Df App[18622:e6e1] [com.pitchside.app:page] After 15 s: capacitor://localhost, not loading, 100%
+2026-12-23 20:21:27.296 Df App[18622:e6e1] [com.pitchside.app:page] The page asked after 15 s says: complete, 1 scripts, theme light, root 0
+2026-12-23 20:21:28.596 Df App[18622:e6e1] [com.pitchside.app:page] Drawn 16 s after start 1
+2026-12-23 20:28:30.705 Df App[28991:16059] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 20:28:33.675 Df App[28991:16059] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 20:28:35.704 Df App[28991:16059] [com.pitchside.app:page] After 10 s: capacitor://localhost, not loading, 100%
+2026-12-23 20:28:35.704 Df App[28991:16059] [com.pitchside.app:page] Drawn 10 s after start 1
+2026-12-23 20:28:36.446 Df App[28991:16059] [com.pitchside.app:page] The page asked after 10 s says: complete, 1 scripts, theme dark, root 1
+2026-12-23 20:31:10.214 Df App[33823:18b6a] [com.pitchside.app:page] After 5 s: capacitor://localhost, not loading, 100%
+2026-12-23 20:31:10.381 Df App[33823:18b6a] [com.pitchside.app:page] The page asked after 5 s says: interactive, 1 scripts, theme light, root 0
+2026-12-23 20:31:11.597 Df App[33823:18b6a] [com.pitchside.app:page] Drawn 6 s after start 1
+2026-12-23 20:35:31.473 Df App[45486:1fb8a] [com.pitchside.app:page] After 5 s: capacitor://localhost, not loading, 100%
+2026-12-23 20:35:31.818 Df App[45486:1fb8a] [com.pitchside.app:page] Drawn 5 s after start 1
+2026-12-23 20:35:33.538 Df App[45486:1fb8a] [com.pitchside.app:page] The page asked after 5 s says: complete, 1 scripts, theme light, root 1
+2026-12-23 20:37:42.061 Df App[50850:23170] [com.pitchside.app:page] After 5 s: capacitor://localhost, not loading, 100%
+2026-12-23 20:37:42.061 Df App[50850:23170] [com.pitchside.app:page] Drawn 5 s after start 1
+2026-12-23 20:37:42.061 Df App[50850:23170] [com.pitchside.app:page] The page asked after 5 s says: complete, 1 scripts, theme light, root 1

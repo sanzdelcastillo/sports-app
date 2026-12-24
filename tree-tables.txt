@@ -1,0 +1,461 @@
+Attributes: Application, 0x106b76080, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x106b76080, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x106b76300, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x106b74c80, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x106b75040, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x106b75680, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x106b74f00, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x106b761c0, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x106b75900, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x106b743c0, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x106b75540, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x106b74280, {{0.0, 2.0}, {466.0, 676.0}}
+                      Other, 0x106b76a80, {{0.0, 2.0}, {466.0, 1543.0}}, label: 'Pitchside: your week in soccer'
+                        Other, 0x106b75f40, {{14.0, 13.0}, {378.0, 1409.0}}, label: 'main'
+                          Other, 0x106b75b80, {{16.0, 13.0}, {376.0, 49.0}}, label: 'section header'
+                            Link, 0x106b76e40, {{16.0, 17.0}, {154.0, 36.0}}, label: 'Pitchside home'
+                              StaticText, 0x106b75e00, {{54.0, 17.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH
+                              StaticText, 0x106b75a40, {{119.0, 17.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE
+                            Link, 0x106b75180, {{348.0, 13.0}, {44.0, 44.0}}, label: 'Settings'
+                          Other, 0x106b757c0, {{16.0, 71.0}, {366.0, 48.0}}, label: 'TABLES', value: 1, Focused
+                            StaticText, 0x106b75400, {{16.0, 71.0}, {109.0, 48.0}}, label: 'TABLES', value: TABLES, Focused
+                          SearchField, 0x106b77d40, {{16.0, 122.0}, {366.0, 44.0}}, label: 'Search a league, country or club', placeholderValue: 'Search a league, country or club', value: Search a league, c...
+                            Other, 0x106b74a00, {{31.0, 133.0}, {336.0, 22.0}}
+                              StaticText, 0x106b76440, {{31.0, 133.0}, {230.0, 22.0}}, label: 'Search a league, country or club', value: Search a league, c...
+                            StaticText, 0x106b74640, {{31.0, 133.0}, {230.0, 22.0}}, label: 'Search a league, country or club', value: Search a league, c...
+                          Link, 0x106b775c0, {{16.0, 188.0}, {366.0, 69.0}}, label: 'Women's World Cup 2027. Groups, bracket and every kickoff in your time'
+                            Link, 0x106b752c0, {{65.0, 200.0}, {190.0, 24.0}}, label: 'WOMEN'S WORLD CUP 2027'
+                              StaticText, 0x106b74dc0, {{65.0, 200.0}, {190.0, 24.0}}, label: 'WOMEN'S WORLD CUP 2027', value: WOMEN'S WORLD CUP ...
+                            StaticText, 0x106b75cc0, {{65.0, 225.0}, {267.0, 19.0}}, label: 'Groups, bracket and every kickoff in your time', value: Groups, bracket an...
+                          Other, 0x106b74000, {{14.0, 268.0}, {370.0, 49.0}}, label: 'Choose a table'
+                            Button, 0x106b77e80, {{16.0, 272.0}, {119.0, 37.0}}, label: 'PREMIER LEAGUE', Selected
+                            Button, 0x106b77480, {{140.0, 272.0}, {69.0, 37.0}}, label: 'LA LIGA'
+                            Button, 0x106b74780, {{214.0, 272.0}, {48.0, 37.0}}, label: 'MLS'
+                            Button, 0x106b77980, {{282.0, 272.0}, {71.0, 37.0}}, label: 'LIGA MX'
+                            Button, 0x106b76bc0, {{358.0, 272.0}, {135.0, 37.0}}, label: 'CHAMPIONS LEAGUE'
+                            Button, 0x106b77840, {{498.0, 272.0}, {58.0, 37.0}}, label: 'NWSL'
+                            Button, 0x106b77ac0, {{561.0, 272.0}, {69.0, 37.0}}, label: 'SERIE A'
+                            Button, 0x106b77700, {{635.0, 272.0}, {95.0, 37.0}}, label: 'BUNDESLIGA'
+                            Button, 0x106b748c0, {{735.0, 272.0}, {66.0, 37.0}}, label: 'LIGUE 1'
+                            Button, 0x106b77c00, {{806.0, 272.0}, {109.0, 37.0}}, label: 'CHAMPIONSHIP'
+                            Button, 0x106b74500, {{919.0, 272.0}, {115.0, 37.0}}, label: 'EUROPA LEAGUE'
+                            Button, 0x106b77340, {{1039.0, 272.0}, {98.0, 37.0}}, label: 'BRASILEIRÃO'
+                            Button, 0x106b74140, {{1142.0, 272.0}, {117.0, 37.0}}, label: 'LIGA ARGENTINA'
+                            Button, 0x106a7c640, {{1264.0, 272.0}, {178.0, 37.0}}, label: 'CANADIAN PREMIER LEAGUE'
+                            Button, 0x106a7f840, {{1447.0, 272.0}, {188.0, 37.0}}, label: 'WOMEN'S CHAMPIONS LEAGUE'
+                            Button, 0x106a7df40, {{1640.0, 272.0}, {161.0, 37.0}}, label: 'WOMEN'S SUPER LEAGUE'
+                            Button, 0x106a7e6c0, {{1806.0, 272.0}, {87.0, 37.0}}, label: 'EREDIVISIE'
+                            Button, 0x106a7ee40, {{1898.0, 272.0}, {112.0, 37.0}}, label: 'LIGA PORTUGAL'
+                          StaticText, 0x106a7f480, {{16.0, 334.0}, {126.0, 25.0}}, label: 'PREMIER LEAGUE', value: PREMIER LEAGUE
+                          Other, 0x106a7e300, {{16.0, 374.0}, {366.0, 45.0}}, label: 'What to show'
+                            Button, 0x106a7e1c0, {{16.0, 374.0}, {122.0, 45.0}}, label: 'TABLE', Selected
+                            Button, 0x106a7f980, {{138.0, 374.0}, {122.0, 45.0}}, label: 'SCORERS'
+                            Button, 0x106a7c500, {{260.0, 374.0}, {122.0, 45.0}}, label: 'ASSISTS'
+                          Other, 0x106a7c140, {{16.0, 430.0}, {366.0, 992.0}}, label: 'Premier League table, region'
+                            Other, 0x106a7e440, {{16.0, 430.0}, {366.0, 55.0}}, label: 'What the table shows'
+                              Switch, 0x106a7ed00, {{21.0, 435.0}, {176.0, 45.0}}, label: 'FULL TABLE', value: 1
+                              Switch, 0x106a7f5c0, {{201.0, 435.0}, {176.0, 45.0}}, label: 'LAST FIVE', value: 0
+                            Other, 0x106a7cf00, {{16.0, 496.0}, {366.0, 868.0}}, label: '2026-27 table'
+                              Other, 0x106a7e580, {{16.0, 497.0}, {366.0, 35.0}}
+                                Other, 0x106a7d540, {{16.0, 497.0}, {35.0, 35.0}}
+                                  Other, 0x106a7e940, {{36.0, 505.0}, {9.0, 18.0}}, label: 'Position'
+                                    StaticText, 0x106a7d400, {{37.0, 505.0}, {8.0, 18.0}}, label: '#', value: #
+                                Other, 0x106a7da40, {{50.0, 497.0}, {158.0, 35.0}}
+                                  StaticText, 0x106a7fe80, {{52.0, 505.0}, {30.0, 18.0}}, label: 'Club', value: Club
+                                Other, 0x106a7fd40, {{207.0, 497.0}, {26.0, 35.0}}
+                                  Other, 0x106a7fac0, {{223.0, 505.0}, {8.0, 18.0}}, label: 'Games played'
+                                    StaticText, 0x106a7ef80, {{223.0, 505.0}, {8.0, 18.0}}, label: 'P', value: P
+                                Other, 0x106a7e800, {{232.0, 497.0}, {26.0, 35.0}}
+                                  Other, 0x106a7cc80, {{248.0, 505.0}, {8.0, 18.0}}, label: 'Won'
+                                    StaticText, 0x106a7ebc0, {{248.0, 505.0}, {8.0, 18.0}}, label: 'W', value: W
+                                Other, 0x106a7c3c0, {{257.0, 497.0}, {26.0, 35.0}}
+                                  Other, 0x106a7e080, {{273.0, 505.0}, {8.0, 18.0}}, label: 'Drawn'
+                                    StaticText, 0x106a7c780, {{273.0, 505.0}, {8.0, 18.0}}, label: 'D', value: D
+                                Other, 0x106a7f0c0, {{282.0, 497.0}, {26.0, 35.0}}
+                                  Other, 0x106a7c000, {{298.0, 505.0}, {8.0, 18.0}}, label: 'Lost'
+                                    StaticText, 0x106a7fc00, {{298.0, 505.0}, {8.0, 18.0}}, label: 'L', value: L
+                                Other, 0x106a7f700, {{307.0, 497.0}, {35.0, 35.0}}
+                                  Other, 0x106a7f200, {{325.0, 505.0}, {15.0, 18.0}}, label: 'Goal difference'
+                                    StaticText, 0x106a7f340, {{325.0, 505.0}, {15.0, 18.0}}, label: 'GD', value: GD
+                                Other, 0x106a7ea80, {{341.0, 497.0}, {41.0, 35.0}}
+                                  Other, 0x106a7cdc0, {{349.0, 505.0}, {23.0, 18.0}}, label: 'Points'
+                                    StaticText, 0x112731b80, {{349.0, 505.0}, {23.0, 18.0}}, label: 'Pts', value: Pts
+                              Other, 0x112733340, {{16.0, 531.0}, {366.0, 42.0}}
+                                Other, 0x112732e40, {{16.0, 531.0}, {35.0, 42.0}}
+                                  StaticText, 0x112731e00, {{43.0, 541.0}, {130.0, 19.0}}, label: '1, Champions League', value: 1, Champions League
+                                Other, 0x112731900, {{50.0, 531.0}, {158.0, 42.0}}
+                                  StaticText, 0x1127330c0, {{80.0, 542.0}, {47.0, 19.0}}, label: 'Arsenal', value: Arsenal
+                                Other, 0x112732f80, {{207.0, 531.0}, {26.0, 42.0}}
+                                  StaticText, 0x112732a80, {{214.0, 542.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x1127326c0, {{232.0, 531.0}, {26.0, 42.0}}
+                                  StaticText, 0x112732580, {{239.0, 542.0}, {17.0, 19.0}}, label: '11', value: 11
+                                Other, 0x112733d40, {{257.0, 531.0}, {26.0, 42.0}}
+                                  StaticText, 0x112731cc0, {{272.0, 542.0}, {9.0, 19.0}}, label: '4', value: 4
+                                Other, 0x112731f40, {{282.0, 531.0}, {26.0, 42.0}}
+                                  StaticText, 0x112732080, {{297.0, 542.0}, {9.0, 19.0}}, label: '1', value: 1
+                                Other, 0x112731a40, {{307.0, 531.0}, {35.0, 42.0}}
+                                  StaticText, 0x1127321c0, {{315.0, 542.0}, {25.0, 19.0}}, label: '+14', value: +14
+                                Other, 0x112732300, {{341.0, 531.0}, {41.0, 42.0}}
+                                  StaticText, 0x1127317c0, {{354.0, 541.0}, {18.0, 22.0}}, label: '37', value: 37
+                              Other, 0x112732bc0, {{16.0, 572.0}, {366.0, 42.0}}
+                                Other, 0x112733e80, {{16.0, 572.0}, {35.0, 42.0}}
+                                  StaticText, 0x112733c00, {{43.0, 583.0}, {130.0, 18.0}}, label: '2, Champions League', value: 2, Champions League
+                                Other, 0x1127335c0, {{50.0, 572.0}, {158.0, 42.0}}
+                                  StaticText, 0x112733700, {{80.0, 583.0}, {98.0, 19.0}}, label: 'Manchester City', value: Manchester City
+                                Other, 0x112733480, {{207.0, 572.0}, {26.0, 42.0}}
+                                  StaticText, 0x112733980, {{214.0, 584.0}, {17.0, 18.0}}, label: '16', value: 16
+                                Other, 0x112733200, {{232.0, 572.0}, {26.0, 42.0}}
+                                  StaticText, 0x112733840, {{247.0, 584.0}, {9.0, 18.0}}, label: '9', value: 9
+                                Other, 0x112732d00, {{257.0, 572.0}, {26.0, 42.0}}
+                                  StaticText, 0x112733ac0, {{272.0, 584.0}, {9.0, 18.0}}, label: '4', value: 4
+                                Other, 0x112732800, {{282.0, 572.0}, {26.0, 42.0}}
+                                  StaticText, 0x112732940, {{297.0, 584.0}, {9.0, 18.0}}, label: '3', value: 3
+                                Other, 0x112709040, {{307.0, 572.0}, {35.0, 42.0}}
+                                  StaticText, 0x11270be80, {{315.0, 584.0}, {25.0, 18.0}}, label: '+11', value: +11
+                                Other, 0x11270aa80, {{341.0, 572.0}, {41.0, 42.0}}
+                                  StaticText, 0x11270b700, {{354.0, 582.0}, {18.0, 22.0}}, label: '31', value: 31
+                              Other, 0x11270a300, {{16.0, 613.0}, {366.0, 49.0}}
+                                Other, 0x11270bd40, {{16.0, 613.0}, {35.0, 49.0}}
+                                  StaticText, 0x112709900, {{43.0, 627.0}, {130.0, 19.0}}, label: '3, Champions League', value: 3, Champions League
+                                Other, 0x11270b480, {{50.0, 613.0}, {158.0, 49.0}}
+                                  StaticText, 0x11270b980, {{80.0, 620.0}, {99.0, 35.0}}, label: 'Brighton & Hove Albion', value: Brighton & Hove Al...
+                                Other, 0x112708f00, {{207.0, 613.0}, {26.0, 49.0}}
+                                  StaticText, 0x11270bac0, {{214.0, 628.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x11270ae40, {{232.0, 613.0}, {26.0, 49.0}}
+                                  StaticText, 0x11270b200, {{247.0, 628.0}, {9.0, 19.0}}, label: '9', value: 9
+                                Other, 0x11270a080, {{257.0, 613.0}, {26.0, 49.0}}
+                                  StaticText, 0x11270b340, {{272.0, 628.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x11270a440, {{282.0, 613.0}, {26.0, 49.0}}
+                                  StaticText, 0x11270abc0, {{297.0, 628.0}, {9.0, 19.0}}, label: '4', value: 4
+                                Other, 0x11270b840, {{307.0, 613.0}, {35.0, 49.0}}
+                                  StaticText, 0x1127097c0, {{315.0, 628.0}, {25.0, 19.0}}, label: '+21', value: +21
+                                Other, 0x112709f40, {{341.0, 613.0}, {41.0, 49.0}}
+                                  StaticText, 0x112709cc0, {{354.0, 626.0}, {18.0, 22.0}}, label: '30', value: 30
+                              Other, 0x112709680, {{16.0, 661.0}, {366.0, 42.0}}
+                                Other, 0x11270bc00, {{16.0, 661.0}, {35.0, 42.0}}
+                                  StaticText, 0x112709180, {{43.0, 671.0}, {130.0, 19.0}}, label: '4, Champions League', value: 4, Champions League
+                                Other, 0x11270a940, {{50.0, 661.0}, {158.0, 42.0}}
+                                  StaticText, 0x112709540, {{80.0, 672.0}, {56.0, 19.0}}, label: 'Liverpool', value: Liverpool
+                                Other, 0x112709a40, {{207.0, 661.0}, {26.0, 42.0}}
+                                  StaticText, 0x11270b0c0, {{214.0, 672.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x11270a6c0, {{232.0, 661.0}, {26.0, 42.0}}
+                                  StaticText, 0x11270a580, {{247.0, 672.0}, {9.0, 19.0}}, label: '8', value: 8
+                                Other, 0x11270ad00, {{257.0, 661.0}, {26.0, 42.0}}
+                                  StaticText, 0x11270a800, {{272.0, 672.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x11270b5c0, {{282.0, 661.0}, {26.0, 42.0}}
+                                  StaticText, 0x112709e00, {{297.0, 672.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x11270af80, {{307.0, 661.0}, {35.0, 42.0}}
+                                  StaticText, 0x112709b80, {{323.0, 672.0}, {17.0, 19.0}}, label: '+7', value: +7
+                                Other, 0x112708a00, {{341.0, 661.0}, {41.0, 42.0}}
+                                  StaticText, 0x112708780, {{354.0, 671.0}, {18.0, 22.0}}, label: '29', value: 29
+                              Other, 0x1127092c0, {{16.0, 702.0}, {366.0, 42.0}}
+                                Other, 0x112709400, {{16.0, 702.0}, {35.0, 42.0}}
+                                  StaticText, 0x112708500, {{43.0, 713.0}, {105.0, 19.0}}, label: '5, Europa League', value: 5, Europa League
+                                Other, 0x112708000, {{50.0, 702.0}, {158.0, 42.0}}
+                                  StaticText, 0x112708280, {{80.0, 714.0}, {80.0, 19.0}}, label: 'Leeds United', value: Leeds United
+                                Other, 0x11270a1c0, {{207.0, 702.0}, {26.0, 42.0}}
+                                  StaticText, 0x1127083c0, {{214.0, 714.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x112708b40, {{232.0, 702.0}, {26.0, 42.0}}
+                                  StaticText, 0x112708640, {{247.0, 714.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x112708c80, {{257.0, 702.0}, {26.0, 42.0}}
+                                  StaticText, 0x112708dc0, {{272.0, 714.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x102a79400, {{282.0, 702.0}, {26.0, 42.0}}
+                                  StaticText, 0x102a7b980, {{297.0, 714.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x102a7b840, {{307.0, 702.0}, {35.0, 42.0}}
+                                  StaticText, 0x102a7b480, {{315.0, 714.0}, {25.0, 19.0}}, label: '+10', value: +10
+                                Other, 0x102a792c0, {{341.0, 702.0}, {41.0, 42.0}}
+                                  StaticText, 0x102a7b0c0, {{354.0, 712.0}, {18.0, 22.0}}, label: '27', value: 27
+                              Other, 0x102a7bd40, {{16.0, 743.0}, {366.0, 43.0}}
+                                Other, 0x102a7b700, {{16.0, 743.0}, {35.0, 43.0}}
+                                  StaticText, 0x102a7bc00, {{36.0, 755.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x102a7bac0, {{50.0, 743.0}, {158.0, 43.0}}
+                                  StaticText, 0x102a7abc0, {{80.0, 755.0}, {59.0, 19.0}}, label: 'Brentford', value: Brentford
+                                Other, 0x10fdb3700, {{207.0, 743.0}, {26.0, 43.0}}
+                                  StaticText, 0x10fdb08c0, {{214.0, 755.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x10fdb03c0, {{232.0, 743.0}, {26.0, 43.0}}
+                                  StaticText, 0x10fdb0640, {{247.0, 755.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x10fdb2bc0, {{257.0, 743.0}, {26.0, 43.0}}
+                                  StaticText, 0x10fdb0500, {{272.0, 755.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x10fdb17c0, {{282.0, 743.0}, {26.0, 43.0}}
+                                  StaticText, 0x10fdb2940, {{297.0, 755.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x10fdb0f00, {{307.0, 743.0}, {35.0, 43.0}}
+                                  StaticText, 0x10fdb0000, {{315.0, 755.0}, {25.0, 19.0}}, label: '+12', value: +12
+                                Other, 0x10fdb21c0, {{341.0, 743.0}, {41.0, 43.0}}
+                                  StaticText, 0x10fdb1900, {{354.0, 754.0}, {18.0, 22.0}}, label: '25', value: 25
+                              Other, 0x10fdb2d00, {{16.0, 785.0}, {366.0, 42.0}}
+                                Other, 0x10fdb1540, {{16.0, 785.0}, {35.0, 42.0}}
+                                  StaticText, 0x10fdb0280, {{36.0, 796.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x10fdb1040, {{50.0, 785.0}, {158.0, 42.0}}
+                                  StaticText, 0x10fdb0a00, {{80.0, 796.0}, {65.0, 19.0}}, label: 'Aston Villa', value: Aston Villa
+                                Other, 0x10fdb3e80, {{207.0, 785.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb1f40, {{214.0, 796.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x10fdb0140, {{232.0, 785.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb2580, {{247.0, 796.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x10fdb2a80, {{257.0, 785.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb0b40, {{272.0, 796.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x10fdb3840, {{282.0, 785.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb3340, {{297.0, 796.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x10fdb26c0, {{307.0, 785.0}, {35.0, 42.0}}
+                                  StaticText, 0x10fdb3480, {{323.0, 796.0}, {17.0, 19.0}}, label: '+6', value: +6
+                                Other, 0x10fdb3200, {{341.0, 785.0}, {41.0, 42.0}}
+                                  StaticText, 0x10fdb2080, {{354.0, 795.0}, {18.0, 22.0}}, label: '25', value: 25
+                              Other, 0x10fdb1a40, {{16.0, 826.0}, {366.0, 42.0}}
+                                Other, 0x10fdb35c0, {{16.0, 826.0}, {35.0, 42.0}}
+                                  StaticText, 0x10fdb3ac0, {{36.0, 838.0}, {9.0, 19.0}}, label: '8', value: 8
+                                Other, 0x10fdb3980, {{50.0, 826.0}, {158.0, 42.0}}
+                                  StaticText, 0x10fdb2800, {{80.0, 838.0}, {108.0, 19.0}}, label: 'Newcastle United', value: Newcastle United
+                                Other, 0x10fdb1400, {{207.0, 826.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb2440, {{214.0, 838.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x10fdb1680, {{232.0, 826.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb12c0, {{247.0, 838.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x10fdb2300, {{257.0, 826.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb3d40, {{272.0, 838.0}, {9.0, 19.0}}, label: '4', value: 4
+                                Other, 0x10fdb1180, {{282.0, 826.0}, {26.0, 42.0}}
+                                  StaticText, 0x10fdb3c00, {{297.0, 838.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x10fdb1cc0, {{307.0, 826.0}, {35.0, 42.0}}
+                                  StaticText, 0x10fdb1e00, {{323.0, 838.0}, {17.0, 19.0}}, label: '+4', value: +4
+                                Other, 0x10fdb0780, {{341.0, 826.0}, {41.0, 42.0}}
+                                  StaticText, 0x10fdb1b80, {{354.0, 836.0}, {18.0, 22.0}}, label: '25', value: 25
+                              Other, 0x10fdb30c0, {{16.0, 867.0}, {366.0, 43.0}}
+                                Other, 0x10fdb0dc0, {{16.0, 867.0}, {35.0, 43.0}}
+                                  StaticText, 0x10fdb0c80, {{36.0, 879.0}, {9.0, 19.0}}, label: '9', value: 9
+                                Other, 0x105881f40, {{50.0, 867.0}, {158.0, 43.0}}
+                                  StaticText, 0x105883480, {{80.0, 879.0}, {52.0, 19.0}}, label: 'Hull City', value: Hull City
+                                Other, 0x105882940, {{207.0, 867.0}, {26.0, 43.0}}
+                                  StaticText, 0x105883200, {{214.0, 879.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x105882d00, {{232.0, 867.0}, {26.0, 43.0}}
+                                  StaticText, 0x105883e80, {{247.0, 879.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x105881040, {{257.0, 867.0}, {26.0, 43.0}}
+                                  StaticText, 0x105882f80, {{272.0, 879.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x105880b40, {{282.0, 867.0}, {26.0, 43.0}}
+                                  StaticText, 0x1058830c0, {{297.0, 879.0}, {9.0, 19.0}}, label: '4', value: 4
+                                Other, 0x1058808c0, {{307.0, 867.0}, {35.0, 43.0}}
+                                  StaticText, 0x105882bc0, {{323.0, 879.0}, {17.0, 19.0}}, label: '+6', value: +6
+                                Other, 0x1058812c0, {{341.0, 867.0}, {41.0, 43.0}}
+                                  StaticText, 0x1058826c0, {{354.0, 877.0}, {18.0, 22.0}}, label: '24', value: 24
+                              Other, 0x105881680, {{16.0, 909.0}, {366.0, 42.0}}
+                                Other, 0x105882800, {{16.0, 909.0}, {35.0, 42.0}}
+                                  StaticText, 0x105883c00, {{28.0, 920.0}, {17.0, 19.0}}, label: '10', value: 10
+                                Other, 0x1058835c0, {{50.0, 909.0}, {158.0, 42.0}}
+                                  StaticText, 0x105883340, {{80.0, 920.0}, {51.0, 19.0}}, label: 'Chelsea', value: Chelsea
+                                Other, 0x105881900, {{207.0, 909.0}, {26.0, 42.0}}
+                                  StaticText, 0x105883840, {{214.0, 920.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x105882080, {{232.0, 909.0}, {26.0, 42.0}}
+                                  StaticText, 0x1058821c0, {{247.0, 920.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x105881cc0, {{257.0, 909.0}, {26.0, 42.0}}
+                                  StaticText, 0x105881540, {{272.0, 920.0}, {9.0, 19.0}}, label: '2', value: 2
+                                Other, 0x105882a80, {{282.0, 909.0}, {26.0, 42.0}}
+                                  StaticText, 0x105882e40, {{297.0, 920.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x1058817c0, {{307.0, 909.0}, {35.0, 42.0}}
+                                  StaticText, 0x105883ac0, {{323.0, 920.0}, {17.0, 19.0}}, label: '+1', value: +1
+                                Other, 0x105882300, {{341.0, 909.0}, {41.0, 42.0}}
+                                  StaticText, 0x105883980, {{355.0, 919.0}, {17.0, 22.0}}, label: '23', value: 23
+                              Other, 0x105881400, {{16.0, 950.0}, {366.0, 42.0}}
+                                Other, 0x105882440, {{16.0, 950.0}, {35.0, 42.0}}
+                                  StaticText, 0x105883700, {{28.0, 962.0}, {17.0, 19.0}}, label: '11', value: 11
+                                Other, 0x105883d40, {{50.0, 950.0}, {158.0, 42.0}}
+                                  StaticText, 0x112726d00, {{80.0, 962.0}, {84.0, 19.0}}, label: 'Bournemouth', value: Bournemouth
+                                Other, 0x112726bc0, {{207.0, 950.0}, {26.0, 42.0}}
+                                  StaticText, 0x112724a00, {{214.0, 962.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x112724f00, {{232.0, 950.0}, {26.0, 42.0}}
+                                  StaticText, 0x112724c80, {{247.0, 962.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x112726800, {{257.0, 950.0}, {26.0, 42.0}}
+                                  StaticText, 0x112727700, {{272.0, 962.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x112727d40, {{282.0, 950.0}, {26.0, 42.0}}
+                                  StaticText, 0x112725680, {{297.0, 962.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x112726080, {{307.0, 950.0}, {35.0, 42.0}}
+                                  StaticText, 0x1127243c0, {{331.0, 962.0}, {9.0, 19.0}}, label: '0', value: 0
+                                Other, 0x112727e80, {{341.0, 950.0}, {41.0, 42.0}}
+                                  StaticText, 0x112726300, {{354.0, 960.0}, {18.0, 22.0}}, label: '23', value: 23
+                              Other, 0x112726a80, {{16.0, 991.0}, {366.0, 43.0}}
+                                Other, 0x112725f40, {{16.0, 991.0}, {35.0, 43.0}}
+                                  StaticText, 0x112724b40, {{28.0, 1003.0}, {17.0, 19.0}}, label: '12', value: 12
+                                Other, 0x112726440, {{50.0, 991.0}, {158.0, 43.0}}
+                                  StaticText, 0x112725400, {{80.0, 1003.0}, {66.0, 19.0}}, label: 'Tottenham', value: Tottenham
+                                Other, 0x112724140, {{207.0, 991.0}, {26.0, 43.0}}
+                                  StaticText, 0x1127257c0, {{214.0, 1003.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x112724640, {{232.0, 991.0}, {26.0, 43.0}}
+                                  StaticText, 0x1127248c0, {{247.0, 1003.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x112725e00, {{257.0, 991.0}, {26.0, 43.0}}
+                                  StaticText, 0x112725900, {{272.0, 1003.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x1127261c0, {{282.0, 991.0}, {26.0, 43.0}}
+                                  StaticText, 0x1127252c0, {{297.0, 1003.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x112725b80, {{307.0, 991.0}, {35.0, 43.0}}
+                                  StaticText, 0x112725540, {{331.0, 1003.0}, {9.0, 19.0}}, label: '0', value: 0
+                                Other, 0x112725cc0, {{341.0, 991.0}, {41.0, 43.0}}
+                                  StaticText, 0x112726580, {{354.0, 1001.0}, {18.0, 22.0}}, label: '20', value: 20
+                              Other, 0x112724dc0, {{16.0, 1033.0}, {366.0, 42.0}}
+                                Other, 0x112724780, {{16.0, 1033.0}, {35.0, 42.0}}
+                                  StaticText, 0x112725040, {{28.0, 1044.0}, {17.0, 19.0}}, label: '13', value: 13
+                                Other, 0x112724500, {{50.0, 1033.0}, {158.0, 42.0}}
+                                  StaticText, 0x1127266c0, {{80.0, 1044.0}, {114.0, 19.0}}, label: 'Nottingham Forest', value: Nottingham Forest
+                                Other, 0x112725180, {{207.0, 1033.0}, {26.0, 42.0}}
+                                  StaticText, 0x112724280, {{214.0, 1044.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x112726940, {{232.0, 1033.0}, {26.0, 42.0}}
+                                  StaticText, 0x112724000, {{247.0, 1044.0}, {9.0, 19.0}}, label: '4', value: 4
+                                Other, 0x112725a40, {{257.0, 1033.0}, {26.0, 42.0}}
+                                  StaticText, 0x112706580, {{272.0, 1044.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x1127066c0, {{282.0, 1033.0}, {26.0, 42.0}}
+                                  StaticText, 0x112706800, {{297.0, 1044.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x112706940, {{307.0, 1033.0}, {35.0, 42.0}}
+                                  StaticText, 0x112706a80, {{326.0, 1044.0}, {14.0, 19.0}}, label: '-4', value: -4
+                                Other, 0x112706bc0, {{341.0, 1033.0}, {41.0, 42.0}}
+                                  StaticText, 0x112706d00, {{354.0, 1043.0}, {18.0, 22.0}}, label: '18', value: 18
+                              Other, 0x112706f80, {{16.0, 1074.0}, {366.0, 42.0}}
+                                Other, 0x1127070c0, {{16.0, 1074.0}, {35.0, 42.0}}
+                                  StaticText, 0x112707200, {{28.0, 1085.0}, {17.0, 19.0}}, label: '14', value: 14
+                                Other, 0x112707340, {{50.0, 1074.0}, {158.0, 42.0}}
+                                  StaticText, 0x112707480, {{80.0, 1085.0}, {48.0, 19.0}}, label: 'Everton', value: Everton
+                                Other, 0x112707e80, {{207.0, 1074.0}, {26.0, 42.0}}
+                                  StaticText, 0x112707c00, {{214.0, 1085.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x112707d40, {{232.0, 1074.0}, {26.0, 42.0}}
+                                  StaticText, 0x1127075c0, {{247.0, 1085.0}, {9.0, 19.0}}, label: '4', value: 4
+                                Other, 0x112707ac0, {{257.0, 1074.0}, {26.0, 42.0}}
+                                  StaticText, 0x112707700, {{272.0, 1085.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x112707980, {{282.0, 1074.0}, {26.0, 42.0}}
+                                  StaticText, 0x112707840, {{297.0, 1085.0}, {9.0, 19.0}}, label: '6', value: 6
+                                Other, 0x112706e40, {{307.0, 1074.0}, {35.0, 42.0}}
+                                  StaticText, 0x11273a940, {{326.0, 1085.0}, {14.0, 19.0}}, label: '-5', value: -5
+                                Other, 0x11273a440, {{341.0, 1074.0}, {41.0, 42.0}}
+                                  StaticText, 0x11273abc0, {{354.0, 1084.0}, {18.0, 22.0}}, label: '18', value: 18
+                              Other, 0x11273aa80, {{16.0, 1115.0}, {366.0, 42.0}}
+                                Other, 0x11273a800, {{16.0, 1115.0}, {35.0, 42.0}}
+                                  StaticText, 0x11273ad00, {{28.0, 1127.0}, {17.0, 19.0}}, label: '15', value: 15
+                                Other, 0x112738b40, {{50.0, 1115.0}, {158.0, 42.0}}
+                                  StaticText, 0x11273bac0, {{80.0, 1127.0}, {81.0, 19.0}}, label: 'Coventry City', value: Coventry City
+                                Other, 0x11273b700, {{207.0, 1115.0}, {26.0, 42.0}}
+                                  StaticText, 0x11273b480, {{214.0, 1127.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x112739040, {{232.0, 1115.0}, {26.0, 42.0}}
+                                  StaticText, 0x112738140, {{247.0, 1127.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x11273bc00, {{257.0, 1115.0}, {26.0, 42.0}}
+                                  StaticText, 0x112738c80, {{272.0, 1127.0}, {9.0, 19.0}}, label: '1', value: 1
+                                Other, 0x11273ae40, {{282.0, 1115.0}, {26.0, 42.0}}
+                                  StaticText, 0x11273b5c0, {{289.0, 1127.0}, {17.0, 19.0}}, label: '10', value: 10
+                                Other, 0x112738500, {{307.0, 1115.0}, {35.0, 42.0}}
+                                  StaticText, 0x11273b980, {{318.0, 1127.0}, {22.0, 19.0}}, label: '-17', value: -17
+                                Other, 0x11273b0c0, {{341.0, 1115.0}, {41.0, 42.0}}
+                                  StaticText, 0x1127388c0, {{354.0, 1125.0}, {18.0, 22.0}}, label: '16', value: 16
+                              Other, 0x112738a00, {{16.0, 1156.0}, {366.0, 43.0}}
+                                Other, 0x112738640, {{16.0, 1156.0}, {35.0, 43.0}}
+                                  StaticText, 0x112738000, {{28.0, 1168.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x11273b340, {{50.0, 1156.0}, {158.0, 43.0}}
+                                  StaticText, 0x112739cc0, {{80.0, 1168.0}, {71.0, 19.0}}, label: 'Sunderland', value: Sunderland
+                                Other, 0x11273af80, {{207.0, 1156.0}, {26.0, 43.0}}
+                                  StaticText, 0x11273be80, {{214.0, 1168.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x11272fd40, {{232.0, 1156.0}, {26.0, 43.0}}
+                                  StaticText, 0x11272cf00, {{247.0, 1168.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x11272c8c0, {{257.0, 1156.0}, {26.0, 43.0}}
+                                  StaticText, 0x11272d040, {{272.0, 1168.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x11272cb40, {{282.0, 1156.0}, {26.0, 43.0}}
+                                  StaticText, 0x11272cdc0, {{297.0, 1168.0}, {9.0, 19.0}}, label: '8', value: 8
+                                Other, 0x11272f340, {{307.0, 1156.0}, {35.0, 43.0}}
+                                  StaticText, 0x11272c3c0, {{318.0, 1168.0}, {22.0, 19.0}}, label: '-11', value: -11
+                                Other, 0x11272fe80, {{341.0, 1156.0}, {41.0, 43.0}}
+                                  StaticText, 0x11272df40, {{354.0, 1167.0}, {18.0, 22.0}}, label: '14', value: 14
+                              Other, 0x11272db80, {{16.0, 1198.0}, {366.0, 42.0}}
+                                Other, 0x11272d680, {{16.0, 1198.0}, {35.0, 42.0}}
+                                  StaticText, 0x11272ea80, {{28.0, 1209.0}, {17.0, 19.0}}, label: '17', value: 17
+                                Other, 0x11272e080, {{50.0, 1198.0}, {158.0, 42.0}}
+                                  StaticText, 0x11272e940, {{80.0, 1209.0}, {46.0, 19.0}}, label: 'Fulham', value: Fulham
+                                Other, 0x11272dcc0, {{207.0, 1198.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272e800, {{214.0, 1209.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x11272e300, {{232.0, 1198.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272e1c0, {{247.0, 1209.0}, {9.0, 19.0}}, label: '2', value: 2
+                                Other, 0x11272c280, {{257.0, 1198.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272d400, {{272.0, 1209.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x11272d540, {{282.0, 1198.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272d7c0, {{297.0, 1209.0}, {9.0, 19.0}}, label: '7', value: 7
+                                Other, 0x11272e440, {{307.0, 1198.0}, {35.0, 42.0}}
+                                  StaticText, 0x11272de00, {{326.0, 1209.0}, {14.0, 19.0}}, label: '-8', value: -8
+                                Other, 0x11272cc80, {{341.0, 1198.0}, {41.0, 42.0}}
+                                  StaticText, 0x11272ed00, {{354.0, 1208.0}, {18.0, 22.0}}, label: '13', value: 13
+                              Other, 0x11272e6c0, {{16.0, 1239.0}, {366.0, 42.0}}
+                                Other, 0x11272fc00, {{16.0, 1239.0}, {35.0, 42.0}}
+                                  StaticText, 0x11272e580, {{43.0, 1250.0}, {88.0, 19.0}}, label: '18, Relegation', value: 18, Relegation
+                                Other, 0x11272d900, {{50.0, 1239.0}, {158.0, 42.0}}
+                                  StaticText, 0x11272f840, {{80.0, 1251.0}, {87.0, 19.0}}, label: 'Crystal Palace', value: Crystal Palace
+                                Other, 0x11272f700, {{207.0, 1239.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272ebc0, {{214.0, 1251.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x11272c140, {{232.0, 1239.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272d2c0, {{247.0, 1251.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x11272c640, {{257.0, 1239.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272fac0, {{272.0, 1251.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x11272c500, {{282.0, 1239.0}, {26.0, 42.0}}
+                                  StaticText, 0x11272d180, {{289.0, 1251.0}, {17.0, 19.0}}, label: '10', value: 10
+                                Other, 0x11272f480, {{307.0, 1239.0}, {35.0, 42.0}}
+                                  StaticText, 0x11272ee40, {{318.0, 1251.0}, {22.0, 19.0}}, label: '-16', value: -16
+                                Other, 0x11272f5c0, {{341.0, 1239.0}, {41.0, 42.0}}
+                                  StaticText, 0x11272f0c0, {{354.0, 1249.0}, {18.0, 22.0}}, label: '12', value: 12
+                              Other, 0x11272c000, {{16.0, 1280.0}, {366.0, 43.0}}
+                                Other, 0x11272ca00, {{16.0, 1280.0}, {35.0, 43.0}}
+                                  StaticText, 0x11272ef80, {{43.0, 1291.0}, {88.0, 19.0}}, label: '19, Relegation', value: 19, Relegation
+                                Other, 0x11272f200, {{50.0, 1280.0}, {158.0, 43.0}}
+                                  StaticText, 0x11272da40, {{80.0, 1292.0}, {84.0, 19.0}}, label: 'Ipswich Town', value: Ipswich Town
+                                Other, 0x11272f980, {{207.0, 1280.0}, {26.0, 43.0}}
+                                  StaticText, 0x1126ec000, {{214.0, 1292.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x1126ec140, {{232.0, 1280.0}, {26.0, 43.0}}
+                                  StaticText, 0x1126ec280, {{247.0, 1292.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x1126ec3c0, {{257.0, 1280.0}, {26.0, 43.0}}
+                                  StaticText, 0x1126ec500, {{272.0, 1292.0}, {9.0, 19.0}}, label: '3', value: 3
+                                Other, 0x1126ec640, {{282.0, 1280.0}, {26.0, 43.0}}
+                                  StaticText, 0x1126ec780, {{289.0, 1292.0}, {17.0, 19.0}}, label: '10', value: 10
+                                Other, 0x1126ec8c0, {{307.0, 1280.0}, {35.0, 43.0}}
+                                  StaticText, 0x1126eca00, {{318.0, 1292.0}, {22.0, 19.0}}, label: '-17', value: -17
+                                Other, 0x1126ecb40, {{341.0, 1280.0}, {41.0, 43.0}}
+                                  StaticText, 0x1126ecc80, {{354.0, 1290.0}, {18.0, 22.0}}, label: '12', value: 12
+                              Other, 0x1126ecdc0, {{16.0, 1322.0}, {366.0, 42.0}}
+                                Other, 0x1126ecf00, {{16.0, 1322.0}, {35.0, 42.0}}
+                                  StaticText, 0x1126ed040, {{43.0, 1332.0}, {88.0, 19.0}}, label: '20, Relegation', value: 20, Relegation
+                                Other, 0x1126ed180, {{50.0, 1322.0}, {158.0, 42.0}}
+                                  StaticText, 0x1126ed2c0, {{80.0, 1333.0}, {115.0, 19.0}}, label: 'Manchester United', value: Manchester United
+                                Other, 0x1126ed400, {{207.0, 1322.0}, {26.0, 42.0}}
+                                  StaticText, 0x1126ed540, {{214.0, 1333.0}, {17.0, 19.0}}, label: '16', value: 16
+                                Other, 0x1126ed680, {{232.0, 1322.0}, {26.0, 42.0}}
+                                  StaticText, 0x1126ed7c0, {{247.0, 1333.0}, {9.0, 19.0}}, label: '2', value: 2
+                                Other, 0x1126ed900, {{257.0, 1322.0}, {26.0, 42.0}}
+                                  StaticText, 0x1126eda40, {{272.0, 1333.0}, {9.0, 19.0}}, label: '5', value: 5
+                                Other, 0x1126edb80, {{282.0, 1322.0}, {26.0, 42.0}}
+                                  StaticText, 0x1126edcc0, {{297.0, 1333.0}, {9.0, 19.0}}, label: '9', value: 9
+                                Other, 0x1126ede00, {{307.0, 1322.0}, {35.0, 42.0}}
+                                  StaticText, 0x1126edf40, {{318.0, 1333.0}, {22.0, 19.0}}, label: '-14', value: -14
+                                Other, 0x1126ee080, {{341.0, 1322.0}, {41.0, 42.0}}
+                                  StaticText, 0x1126ee1c0, {{354.0, 1332.0}, {18.0, 22.0}}, label: '11', value: 11
+                            Other, 0x1126ee300, {{18.0, 1373.0}, {362.0, 20.0}}, label: 'What the colors mean'
+                              Other, 0x1126ee440, {{18.0, 1373.0}, {130.0, 20.0}}
+                                StaticText, 0x1126ee580, {{37.0, 1374.0}, {111.0, 19.0}}, label: 'Champions League', value: Champions League
+                              Other, 0x1126ee6c0, {{163.0, 1373.0}, {106.0, 20.0}}
+                                StaticText, 0x1126ee800, {{182.0, 1374.0}, {87.0, 19.0}}, label: 'Europa League', value: Europa League
+                              Other, 0x1126ee940, {{284.0, 1373.0}, {83.0, 20.0}}
+                                StaticText, 0x1126eea80, {{303.0, 1374.0}, {63.0, 19.0}}, label: 'Relegation', value: Relegation
+                            Other, 0x1126eebc0, {{18.0, 1402.0}, {362.0, 20.0}}
+                              StaticText, 0x1126eed00, {{18.0, 1402.0}, {341.0, 19.0}}, label: 'Premier League · 2026-27 season · your clubs highlighted.', value: Premier League · 2...
+                        Other, 0x1126eee40, {{0.0, 578.0}, {695.0, 100.0}}, label: 'Main menu, navigation'
+                          Link, 0x1126eef80, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK'
+                            StaticText, 0x1126ef0c0, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK
+                          Link, 0x1126ef200, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES'
+                            StaticText, 0x1126ef340, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', value: TABLES
+                          Link, 0x1126ef480, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS'
+                            StaticText, 0x1126ef5c0, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', value: NEWS
+                          Link, 0x1126ef700, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING'
+                            StaticText, 0x1126ef840, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING
+                          Link, 0x1126ef980, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS'
+                            StaticText, 0x1126efac0, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', value: APPS
+              Other, 0x1126efc00, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x1126efd40, {{460.0, 62.0}, {3.0, 554.0}}
+              Other, 0x1126efe80, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x1126f8000, {{11.0, 672.0}, {393.0, 3.0}}
+              Other, 0x1126f8140, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x1126f8280, {{460.0, 62.0}, {3.0, 554.0}}
+              Other, 0x1126f83c0, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x1126f8500, {{11.0, 672.0}, {393.0, 3.0}}
+    Window, 0x1126f8640, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x1126f8780, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x1126f88c0, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x106b76080, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x1126f8a00, pid: 50850, label: 'Pitchside'
+  }

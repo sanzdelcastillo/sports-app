@@ -1,0 +1,133 @@
+Attributes: Application, 0x105882bc0, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x105882bc0, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x105882940, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x1058817c0, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x105881680, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x105881f40, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x105881400, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x105881cc0, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x105882080, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x1058821c0, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x105882300, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x105882440, {{0.0, 2.0}, {466.0, 676.0}}
+                      Other, 0x105882580, {{0.0, 2.0}, {466.0, 1540.0}}, label: 'Pitchside: your week in soccer', Focused
+                        Other, 0x105881e00, {{14.0, 13.0}, {378.0, 1393.0}}, label: 'main', Focused
+                          Other, 0x105883480, {{16.0, 13.0}, {376.0, 49.0}}, label: 'section header', Focused
+                            Link, 0x105883840, {{16.0, 17.0}, {154.0, 36.0}}, label: 'Pitchside home', Focused
+                              StaticText, 0x105883700, {{54.0, 17.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH, Focused
+                              StaticText, 0x105882d00, {{119.0, 17.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE, Focused
+                            Link, 0x105882a80, {{348.0, 13.0}, {44.0, 44.0}}, label: 'Settings', Focused
+                          Other, 0x105882e40, {{16.0, 68.0}, {228.0, 35.0}}, label: 'YOUR WEEK IN SOCCER', value: 1, Focused
+                            StaticText, 0x1058830c0, {{16.0, 68.0}, {228.0, 35.0}}, label: 'YOUR WEEK IN SOCCER', value: YOUR WEEK IN SOCCER, Focused
+                          Other, 0x105883340, {{16.0, 102.0}, {228.0, 18.0}}, Focused
+                            StaticText, 0x105882f80, {{16.0, 102.0}, {112.0, 18.0}}, label: 'Kickoffs in EST', value: Kickoffs in EST, Focused
+                          Button, 0x105883200, {{276.0, 77.0}, {107.0, 37.0}}, label: 'Hide scores', Focused
+                          Other, 0x105882800, {{16.0, 129.0}, {366.0, 320.0}}, label: 'Next up, region', Focused
+                            Other, 0x1058835c0, {{16.0, 129.0}, {366.0, 320.0}}, label: 'article', Focused
+                              Link, 0x105883c00, {{17.0, 130.0}, {364.0, 216.0}}, label: 'Coventry City vs Chelsea, Sun, Dec 27, 9:00 AM, Premier League, Needs USA Network', Focused
+                                StaticText, 0x1058826c0, {{33.0, 147.0}, {274.0, 18.0}}, label: 'Next up · Sun, Dec 27 · Premier League', value: Next up · Sun, Dec..., Focused
+                                StaticText, 0x105883980, {{42.0, 177.0}, {125.0, 18.0}}, label: 'Needs USA Network', value: Needs USA Network, Focused
+                                StaticText, 0x105881900, {{33.0, 212.0}, {70.0, 54.0}}, label: '9:00', value: 9:00, Focused
+                                StaticText, 0x105880b40, {{33.0, 260.0}, {44.0, 18.0}}, label: 'AM EST', value: AM EST, Focused
+                                StaticText, 0x105883d40, {{33.0, 280.0}, {65.0, 18.0}}, label: 'IN 4 DAYS', value: IN 4 DAYS, Focused
+                                StaticText, 0x1058808c0, {{193.0, 219.0}, {115.0, 30.0}}, label: 'Coventry City', value: Coventry City, Focused
+                                StaticText, 0x105883ac0, {{193.0, 267.0}, {68.0, 30.0}}, label: 'Chelsea', value: Chelsea, Focused
+                                Link, 0x1058812c0, {{33.0, 316.0}, {224.0, 18.0}}, label: 'Coventry Building Society Arena', Focused
+                                  StaticText, 0x105883e80, {{33.0, 316.0}, {224.0, 18.0}}, label: 'Coventry Building Society Arena', value: Coventry Building ..., Focused
+                              Switch, 0x105881040, {{156.0, 354.0}, {37.0, 37.0}}, label: 'Save to catch up later: Coventry City vs Chelsea', value: 0, Focused
+                              Link, 0x105881540, {{215.0, 363.0}, {121.0, 19.0}}, label: 'Check USA Network', Focused
+                                StaticText, 0x102a792c0, {{215.0, 363.0}, {121.0, 19.0}}, label: 'Check USA Network', value: Check USA Network, Focused
+                              Other, 0x102a7bac0, {{17.0, 402.0}, {364.0, 47.0}}, Focused
+                                StaticText, 0x102a7abc0, {{33.0, 414.0}, {234.0, 20.0}}, label: 'Chelsea are 10th, Coventry City 15th.', value: Chelsea are 10th, ..., Focused
+                          Link, 0x102a7bd40, {{16.0, 461.0}, {366.0, 69.0}}, label: 'Tonight on your apps. Nothing more today. See the days ahead', Focused
+                            Link, 0x102a7bc00, {{65.0, 473.0}, {168.0, 24.0}}, label: 'TONIGHT ON YOUR APPS', Focused
+                              StaticText, 0x102a7b980, {{65.0, 473.0}, {168.0, 24.0}}, label: 'TONIGHT ON YOUR APPS', value: TONIGHT ON YOUR APPS, Focused
+                            StaticText, 0x102a7b840, {{65.0, 498.0}, {235.0, 19.0}}, label: 'Nothing more today. See the days ahead', value: Nothing more today..., Focused
+                          Link, 0x102a7b700, {{16.0, 539.0}, {366.0, 70.0}}, label: 'I have two hours. The best game for the time you have', Focused
+                            Link, 0x102a7b480, {{65.0, 552.0}, {132.0, 24.0}}, label: 'I HAVE TWO HOURS', Focused
+                              StaticText, 0x102a7b0c0, {{65.0, 552.0}, {132.0, 24.0}}, label: 'I HAVE TWO HOURS', value: I HAVE TWO HOURS, Focused
+                            StaticText, 0x102a79400, {{65.0, 577.0}, {212.0, 19.0}}, label: 'The best game for the time you have', value: The best game for ..., Focused
+                          Other, 0x106a7c000, {{14.0, 626.0}, {370.0, 164.0}}, label: 'complementary', Focused
+                            Other, 0x106a7c140, {{14.0, 626.0}, {370.0, 164.0}}, label: 'What you follow, region', Focused
+                              StaticText, 0x106a7c280, {{16.0, 626.0}, {95.0, 25.0}}, label: 'YOU FOLLOW', value: YOU FOLLOW, Focused
+                              Other, 0x106a7c3c0, {{14.0, 658.0}, {370.0, 132.0}}, label: 'Next game for everything you follow', Focused
+                                Link, 0x106a7c500, {{14.0, 660.0}, {118.0, 122.0}}, label: 'Chelsea. Coventry City vs Chelsea, Sun, Dec 27, 9:00 AM, Premier League, Needs USA Network', Focused
+                                  StaticText, 0x106a7c640, {{61.0, 709.0}, {24.0, 21.0}}, label: 'CHE', value: CHE, Focused
+                                  StaticText, 0x106a7c780, {{33.0, 731.0}, {80.0, 18.0}}, label: 'Sun 9:00 AM', value: Sun 9:00 AM, Focused
+                                  StaticText, 0x106a7c8c0, {{55.0, 753.0}, {36.0, 18.0}}, label: '@ COV', value: @ COV, Focused
+                                StaticText, 0x106a7ca00, {{198.0, 672.0}, {81.0, 22.0}}, label: 'Real Madrid', value: Real Madrid, Focused
+                                StaticText, 0x106a7cb40, {{163.0, 731.0}, {72.0, 18.0}}, label: 'Next Jan 3', value: Next Jan 3, Focused
+                                StaticText, 0x106a7cc80, {{324.0, 672.0}, {79.0, 22.0}}, label: 'Inter Miami', value: Inter Miami, Focused
+                                StaticText, 0x106a7cdc0, {{285.0, 731.0}, {80.0, 18.0}}, label: 'Next Jan 19', value: Next Jan 19, Focused
+                          Other, 0x106a7cf00, {{16.0, 803.0}, {366.0, 162.0}}, label: 'Your week in numbers, region', Focused
+                            Other, 0x106a7d040, {{32.0, 814.0}, {334.0, 52.0}}, Focused
+                              Other, 0x106a7d180, {{32.0, 848.0}, {106.0, 18.0}}, Focused
+                                StaticText, 0x106a7d2c0, {{32.0, 848.0}, {36.0, 18.0}}, label: 'Games', value: Games, Focused
+                              Other, 0x106a7d400, {{32.0, 814.0}, {106.0, 37.0}}, Focused
+                                StaticText, 0x106a7d540, {{32.0, 814.0}, {14.0, 37.0}}, label: '2', value: 2, Focused
+                              Other, 0x106a7d680, {{146.0, 848.0}, {106.0, 18.0}}, Focused
+                                StaticText, 0x106a7d7c0, {{146.0, 848.0}, {87.0, 18.0}}, label: 'In your apps', value: In your apps, Focused
+                              Other, 0x106a7d900, {{146.0, 814.0}, {106.0, 37.0}}, Focused
+                                StaticText, 0x106a7da40, {{146.0, 814.0}, {9.0, 37.0}}, label: '1', value: 1, Focused
+                              Other, 0x106a7db80, {{260.0, 848.0}, {106.0, 18.0}}, Focused
+                                StaticText, 0x106a7dcc0, {{260.0, 848.0}, {80.0, 18.0}}, label: 'Overlapping', value: Overlapping, Focused
+                              Other, 0x106a7de00, {{260.0, 814.0}, {106.0, 37.0}}, Focused
+                                StaticText, 0x106a7df40, {{260.0, 814.0}, {14.0, 37.0}}, label: '0', value: 0, Focused
+                            Other, 0x106a7e080, {{32.0, 874.0}, {334.0, 21.0}}, Focused
+                              StaticText, 0x106a7e1c0, {{32.0, 875.0}, {141.0, 20.0}}, label: '1 needs USA Network.', value: 1 needs USA Network., Focused
+                            Link, 0x106a7e300, {{45.0, 919.0}, {99.0, 20.0}}, label: 'Share my week', Focused
+                              StaticText, 0x106a7e440, {{45.0, 919.0}, {99.0, 20.0}}, label: 'Share my week', value: Share my week, Focused
+                            Link, 0x106a7e580, {{177.0, 919.0}, {60.0, 20.0}}, label: 'Calendar', Focused
+                              StaticText, 0x106a7e6c0, {{177.0, 919.0}, {60.0, 20.0}}, label: 'Calendar', value: Calendar, Focused
+                            Link, 0x106a7e800, {{270.0, 919.0}, {55.0, 20.0}}, label: 'My apps', Focused
+                              StaticText, 0x106a7e940, {{270.0, 919.0}, {55.0, 20.0}}, label: 'My apps', value: My apps, Focused
+                          Other, 0x106a7ea80, {{16.0, 980.0}, {366.0, 55.0}}, label: 'This week or results', Focused
+                            Button, 0x106a7ebc0, {{21.0, 985.0}, {176.0, 45.0}}, label: 'THIS WEEK', Focused, Selected
+                            Button, 0x106a7ed00, {{201.0, 985.0}, {176.0, 45.0}}, label: 'RESULTS', Focused
+                          StaticText, 0x106a7ee40, {{16.0, 1052.0}, {94.0, 25.0}}, label: 'WED, DEC 30', value: WED, DEC 30, Focused
+                          Other, 0x106a7ef80, {{16.0, 1084.0}, {366.0, 204.0}}, label: 'article', Focused
+                            Link, 0x106a7f0c0, {{17.0, 1085.0}, {364.0, 151.0}}, label: 'Ipswich Town vs Chelsea, Wed, Dec 30, 3:15 PM, Premier League, In your apps, Peacock', Focused
+                              StaticText, 0x106a7f200, {{29.0, 1134.0}, {39.0, 33.0}}, label: '3:15', value: 3:15, Focused
+                              StaticText, 0x106a7f340, {{26.0, 1166.0}, {45.0, 18.0}}, label: 'PM EST', value: PM EST, Focused
+                              StaticText, 0x106a7f480, {{93.0, 1096.0}, {105.0, 18.0}}, label: 'Premier League', value: Premier League, Focused
+                              StaticText, 0x106a7f5c0, {{119.0, 1124.0}, {162.0, 18.0}}, label: 'In your apps · Peacock', value: In your apps · Pea..., Focused
+                              StaticText, 0x106a7f700, {{135.0, 1158.0}, {97.0, 25.0}}, label: 'Ipswich Town', value: Ipswich Town, Focused
+                              StaticText, 0x106a7f840, {{135.0, 1196.0}, {57.0, 25.0}}, label: 'Chelsea', value: Chelsea, Focused
+                            Switch, 0x106a7f980, {{181.0, 1242.0}, {37.0, 37.0}}, label: 'Save to catch up later: Ipswich Town vs Chelsea', value: 0, Focused
+                            Link, 0x106a7fac0, {{240.0, 1251.0}, {100.0, 19.0}}, label: 'Open in Peacock', Focused
+                              StaticText, 0x106a7fc00, {{240.0, 1251.0}, {100.0, 19.0}}, label: 'Open in Peacock', value: Open in Peacock, Focused
+                          Other, 0x106a7fd40, {{16.0, 1307.0}, {366.0, 45.0}}, Focused
+                            StaticText, 0x106a7fe80, {{62.0, 1320.0}, {224.0, 18.0}}, label: '3 teams · Updated 9 min ago', value: 3 teams · Updated ..., Focused
+                            Button, 0x106b5c000, {{279.0, 1307.0}, {63.0, 45.0}}, label: 'Refresh', Focused
+                          Other, 0x106b5c140, {{16.0, 1371.0}, {366.0, 35.0}}, Focused
+                            StaticText, 0x106b5c280, {{22.0, 1371.0}, {354.0, 35.0}}, label: 'Pitchside shows no video itself. Buttons open the app or channel.', value: Pitchside shows no..., Focused
+                        Other, 0x106b5c3c0, {{0.0, 578.0}, {695.0, 100.0}}, label: 'Main menu, navigation', Focused
+                          Link, 0x106b5c500, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', Focused
+                            StaticText, 0x106b5c640, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK, Focused
+                          Link, 0x106b5c780, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', Focused
+                            StaticText, 0x106b5c8c0, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', value: TABLES, Focused
+                          Link, 0x106b5ca00, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', Focused
+                            StaticText, 0x106b5cb40, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', value: NEWS, Focused
+                          Link, 0x106b5cc80, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', Focused
+                            StaticText, 0x106b5cdc0, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING, Focused
+                          Link, 0x106b5cf00, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', Focused
+                            StaticText, 0x106b5d040, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', value: APPS, Focused
+              Other, 0x106b5d180, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x106b5d2c0, {{460.0, 615.3}, {3.0, 7.0}}
+              Other, 0x106b5d400, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x106b5d540, {{401.3, 672.0}, {7.0, 3.0}}
+              Other, 0x106b5d680, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x106b5d7c0, {{460.0, 615.3}, {3.0, 7.0}}
+              Other, 0x106b5d900, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x106b5da40, {{401.3, 672.0}, {7.0, 3.0}}
+    Window, 0x106b5db80, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x106b5dcc0, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x106b5de00, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x105882bc0, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x106b5df40, pid: 50850, label: 'Pitchside'
+  }

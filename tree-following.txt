@@ -1,0 +1,102 @@
+Attributes: Application, 0x106b5d400, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x106b5d400, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x106b5fe80, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x106b5fc00, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x106b5cb40, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x106b5cf00, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x106b5f0c0, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x106b5fac0, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x106b5e080, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x106b5ca00, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x106b5db80, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x106b5ef80, {{0.0, 2.0}, {466.0, 676.0}}
+                      Other, 0x106b5de00, {{0.0, 2.0}, {466.0, 1421.0}}, label: 'Pitchside: your week in soccer'
+                        Other, 0x106b5f200, {{14.0, 13.0}, {378.0, 1286.0}}, label: 'main'
+                          Other, 0x106b5d680, {{16.0, 13.0}, {376.0, 49.0}}, label: 'section header'
+                            Link, 0x106b5e580, {{16.0, 17.0}, {154.0, 36.0}}, label: 'Pitchside home'
+                              StaticText, 0x106b5ea80, {{54.0, 17.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH
+                              StaticText, 0x106b5d540, {{119.0, 17.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE
+                            Link, 0x106b5e440, {{348.0, 13.0}, {44.0, 44.0}}, label: 'Settings'
+                          Other, 0x106b5ebc0, {{16.0, 71.0}, {366.0, 48.0}}, label: 'FOLLOWING', value: 1, Focused
+                            StaticText, 0x106b5da40, {{16.0, 71.0}, {167.0, 48.0}}, label: 'FOLLOWING', value: FOLLOWING, Focused
+                          Other, 0x106b5e800, {{16.0, 122.0}, {366.0, 21.0}}
+                            StaticText, 0x106b5f480, {{16.0, 122.0}, {233.0, 20.0}}, label: '3 teams. Tap one to add or remove it.', value: 3 teams. Tap one t...
+                          Other, 0x106b5c3c0, {{16.0, 156.0}, {366.0, 37.0}}, label: 'What you follow'
+                            Button, 0x106b5c500, {{16.0, 156.0}, {79.0, 37.0}}, label: 'Unfollow Chelsea'
+                            Button, 0x106b5ee40, {{100.0, 156.0}, {82.0, 37.0}}, label: 'Unfollow Real Madrid'
+                            Button, 0x106b5e300, {{187.0, 156.0}, {78.0, 37.0}}, label: 'Unfollow Inter Miami'
+                          SearchField, 0x106b5d900, {{16.0, 204.0}, {366.0, 45.0}}, label: 'Search any club, country or league', placeholderValue: 'Search any club, country or league', value: Search any club, c...
+                            Other, 0x106b5e940, {{31.0, 215.0}, {336.0, 23.0}}
+                              StaticText, 0x106b5f840, {{31.0, 215.0}, {247.0, 23.0}}, label: 'Search any club, country or league', value: Search any club, c...
+                            StaticText, 0x106b5c8c0, {{31.0, 215.0}, {247.0, 23.0}}, label: 'Search any club, country or league', value: Search any club, c...
+                          Other, 0x106b5c000, {{14.0, 258.0}, {370.0, 49.0}}, label: 'Leagues'
+                            Button, 0x106b5c640, {{0.0, 262.0}, {107.0, 37.0}}, label: 'COMPETITIONS'
+                            Button, 0x106b5df40, {{0.0, 262.0}, {75.0, 37.0}}, label: 'PLAYERS'
+                            Button, 0x106b5c780, {{15.0, 262.0}, {121.0, 37.0}}, label: 'NATIONAL TEAMS'
+                            Button, 0x106b5f340, {{141.0, 262.0}, {119.0, 37.0}}, label: 'PREMIER LEAGUE', Selected
+                            Button, 0x106b5f700, {{265.0, 262.0}, {49.0, 37.0}}, label: 'MLS'
+                            Button, 0x106b5f5c0, {{319.0, 262.0}, {70.0, 37.0}}, label: 'LIGA MX'
+                            Button, 0x106b5fd40, {{394.0, 262.0}, {69.0, 37.0}}, label: 'LA LIGA'
+                            Button, 0x106b5dcc0, {{468.0, 262.0}, {58.0, 37.0}}, label: 'NWSL'
+                            Button, 0x106b5d180, {{531.0, 262.0}, {69.0, 37.0}}, label: 'SERIE A'
+                            Button, 0x106b5d7c0, {{605.0, 262.0}, {95.0, 37.0}}, label: 'BUNDESLIGA'
+                            Button, 0x106b5cdc0, {{705.0, 262.0}, {66.0, 37.0}}, label: 'LIGUE 1'
+                            Button, 0x106b5e1c0, {{776.0, 262.0}, {109.0, 37.0}}, label: 'CHAMPIONSHIP'
+                            Button, 0x106b5d2c0, {{890.0, 262.0}, {87.0, 37.0}}, label: 'EREDIVISIE'
+                            Button, 0x106b5ed00, {{982.0, 262.0}, {111.0, 37.0}}, label: 'LIGA PORTUGAL'
+                            Button, 0x106b5c140, {{1098.0, 262.0}, {161.0, 37.0}}, label: 'WOMEN'S SUPER LEAGUE'
+                            Button, 0x106b5e6c0, {{1264.0, 262.0}, {178.0, 37.0}}, label: 'CANADIAN PREMIER LEAGUE'
+                            Button, 0x106b5c280, {{1447.0, 262.0}, {100.0, 37.0}}, label: 'ALL LEAGUES'
+                          StaticText, 0x106b5f980, {{16.0, 334.0}, {126.0, 25.0}}, label: 'PREMIER LEAGUE', value: PREMIER LEAGUE
+                          Link, 0x106b5cc80, {{345.0, 337.0}, {28.0, 18.0}}, label: 'Premier League table'
+                            StaticText, 0x11273cb40, {{345.0, 337.0}, {28.0, 18.0}}, label: 'Premier League table', value: Table
+                          Switch, 0x11273e300, {{16.0, 376.0}, {117.0, 126.0}}, label: 'Arsenal Follow', value: 0
+                          Switch, 0x11273de00, {{140.0, 376.0}, {118.0, 126.0}}, label: 'Aston Villa Follow', value: 0
+                          Switch, 0x11273db80, {{265.0, 376.0}, {117.0, 126.0}}, label: 'Bournemouth Follow', value: 0
+                          Switch, 0x11273fc00, {{16.0, 509.0}, {117.0, 126.0}}, label: 'Brentford Follow', value: 0
+                          Switch, 0x11273fac0, {{140.0, 509.0}, {118.0, 126.0}}, label: 'Brighton & Hove Albion Follow', value: 0
+                          Switch, 0x11273d180, {{265.0, 509.0}, {117.0, 126.0}}, label: 'Chelsea Following', value: 1
+                          Switch, 0x11273e6c0, {{16.0, 642.0}, {117.0, 126.0}}, label: 'Coventry City Follow', value: 0
+                          Switch, 0x11273cf00, {{140.0, 642.0}, {118.0, 126.0}}, label: 'Crystal Palace Follow', value: 0
+                          Switch, 0x11273e800, {{265.0, 642.0}, {117.0, 126.0}}, label: 'Everton Follow', value: 0
+                          Switch, 0x11273fe80, {{16.0, 774.0}, {117.0, 126.0}}, label: 'Fulham Follow', value: 0
+                          Switch, 0x11273e1c0, {{140.0, 774.0}, {118.0, 126.0}}, label: 'Hull City Follow', value: 0
+                          Switch, 0x11273ed00, {{265.0, 774.0}, {117.0, 126.0}}, label: 'Ipswich Town Follow', value: 0
+                          Switch, 0x11273e940, {{16.0, 907.0}, {117.0, 126.0}}, label: 'Leeds United Follow', value: 0
+                          Switch, 0x11273da40, {{140.0, 907.0}, {118.0, 126.0}}, label: 'Liverpool Follow', value: 0
+                          Switch, 0x11273ee40, {{265.0, 907.0}, {117.0, 126.0}}, label: 'Manchester City Follow', value: 0
+                          Switch, 0x11273f0c0, {{16.0, 1040.0}, {117.0, 126.0}}, label: 'Manchester United Follow', value: 0
+                          Switch, 0x11273f340, {{140.0, 1040.0}, {118.0, 126.0}}, label: 'Newcastle United Follow', value: 0
+                          Switch, 0x11273ea80, {{265.0, 1040.0}, {117.0, 126.0}}, label: 'Nottingham Forest Follow', value: 0
+                          Switch, 0x11273c8c0, {{16.0, 1173.0}, {117.0, 126.0}}, label: 'Sunderland Follow', value: 0
+                          Switch, 0x11273f980, {{140.0, 1173.0}, {118.0, 126.0}}, label: 'Tottenham Follow', value: 0
+                        Other, 0x11273f700, {{0.0, 578.0}, {695.0, 100.0}}, label: 'Main menu, navigation'
+                          Link, 0x11273ebc0, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK'
+                            StaticText, 0x11273f200, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK
+                          Link, 0x11273f840, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES'
+                            StaticText, 0x11273d2c0, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', value: TABLES
+                          Link, 0x11273c640, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS'
+                            StaticText, 0x11273ca00, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', value: NEWS
+                          Link, 0x11273c3c0, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING'
+                            StaticText, 0x11273cc80, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING
+                          Link, 0x11273cdc0, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS'
+                            StaticText, 0x11273c500, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', value: APPS
+              Other, 0x11273e080, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x11273e580, {{460.0, 62.0}, {3.0, 263.7}}
+              Other, 0x11273d900, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x11273c780, {{11.0, 672.0}, {393.0, 3.0}}
+              Other, 0x11273d540, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x11273d7c0, {{460.0, 62.0}, {3.0, 263.7}}
+              Other, 0x11273f480, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x11273df40, {{11.0, 672.0}, {393.0, 3.0}}
+    Window, 0x11273f5c0, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x11273d680, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x11273d040, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x106b5d400, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x11273d400, pid: 50850, label: 'Pitchside'
+  }

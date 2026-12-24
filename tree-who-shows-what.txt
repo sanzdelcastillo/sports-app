@@ -1,0 +1,473 @@
+Attributes: Application, 0x106b70640, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x106b70640, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x106b71540, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x106b70000, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x106b70140, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x106b70280, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x106b703c0, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x106b70500, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x106b70780, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x106b708c0, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x106b70a00, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x106b70b40, {{0.0, 2.0}, {466.0, 676.0}}
+                      Other, 0x102a7bd40, {{0.0, 2.0}, {466.0, 4891.0}}, label: 'Pitchside: your week in soccer'
+                        Other, 0x102a7bac0, {{16.0, 13.0}, {376.0, 4766.0}}, label: 'main'
+                          Other, 0x102a7b700, {{16.0, 13.0}, {376.0, 49.0}}, label: 'section header'
+                            Link, 0x102a7bc00, {{16.0, 17.0}, {154.0, 36.0}}, label: 'Pitchside home'
+                              StaticText, 0x102a79400, {{54.0, 17.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH
+                              StaticText, 0x102a7b0c0, {{119.0, 17.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE
+                            Link, 0x102a7b980, {{348.0, 13.0}, {44.0, 44.0}}, label: 'Settings'
+                          Link, 0x102a7abc0, {{33.0, 82.0}, {35.0, 20.0}}, label: 'Apps'
+                            StaticText, 0x102a792c0, {{33.0, 82.0}, {35.0, 20.0}}, label: 'Apps', value: Apps
+                          Other, 0x102a7b480, {{16.0, 117.0}, {366.0, 48.0}}, label: 'WHO SHOWS WHAT', value: 1, Focused
+                            StaticText, 0x102a7b840, {{16.0, 117.0}, {268.0, 48.0}}, label: 'WHO SHOWS WHAT', value: WHO SHOWS WHAT, Focused
+                          Other, 0x106b5b980, {{16.0, 168.0}, {366.0, 41.0}}
+                            StaticText, 0x106b59f40, {{16.0, 168.0}, {327.0, 40.0}}, label: 'Where each competition is shown this season. Tap a service to see its games this week.', value: Where each competi...
+                          Other, 0x106b5a800, {{16.0, 222.0}, {366.0, 55.0}}, label: 'Where you watch'
+                            Switch, 0x106b5bd40, {{21.0, 227.0}, {116.0, 45.0}}, label: 'UNITED STATES', value: 1
+                            Switch, 0x106b58640, {{141.0, 227.0}, {116.0, 45.0}}, label: 'CANADA', value: 0
+                            Switch, 0x106b59400, {{261.0, 227.0}, {116.0, 45.0}}, label: 'MEXICO', value: 0
+                          SearchField, 0x106b58500, {{16.0, 288.0}, {366.0, 45.0}}, label: 'Search a competition or an app', placeholderValue: 'Search a competition or an app', value: Search a competiti...
+                            Other, 0x106b58c80, {{31.0, 299.0}, {336.0, 23.0}}
+                              StaticText, 0x106b59b80, {{31.0, 299.0}, {223.0, 23.0}}, label: 'Search a competition or an app', value: Search a competiti...
+                            StaticText, 0x106b583c0, {{31.0, 299.0}, {223.0, 23.0}}, label: 'Search a competition or an app', value: Search a competiti...
+                          Other, 0x106b58dc0, {{16.0, 360.0}, {366.0, 25.0}}, label: 'LEAGUES', value: 2
+                            StaticText, 0x106b5af80, {{16.0, 360.0}, {67.0, 25.0}}, label: 'LEAGUES', value: LEAGUES
+                          Other, 0x106b5a300, {{31.0, 406.0}, {336.0, 24.0}}, label: 'Premier League', value: 3
+                            StaticText, 0x106b59a40, {{31.0, 406.0}, {110.0, 24.0}}, label: 'Premier League', value: Premier League
+                          Link, 0x106b59680, {{31.0, 426.0}, {75.0, 34.0}}, label: 'In your apps Peacock'
+                            Image, 0x106b58a00, {{31.0, 437.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x106b5b840, {{47.0, 432.0}, {59.0, 22.0}}, label: 'Peacock', value: Peacock
+                          StaticText, 0x106b59540, {{105.0, 432.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x106b5a940, {{126.0, 432.0}, {94.0, 22.0}}, label: 'USA Network'
+                            StaticText, 0x106b58280, {{126.0, 432.0}, {94.0, 22.0}}, label: 'USA Network', value: USA Network
+                          StaticText, 0x106b5aa80, {{224.0, 434.0}, {86.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x106b59180, {{31.0, 454.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x106b5b700, {{112.0, 454.0}, {27.0, 19.0}}, label: 'NBC'
+                            StaticText, 0x106b59900, {{112.0, 454.0}, {27.0, 19.0}}, label: 'NBC', value: NBC
+                          StaticText, 0x106b5b5c0, {{138.0, 454.0}, {8.0, 19.0}}, label: ',', value: , 
+                          Link, 0x106b5b200, {{145.0, 454.0}, {127.0, 19.0}}, label: 'Telemundo (Spanish)'
+                            StaticText, 0x106b59cc0, {{145.0, 454.0}, {127.0, 19.0}}, label: 'Telemundo (Spanish)', value: Telemundo (Spanish)
+                          StaticText, 0x106b58f00, {{271.0, 454.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x106b58b40, {{31.0, 454.0}, {321.0, 39.0}}, label: 'Universo (Spanish)'
+                            StaticText, 0x106b5bc00, {{31.0, 454.0}, {321.0, 39.0}}, label: 'Universo (Spanish)', value: Universo (Spanish)
+                          Other, 0x106b588c0, {{31.0, 516.0}, {336.0, 24.0}}, label: 'La Liga', value: 3
+                            StaticText, 0x106b5a1c0, {{31.0, 516.0}, {51.0, 24.0}}, label: 'La Liga', value: La Liga
+                          Link, 0x106b58000, {{31.0, 536.0}, {64.0, 34.0}}, label: 'In your apps ESPN+'
+                            Image, 0x106b5a580, {{31.0, 547.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x106b5a440, {{47.0, 542.0}, {48.0, 22.0}}, label: 'ESPN+', value: ESPN+
+                          StaticText, 0x106b5a080, {{31.0, 564.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x106b58140, {{112.0, 564.0}, {151.0, 19.0}}, label: 'ESPN Deportes (Spanish)'
+                            StaticText, 0x106b5bac0, {{112.0, 564.0}, {151.0, 19.0}}, label: 'ESPN Deportes (Spanish)', value: ESPN Deportes (Spa...
+                          Other, 0x106b5b0c0, {{31.0, 607.0}, {336.0, 24.0}}, label: 'Serie A', value: 3
+                            StaticText, 0x106b59040, {{31.0, 607.0}, {49.0, 24.0}}, label: 'Serie A', value: Serie A
+                          Link, 0x106b5be80, {{31.0, 627.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x106b5ae40, {{31.0, 638.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x106b597c0, {{47.0, 633.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x106b5abc0, {{132.0, 633.0}, {34.0, 22.0}}, label: 'and', value:  and 
+                          Link, 0x106b58780, {{165.0, 627.0}, {144.0, 34.0}}, label: 'In your apps Peacock (Spanish)'
+                            Image, 0x106b592c0, {{165.0, 638.0}, {14.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x106b5b480, {{181.0, 633.0}, {128.0, 22.0}}, label: 'Peacock (Spanish)', value: Peacock (Spanish)
+                          StaticText, 0x106b5a6c0, {{31.0, 655.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x106b5b340, {{112.0, 655.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x106b59e00, {{112.0, 655.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          StaticText, 0x105883700, {{233.0, 655.0}, {8.0, 19.0}}, label: ',', value: , 
+                          Link, 0x105882d00, {{240.0, 655.0}, {126.0, 19.0}}, label: 'Telemundo (Spanish)'
+                            StaticText, 0x1058821c0, {{240.0, 655.0}, {126.0, 19.0}}, label: 'Telemundo (Spanish)', value: Telemundo (Spanish)
+                          StaticText, 0x105883c00, {{31.0, 675.0}, {25.0, 19.0}}, label: 'and', value: and 
+                          Link, 0x1058817c0, {{55.0, 675.0}, {113.0, 19.0}}, label: 'Universo (Spanish)'
+                            StaticText, 0x105883ac0, {{55.0, 675.0}, {113.0, 19.0}}, label: 'Universo (Spanish)', value: Universo (Spanish)
+                          Other, 0x105882440, {{31.0, 717.0}, {336.0, 24.0}}, label: 'Bundesliga', value: 3
+                            StaticText, 0x105882e40, {{31.0, 717.0}, {77.0, 24.0}}, label: 'Bundesliga', value: Bundesliga
+                          Link, 0x1058830c0, {{31.0, 743.0}, {98.0, 22.0}}, label: 'Fandango free'
+                            StaticText, 0x105883d40, {{31.0, 743.0}, {98.0, 22.0}}, label: 'Fandango free', value: Fandango free
+                          StaticText, 0x105883480, {{128.0, 743.0}, {33.0, 22.0}}, label: 'and', value:  and 
+                          Link, 0x105881cc0, {{160.0, 737.0}, {145.0, 34.0}}, label: 'In your apps Peacock (Spanish)'
+                            Image, 0x105881680, {{160.0, 748.0}, {14.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x105883980, {{176.0, 743.0}, {129.0, 22.0}}, label: 'Peacock (Spanish)', value: Peacock (Spanish)
+                          StaticText, 0x105882bc0, {{31.0, 766.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x105882800, {{112.0, 766.0}, {81.0, 19.0}}, label: 'USA Network'
+                            StaticText, 0x1058812c0, {{112.0, 766.0}, {81.0, 19.0}}, label: 'USA Network', value: USA Network
+                          StaticText, 0x1058808c0, {{192.0, 766.0}, {7.0, 19.0}}, label: ',', value: , 
+                          Link, 0x105880b40, {{198.0, 766.0}, {127.0, 19.0}}, label: 'Telemundo (Spanish)'
+                            StaticText, 0x105881540, {{198.0, 766.0}, {127.0, 19.0}}, label: 'Telemundo (Spanish)', value: Telemundo (Spanish)
+                          StaticText, 0x105882f80, {{324.0, 766.0}, {26.0, 19.0}}, label: 'and', value:  and
+                          Link, 0x105882940, {{31.0, 785.0}, {112.0, 19.0}}, label: 'Universo (Spanish)'
+                            StaticText, 0x105881040, {{31.0, 785.0}, {112.0, 19.0}}, label: 'Universo (Spanish)', value: Universo (Spanish)
+                          Other, 0x1058835c0, {{31.0, 828.0}, {336.0, 24.0}}, label: 'Ligue 1', value: 3
+                            StaticText, 0x105883840, {{31.0, 828.0}, {48.0, 24.0}}, label: 'Ligue 1', value: Ligue 1
+                          Link, 0x105883340, {{31.0, 853.0}, {35.0, 22.0}}, label: 'beIN'
+                            StaticText, 0x105881400, {{31.0, 853.0}, {35.0, 22.0}}, label: 'beIN', value: beIN
+                          StaticText, 0x105883200, {{31.0, 876.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x105882a80, {{112.0, 870.0}, {56.0, 31.0}}, label: 'Tubi free'
+                            StaticText, 0x1058826c0, {{112.0, 876.0}, {27.0, 19.0}}, label: 'Tubi', value: Tubi
+                            StaticText, 0x105881900, {{143.0, 876.0}, {25.0, 19.0}}, label: 'free', value: free
+                          Other, 0x10fdb2a80, {{31.0, 919.0}, {336.0, 24.0}}, label: 'Major League Soccer', value: 3
+                            StaticText, 0x10fdb3480, {{31.0, 918.0}, {145.0, 24.0}}, label: 'Major League Soccer', value: Major League Soccer
+                          Link, 0x10fdb2940, {{31.0, 944.0}, {63.0, 22.0}}, label: 'Apple TV'
+                            StaticText, 0x10fdb0b40, {{31.0, 944.0}, {63.0, 22.0}}, label: 'Apple TV', value: Apple TV
+                          StaticText, 0x10fdb35c0, {{31.0, 967.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x10fdb2800, {{112.0, 967.0}, {24.0, 19.0}}, label: 'FS1'
+                            StaticText, 0x10fdb2300, {{112.0, 967.0}, {24.0, 19.0}}, label: 'FS1', value: FS1
+                          Other, 0x10fdb1a40, {{31.0, 1009.0}, {336.0, 24.0}}, label: 'Liga MX', value: 3
+                            StaticText, 0x10fdb1cc0, {{31.0, 1009.0}, {54.0, 24.0}}, label: 'Liga MX', value: Liga MX
+                          StaticText, 0x10fdb0640, {{31.0, 1035.0}, {199.0, 19.0}}, label: 'Chivas, Tigres and Juárez at home', value: Chivas, Tigres and...
+                          Link, 0x10fdb1900, {{31.0, 1048.0}, {144.0, 34.0}}, label: 'In your apps Peacock (Spanish)'
+                            Image, 0x10fdb0000, {{31.0, 1059.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x10fdb3980, {{47.0, 1054.0}, {128.0, 22.0}}, label: 'Peacock (Spanish)', value: Peacock (Spanish)
+                          Link, 0x10fdb1180, {{31.0, 1081.0}, {147.0, 22.0}}, label: 'Telemundo (Spanish)'
+                            StaticText, 0x10fdb3d40, {{31.0, 1081.0}, {147.0, 22.0}}, label: 'Telemundo (Spanish)', value: Telemundo (Spanish)
+                          StaticText, 0x10fdb3ac0, {{177.0, 1081.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x10fdb0500, {{198.0, 1081.0}, {132.0, 22.0}}, label: 'Universo (Spanish)'
+                            StaticText, 0x10fdb3340, {{198.0, 1081.0}, {132.0, 22.0}}, label: 'Universo (Spanish)', value: Universo (Spanish)
+                          StaticText, 0x10fdb2d00, {{33.0, 1105.0}, {85.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x10fdb1680, {{31.0, 1134.0}, {95.0, 19.0}}, label: 'Necaxa at home', value: Necaxa at home
+                          Link, 0x10fdb0140, {{31.0, 1153.0}, {165.0, 22.0}}, label: 'FOX Deportes (Spanish)'
+                            StaticText, 0x10fdb17c0, {{31.0, 1153.0}, {165.0, 22.0}}, label: 'FOX Deportes (Spanish)', value: FOX Deportes (Span...
+                          StaticText, 0x10fdb1400, {{31.0, 1184.0}, {146.0, 19.0}}, label: 'Every other club at home', value: Every other club a...
+                          Link, 0x10fdb0780, {{31.0, 1203.0}, {93.0, 22.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x10fdb1f40, {{31.0, 1203.0}, {93.0, 22.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          StaticText, 0x10fdb2580, {{123.0, 1203.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x10fdb2080, {{144.0, 1203.0}, {111.0, 22.0}}, label: 'TUDN (Spanish)'
+                            StaticText, 0x10fdb0c80, {{144.0, 1203.0}, {111.0, 22.0}}, label: 'TUDN (Spanish)', value: TUDN (Spanish)
+                          StaticText, 0x10fdb3c00, {{260.0, 1205.0}, {85.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x10fdb0a00, {{31.0, 1226.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x10fdb3840, {{112.0, 1226.0}, {115.0, 19.0}}, label: 'Univision (Spanish)'
+                            StaticText, 0x10fdb30c0, {{112.0, 1226.0}, {115.0, 19.0}}, label: 'Univision (Spanish)', value: Univision (Spanish)
+                          StaticText, 0x10fdb2440, {{226.0, 1226.0}, {8.0, 19.0}}, label: ',', value: , 
+                          Link, 0x10fdb3700, {{233.0, 1226.0}, {104.0, 19.0}}, label: 'UniMás (Spanish)'
+                            StaticText, 0x10fdb3200, {{233.0, 1226.0}, {104.0, 19.0}}, label: 'UniMás (Spanish)', value: UniMás (Spanish)
+                          StaticText, 0x10fdb2bc0, {{336.0, 1226.0}, {5.0, 19.0}}, label: ',', value: ,
+                          Link, 0x10fdb21c0, {{31.0, 1240.0}, {70.0, 31.0}}, label: 'Golazo free'
+                            StaticText, 0x10fdb1040, {{31.0, 1245.0}, {41.0, 19.0}}, label: 'Golazo', value: Golazo
+                            StaticText, 0x10fdb26c0, {{76.0, 1245.0}, {25.0, 19.0}}, label: 'free', value: free
+                          StaticText, 0x10fdb0dc0, {{100.0, 1245.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x10fdb0f00, {{128.0, 1245.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x10fdb12c0, {{128.0, 1245.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          Other, 0x10fdb1540, {{31.0, 1288.0}, {336.0, 24.0}}, label: 'EFL Championship', value: 3
+                            StaticText, 0x10fdb1e00, {{31.0, 1288.0}, {127.0, 24.0}}, label: 'EFL Championship', value: EFL Championship
+                          StaticText, 0x10fdb1b80, {{31.0, 1314.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x10fdb03c0, {{112.0, 1308.0}, {91.0, 31.0}}, label: 'In your apps Paramount+'
+                            Image, 0x10fdb3e80, {{112.0, 1317.0}, {14.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x10fdb0280, {{128.0, 1314.0}, {75.0, 19.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x10fdb08c0, {{202.0, 1314.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x11272e580, {{230.0, 1314.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x11272e6c0, {{230.0, 1314.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          Other, 0x11272e800, {{31.0, 1356.0}, {336.0, 24.0}}, label: 'Eredivisie', value: 3
+                            StaticText, 0x11272e940, {{31.0, 1356.0}, {69.0, 24.0}}, label: 'Eredivisie', value: Eredivisie
+                          Link, 0x11272ea80, {{31.0, 1376.0}, {64.0, 34.0}}, label: 'In your apps ESPN+'
+                            Image, 0x11272ebc0, {{31.0, 1387.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11272ed00, {{47.0, 1382.0}, {48.0, 22.0}}, label: 'ESPN+', value: ESPN+
+                          Other, 0x11272ef80, {{31.0, 1428.0}, {336.0, 24.0}}, label: 'Primeira Liga', value: 3
+                            StaticText, 0x11272f0c0, {{31.0, 1428.0}, {94.0, 24.0}}, label: 'Primeira Liga', value: Primeira Liga
+                          Link, 0x11272f200, {{31.0, 1447.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x11272f340, {{31.0, 1458.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11272f480, {{47.0, 1453.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          Other, 0x11272fe80, {{31.0, 1499.0}, {336.0, 24.0}}, label: 'Scottish Premiership', value: 3
+                            StaticText, 0x11272fc00, {{31.0, 1499.0}, {146.0, 24.0}}, label: 'Scottish Premiership', value: Scottish Premiership
+                          Link, 0x11272fd40, {{31.0, 1519.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x11272f5c0, {{31.0, 1530.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11272fac0, {{47.0, 1525.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          Other, 0x11272f700, {{31.0, 1570.0}, {336.0, 24.0}}, label: 'Turkish Süper Lig', value: 3
+                            StaticText, 0x11272f980, {{31.0, 1570.0}, {122.0, 24.0}}, label: 'Turkish Süper Lig', value: Turkish Süper Lig
+                          Link, 0x11272f840, {{31.0, 1596.0}, {35.0, 22.0}}, label: 'beIN'
+                            StaticText, 0x11272ee40, {{31.0, 1596.0}, {35.0, 22.0}}, label: 'beIN', value: beIN
+                          Other, 0x10fdac280, {{31.0, 1642.0}, {336.0, 24.0}}, label: 'Saudi Pro League', value: 3
+                            StaticText, 0x10fdac000, {{31.0, 1642.0}, {121.0, 24.0}}, label: 'Saudi Pro League', value: Saudi Pro League
+                          Link, 0x10fdac3c0, {{31.0, 1667.0}, {35.0, 22.0}}, label: 'Fubo'
+                            StaticText, 0x10fdadb80, {{31.0, 1667.0}, {35.0, 22.0}}, label: 'Fubo', value: Fubo
+                          Other, 0x10fdac140, {{31.0, 1713.0}, {336.0, 24.0}}, label: 'Brasileirão Série A', value: 3
+                            StaticText, 0x10fdad7c0, {{31.0, 1713.0}, {129.0, 24.0}}, label: 'Brasileirão Série A', value: Brasileirão Série A
+                          Link, 0x10fdac640, {{31.0, 1732.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x10fdada40, {{31.0, 1744.0}, {13.0, 13.0}}, label: 'In your apps'
+                            StaticText, 0x10fdad680, {{47.0, 1739.0}, {86.0, 21.0}}, label: 'Paramount+', value: Paramount+
+                          Other, 0x10fdadcc0, {{31.0, 1784.0}, {336.0, 24.0}}, label: 'Argentine Primera División', value: 3
+                            StaticText, 0x10fdad900, {{31.0, 1784.0}, {187.0, 24.0}}, label: 'Argentine Primera División', value: Argentine Primera ...
+                          Link, 0x10fdae300, {{31.0, 1804.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x10fdae080, {{31.0, 1815.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x10fdae1c0, {{47.0, 1810.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x10fdadf40, {{31.0, 1832.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x10fdae580, {{112.0, 1832.0}, {45.0, 19.0}}, label: 'Fanatiz'
+                            StaticText, 0x10fdade00, {{112.0, 1832.0}, {45.0, 19.0}}, label: 'Fanatiz', value: Fanatiz
+                          Other, 0x10fdae6c0, {{31.0, 1875.0}, {336.0, 24.0}}, label: 'Soccer', value: 3
+                            StaticText, 0x10fdae440, {{31.0, 1875.0}, {49.0, 24.0}}, label: 'Soccer', value: Soccer
+                          Link, 0x10fdaf700, {{31.0, 1901.0}, {115.0, 22.0}}, label: 'OneFootball free'
+                            StaticText, 0x10fdaebc0, {{31.0, 1901.0}, {115.0, 22.0}}, label: 'OneFootball free', value: OneFootball free
+                          Other, 0x10fdaed00, {{16.0, 1955.0}, {366.0, 25.0}}, label: 'CUPS', value: 2
+                            StaticText, 0x10fdaea80, {{16.0, 1955.0}, {39.0, 25.0}}, label: 'CUPS', value: CUPS
+                          Other, 0x10fdae800, {{31.0, 2001.0}, {336.0, 24.0}}, label: 'UEFA Champions League', value: 3
+                            StaticText, 0x10fdae940, {{31.0, 2001.0}, {170.0, 24.0}}, label: 'UEFA Champions League', value: UEFA Champions Lea...
+                          Link, 0x10fdaf340, {{31.0, 2021.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x10fdaf480, {{31.0, 2032.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x10fdac500, {{47.0, 2027.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x10fdaf840, {{31.0, 2049.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x10fdaf5c0, {{112.0, 2049.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x10fdaf980, {{112.0, 2049.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          StaticText, 0x10fdafac0, {{233.0, 2049.0}, {8.0, 19.0}}, label: ',', value: , 
+                          Link, 0x10fdafc00, {{240.0, 2049.0}, {35.0, 19.0}}, label: 'DAZN'
+                            StaticText, 0x10fdafd40, {{240.0, 2049.0}, {35.0, 19.0}}, label: 'DAZN', value: DAZN
+                          StaticText, 0x10fdafe80, {{274.0, 2049.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x10fdad040, {{31.0, 2049.0}, {292.0, 39.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x10fdac8c0, {{31.0, 2049.0}, {292.0, 39.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x10fdacb40, {{31.0, 2112.0}, {336.0, 24.0}}, label: 'UEFA Europa League', value: 3
+                            StaticText, 0x10fdac780, {{31.0, 2112.0}, {142.0, 24.0}}, label: 'UEFA Europa League', value: UEFA Europa League
+                          Link, 0x10fdad400, {{31.0, 2131.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x10fdaca00, {{31.0, 2142.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x10fdad180, {{47.0, 2137.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x10fdad2c0, {{31.0, 2160.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x10fdacc80, {{112.0, 2160.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x10fdacf00, {{112.0, 2160.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          StaticText, 0x10fdacdc0, {{233.0, 2160.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x10fdaf200, {{261.0, 2160.0}, {80.0, 19.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x10fdaf0c0, {{261.0, 2160.0}, {80.0, 19.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x10fdaef80, {{31.0, 2202.0}, {336.0, 24.0}}, label: 'UEFA Conference League', value: 3
+                            StaticText, 0x10fdaee40, {{31.0, 2202.0}, {173.0, 24.0}}, label: 'UEFA Conference League', value: UEFA Conference Le...
+                          Link, 0x114f94000, {{31.0, 2222.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x114f94140, {{31.0, 2233.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f94280, {{47.0, 2228.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x114f943c0, {{31.0, 2250.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f94500, {{112.0, 2250.0}, {81.0, 19.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x114f94640, {{112.0, 2250.0}, {81.0, 19.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x114f94780, {{31.0, 2293.0}, {336.0, 24.0}}, label: 'FA Cup', value: 3
+                            StaticText, 0x114f948c0, {{31.0, 2293.0}, {47.0, 24.0}}, label: 'FA Cup', value: FA Cup
+                          Link, 0x114f94a00, {{31.0, 2313.0}, {64.0, 34.0}}, label: 'In your apps ESPN+'
+                            Image, 0x114f94b40, {{31.0, 2324.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f94c80, {{47.0, 2319.0}, {48.0, 22.0}}, label: 'ESPN+', value: ESPN+
+                          Other, 0x114f94dc0, {{31.0, 2365.0}, {336.0, 24.0}}, label: 'EFL Cup', value: 3
+                            StaticText, 0x114f94f00, {{31.0, 2364.0}, {55.0, 24.0}}, label: 'EFL Cup', value: EFL Cup
+                          Link, 0x114f95040, {{31.0, 2384.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x114f95180, {{31.0, 2395.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f952c0, {{47.0, 2390.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          Other, 0x114f95400, {{31.0, 2436.0}, {336.0, 24.0}}, label: 'Copa del Rey', value: 3
+                            StaticText, 0x114f95540, {{31.0, 2436.0}, {89.0, 24.0}}, label: 'Copa del Rey', value: Copa del Rey
+                          Link, 0x114f95680, {{31.0, 2455.0}, {64.0, 34.0}}, label: 'In your apps ESPN+'
+                            Image, 0x114f957c0, {{31.0, 2466.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f95900, {{47.0, 2461.0}, {48.0, 22.0}}, label: 'ESPN+', value: ESPN+
+                          StaticText, 0x114f95a40, {{31.0, 2484.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f95b80, {{112.0, 2484.0}, {151.0, 19.0}}, label: 'ESPN Deportes (Spanish)'
+                            StaticText, 0x114f95cc0, {{112.0, 2484.0}, {151.0, 19.0}}, label: 'ESPN Deportes (Spanish)', value: ESPN Deportes (Spa...
+                          Other, 0x114f95e00, {{31.0, 2527.0}, {336.0, 24.0}}, label: 'Coppa Italia', value: 3
+                            StaticText, 0x114f95f40, {{31.0, 2527.0}, {83.0, 24.0}}, label: 'Coppa Italia', value: Coppa Italia
+                          Link, 0x114f96080, {{31.0, 2546.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x114f961c0, {{31.0, 2557.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f96300, {{47.0, 2552.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x114f96440, {{31.0, 2575.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f96580, {{112.0, 2569.0}, {126.0, 31.0}}, label: 'In your apps Peacock (Spanish)'
+                            Image, 0x114f966c0, {{112.0, 2578.0}, {14.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f96800, {{128.0, 2575.0}, {111.0, 19.0}}, label: 'Peacock (Spanish)', value: Peacock (Spanish)
+                          StaticText, 0x114f96940, {{238.0, 2575.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x114f96a80, {{31.0, 2575.0}, {302.0, 38.0}}, label: 'Telemundo (Spanish)'
+                            StaticText, 0x114f96bc0, {{31.0, 2575.0}, {302.0, 38.0}}, label: 'Telemundo (Spanish)', value: Telemundo (Spanish)
+                          Other, 0x114f96d00, {{31.0, 2637.0}, {336.0, 24.0}}, label: 'DFB-Pokal', value: 3
+                            StaticText, 0x114f96e40, {{31.0, 2637.0}, {72.0, 24.0}}, label: 'DFB-Pokal', value: DFB-Pokal
+                          Link, 0x114f96f80, {{31.0, 2656.0}, {64.0, 34.0}}, label: 'In your apps ESPN+'
+                            Image, 0x114f970c0, {{31.0, 2667.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f97200, {{47.0, 2662.0}, {48.0, 22.0}}, label: 'ESPN+', value: ESPN+
+                          Other, 0x114f97340, {{31.0, 2708.0}, {336.0, 24.0}}, label: 'CONCACAF Champions Cup', value: 3
+                            StaticText, 0x114f97480, {{31.0, 2708.0}, {183.0, 24.0}}, label: 'CONCACAF Champions Cup', value: CONCACAF Champions...
+                          Link, 0x114f975c0, {{31.0, 2728.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x114f97700, {{31.0, 2739.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f97840, {{47.0, 2734.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x114f97980, {{31.0, 2756.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f97ac0, {{112.0, 2756.0}, {26.0, 19.0}}, label: 'CBS'
+                            StaticText, 0x114f97c00, {{112.0, 2756.0}, {26.0, 19.0}}, label: 'CBS', value: CBS
+                          StaticText, 0x114f97d40, {{137.0, 2756.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x114f97e80, {{165.0, 2756.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x11273c000, {{165.0, 2756.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          Other, 0x11273c140, {{31.0, 2799.0}, {336.0, 24.0}}, label: 'Leagues Cup', value: 3
+                            StaticText, 0x11273c280, {{31.0, 2799.0}, {89.0, 24.0}}, label: 'Leagues Cup', value: Leagues Cup
+                          Link, 0x11273c3c0, {{31.0, 2825.0}, {63.0, 22.0}}, label: 'Apple TV'
+                            StaticText, 0x11273c500, {{31.0, 2825.0}, {63.0, 22.0}}, label: 'Apple TV', value: Apple TV
+                          StaticText, 0x11273c640, {{31.0, 2847.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x11273c780, {{112.0, 2847.0}, {81.0, 19.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x11273c8c0, {{112.0, 2847.0}, {81.0, 19.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x11273ca00, {{31.0, 2890.0}, {336.0, 24.0}}, label: 'Copa Libertadores', value: 3
+                            StaticText, 0x11273cb40, {{31.0, 2890.0}, {128.0, 24.0}}, label: 'Copa Libertadores', value: Copa Libertadores
+                          Link, 0x11273cc80, {{31.0, 2915.0}, {35.0, 22.0}}, label: 'beIN'
+                            StaticText, 0x11273cdc0, {{31.0, 2915.0}, {35.0, 22.0}}, label: 'beIN', value: beIN
+                          Other, 0x11273cf00, {{31.0, 2961.0}, {336.0, 24.0}}, label: 'Copa Sudamericana', value: 3
+                            StaticText, 0x11273d040, {{31.0, 2961.0}, {139.0, 24.0}}, label: 'Copa Sudamericana', value: Copa Sudamericana
+                          StaticText, 0x11273d180, {{31.0, 2987.0}, {284.0, 44.0}}, label: 'Depends on the game. Each one names its channel.', value: Depends on the gam...
+                          Other, 0x11273d2c0, {{31.0, 3055.0}, {336.0, 24.0}}, label: 'U.S. Open Cup', value: 3
+                            StaticText, 0x11273d400, {{31.0, 3055.0}, {95.0, 24.0}}, label: 'U.S. Open Cup', value: U.S. Open Cup
+                          Link, 0x11273d540, {{31.0, 3074.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x11273d680, {{31.0, 3085.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11273d7c0, {{47.0, 3080.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          Other, 0x11273d900, {{31.0, 3126.0}, {336.0, 24.0}}, label: 'UEFA Super Cup', value: 3
+                            StaticText, 0x11273da40, {{31.0, 3126.0}, {109.0, 24.0}}, label: 'UEFA Super Cup', value: UEFA Super Cup
+                          Link, 0x11273db80, {{31.0, 3146.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x11273dcc0, {{31.0, 3157.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11273de00, {{47.0, 3152.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          Other, 0x11273df40, {{31.0, 3198.0}, {336.0, 23.0}}, label: 'Supercopa de España', value: 3
+                            StaticText, 0x11273e080, {{31.0, 3197.0}, {150.0, 24.0}}, label: 'Supercopa de España', value: Supercopa de España
+                          Link, 0x11273e1c0, {{31.0, 3217.0}, {64.0, 34.0}}, label: 'In your apps ESPN+'
+                            Image, 0x11273e300, {{31.0, 3228.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11273e440, {{47.0, 3223.0}, {48.0, 22.0}}, label: 'ESPN+', value: ESPN+
+                          Other, 0x11273e580, {{31.0, 3269.0}, {336.0, 24.0}}, label: 'Supercoppa Italiana', value: 3
+                            StaticText, 0x11273e6c0, {{31.0, 3269.0}, {140.0, 24.0}}, label: 'Supercoppa Italiana', value: Supercoppa Italiana
+                          Link, 0x11273e800, {{31.0, 3288.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x11273e940, {{31.0, 3299.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11273ea80, {{47.0, 3294.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x11273ebc0, {{31.0, 3317.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x11273ed00, {{112.0, 3311.0}, {126.0, 31.0}}, label: 'In your apps Peacock (Spanish)'
+                            Image, 0x11273ee40, {{112.0, 3320.0}, {14.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11273ef80, {{128.0, 3317.0}, {111.0, 19.0}}, label: 'Peacock (Spanish)', value: Peacock (Spanish)
+                          StaticText, 0x11273f0c0, {{238.0, 3317.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x11273f200, {{31.0, 3317.0}, {302.0, 38.0}}, label: 'Telemundo (Spanish)'
+                            StaticText, 0x11273f340, {{31.0, 3317.0}, {302.0, 38.0}}, label: 'Telemundo (Spanish)', value: Telemundo (Spanish)
+                          Other, 0x11273f480, {{31.0, 3379.0}, {336.0, 24.0}}, label: 'Community Shield', value: 3
+                            StaticText, 0x11273f5c0, {{31.0, 3379.0}, {125.0, 24.0}}, label: 'Community Shield', value: Community Shield
+                          Link, 0x11273f700, {{31.0, 3399.0}, {64.0, 34.0}}, label: 'In your apps ESPN+'
+                            Image, 0x11273f840, {{31.0, 3410.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x11273f980, {{47.0, 3405.0}, {48.0, 22.0}}, label: 'ESPN+', value: ESPN+
+                          Other, 0x11273fac0, {{16.0, 3459.0}, {366.0, 25.0}}, label: 'WOMEN'S SOCCER', value: 2
+                            StaticText, 0x11273fc00, {{16.0, 3459.0}, {130.0, 25.0}}, label: 'WOMEN'S SOCCER', value: WOMEN'S SOCCER
+                          Other, 0x11273fd40, {{31.0, 3505.0}, {336.0, 24.0}}, label: 'National Women's Soccer League', value: 3
+                            StaticText, 0x11273fe80, {{31.0, 3505.0}, {230.0, 24.0}}, label: 'National Women's Soccer League', value: National Women's S...
+                          StaticText, 0x114f40000, {{31.0, 3531.0}, {284.0, 44.0}}, label: 'Depends on the game. Each one names its channel.', value: Depends on the gam...
+                          Other, 0x114f40140, {{31.0, 3599.0}, {336.0, 24.0}}, label: 'FIFA Women's World Cup', value: 3
+                            StaticText, 0x114f40280, {{31.0, 3599.0}, {168.0, 24.0}}, label: 'FIFA Women's World Cup', value: FIFA Women's World...
+                          Link, 0x114f403c0, {{31.0, 3625.0}, {47.0, 22.0}}, label: 'Netflix'
+                            StaticText, 0x114f40500, {{31.0, 3625.0}, {47.0, 22.0}}, label: 'Netflix', value: Netflix
+                          Other, 0x114f40640, {{31.0, 3670.0}, {336.0, 24.0}}, label: 'UEFA Women's Champions League', value: 3
+                            StaticText, 0x114f40780, {{31.0, 3670.0}, {235.0, 24.0}}, label: 'UEFA Women's Champions League', value: UEFA Women's Champ...
+                          Link, 0x114f408c0, {{31.0, 3690.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x114f40a00, {{31.0, 3701.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f40b40, {{47.0, 3696.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x114f40c80, {{31.0, 3719.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f40dc0, {{112.0, 3719.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x114f40f00, {{112.0, 3719.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          StaticText, 0x114f41040, {{233.0, 3719.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x114f41180, {{261.0, 3712.0}, {58.0, 31.0}}, label: 'In your apps ESPN+'
+                            Image, 0x114f412c0, {{261.0, 3722.0}, {14.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f41400, {{277.0, 3719.0}, {42.0, 19.0}}, label: 'ESPN+', value: ESPN+
+                          Other, 0x114f41540, {{31.0, 3761.0}, {336.0, 24.0}}, label: 'Women's Super League · England', value: 3
+                            StaticText, 0x114f41680, {{31.0, 3761.0}, {228.0, 24.0}}, label: 'Women's Super League · England', value: Women's Super Leag...
+                          Link, 0x114f417c0, {{31.0, 3781.0}, {102.0, 34.0}}, label: 'In your apps Paramount+'
+                            Image, 0x114f41900, {{31.0, 3792.0}, {13.0, 14.0}}, label: 'In your apps'
+                            StaticText, 0x114f41a40, {{47.0, 3787.0}, {86.0, 22.0}}, label: 'Paramount+', value: Paramount+
+                          StaticText, 0x114f41b80, {{31.0, 3809.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f41cc0, {{112.0, 3809.0}, {122.0, 19.0}}, label: 'CBS Sports Network'
+                            StaticText, 0x114f41e00, {{112.0, 3809.0}, {122.0, 19.0}}, label: 'CBS Sports Network', value: CBS Sports Network
+                          Other, 0x114f41f40, {{31.0, 3852.0}, {336.0, 24.0}}, label: 'Liga MX Femenil', value: 3
+                            StaticText, 0x114f42080, {{31.0, 3852.0}, {111.0, 24.0}}, label: 'Liga MX Femenil', value: Liga MX Femenil
+                          StaticText, 0x114f421c0, {{31.0, 3878.0}, {284.0, 44.0}}, label: 'Depends on the game. Each one names its channel.', value: Depends on the gam...
+                          Other, 0x114f42300, {{31.0, 3946.0}, {336.0, 24.0}}, label: 'USL Super League', value: 3
+                            StaticText, 0x114f42440, {{31.0, 3946.0}, {125.0, 24.0}}, label: 'USL Super League', value: USL Super League
+                          StaticText, 0x114f42580, {{31.0, 3971.0}, {284.0, 45.0}}, label: 'Depends on the game. Each one names its channel.', value: Depends on the gam...
+                          Other, 0x114f426c0, {{16.0, 4049.0}, {366.0, 25.0}}, label: 'NATIONAL TEAMS', value: 2
+                            StaticText, 0x114f42800, {{16.0, 4049.0}, {129.0, 25.0}}, label: 'NATIONAL TEAMS', value: NATIONAL TEAMS
+                          Other, 0x114f42940, {{31.0, 4095.0}, {336.0, 24.0}}, label: 'UEFA Nations League', value: 3
+                            StaticText, 0x114f42a80, {{31.0, 4095.0}, {146.0, 24.0}}, label: 'UEFA Nations League', value: UEFA Nations League
+                          Link, 0x114f42bc0, {{31.0, 4120.0}, {27.0, 22.0}}, label: 'FS1'
+                            StaticText, 0x114f42d00, {{31.0, 4120.0}, {27.0, 22.0}}, label: 'FS1', value: FS1
+                          StaticText, 0x114f42e40, {{57.0, 4120.0}, {9.0, 22.0}}, label: ',', value: , 
+                          Link, 0x114f42f80, {{65.0, 4120.0}, {28.0, 22.0}}, label: 'FS2'
+                            StaticText, 0x114f430c0, {{65.0, 4120.0}, {28.0, 22.0}}, label: 'FS2', value: FS2
+                          StaticText, 0x114f43200, {{92.0, 4120.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x114f43340, {{113.0, 4120.0}, {29.0, 22.0}}, label: 'FOX'
+                            StaticText, 0x114f43480, {{113.0, 4120.0}, {29.0, 22.0}}, label: 'FOX', value: FOX
+                          StaticText, 0x114f435c0, {{147.0, 4122.0}, {85.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x114f43700, {{31.0, 4143.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f43840, {{112.0, 4143.0}, {81.0, 19.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x114f43980, {{112.0, 4143.0}, {81.0, 19.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x114f43ac0, {{31.0, 4185.0}, {336.0, 24.0}}, label: 'CONCACAF Nations League', value: 3
+                            StaticText, 0x114f43c00, {{31.0, 4185.0}, {184.0, 24.0}}, label: 'CONCACAF Nations League', value: CONCACAF Nations L...
+                          Link, 0x114f43d40, {{31.0, 4211.0}, {27.0, 22.0}}, label: 'FS1'
+                            StaticText, 0x114f43e80, {{31.0, 4211.0}, {27.0, 22.0}}, label: 'FS1', value: FS1
+                          StaticText, 0x1126ec000, {{57.0, 4211.0}, {9.0, 22.0}}, label: ',', value: , 
+                          Link, 0x1126ec140, {{65.0, 4211.0}, {28.0, 22.0}}, label: 'FS2'
+                            StaticText, 0x1126ec280, {{65.0, 4211.0}, {28.0, 22.0}}, label: 'FS2', value: FS2
+                          StaticText, 0x1126ec3c0, {{92.0, 4211.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x1126ec500, {{113.0, 4211.0}, {29.0, 22.0}}, label: 'FOX'
+                            StaticText, 0x1126ec640, {{113.0, 4211.0}, {29.0, 22.0}}, label: 'FOX', value: FOX
+                          StaticText, 0x1126ec780, {{147.0, 4213.0}, {85.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x1126ec8c0, {{31.0, 4234.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x1126eca00, {{112.0, 4234.0}, {81.0, 19.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x1126ecb40, {{112.0, 4234.0}, {81.0, 19.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x1126ecc80, {{31.0, 4276.0}, {336.0, 24.0}}, label: 'CONCACAF Gold Cup', value: 3
+                            StaticText, 0x1126ecdc0, {{31.0, 4276.0}, {136.0, 24.0}}, label: 'CONCACAF Gold Cup', value: CONCACAF Gold Cup
+                          Link, 0x1126ecf00, {{31.0, 4302.0}, {27.0, 22.0}}, label: 'FS1'
+                            StaticText, 0x1126ed040, {{31.0, 4302.0}, {27.0, 22.0}}, label: 'FS1', value: FS1
+                          StaticText, 0x1126ed180, {{57.0, 4302.0}, {9.0, 22.0}}, label: ',', value: , 
+                          Link, 0x1126ed2c0, {{65.0, 4302.0}, {28.0, 22.0}}, label: 'FS2'
+                            StaticText, 0x1126ed400, {{65.0, 4302.0}, {28.0, 22.0}}, label: 'FS2', value: FS2
+                          StaticText, 0x1126ed540, {{92.0, 4302.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x1126ed680, {{113.0, 4302.0}, {29.0, 22.0}}, label: 'FOX'
+                            StaticText, 0x1126ed7c0, {{113.0, 4302.0}, {29.0, 22.0}}, label: 'FOX', value: FOX
+                          StaticText, 0x1126ed900, {{147.0, 4304.0}, {85.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x1126eda40, {{31.0, 4324.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x1126edb80, {{112.0, 4324.0}, {81.0, 19.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x1126edcc0, {{112.0, 4324.0}, {81.0, 19.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x1126ede00, {{31.0, 4367.0}, {336.0, 24.0}}, label: 'UEFA European Championship', value: 3
+                            StaticText, 0x1126edf40, {{31.0, 4367.0}, {206.0, 24.0}}, label: 'UEFA European Championship', value: UEFA European Cham...
+                          Link, 0x1126ee080, {{31.0, 4393.0}, {27.0, 22.0}}, label: 'FS1'
+                            StaticText, 0x1126ee1c0, {{31.0, 4393.0}, {27.0, 22.0}}, label: 'FS1', value: FS1
+                          StaticText, 0x1126ee300, {{57.0, 4393.0}, {9.0, 22.0}}, label: ',', value: , 
+                          Link, 0x1126ee440, {{65.0, 4393.0}, {28.0, 22.0}}, label: 'FS2'
+                            StaticText, 0x1126ee580, {{65.0, 4393.0}, {28.0, 22.0}}, label: 'FS2', value: FS2
+                          StaticText, 0x1126ee6c0, {{92.0, 4393.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x1126ee800, {{113.0, 4393.0}, {29.0, 22.0}}, label: 'FOX'
+                            StaticText, 0x1126ee940, {{113.0, 4393.0}, {29.0, 22.0}}, label: 'FOX', value: FOX
+                          StaticText, 0x1126eea80, {{147.0, 4395.0}, {85.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x1126eebc0, {{31.0, 4415.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x1126eed00, {{112.0, 4415.0}, {81.0, 19.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x1126eee40, {{112.0, 4415.0}, {81.0, 19.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          Other, 0x1126eef80, {{31.0, 4458.0}, {336.0, 24.0}}, label: 'USA friendlies at home', value: 3
+                            StaticText, 0x1126ef0c0, {{31.0, 4458.0}, {158.0, 24.0}}, label: 'USA friendlies at home', value: USA friendlies at ...
+                          Link, 0x1126ef200, {{31.0, 4483.0}, {29.0, 22.0}}, label: 'TNT'
+                            StaticText, 0x1126ef340, {{31.0, 4483.0}, {29.0, 22.0}}, label: 'TNT', value: TNT
+                          StaticText, 0x1126ef480, {{59.0, 4483.0}, {8.0, 22.0}}, label: ',', value: , 
+                          Link, 0x1126ef5c0, {{66.0, 4483.0}, {29.0, 22.0}}, label: 'TBS'
+                            StaticText, 0x1126ef700, {{66.0, 4483.0}, {29.0, 22.0}}, label: 'TBS', value: TBS
+                          StaticText, 0x1126ef840, {{94.0, 4483.0}, {22.0, 22.0}}, label: 'or', value:  or 
+                          Link, 0x1126ef980, {{115.0, 4483.0}, {39.0, 22.0}}, label: 'truTV'
+                            StaticText, 0x1126efac0, {{115.0, 4483.0}, {39.0, 22.0}}, label: 'truTV', value: truTV
+                          StaticText, 0x1126efc00, {{159.0, 4485.0}, {85.0, 19.0}}, label: 'game by game', value: game by game
+                          StaticText, 0x1126efd40, {{31.0, 4506.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x1126efe80, {{112.0, 4506.0}, {127.0, 19.0}}, label: 'Telemundo (Spanish)'
+                            StaticText, 0x114f90000, {{112.0, 4506.0}, {127.0, 19.0}}, label: 'Telemundo (Spanish)', value: Telemundo (Spanish)
+                          StaticText, 0x114f90140, {{238.0, 4506.0}, {29.0, 19.0}}, label: 'and', value:  and 
+                          Link, 0x114f90280, {{31.0, 4506.0}, {288.0, 38.0}}, label: 'Universo (Spanish)'
+                            StaticText, 0x114f903c0, {{31.0, 4506.0}, {288.0, 38.0}}, label: 'Universo (Spanish)', value: Universo (Spanish)
+                          Other, 0x114f90500, {{31.0, 4568.0}, {336.0, 24.0}}, label: 'Mexico's friendlies', value: 3
+                            StaticText, 0x114f90640, {{31.0, 4568.0}, {130.0, 24.0}}, label: 'Mexico's friendlies', value: Mexico's friendlies
+                          Link, 0x114f90780, {{31.0, 4594.0}, {93.0, 22.0}}, label: 'ViX (Spanish)'
+                            StaticText, 0x114f908c0, {{31.0, 4594.0}, {93.0, 22.0}}, label: 'ViX (Spanish)', value: ViX (Spanish)
+                          StaticText, 0x114f90a00, {{31.0, 4616.0}, {82.0, 19.0}}, label: 'Some games:', value: Some games: 
+                          Link, 0x114f90b40, {{112.0, 4616.0}, {95.0, 19.0}}, label: 'TUDN (Spanish)'
+                            StaticText, 0x114f90c80, {{112.0, 4616.0}, {95.0, 19.0}}, label: 'TUDN (Spanish)', value: TUDN (Spanish)
+                          Other, 0x114f90dc0, {{16.0, 4670.0}, {366.0, 53.0}}
+                            StaticText, 0x114f90f00, {{19.0, 4670.0}, {360.0, 53.0}}, label: 'Last checked on December 22, 2026. Rights change hands, and a competition nobody could be named for is left out.', value: Last checked on De...
+                          Link, 0x114f91040, {{16.0, 4747.0}, {180.0, 20.0}}, label: 'Where our data comes from'
+                            StaticText, 0x114f91180, {{16.0, 4747.0}, {180.0, 20.0}}, label: 'Where our data comes from', value: Where our data com...
+                        Other, 0x114f912c0, {{0.0, 578.0}, {695.0, 100.0}}, label: 'Main menu, navigation'
+                          Link, 0x114f91400, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK'
+                            StaticText, 0x114f91540, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK
+                          Link, 0x114f91680, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES'
+                            StaticText, 0x114f917c0, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', value: TABLES
+                          Link, 0x114f91900, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS'
+                            StaticText, 0x114f91a40, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', value: NEWS
+                          Link, 0x114f91b80, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING'
+                            StaticText, 0x114f91cc0, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING
+                          Link, 0x114f91e00, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS'
+                            StaticText, 0x114f91f40, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', value: APPS
+              Other, 0x114f92080, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 8 pages', value: 0%
+                Other, 0x114f921c0, {{460.0, 62.0}, {3.0, 73.7}}
+              Other, 0x114f92300, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x114f92440, {{11.0, 672.0}, {393.0, 3.0}}
+              Other, 0x114f92580, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 8 pages', value: 0%
+                Other, 0x114f926c0, {{460.0, 62.0}, {3.0, 73.7}}
+              Other, 0x114f92800, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x114f92940, {{11.0, 672.0}, {393.0, 3.0}}
+    Window, 0x114f92a80, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x114f92bc0, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x114f92d00, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x106b70640, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x114f92e40, pid: 50850, label: 'Pitchside'
+  }

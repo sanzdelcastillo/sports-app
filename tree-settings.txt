@@ -1,0 +1,154 @@
+Attributes: Application, 0x114f7b0c0, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x114f7b0c0, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x114f7a580, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x114f7a440, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x114f79a40, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x114f7a6c0, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x114f7a300, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x114f7a080, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x114f7a1c0, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x114f79e00, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x114f79f40, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x114f797c0, {{0.0, 2.0}, {466.0, 676.0}}
+                      Other, 0x114f79900, {{0.0, 2.0}, {466.0, 3017.0}}, label: 'Pitchside: your week in soccer'
+                        Other, 0x114f79cc0, {{16.0, 13.0}, {376.0, 2882.0}}, label: 'main'
+                          Other, 0x114f79540, {{16.0, 13.0}, {376.0, 49.0}}, label: 'section header'
+                            Link, 0x114f792c0, {{16.0, 17.0}, {154.0, 36.0}}, label: 'Pitchside home'
+                              StaticText, 0x114f79180, {{54.0, 17.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH
+                              StaticText, 0x114f79680, {{119.0, 17.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE
+                            Link, 0x114f79400, {{348.0, 13.0}, {44.0, 44.0}}, label: 'Settings'
+                          Other, 0x114f78f00, {{16.0, 71.0}, {366.0, 48.0}}, label: 'SETTINGS', value: 1, Focused
+                            StaticText, 0x114f79040, {{16.0, 71.0}, {141.0, 48.0}}, label: 'SETTINGS', value: SETTINGS, Focused
+                          Other, 0x114f79b80, {{16.0, 132.0}, {366.0, 24.0}}, label: 'LANGUAGE', value: 2
+                            StaticText, 0x114f7b200, {{16.0, 132.0}, {78.0, 24.0}}, label: 'LANGUAGE', value: LANGUAGE
+                          StaticText, 0x10fdb0b40, {{31.0, 179.0}, {263.0, 19.0}}, label: 'The same as your phone, or the one you pick.', value: The same as your p...
+                          Other, 0x10fdb0c80, {{31.0, 209.0}, {336.0, 103.0}}, label: 'Language'
+                            Switch, 0x10fdb2940, {{36.0, 214.0}, {161.0, 45.0}}, label: 'MATCH PHONE', value: 1
+                            Switch, 0x10fdb1cc0, {{201.0, 214.0}, {161.0, 45.0}}, label: 'ENGLISH', value: 0
+                            Switch, 0x10fdb3480, {{36.0, 262.0}, {161.0, 45.0}}, label: 'ESPAÑOL', value: 0
+                            Switch, 0x10fdb2800, {{201.0, 262.0}, {161.0, 45.0}}, label: 'FRANÇAIS', value: 0
+                          Other, 0x10fdb2a80, {{16.0, 342.0}, {366.0, 25.0}}, label: 'ALERTS', value: 2
+                            StaticText, 0x10fdb35c0, {{16.0, 342.0}, {57.0, 25.0}}, label: 'ALERTS', value: ALERTS
+                          Other, 0x10fdb0000, {{31.0, 387.0}, {212.0, 22.0}}
+                            StaticText, 0x10fdb3980, {{31.0, 388.0}, {87.0, 20.0}}, label: 'Kickoff alerts', value: Kickoff alerts
+                          StaticText, 0x10fdb0500, {{31.0, 410.0}, {200.0, 94.0}}, label: '15 minutes before each of your games, with where to watch. If a kickoff moves while the app is closed, the alert moves with it and you are told.', value: 15 minutes before ...
+                          Switch, 0x10fdb2300, {{255.0, 424.0}, {112.0, 45.0}}, label: 'Kickoff alerts', value: 0
+                          Other, 0x10fdb1680, {{31.0, 540.0}, {212.0, 21.0}}
+                            StaticText, 0x10fdb2d00, {{31.0, 541.0}, {80.0, 20.0}}, label: 'Early games', value: Early games
+                          StaticText, 0x10fdb1a40, {{31.0, 563.0}, {208.0, 56.0}}, label: 'A note at 8 in the evening when one of your games starts before 11 the next morning.', value: A note at 8 in the...
+                          Switch, 0x10fdb2080, {{255.0, 557.0}, {112.0, 45.0}}, label: 'Early games', value: 0
+                          Other, 0x10fdb0640, {{31.0, 655.0}, {336.0, 21.0}}
+                            StaticText, 0x10fdb3d40, {{31.0, 655.0}, {22.0, 20.0}}, label: 'Siri', value: Siri
+                          StaticText, 0x10fdb2580, {{31.0, 677.0}, {322.0, 38.0}}, label: 'Say “What soccer is on tonight with Pitchside?” and Siri reads out your games, their time and the app.', value: Say “What soccer i...
+                          Other, 0x10fdb3ac0, {{16.0, 746.0}, {366.0, 25.0}}, label: 'VIEWING', value: 2
+                            StaticText, 0x10fdb1900, {{16.0, 746.0}, {64.0, 25.0}}, label: 'VIEWING', value: VIEWING
+                          Other, 0x10fdb3340, {{31.0, 791.0}, {336.0, 21.0}}
+                            StaticText, 0x10fdb1180, {{31.0, 791.0}, {113.0, 20.0}}, label: 'Where you watch', value: Where you watch
+                          StaticText, 0x102a7b700, {{31.0, 813.0}, {321.0, 38.0}}, label: 'Channels are different in each country. Pick yours, then check your apps.', value: Channels are diffe...
+                          Other, 0x102a7bc00, {{31.0, 863.0}, {336.0, 55.0}}, label: 'Where you watch'
+                            Switch, 0x102a7b0c0, {{36.0, 868.0}, {106.0, 45.0}}, label: 'UNITED STATES', value: 1
+                            Switch, 0x102a7b840, {{146.0, 868.0}, {106.0, 45.0}}, label: 'CANADA', value: 0
+                            Switch, 0x102a79400, {{256.0, 868.0}, {106.0, 45.0}}, label: 'MEXICO', value: 0
+                          Other, 0x102a7bac0, {{31.0, 953.0}, {336.0, 21.0}}
+                            StaticText, 0x102a7bd40, {{31.0, 953.0}, {84.0, 20.0}}, label: 'Commentary', value: Commentary
+                          StaticText, 0x102a792c0, {{31.0, 975.0}, {331.0, 38.0}}, label: 'When a game comes in more than one language, this one goes first.', value: When a game comes ...
+                          Other, 0x102a7b980, {{31.0, 1025.0}, {336.0, 55.0}}, label: 'Commentary'
+                            Switch, 0x102a7b480, {{36.0, 1030.0}, {106.0, 45.0}}, label: 'ENGLISH', value: 1
+                            Switch, 0x102a7abc0, {{146.0, 1030.0}, {106.0, 45.0}}, label: 'SPANISH', value: 0
+                            Switch, 0x106b5bd40, {{256.0, 1030.0}, {106.0, 45.0}}, label: 'EITHER', value: 0
+                          Other, 0x106b59f40, {{31.0, 1115.0}, {336.0, 21.0}}
+                            StaticText, 0x106b58640, {{31.0, 1115.0}, {67.0, 20.0}}, label: 'Time zone', value: Time zone
+                          StaticText, 0x106b58c80, {{31.0, 1137.0}, {302.0, 38.0}}, label: 'Kickoffs follow your phone, wherever you are. Pick a place to see every game in its time instead.', value: Kickoffs follow yo...
+                          Other, 0x106b583c0, {{31.0, 1187.0}, {336.0, 49.0}}, label: 'Time zone', value: Match phone (New Y...
+                            Other, 0x106b59b80, {{0.0, 0.0}, {0.0, 0.0}}
+                          StaticText, 0x106b5a800, {{31.0, 1245.0}, {179.0, 19.0}}, label: 'It is Wed 8:42 PM in New York.', value: It is Wed 8:42 PM ...
+                          Other, 0x106b5af80, {{31.0, 1299.0}, {336.0, 22.0}}
+                            StaticText, 0x106b59400, {{31.0, 1300.0}, {79.0, 20.0}}, label: 'Appearance', value: Appearance
+                          StaticText, 0x106b5b980, {{31.0, 1322.0}, {319.0, 19.0}}, label: 'Light, dark for night games, or the same as your phone.', value: Light, dark for ni...
+                          Other, 0x106b5a300, {{31.0, 1353.0}, {336.0, 55.0}}, label: 'Appearance'
+                            Switch, 0x106b58500, {{36.0, 1358.0}, {106.0, 45.0}}, label: 'MATCH PHONE', value: 1
+                            Switch, 0x106b58dc0, {{146.0, 1358.0}, {106.0, 45.0}}, label: 'LIGHT', value: 0
+                            Switch, 0x106b59a40, {{256.0, 1358.0}, {106.0, 45.0}}, label: 'DARK', value: 0
+                          Other, 0x106b5b840, {{31.0, 1443.0}, {212.0, 21.0}}
+                            StaticText, 0x106b5b700, {{31.0, 1443.0}, {76.0, 20.0}}, label: 'Hide scores', value: Hide scores
+                          StaticText, 0x106b58a00, {{31.0, 1465.0}, {199.0, 38.0}}, label: 'Scores, tables and headlines stay covered until you ask to see them.', value: Scores, tables and...
+                          Switch, 0x106b58280, {{255.0, 1451.0}, {112.0, 45.0}}, label: 'Hide scores', value: 0
+                          Other, 0x106b59540, {{31.0, 1539.0}, {212.0, 21.0}}
+                            StaticText, 0x106b5a940, {{31.0, 1539.0}, {54.0, 20.0}}, label: 'Pictures', value: Pictures
+                          StaticText, 0x106b5aa80, {{31.0, 1561.0}, {211.0, 57.0}}, label: 'Club crests, player photos and news pictures. Off shows text badges only.', value: Club crests, playe...
+                          Switch, 0x106b59900, {{255.0, 1556.0}, {112.0, 45.0}}, label: 'Pictures', value: 1
+                          Other, 0x106b59680, {{16.0, 1648.0}, {366.0, 25.0}}, label: 'YOUR TEAMS AND APPS', value: 2
+                            StaticText, 0x106b59180, {{16.0, 1648.0}, {172.0, 25.0}}, label: 'YOUR TEAMS AND APPS', value: YOUR TEAMS AND APPS
+                          Link, 0x106b59cc0, {{16.0, 1680.0}, {134.0, 45.0}}, label: 'Following (3)'
+                            StaticText, 0x106b5b200, {{40.0, 1693.0}, {64.0, 20.0}}, label: 'Following', value: Following
+                            StaticText, 0x106b5b5c0, {{103.0, 1693.0}, {9.0, 20.0}}, label: '(', value:  (
+                            StaticText, 0x106b5bc00, {{111.0, 1693.0}, {9.0, 20.0}}, label: '3', value: 3
+                            StaticText, 0x106b588c0, {{119.0, 1693.0}, {6.0, 20.0}}, label: ')', value: )
+                          Link, 0x106b58000, {{159.0, 1680.0}, {105.0, 45.0}}, label: 'Apps (3)'
+                            StaticText, 0x106b58f00, {{184.0, 1693.0}, {34.0, 20.0}}, label: 'Apps', value: Apps
+                            StaticText, 0x106b58b40, {{217.0, 1693.0}, {9.0, 20.0}}, label: '(', value:  (
+                            StaticText, 0x106b58140, {{225.0, 1693.0}, {9.0, 20.0}}, label: '3', value: 3
+                            StaticText, 0x106b5a1c0, {{233.0, 1693.0}, {6.0, 20.0}}, label: ')', value: )
+                          Link, 0x106b5bac0, {{298.0, 1693.0}, {60.0, 20.0}}, label: 'Calendar'
+                            StaticText, 0x106b5a080, {{298.0, 1693.0}, {60.0, 20.0}}, label: 'Calendar', value: Calendar
+                          Link, 0x106b5a440, {{170.0, 1747.0}, {58.0, 20.0}}, label: 'Overlaps'
+                            StaticText, 0x106b597c0, {{170.0, 1747.0}, {58.0, 20.0}}, label: 'Overlaps', value: Overlaps
+                          Other, 0x106b59040, {{16.0, 1796.0}, {366.0, 25.0}}, label: 'MOVE TO ANOTHER PHONE', value: 2
+                            StaticText, 0x106b592c0, {{16.0, 1796.0}, {192.0, 25.0}}, label: 'MOVE TO ANOTHER PHONE', value: MOVE TO ANOTHER PH...
+                          Other, 0x106b5b480, {{16.0, 1828.0}, {366.0, 42.0}}
+                            StaticText, 0x106b5b0c0, {{16.0, 1829.0}, {364.0, 40.0}}, label: 'No account needed. Copy this code, open Pitchside on the other phone, and paste it there under this same heading.', value: No account needed....
+                          Button, 0x106b5a580, {{16.0, 1977.0}, {366.0, 45.0}}, label: 'Copy my code'
+                          TextField, 0x106b5abc0, {{16.0, 2031.0}, {274.0, 45.0}}, label: 'Paste a code here', placeholderValue: 'Paste a code here', value: Paste a code here
+                          Button, 0x106b5ae40, {{297.0, 2031.0}, {85.0, 45.0}}, label: 'Restore', Disabled
+                          Other, 0x106b5b340, {{16.0, 13.0}, {376.0, 10.0}}, label: 'application status'
+                          Other, 0x106b58780, {{16.0, 2093.0}, {366.0, 25.0}}, label: 'YOUR PRIVACY', value: 2
+                            StaticText, 0x106b59e00, {{16.0, 2093.0}, {106.0, 25.0}}, label: 'YOUR PRIVACY', value: YOUR PRIVACY
+                          Other, 0x106b5a6c0, {{31.0, 2138.0}, {336.0, 41.0}}
+                            StaticText, 0x106b5be80, {{31.0, 2138.0}, {318.0, 41.0}}, label: 'There is no account. Your teams, players, apps and settings are saved on this phone.', value: There is no accoun...
+                          Other, 0x105882080, {{31.0, 2186.0}, {336.0, 123.0}}
+                            StaticText, 0x105882d00, {{31.0, 2187.0}, {324.0, 122.0}}, label: 'To fetch your games, the app sends our server the teams, players and competitions you follow, never your name. The list of apps you pay for never leaves this phone. If you add the calendar, your calendar app asks our server for the same teams and competitions.', value: To fetch your game...
+                          Other, 0x1058821c0, {{31.0, 2316.0}, {336.0, 62.0}}
+                            StaticText, 0x105883700, {{31.0, 2317.0}, {334.0, 60.0}}, label: 'Pictures load straight from API-Football and the news sites, so those sites can see that a phone asked for one. Turn Pictures off above to stop that.', value: Pictures load stra...
+                          Other, 0x105883c00, {{16.0, 2408.0}, {366.0, 25.0}}, label: 'ABOUT', value: 2
+                            StaticText, 0x105883ac0, {{16.0, 2408.0}, {50.0, 25.0}}, label: 'ABOUT', value: ABOUT
+                          Other, 0x105881680, {{31.0, 2453.0}, {336.0, 62.0}}
+                            StaticText, 0x1058830c0, {{31.0, 2454.0}, {329.0, 60.0}}, label: 'Pitchside 1.19.0. Every game your teams play this week, in your time zone, and where to watch it in the U.S., Canada and Mexico.', value: Pitchside 1.19.0. ...
+                          Other, 0x105882e40, {{31.0, 2522.0}, {336.0, 123.0}}
+                            StaticText, 0x1058817c0, {{31.0, 2523.0}, {334.0, 121.0}}, label: 'Schedules, scores, lineups and tables come from API-Football. Each game shows its own channel once one is announced. Until then you see where that competition is usually shown in the U.S. in the 2026-27 season, last checked on December 22, 2026. Channels can change, so check before kickoff.', value: Schedules, scores,...
+                          Link, 0x105882440, {{31.0, 2664.0}, {180.0, 20.0}}, label: 'Where our data comes from'
+                            StaticText, 0x105883480, {{31.0, 2664.0}, {180.0, 20.0}}, label: 'Where our data comes from', value: Where our data com...
+                          Other, 0x105882800, {{31.0, 2686.0}, {336.0, 102.0}}
+                            StaticText, 0x1058808c0, {{31.0, 2686.0}, {335.0, 102.0}}, label: 'Pitchside shows no video itself. Buttons open the app or channel. It is not connected with any league, club or broadcaster. Club crests and player pictures belong to their owners and are shown only to tell teams and players apart.', value: Pitchside shows no...
+                          Other, 0x105882bc0, {{16.0, 2818.0}, {366.0, 25.0}}, label: 'START OVER', value: 2
+                            StaticText, 0x105881040, {{16.0, 2818.0}, {91.0, 25.0}}, label: 'START OVER', value: START OVER
+                          Button, 0x1058835c0, {{16.0, 2850.0}, {366.0, 45.0}}, label: 'Erase my data on this phone'
+                        Other, 0x1058812c0, {{0.0, 578.0}, {695.0, 100.0}}, label: 'Main menu, navigation'
+                          Link, 0x105881900, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK'
+                            StaticText, 0x105883d40, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK
+                          Link, 0x105882940, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES'
+                            StaticText, 0x105883980, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', value: TABLES
+                          Link, 0x105881540, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS'
+                            StaticText, 0x105881cc0, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', value: NEWS
+                          Link, 0x105882f80, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING'
+                            StaticText, 0x105880b40, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING
+                          Link, 0x105881400, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS'
+                            StaticText, 0x105882300, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', value: APPS
+              Other, 0x1058826c0, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 5 pages', value: 0%
+                Other, 0x105883840, {{460.0, 62.0}, {3.0, 76.7}}
+              Other, 0x105883e80, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x105882a80, {{11.0, 672.0}, {393.0, 3.0}}
+              Other, 0x105881f40, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 5 pages', value: 0%
+                Other, 0x105883200, {{460.0, 62.0}, {3.0, 76.7}}
+              Other, 0x105883340, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x11272f0c0, {{11.0, 672.0}, {393.0, 3.0}}
+    Window, 0x11272f200, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x11272f340, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x11272f480, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x114f7b0c0, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x11272e300, pid: 50850, label: 'Pitchside'
+  }

@@ -1,0 +1,300 @@
+Attributes: Application, 0x106b5cf00, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x106b5cf00, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x106b5f480, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x106b5e080, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x106b5df40, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x106b5ed00, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x106b5dcc0, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x106b5d7c0, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x106b5da40, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x106b5de00, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x106b5db80, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x106b5c3c0, {{0.0, 2.0}, {466.0, 676.0}}
+                      Other, 0x106b5d900, {{0.0, 2.0}, {466.0, 5090.0}}, label: 'Pitchside: your week in soccer'
+                        Other, 0x106b5d040, {{16.0, 13.0}, {376.0, 4943.0}}, label: 'main'
+                          Other, 0x106b5d680, {{16.0, 13.0}, {376.0, 49.0}}, label: 'section header'
+                            Link, 0x106b5c000, {{16.0, 17.0}, {154.0, 36.0}}, label: 'Pitchside home'
+                              StaticText, 0x106b5f840, {{54.0, 17.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH
+                              StaticText, 0x106b5e1c0, {{119.0, 17.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE
+                            Link, 0x106b5cb40, {{348.0, 13.0}, {44.0, 44.0}}, label: 'Settings'
+                          Link, 0x106b5e940, {{33.0, 82.0}, {60.0, 20.0}}, label: 'My Week'
+                            StaticText, 0x106b5d2c0, {{33.0, 82.0}, {60.0, 20.0}}, label: 'My Week', value: My Week
+                          Other, 0x106b5f700, {{16.0, 117.0}, {366.0, 48.0}}, label: 'MY APPS', value: 1, Focused
+                            StaticText, 0x106b5c780, {{16.0, 117.0}, {125.0, 48.0}}, label: 'MY APPS', value: MY APPS, Focused
+                          Other, 0x106b5c500, {{16.0, 168.0}, {366.0, 82.0}}
+                            StaticText, 0x106b5f340, {{16.0, 168.0}, {364.0, 81.0}}, label: 'Add what you already pay for. Every game then says whether it is in your apps, free, or needs something else. This only labels games: we can't check your accounts, and the list never leaves this phone.', value: Add what you alrea...
+                          Link, 0x106b5fd40, {{16.0, 263.0}, {366.0, 69.0}}, label: 'Tonight on your apps. Nothing more today. See the days ahead'
+                            Link, 0x106b5c640, {{65.0, 275.0}, {168.0, 24.0}}, label: 'TONIGHT ON YOUR APPS'
+                              StaticText, 0x106b5c140, {{65.0, 275.0}, {168.0, 24.0}}, label: 'TONIGHT ON YOUR APPS', value: TONIGHT ON YOUR APPS
+                            StaticText, 0x106b5f200, {{65.0, 300.0}, {235.0, 19.0}}, label: 'Nothing more today. See the days ahead', value: Nothing more today...
+                          Link, 0x106b5f5c0, {{16.0, 341.0}, {366.0, 89.0}}, label: 'My soccer bill. What each app costs, and which you could pause'
+                            Link, 0x106b5ef80, {{65.0, 354.0}, {115.0, 24.0}}, label: 'MY SOCCER BILL'
+                              StaticText, 0x106b5fac0, {{65.0, 354.0}, {115.0, 24.0}}, label: 'MY SOCCER BILL', value: MY SOCCER BILL
+                            StaticText, 0x106b5f980, {{65.0, 379.0}, {247.0, 37.0}}, label: 'What each app costs, and which you could pause', value: What each app cost...
+                          Other, 0x106b5cc80, {{16.0, 441.0}, {366.0, 87.0}}, label: 'Who shows what, navigation'
+                            Link, 0x106b5e300, {{16.0, 441.0}, {178.0, 87.0}}, label: 'Free this weekend. Games anyone can watch'
+                              Link, 0x106b5fc00, {{31.0, 453.0}, {138.0, 23.0}}, label: 'FREE THIS WEEKEND'
+                                StaticText, 0x106b5ebc0, {{31.0, 453.0}, {138.0, 23.0}}, label: 'FREE THIS WEEKEND', value: FREE THIS WEEKEND
+                              StaticText, 0x106b5ea80, {{31.0, 477.0}, {111.0, 38.0}}, label: 'Games anyone can watch', value: Games anyone can w...
+                            Link, 0x106b5ca00, {{204.0, 441.0}, {178.0, 87.0}}, label: 'Who shows what. Every league, in three countries'
+                              Link, 0x106b5d180, {{219.0, 453.0}, {125.0, 23.0}}, label: 'WHO SHOWS WHAT'
+                                StaticText, 0x106b5ee40, {{219.0, 453.0}, {125.0, 23.0}}, label: 'WHO SHOWS WHAT', value: WHO SHOWS WHAT
+                              StaticText, 0x106b5f0c0, {{219.0, 477.0}, {126.0, 38.0}}, label: 'Every league, in three countries', value: Every league, in t...
+                          Other, 0x106b5d400, {{16.0, 545.0}, {366.0, 25.0}}, label: 'WHERE YOU WATCH', value: 2
+                            StaticText, 0x1058826c0, {{16.0, 545.0}, {141.0, 25.0}}, label: 'WHERE YOU WATCH', value: WHERE YOU WATCH
+                          Other, 0x105881900, {{16.0, 577.0}, {366.0, 55.0}}, label: 'Where you watch'
+                            Switch, 0x105881040, {{21.0, 582.0}, {116.0, 45.0}}, label: 'UNITED STATES', value: 1
+                            Switch, 0x106b5a6c0, {{141.0, 582.0}, {116.0, 45.0}}, label: 'CANADA', value: 0
+                            Switch, 0x106b5b340, {{261.0, 582.0}, {116.0, 45.0}}, label: 'MEXICO', value: 0
+                          Other, 0x106b5b480, {{16.0, 649.0}, {366.0, 25.0}}, label: 'COMMENTARY', value: 2
+                            StaticText, 0x106b58780, {{16.0, 649.0}, {100.0, 25.0}}, label: 'COMMENTARY', value: COMMENTARY
+                          Other, 0x106b5b0c0, {{16.0, 681.0}, {366.0, 55.0}}, label: 'Commentary'
+                            Switch, 0x106b597c0, {{21.0, 686.0}, {116.0, 45.0}}, label: 'ENGLISH', value: 1
+                            Switch, 0x106b59e00, {{141.0, 686.0}, {116.0, 45.0}}, label: 'SPANISH', value: 0
+                            Switch, 0x106b592c0, {{261.0, 686.0}, {116.0, 45.0}}, label: 'EITHER', value: 0
+                          Other, 0x106b5ae40, {{16.0, 745.0}, {366.0, 42.0}}
+                            StaticText, 0x106b5be80, {{16.0, 746.0}, {357.0, 40.0}}, label: 'When a game comes in more than one language, this one goes first.', value: When a game comes ...
+                          Other, 0x106b59040, {{16.0, 804.0}, {366.0, 25.0}}, label: 'STREAMING APPS', value: 2
+                            StaticText, 0x106b588c0, {{16.0, 804.0}, {129.0, 25.0}}, label: 'STREAMING APPS', value: STREAMING APPS
+                          Other, 0x106b5a1c0, {{16.0, 836.0}, {366.0, 196.0}}, label: 'Peacock, article'
+                            Other, 0x106b58140, {{31.0, 847.0}, {212.0, 25.0}}, label: 'Peacock', value: 3
+                              StaticText, 0x106b5bac0, {{31.0, 846.0}, {62.0, 25.0}}, label: 'Peacock', value: Peacock
+                            Other, 0x106b5a440, {{31.0, 871.0}, {212.0, 114.0}}
+                              StaticText, 0x106b5abc0, {{31.0, 871.0}, {212.0, 114.0}}, label: 'About half of Premier League games live, plus every game shown on NBC, but not those on USA Network. In Spanish: every Serie A and Bundesliga game, and Chivas, Tigres and Juárez at home.', value: About half of Prem...
+                            Link, 0x106b5a580, {{31.0, 996.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x106b58000, {{31.0, 996.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x106b5b700, {{255.0, 911.0}, {112.0, 45.0}}, label: 'Added: Peacock', value: 1
+                          Other, 0x106b59900, {{16.0, 1047.0}, {366.0, 158.0}}, label: 'Paramount+, article'
+                            Other, 0x106b58b40, {{31.0, 1058.0}, {212.0, 25.0}}, label: 'Paramount+', value: 3
+                              StaticText, 0x106b5bc00, {{31.0, 1057.0}, {88.0, 25.0}}, label: 'Paramount+', value: Paramount+
+                            Other, 0x106b59cc0, {{31.0, 1082.0}, {212.0, 76.0}}
+                              StaticText, 0x106b5a080, {{31.0, 1082.0}, {208.0, 76.0}}, label: 'Champions League, Europa League, Serie A, the Carabao Cup, England's Women's Super League and the Concacaf Champions Cup.', value: Champions League, ...
+                            Link, 0x106b5b200, {{31.0, 1170.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x106b5b5c0, {{31.0, 1170.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x106b59680, {{255.0, 1104.0}, {112.0, 45.0}}, label: 'Added: Paramount+', value: 1
+                          Other, 0x106b58a00, {{16.0, 1220.0}, {366.0, 121.0}}, label: 'ESPN+ (ESPN Select), article'
+                            Other, 0x106b5aa80, {{31.0, 1231.0}, {212.0, 25.0}}, label: 'ESPN+ (ESPN Select)', value: 3
+                              StaticText, 0x106b59180, {{31.0, 1231.0}, {147.0, 25.0}}, label: 'ESPN+ (ESPN Select)', value: ESPN+ (ESPN Select)
+                            Other, 0x106b5a940, {{31.0, 1255.0}, {212.0, 39.0}}
+                              StaticText, 0x106b58f00, {{31.0, 1256.0}, {198.0, 38.0}}, label: 'La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app.', value: La Liga, Eredivisi...
+                            Link, 0x106b59540, {{31.0, 1305.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x106b5b840, {{31.0, 1305.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x106b58500, {{255.0, 1258.0}, {112.0, 45.0}}, label: 'Added: ESPN+ (ESPN Select)', value: 1
+                          Other, 0x11272f700, {{16.0, 1356.0}, {366.0, 140.0}}, label: 'ESPN Unlimited, article'
+                            Other, 0x11272ed00, {{31.0, 1367.0}, {212.0, 25.0}}, label: 'ESPN Unlimited', value: 3
+                              StaticText, 0x11272ea80, {{31.0, 1367.0}, {110.0, 24.0}}, label: 'ESPN Unlimited', value: ESPN Unlimited
+                            Other, 0x11272c140, {{31.0, 1391.0}, {212.0, 58.0}}
+                              StaticText, 0x11272c640, {{31.0, 1391.0}, {210.0, 57.0}}, label: 'Everything in ESPN+, plus games on ESPN, ESPN2, ESPN Deportes and ABC, in the ESPN app.', value: Everything in ESPN...
+                            Link, 0x11272df40, {{31.0, 1460.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11272d400, {{31.0, 1460.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x11272e580, {{255.0, 1403.0}, {112.0, 45.0}}, label: 'Add ESPN Unlimited', value: 0
+                          Other, 0x11272de00, {{16.0, 1511.0}, {366.0, 139.0}}, label: 'Apple TV, article'
+                            Other, 0x11272d900, {{31.0, 1521.0}, {212.0, 25.0}}, label: 'Apple TV', value: 3
+                              StaticText, 0x11272dcc0, {{31.0, 1521.0}, {63.0, 25.0}}, label: 'Apple TV', value: Apple TV
+                            Other, 0x11272f980, {{31.0, 1546.0}, {212.0, 57.0}}
+                              StaticText, 0x11272f0c0, {{31.0, 1546.0}, {210.0, 57.0}}, label: 'Every MLS game and the Leagues Cup, included with a standard Apple TV subscription.', value: Every MLS game and...
+                            Link, 0x11272f340, {{31.0, 1615.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11272f200, {{31.0, 1615.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x11272f5c0, {{255.0, 1558.0}, {112.0, 45.0}}, label: 'Add Apple TV', value: 0
+                          Other, 0x11272f480, {{16.0, 1665.0}, {366.0, 158.0}}, label: 'FOX One, article'
+                            Other, 0x11272da40, {{31.0, 1676.0}, {212.0, 25.0}}, label: 'FOX One', value: 3
+                              StaticText, 0x11272fd40, {{31.0, 1676.0}, {58.0, 25.0}}, label: 'FOX One', value: FOX One
+                            Other, 0x11272fe80, {{31.0, 1700.0}, {212.0, 76.0}}
+                              StaticText, 0x11272cdc0, {{31.0, 1700.0}, {198.0, 76.0}}, label: 'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers and the Concacaf Nations League.', value: Every game on FOX,...
+                            Link, 0x11272cf00, {{31.0, 1788.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11272e080, {{31.0, 1788.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x11272cb40, {{255.0, 1722.0}, {112.0, 45.0}}, label: 'Add FOX One', value: 0
+                          Other, 0x11272d180, {{16.0, 1838.0}, {366.0, 121.0}}, label: 'HBO Max, article'
+                            Other, 0x11272d680, {{31.0, 1849.0}, {212.0, 25.0}}, label: 'HBO Max', value: 3
+                              StaticText, 0x11272d540, {{31.0, 1849.0}, {61.0, 25.0}}, label: 'HBO Max', value: HBO Max
+                            Other, 0x11272cc80, {{31.0, 1873.0}, {212.0, 39.0}}
+                              StaticText, 0x11272fc00, {{31.0, 1874.0}, {208.0, 38.0}}, label: 'U.S. national team games shown on TNT, TBS and truTV.', value: U.S. national team...
+                            Link, 0x11272d040, {{31.0, 1924.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11272d7c0, {{31.0, 1924.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x11272e940, {{255.0, 1876.0}, {112.0, 45.0}}, label: 'Add HBO Max', value: 0
+                          Other, 0x11272e440, {{16.0, 1974.0}, {366.0, 158.0}}, label: 'ViX, article'
+                            Other, 0x11272e800, {{31.0, 1985.0}, {212.0, 25.0}}, label: 'ViX', value: 3
+                              StaticText, 0x11272d2c0, {{31.0, 1985.0}, {24.0, 25.0}}, label: 'ViX', value: ViX
+                            Other, 0x11272e6c0, {{31.0, 2009.0}, {212.0, 76.0}}
+                              StaticText, 0x11272db80, {{31.0, 2010.0}, {205.0, 75.0}}, label: 'In Spanish: most Liga MX games of fourteen clubs, and games shown on Univision and UniMás. Some are only on the TUDN channel.', value: In Spanish: most L...
+                            Link, 0x10fdb3e80, {{31.0, 2097.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x10fdb1b80, {{31.0, 2097.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x10fdb0f00, {{255.0, 2031.0}, {112.0, 45.0}}, label: 'Add ViX', value: 0
+                          Other, 0x10fdb26c0, {{16.0, 2148.0}, {366.0, 120.0}}, label: 'DAZN, article'
+                            Other, 0x10fdb0dc0, {{31.0, 2158.0}, {212.0, 25.0}}, label: 'DAZN', value: 3
+                              StaticText, 0x10fdb1e00, {{31.0, 2158.0}, {37.0, 25.0}}, label: 'DAZN', value: DAZN
+                            Other, 0x10fdb03c0, {{31.0, 2183.0}, {212.0, 38.0}}
+                              StaticText, 0x10fdb1540, {{31.0, 2183.0}, {199.0, 38.0}}, label: 'FIFA Club World Cup and selected Champions League games.', value: FIFA Club World Cu...
+                            Link, 0x10fdb1040, {{31.0, 2233.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x10fdb3200, {{31.0, 2233.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x10fdb12c0, {{255.0, 2185.0}, {112.0, 45.0}}, label: 'Add DAZN', value: 0
+                          Other, 0x10fdb2bc0, {{16.0, 2283.0}, {366.0, 140.0}}, label: 'beIN SPORTS, article'
+                            Other, 0x10fdb3840, {{31.0, 2294.0}, {212.0, 25.0}}, label: 'beIN SPORTS', value: 3
+                              StaticText, 0x10fdb0a00, {{31.0, 2294.0}, {91.0, 25.0}}, label: 'beIN SPORTS', value: beIN SPORTS
+                            Other, 0x10fdb3700, {{31.0, 2318.0}, {212.0, 58.0}}
+                              StaticText, 0x10fdb21c0, {{31.0, 2319.0}, {203.0, 56.0}}, label: 'Ligue 1, Copa Libertadores and the Turkish Süper Lig. Also inside Fubo and Fanatiz.', value: Ligue 1, Copa Libe...
+                            Link, 0x10fdb0780, {{31.0, 2387.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x10fdb0c80, {{31.0, 2387.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x10fdb2440, {{255.0, 2330.0}, {112.0, 45.0}}, label: 'Add beIN SPORTS', value: 0
+                          Other, 0x10fdb2080, {{16.0, 2438.0}, {366.0, 139.0}}, label: 'Fanatiz, article'
+                            Other, 0x10fdb2580, {{31.0, 2448.0}, {212.0, 25.0}}, label: 'Fanatiz', value: 3
+                              StaticText, 0x10fdb30c0, {{31.0, 2448.0}, {52.0, 25.0}}, label: 'Fanatiz', value: Fanatiz
+                            Other, 0x10fdb17c0, {{31.0, 2473.0}, {212.0, 57.0}}
+                              StaticText, 0x10fdb3c00, {{31.0, 2473.0}, {186.0, 57.0}}, label: 'The beIN SPORTS channels and Argentina's league, mostly in Spanish.', value: The beIN SPORTS ch...
+                            Link, 0x10fdb1680, {{31.0, 2542.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x10fdb3340, {{31.0, 2542.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x10fdb1f40, {{255.0, 2485.0}, {112.0, 45.0}}, label: 'Add Fanatiz', value: 0
+                          Other, 0x10fdb0500, {{16.0, 2592.0}, {366.0, 140.0}}, label: 'Prime Video, article'
+                            Other, 0x10fdb3ac0, {{31.0, 2603.0}, {212.0, 25.0}}, label: 'Prime Video', value: 3
+                              StaticText, 0x10fdb1400, {{31.0, 2603.0}, {87.0, 25.0}}, label: 'Prime Video', value: Prime Video
+                            Other, 0x10fdb1180, {{31.0, 2627.0}, {212.0, 58.0}}
+                              StaticText, 0x10fdb0140, {{31.0, 2628.0}, {202.0, 56.0}}, label: 'Friday NWSL games, and a few others a season. Shown on a game when it is listed there.', value: Friday NWSL games,...
+                            Link, 0x10fdb1cc0, {{31.0, 2696.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x10fdb2800, {{31.0, 2696.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x10fdb3980, {{255.0, 2640.0}, {112.0, 45.0}}, label: 'Add Prime Video', value: 0
+                          Other, 0x10fdb2300, {{16.0, 2747.0}, {366.0, 120.0}}, label: 'Netflix, article'
+                            Other, 0x10fdb0000, {{31.0, 2757.0}, {212.0, 25.0}}, label: 'Netflix', value: 3
+                              StaticText, 0x10fdb2d00, {{31.0, 2757.0}, {48.0, 25.0}}, label: 'Netflix', value: Netflix
+                            Other, 0x10fdb3d40, {{31.0, 2782.0}, {212.0, 38.0}}
+                              StaticText, 0x10fdb1900, {{31.0, 2782.0}, {211.0, 38.0}}, label: 'The Women's World Cup, June 24 to July 25, 2027.', value: The Women's World ...
+                            Link, 0x10fdb3480, {{31.0, 2832.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x10fdb2a80, {{31.0, 2832.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x10fdb35c0, {{255.0, 2785.0}, {112.0, 45.0}}, label: 'Add Netflix', value: 0
+                          Other, 0x10fdb1a40, {{16.0, 2884.0}, {366.0, 25.0}}, label: 'TV PACKAGES', value: 2
+                            StaticText, 0x10fdb0640, {{16.0, 2884.0}, {101.0, 25.0}}, label: 'TV PACKAGES', value: TV PACKAGES
+                          Other, 0x10fdb0b40, {{16.0, 2916.0}, {366.0, 83.0}}
+                            StaticText, 0x10fdb2940, {{16.0, 2917.0}, {364.0, 81.0}}, label: 'One package covers every channel it carries, so a game on USA Network or FS1 shows as yours. Packages change their channels now and then, so check yours if a game looks wrong.', value: One package covers...
+                          Other, 0x10fdb0280, {{16.0, 3012.0}, {366.0, 139.0}}, label: 'YouTube TV, article'
+                            Other, 0x114f3c000, {{31.0, 3022.0}, {212.0, 25.0}}, label: 'YouTube TV', value: 3
+                              StaticText, 0x114f3c140, {{31.0, 3022.0}, {84.0, 25.0}}, label: 'YouTube TV', value: YouTube TV
+                            Other, 0x114f3c280, {{31.0, 3047.0}, {212.0, 57.0}}
+                              StaticText, 0x114f3c3c0, {{31.0, 3047.0}, {204.0, 57.0}}, label: 'Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels, TNT, Telemundo and Univision.', value: Carries NBC, USA N...
+                            Link, 0x114f3c500, {{31.0, 3116.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x114f3c640, {{31.0, 3116.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x114f3c780, {{255.0, 3059.0}, {112.0, 45.0}}, label: 'Add YouTube TV', value: 0
+                          Other, 0x114f3c8c0, {{16.0, 3166.0}, {366.0, 159.0}}, label: 'Hulu + Live TV, article'
+                            Other, 0x114f3ca00, {{31.0, 3177.0}, {212.0, 25.0}}, label: 'Hulu + Live TV', value: 3
+                              StaticText, 0x114f3cb40, {{31.0, 3177.0}, {101.0, 25.0}}, label: 'Hulu + Live TV', value: Hulu + Live TV
+                            Other, 0x114f3cc80, {{31.0, 3201.0}, {212.0, 77.0}}
+                              StaticText, 0x114f3cdc0, {{31.0, 3202.0}, {205.0, 75.0}}, label: 'Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels, TNT, Telemundo and Univision. Includes ESPN+.', value: Carries NBC, USA N...
+                            Link, 0x114f3cf00, {{31.0, 3289.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x114f3d040, {{31.0, 3289.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x114f3d180, {{255.0, 3223.0}, {112.0, 45.0}}, label: 'Add Hulu + Live TV', value: 0
+                          Other, 0x114f3d2c0, {{16.0, 3340.0}, {366.0, 158.0}}, label: 'Fubo, article'
+                            Other, 0x114f3d400, {{31.0, 3350.0}, {212.0, 25.0}}, label: 'Fubo', value: 3
+                              StaticText, 0x114f3d540, {{31.0, 3350.0}, {35.0, 25.0}}, label: 'Fubo', value: Fubo
+                            Other, 0x114f3d680, {{31.0, 3375.0}, {212.0, 76.0}}
+                              StaticText, 0x114f3d7c0, {{31.0, 3375.0}, {209.0, 76.0}}, label: 'Carries NBC, CBS, FOX, FS1, the ESPN channels, Telemundo and beIN SPORTS. No USA Network and no TNT.', value: Carries NBC, CBS, ...
+                            Link, 0x114f3d900, {{31.0, 3462.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x114f3da40, {{31.0, 3462.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x114f3db80, {{255.0, 3396.0}, {112.0, 45.0}}, label: 'Add Fubo', value: 0
+                          Other, 0x114f3dcc0, {{16.0, 3513.0}, {366.0, 140.0}}, label: 'Sling Blue, article'
+                            Other, 0x114f3de00, {{31.0, 3524.0}, {212.0, 25.0}}, label: 'Sling Blue', value: 3
+                              StaticText, 0x114f3df40, {{31.0, 3523.0}, {70.0, 25.0}}, label: 'Sling Blue', value: Sling Blue
+                            Other, 0x114f3e080, {{31.0, 3548.0}, {212.0, 58.0}}
+                              StaticText, 0x114f3e1c0, {{31.0, 3548.0}, {207.0, 57.0}}, label: 'Carries USA Network, FS1, TNT and TBS. NBC and FOX only in some cities.', value: Carries USA Networ...
+                            Link, 0x114f3e300, {{31.0, 3617.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x114f3e440, {{31.0, 3617.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x114f3e580, {{255.0, 3560.0}, {112.0, 45.0}}, label: 'Add Sling Blue', value: 0
+                          Other, 0x114f3e6c0, {{16.0, 3667.0}, {366.0, 102.0}}, label: 'Sling Orange, article'
+                            Other, 0x114f3e800, {{31.0, 3678.0}, {212.0, 25.0}}, label: 'Sling Orange', value: 3
+                              StaticText, 0x114f3e940, {{31.0, 3678.0}, {90.0, 25.0}}, label: 'Sling Orange', value: Sling Orange
+                            Other, 0x114f3ea80, {{31.0, 3702.0}, {212.0, 20.0}}
+                              StaticText, 0x114f3ebc0, {{31.0, 3703.0}, {209.0, 19.0}}, label: 'Carries ESPN, ESPN2, TNT and TBS.', value: Carries ESPN, ESPN...
+                            Link, 0x114f3ed00, {{31.0, 3734.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x114f3ee40, {{31.0, 3734.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x114f3ef80, {{255.0, 3696.0}, {112.0, 45.0}}, label: 'Add Sling Orange', value: 0
+                          Other, 0x114f3f0c0, {{16.0, 3784.0}, {366.0, 140.0}}, label: 'DIRECTV, article'
+                            Other, 0x114f3f200, {{31.0, 3795.0}, {212.0, 25.0}}, label: 'DIRECTV', value: 3
+                              StaticText, 0x114f3f340, {{31.0, 3795.0}, {61.0, 25.0}}, label: 'DIRECTV', value: DIRECTV
+                            Other, 0x114f3f480, {{31.0, 3819.0}, {212.0, 58.0}}
+                              StaticText, 0x114f3f5c0, {{31.0, 3820.0}, {195.0, 56.0}}, label: 'Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels and TNT.', value: Carries NBC, USA N...
+                            Link, 0x114f3f700, {{31.0, 3888.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x114f3f840, {{31.0, 3888.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x114f3f980, {{255.0, 3832.0}, {112.0, 45.0}}, label: 'Add DIRECTV', value: 0
+                          Other, 0x114f3fac0, {{16.0, 3939.0}, {366.0, 121.0}}, label: 'Cable or satellite TV, article'
+                            Other, 0x114f3fc00, {{31.0, 3950.0}, {212.0, 25.0}}, label: 'Cable or satellite TV', value: 3
+                              StaticText, 0x114f3fd40, {{31.0, 3949.0}, {144.0, 25.0}}, label: 'Cable or satellite TV', value: Cable or satellite...
+                            Other, 0x114f3fe80, {{31.0, 3974.0}, {212.0, 39.0}}
+                              StaticText, 0x11273c000, {{31.0, 3974.0}, {206.0, 38.0}}, label: 'A regular TV package with the main broadcast and sports channels.', value: A regular TV packa...
+                            Link, 0x11273c140, {{31.0, 4024.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11273c280, {{31.0, 4024.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            Switch, 0x11273c3c0, {{255.0, 3977.0}, {112.0, 45.0}}, label: 'Add Cable or satellite TV', value: 0
+                          Other, 0x11273c500, {{16.0, 4077.0}, {366.0, 25.0}}, label: 'FREE, NO SUBSCRIPTION NEEDED', value: 2
+                            StaticText, 0x11273c640, {{16.0, 4077.0}, {241.0, 25.0}}, label: 'FREE, NO SUBSCRIPTION NEEDED', value: FREE, NO SUBSCRIPT...
+                          Other, 0x11273c780, {{16.0, 4109.0}, {366.0, 102.0}}, label: 'Fandango at Home, article'
+                            Other, 0x11273c8c0, {{31.0, 4119.0}, {226.0, 25.0}}, label: 'Fandango at Home', value: 3
+                              StaticText, 0x11273ca00, {{31.0, 4119.0}, {133.0, 25.0}}, label: 'Fandango at Home', value: Fandango at Home
+                            Other, 0x11273cb40, {{31.0, 4144.0}, {226.0, 20.0}}
+                              StaticText, 0x11273cc80, {{31.0, 4144.0}, {172.0, 19.0}}, label: 'Most Bundesliga games, free.', value: Most Bundesliga ga...
+                            Link, 0x11273cdc0, {{31.0, 4175.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11273cf00, {{31.0, 4175.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            StaticText, 0x11273d040, {{277.0, 4150.0}, {81.0, 18.0}}, label: 'Always free', value: Always free
+                          Other, 0x11273d180, {{16.0, 4225.0}, {366.0, 102.0}}, label: 'OneFootball, article'
+                            Other, 0x11273d2c0, {{31.0, 4236.0}, {226.0, 25.0}}, label: 'OneFootball', value: 3
+                              StaticText, 0x11273d400, {{31.0, 4236.0}, {84.0, 25.0}}, label: 'OneFootball', value: OneFootball
+                            Other, 0x11273d540, {{31.0, 4260.0}, {226.0, 20.0}}
+                              StaticText, 0x11273d680, {{31.0, 4261.0}, {164.0, 19.0}}, label: 'MLS NEXT Pro, live and free.', value: MLS NEXT Pro, live...
+                            Link, 0x11273d7c0, {{31.0, 4292.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11273d900, {{31.0, 4292.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            StaticText, 0x11273da40, {{277.0, 4267.0}, {81.0, 18.0}}, label: 'Always free', value: Always free
+                          Other, 0x11273db80, {{16.0, 4342.0}, {366.0, 121.0}}, label: 'Tubi, article'
+                            Other, 0x11273dcc0, {{31.0, 4353.0}, {226.0, 25.0}}, label: 'Tubi', value: 3
+                              StaticText, 0x11273de00, {{31.0, 4353.0}, {31.0, 25.0}}, label: 'Tubi', value: Tubi
+                            Other, 0x11273df40, {{31.0, 4377.0}, {226.0, 39.0}}
+                              StaticText, 0x11273e080, {{31.0, 4378.0}, {204.0, 37.0}}, label: 'Selected Ligue 1 games from beIN, free.', value: Selected Ligue 1 g...
+                            Link, 0x11273e1c0, {{31.0, 4427.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11273e300, {{31.0, 4427.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            StaticText, 0x11273e440, {{277.0, 4394.0}, {81.0, 18.0}}, label: 'Always free', value: Always free
+                          Other, 0x11273e580, {{16.0, 4478.0}, {366.0, 140.0}}, label: 'CBS Sports Golazo Network, article'
+                            Other, 0x11273e6c0, {{31.0, 4489.0}, {226.0, 25.0}}, label: 'CBS Sports Golazo Network', value: 3
+                              StaticText, 0x11273e800, {{31.0, 4488.0}, {194.0, 25.0}}, label: 'CBS Sports Golazo Network', value: CBS Sports Golazo ...
+                            Other, 0x11273e940, {{31.0, 4513.0}, {226.0, 58.0}}
+                              StaticText, 0x11273ea80, {{31.0, 4513.0}, {216.0, 57.0}}, label: 'A free soccer channel from CBS with selected live games, some Liga MX in English among them.', value: A free soccer chan...
+                            Link, 0x11273ebc0, {{31.0, 4582.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11273ed00, {{31.0, 4582.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            StaticText, 0x11273ee40, {{277.0, 4539.0}, {81.0, 18.0}}, label: 'Always free', value: Always free
+                          Other, 0x11273ef80, {{16.0, 4632.0}, {366.0, 140.0}}, label: 'Telemundo Deportes Ahora, article'
+                            Other, 0x11273f0c0, {{31.0, 4643.0}, {226.0, 25.0}}, label: 'Telemundo Deportes Ahora', value: 3
+                              StaticText, 0x11273f200, {{31.0, 4643.0}, {193.0, 25.0}}, label: 'Telemundo Deportes Ahora', value: Telemundo Deportes...
+                            Other, 0x11273f340, {{31.0, 4667.0}, {226.0, 58.0}}
+                              StaticText, 0x11273f480, {{31.0, 4668.0}, {223.0, 57.0}}, label: 'In Spanish: a free sports channel from Telemundo with a Serie A or Bundesliga game on some weekends.', value: In Spanish: a free...
+                            Link, 0x11273f5c0, {{31.0, 4736.0}, {122.0, 20.0}}, label: 'This week's games'
+                              StaticText, 0x11273f700, {{31.0, 4736.0}, {122.0, 20.0}}, label: 'This week's games', value: This week's games
+                            StaticText, 0x11273f840, {{277.0, 4693.0}, {81.0, 18.0}}, label: 'Always free', value: Always free
+                          Other, 0x11273f980, {{16.0, 4789.0}, {366.0, 78.0}}
+                            Button, 0x11273fac0, {{31.0, 4790.0}, {336.0, 76.0}}, label: 'SINGLE TV CHANNELS For an antenna, or a channel you get some other way'
+                              Button, 0x11273fc00, {{31.0, 4806.0}, {141.0, 23.0}}, label: 'SINGLE TV CHANNELS', value: SINGLE TV CHANNELS
+                              Button, 0x11273fd40, {{31.0, 4832.0}, {307.0, 19.0}}, label: 'For an antenna, or a channel you get some other way', value: For an antenna, or...
+                          Other, 0x11273fe80, {{16.0, 4886.0}, {366.0, 71.0}}
+                            StaticText, 0x114f40000, {{18.0, 4886.0}, {361.0, 70.0}}, label: 'Each game shows its own channel once one is announced. Until then you see where that competition is usually shown in the U.S. in the 2026-27 season, last checked on December 22, 2026.', value: Each game shows it...
+                        Other, 0x114f40140, {{0.0, 578.0}, {695.0, 100.0}}, label: 'Main menu, navigation'
+                          Link, 0x114f40280, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK'
+                            StaticText, 0x114f403c0, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK
+                          Link, 0x114f40500, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES'
+                            StaticText, 0x114f40640, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', value: TABLES
+                          Link, 0x114f40780, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS'
+                            StaticText, 0x114f408c0, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', value: NEWS
+                          Link, 0x114f40a00, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING'
+                            StaticText, 0x114f40b40, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING
+                          Link, 0x114f40c80, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS'
+                            StaticText, 0x114f40dc0, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', value: APPS
+              Other, 0x114f40f00, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 8 pages', value: 0%
+                Other, 0x114f41040, {{460.0, 62.0}, {3.0, 73.7}}
+              Other, 0x114f41180, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x114f412c0, {{11.0, 672.0}, {393.0, 3.0}}
+              Other, 0x114f41400, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 8 pages', value: 0%
+                Other, 0x114f41540, {{460.0, 62.0}, {3.0, 73.7}}
+              Other, 0x114f41680, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x114f417c0, {{11.0, 672.0}, {393.0, 3.0}}
+    Window, 0x114f41900, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x114f41a40, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x114f41b80, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x106b5cf00, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x114f41cc0, pid: 50850, label: 'Pitchside'
+  }

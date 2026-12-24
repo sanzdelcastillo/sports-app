@@ -1,0 +1,106 @@
+Attributes: Application, 0x10fdae940, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x10fdae940, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x10fdacdc0, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x10fdad180, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x10fdac8c0, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x10fdacf00, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x10fdacb40, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x10fdacc80, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x10fdad400, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x10fdadb80, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x10fdae6c0, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x10fdaca00, {{0.0, 2.0}, {466.0, 676.0}}
+                      Other, 0x10fdae800, {{0.0, 2.0}, {466.0, 1401.0}}, label: 'Pitchside: your week in soccer'
+                        Other, 0x10fdaee40, {{16.0, 13.0}, {376.0, 1266.0}}, label: 'main'
+                          Other, 0x10fdaea80, {{16.0, 13.0}, {376.0, 49.0}}, label: 'section header'
+                            Link, 0x10fdad540, {{16.0, 17.0}, {154.0, 36.0}}, label: 'Pitchside home'
+                              StaticText, 0x10fdad680, {{54.0, 17.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH
+                              StaticText, 0x10fdafc00, {{119.0, 17.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE
+                            Link, 0x10fdaebc0, {{348.0, 13.0}, {44.0, 44.0}}, label: 'Settings'
+                          Link, 0x10fdaf340, {{33.0, 82.0}, {60.0, 20.0}}, label: 'My Week'
+                            StaticText, 0x10fdaf0c0, {{33.0, 82.0}, {60.0, 20.0}}, label: 'My Week', value: My Week
+                          Other, 0x10fdac000, {{16.0, 120.0}, {366.0, 385.0}}, label: 'Ipswich Town vs Chelsea, article'
+                            Other, 0x10fdaf480, {{32.0, 136.0}, {1.0, 1.0}}, label: 'Ipswich Town vs Chelsea', value: 1, Focused
+                              StaticText, 0x10fdaf5c0, {{32.0, 132.0}, {272.0, 37.0}}, label: 'Ipswich Town vs Chelsea', value: Ipswich Town vs Ch..., Focused
+                            StaticText, 0x10fdaf980, {{148.0, 137.0}, {102.0, 18.0}}, label: 'Premier League', value: Premier League
+                            Image, 0x10fdaf200, {{33.0, 163.0}, {332.0, 144.0}}, label: 'Ipswich Town vs Chelsea, Wed, Dec 30, 3:15 PM, Premier League'
+                            Other, 0x10fdac3c0, {{33.0, 312.0}, {332.0, 18.0}}
+                              StaticText, 0x10fdaef80, {{105.0, 312.0}, {188.0, 18.0}}, label: 'Portman Road · Wed, Dec 30', value: Portman Road · Wed...
+                            Link, 0x10fdac280, {{108.0, 356.0}, {109.0, 20.0}}, label: 'Open in Peacock'
+                              StaticText, 0x10fdadcc0, {{108.0, 356.0}, {109.0, 20.0}}, label: 'Open in Peacock', value: Open in Peacock
+                            Switch, 0x10fdac640, {{321.0, 343.0}, {44.0, 45.0}}, label: 'Save to catch up later: Ipswich Town vs Chelsea', value: 0
+                            StaticText, 0x10fdaf700, {{42.0, 403.0}, {59.0, 18.0}}, label: 'Upcoming', value: Upcoming
+                            StaticText, 0x10fdaf840, {{141.0, 403.0}, {162.0, 18.0}}, label: 'In your apps · Peacock', value: In your apps · Pea...
+                            Other, 0x10fdac780, {{33.0, 435.0}, {332.0, 55.0}}
+                              StaticText, 0x10fdaed00, {{33.0, 449.0}, {294.0, 40.0}}, label: 'As it stands, a win lifts Ipswich Town out of the relegation places.', value: As it stands, a wi...
+                          Other, 0x10fdac140, {{16.0, 520.0}, {366.0, 45.0}}, label: 'Game details'
+                            Button, 0x10fdac500, {{16.0, 520.0}, {74.0, 45.0}}, label: 'WATCH', Selected
+                            Button, 0x10fdad040, {{89.0, 520.0}, {74.0, 45.0}}, label: 'PREVIEW'
+                            Button, 0x10fdad2c0, {{162.0, 520.0}, {74.0, 45.0}}, label: 'LINEUPS'
+                            Button, 0x10fdad900, {{235.0, 520.0}, {74.0, 45.0}}, label: 'SHARE'
+                            Button, 0x10fdadf40, {{308.0, 520.0}, {75.0, 45.0}}, label: 'CALENDAR'
+                          Other, 0x10fdade00, {{16.0, 572.0}, {366.0, 33.0}}, label: 'WHERE TO WATCH', value: 2
+                            StaticText, 0x10fdae440, {{16.0, 572.0}, {165.0, 33.0}}, label: 'WHERE TO WATCH', value: WHERE TO WATCH
+                          Other, 0x10fdae080, {{16.0, 607.0}, {366.0, 62.0}}
+                            StaticText, 0x10fdae300, {{16.0, 607.0}, {351.0, 61.0}}, label: 'From the NBC Sports schedule, read on December 23. Pitchside shows no video itself. Buttons open the app or channel.', value: From the NBC Sport...
+                          StaticText, 0x10fdae1c0, {{43.0, 698.0}, {59.0, 18.0}}, label: 'Upcoming', value: Upcoming
+                          StaticText, 0x10fdae580, {{142.0, 698.0}, {89.0, 18.0}}, label: 'In your apps', value: In your apps
+                          Other, 0x10fdad7c0, {{34.0, 723.0}, {68.0, 28.0}}, label: 'Peacock', value: 3
+                            StaticText, 0x10fdada40, {{34.0, 723.0}, {68.0, 28.0}}, label: 'Peacock', value: Peacock
+                          Other, 0x106b58b40, {{34.0, 755.0}, {333.0, 40.0}}
+                            StaticText, 0x106b5a300, {{34.0, 756.0}, {330.0, 39.0}}, label: 'On a service you marked as yours. We can't check your account.', value: On a service you m...
+                          Link, 0x106b59e00, {{34.0, 811.0}, {93.0, 20.0}}, label: 'Open Peacock'
+                            StaticText, 0x106b59680, {{34.0, 811.0}, {93.0, 20.0}}, label: 'Open Peacock', value: Open Peacock
+                          StaticText, 0x106b5bc00, {{43.0, 880.0}, {59.0, 18.0}}, label: 'Upcoming', value: Upcoming
+                          StaticText, 0x106b59a40, {{125.0, 880.0}, {104.0, 18.0}}, label: 'Selected games', value: Selected games
+                          StaticText, 0x106b5b5c0, {{252.0, 880.0}, {52.0, 18.0}}, label: 'Spanish', value: Spanish
+                          Other, 0x106b5abc0, {{34.0, 905.0}, {86.0, 28.0}}, label: 'Telemundo', value: 3
+                            StaticText, 0x106b5ae40, {{34.0, 905.0}, {86.0, 28.0}}, label: 'Telemundo', value: Telemundo
+                          Other, 0x106b5a6c0, {{34.0, 937.0}, {333.0, 40.0}}
+                            StaticText, 0x106b59400, {{34.0, 938.0}, {276.0, 39.0}}, label: 'Spanish-language. Shows some games of this competition. Not confirmed for this one.', value: Spanish-language. ...
+                          Link, 0x106b5aa80, {{34.0, 993.0}, {110.0, 20.0}}, label: 'Open Telemundo'
+                            StaticText, 0x106b59f40, {{34.0, 993.0}, {110.0, 20.0}}, label: 'Open Telemundo', value: Open Telemundo
+                          StaticText, 0x106b59b80, {{43.0, 1062.0}, {59.0, 18.0}}, label: 'Upcoming', value: Upcoming
+                          StaticText, 0x106b5b980, {{125.0, 1062.0}, {104.0, 18.0}}, label: 'Selected games', value: Selected games
+                          StaticText, 0x106b721c0, {{252.0, 1062.0}, {52.0, 18.0}}, label: 'Spanish', value: Spanish
+                          Other, 0x106b70c80, {{34.0, 1087.0}, {69.0, 28.0}}, label: 'Universo', value: 3
+                            StaticText, 0x106b71040, {{34.0, 1087.0}, {70.0, 28.0}}, label: 'Universo', value: Universo
+                          Other, 0x106b708c0, {{34.0, 1119.0}, {333.0, 40.0}}
+                            StaticText, 0x106b71180, {{34.0, 1120.0}, {276.0, 39.0}}, label: 'Spanish-language. Shows some games of this competition. Not confirmed for this one.', value: Spanish-language. ...
+                          Link, 0x106b70dc0, {{34.0, 1175.0}, {95.0, 20.0}}, label: 'Open Universo'
+                            StaticText, 0x106b70f00, {{34.0, 1175.0}, {95.0, 20.0}}, label: 'Open Universo', value: Open Universo
+                          Other, 0x106b70640, {{18.0, 1222.0}, {362.0, 57.0}}
+                            StaticText, 0x106b70a00, {{18.0, 1222.0}, {346.0, 38.0}}, label: 'Channels in the U.S., last checked December 22, 2026. Add what you have on', value: Channels in the U....
+                            Link, 0x106b70780, {{122.0, 1241.0}, {50.0, 19.0}}, label: 'My apps'
+                              StaticText, 0x106b70500, {{122.0, 1241.0}, {50.0, 19.0}}, label: 'My apps', value: My apps
+                            StaticText, 0x106b712c0, {{18.0, 1241.0}, {353.0, 38.0}}, label: 'and every game says whether you can watch it.', value:  and every game sa...
+                        Other, 0x106b73200, {{0.0, 578.0}, {695.0, 100.0}}, label: 'Main menu, navigation'
+                          Link, 0x106b72800, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK'
+                            StaticText, 0x106b72940, {{27.0, 616.0}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK
+                          Link, 0x106b726c0, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES'
+                            StaticText, 0x106b73700, {{123.0, 616.0}, {37.0, 16.0}}, label: 'TABLES', value: TABLES
+                          Link, 0x106b72080, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS'
+                            StaticText, 0x106b72300, {{219.0, 616.0}, {28.0, 16.0}}, label: 'NEWS', value: NEWS
+                          Link, 0x106b71cc0, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING'
+                            StaticText, 0x106b71e00, {{296.0, 616.0}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING
+                          Link, 0x106b71540, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS'
+                            StaticText, 0x106b72580, {{403.0, 616.0}, {26.0, 16.0}}, label: 'APPS', value: APPS
+              Other, 0x106b71f40, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x106b71b80, {{460.0, 62.0}, {3.0, 280.7}}
+              Other, 0x106b71400, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x106b72440, {{11.0, 672.0}, {393.0, 3.0}}
+              Other, 0x106b73d40, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                Other, 0x106b72a80, {{460.0, 62.0}, {3.0, 280.7}}
+              Other, 0x106b72f80, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x106b717c0, {{11.0, 672.0}, {393.0, 3.0}}
+    Window, 0x106b703c0, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x106b73ac0, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x106b70000, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x10fdae940, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x106b73340, pid: 50850, label: 'Pitchside'
+  }

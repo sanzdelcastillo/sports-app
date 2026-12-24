@@ -1,0 +1,334 @@
+Attributes: Application, 0x102a7bac0, pid: 50850, label: 'Pitchside'
+Element subtree:
+ →Application, 0x102a7bac0, pid: 50850, label: 'Pitchside'
+    Window (Main), 0x102a7b980, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x102a7b480, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x102a7abc0, {{0.0, 0.0}, {466.0, 678.0}}
+          Other, 0x102a7b0c0, {{0.0, 0.0}, {466.0, 2.0}}
+          WebView, 0x102a7bd40, {{0.0, 2.0}, {466.0, 676.0}}
+            WebView, 0x102a7b700, {{0.0, 2.0}, {466.0, 676.0}}
+              WebView, 0x102a792c0, {{0.0, 2.0}, {466.0, 676.0}}
+                Other, 0x102a7b840, {{0.0, 0.0}, {466.0, 676.0}}
+                  Other, 0x102a79400, {{0.0, 0.0}, {466.0, 676.0}}
+                    Other, 0x102a7bc00, {{0.0, -165.0}, {466.0, 676.0}}
+                      Other, 0x106b58a00, {{0.0, -165.0}, {466.0, 2002.0}}, label: 'Pitchside: your week in soccer', Focused
+                        Other, 0x106b59540, {{16.0, -154.0}, {376.0, 1867.9}}, label: 'main', Focused
+                          Other, 0x106b5af80, {{16.0, -154.0}, {376.0, 49.0}}, label: 'section header', Focused
+                            Link, 0x106b58280, {{16.0, -150.0}, {154.0, 36.0}}, label: 'Pitchside home', Focused
+                              StaticText, 0x106b5a800, {{54.0, -150.0}, {66.0, 36.0}}, label: 'PITCH', value: PITCH, Focused
+                              StaticText, 0x106b5a580, {{119.0, -150.0}, {51.0, 36.0}}, label: 'SIDE', value: SIDE, Focused
+                            Link, 0x106b5a940, {{348.0, -154.0}, {44.0, 44.0}}, label: 'Settings', Focused
+                          Link, 0x106b5b840, {{33.0, -84.9}, {60.0, 20.0}}, label: 'My Week', Focused
+                            StaticText, 0x106b597c0, {{33.0, -84.9}, {60.0, 20.0}}, label: 'My Week', value: My Week, Focused
+                          Other, 0x106b5a080, {{16.0, -46.9}, {366.0, 385.4}}, label: 'Ipswich Town vs Chelsea, article', Focused
+                            Other, 0x106b5bd40, {{32.0, -30.9}, {1.0, 1.0}}, label: 'Ipswich Town vs Chelsea', value: 1, Focused
+                              StaticText, 0x106b58500, {{32.0, -34.9}, {272.0, 37.0}}, label: 'Ipswich Town vs Chelsea', value: Ipswich Town vs Ch..., Focused
+                            StaticText, 0x106b58140, {{148.0, -29.9}, {102.0, 18.0}}, label: 'Premier League', value: Premier League, Focused
+                            Image, 0x106b5b200, {{33.0, -3.8}, {332.0, 144.1}}, label: 'Ipswich Town vs Chelsea, Wed, Dec 30, 3:15 PM, Premier League', Focused
+                            Other, 0x106b58c80, {{33.0, 145.3}, {332.0, 18.0}}, Focused
+                              StaticText, 0x106b5be80, {{105.0, 145.3}, {188.0, 18.0}}, label: 'Portman Road · Wed, Dec 30', value: Portman Road · Wed..., Focused
+                            Link, 0x106b5a300, {{108.0, 189.4}, {109.0, 20.0}}, label: 'Open in Peacock', Focused
+                              StaticText, 0x106b58b40, {{108.0, 189.4}, {109.0, 20.0}}, label: 'Open in Peacock', value: Open in Peacock, Focused
+                            Switch, 0x106b5b5c0, {{321.0, 176.3}, {44.0, 45.0}}, label: 'Save to catch up later: Ipswich Town vs Chelsea', value: 0, Focused
+                            StaticText, 0x106b59cc0, {{42.0, 236.4}, {59.0, 18.0}}, label: 'Upcoming', value: Upcoming, Focused
+                            StaticText, 0x106b5bc00, {{141.0, 236.4}, {162.0, 18.0}}, label: 'In your apps · Peacock', value: In your apps · Pea..., Focused
+                            Other, 0x106b59a40, {{33.0, 268.4}, {332.0, 55.1}}, Focused
+                              StaticText, 0x106b59e00, {{33.0, 282.4}, {294.0, 40.0}}, label: 'As it stands, a win lifts Ipswich Town out of the relegation places.', value: As it stands, a wi..., Focused
+                          Other, 0x106b5abc0, {{16.0, 353.5}, {366.0, 45.0}}, label: 'Game details', Focused
+                            Button, 0x106b59f40, {{16.0, 353.5}, {74.0, 45.0}}, label: 'WATCH', Focused
+                            Button, 0x106b5a1c0, {{89.0, 353.5}, {74.0, 45.0}}, label: 'PREVIEW', Focused, Selected
+                            Button, 0x106b5ae40, {{162.0, 353.5}, {74.0, 45.0}}, label: 'LINEUPS', Focused
+                            Button, 0x106b5a6c0, {{235.0, 353.5}, {74.0, 45.0}}, label: 'SHARE', Focused
+                            Button, 0x106b5aa80, {{308.0, 353.5}, {75.0, 45.0}}, label: 'CALENDAR', Focused
+                          Other, 0x106b59680, {{16.0, 405.6}, {366.0, 33.0}}, label: 'WHO IS OUT', value: 2, Focused
+                            StaticText, 0x106b59b80, {{16.0, 405.6}, {109.0, 33.0}}, label: 'WHO IS OUT', value: WHO IS OUT, Focused
+                          StaticText, 0x10fdb0000, {{71.0, 458.6}, {88.0, 23.0}}, label: 'Ipswich Town', value: Ipswich Town, Focused
+                          Other, 0x10fdb0b40, {{31.0, 497.7}, {160.0, 18.0}}, Focused
+                            StaticText, 0x10fdb0500, {{31.0, 497.7}, {144.0, 18.0}}, label: 'Missed the last game', value: Missed the last game, Focused
+                          Other, 0x10fdb3e80, {{31.0, 518.7}, {160.0, 90.1}}, Focused
+                            Other, 0x10fdb03c0, {{31.0, 518.7}, {160.0, 45.0}}, label: 'D. Furlong knee injury', Focused
+                              Other, 0x10fdb0a00, {{31.0, 521.7}, {160.0, 22.0}}, Focused
+                                StaticText, 0x10fdb08c0, {{31.0, 521.7}, {71.0, 22.0}}, label: 'D. Furlong', value: D. Furlong, Focused
+                              StaticText, 0x10fdb0640, {{31.0, 541.7}, {65.0, 19.0}}, label: 'knee injury', value: knee injury, Focused
+                            Other, 0x105883200, {{31.0, 562.7}, {160.0, 46.0}}, label: 'E. Palacios hamstring injury', Focused
+                              Other, 0x105883480, {{31.0, 566.7}, {160.0, 22.0}}, Focused
+                                StaticText, 0x105881900, {{31.0, 566.7}, {76.0, 22.0}}, label: 'E. Palacios', value: E. Palacios, Focused
+                              StaticText, 0x1058830c0, {{31.0, 585.8}, {95.0, 19.0}}, label: 'hamstring injury', value: hamstring injury, Focused
+                          StaticText, 0x105882800, {{247.0, 458.6}, {52.0, 23.0}}, label: 'Chelsea', value: Chelsea, Focused
+                          Other, 0x105881680, {{207.0, 497.7}, {160.0, 18.0}}, Focused
+                            StaticText, 0x105882940, {{207.0, 497.7}, {144.0, 18.0}}, label: 'Missed the last game', value: Missed the last game, Focused
+                          Other, 0x105880b40, {{207.0, 518.7}, {160.0, 179.2}}, Focused
+                            Other, 0x105883840, {{207.0, 518.7}, {160.0, 45.0}}, label: 'A. Anselmino thigh injury', Focused
+                              Other, 0x105883700, {{207.0, 521.7}, {160.0, 22.0}}, Focused
+                                StaticText, 0x105881f40, {{207.0, 521.7}, {93.0, 22.0}}, label: 'A. Anselmino', value: A. Anselmino, Focused
+                              StaticText, 0x1058826c0, {{207.0, 541.7}, {66.0, 19.0}}, label: 'thigh injury', value: thigh injury, Focused
+                            Other, 0x1058835c0, {{207.0, 562.7}, {160.0, 46.0}}, label: 'E. Emegha hamstring injury', Focused
+                              Other, 0x105882f80, {{207.0, 566.7}, {160.0, 22.0}}, Focused
+                                StaticText, 0x105882440, {{207.0, 566.7}, {74.0, 22.0}}, label: 'E. Emegha', value: E. Emegha, Focused
+                              StaticText, 0x105882bc0, {{207.0, 585.8}, {95.0, 19.0}}, label: 'hamstring injury', value: hamstring injury, Focused
+                            Other, 0x105881040, {{207.0, 607.8}, {160.0, 45.0}}, label: 'J. Hato back injury', Focused
+                              Other, 0x105882080, {{207.0, 610.8}, {160.0, 22.0}}, Focused
+                                StaticText, 0x105883ac0, {{207.0, 610.8}, {49.0, 22.0}}, label: 'J. Hato', value: J. Hato, Focused
+                              StaticText, 0x105882d00, {{207.0, 630.8}, {64.0, 19.0}}, label: 'back injury', value: back injury, Focused
+                            Other, 0x1058808c0, {{207.0, 651.8}, {160.0, 45.0}}, label: 'R. James knee injury', Focused
+                              Other, 0x1058821c0, {{207.0, 654.8}, {160.0, 22.0}}, Focused
+                                StaticText, 0x105883980, {{207.0, 654.8}, {64.0, 22.0}}, label: 'R. James', value: R. James, Focused
+                              StaticText, 0x105882300, {{207.0, 674.8}, {65.0, 19.0}}, label: 'knee injury', value: knee injury, Focused
+                          Other, 0x1058817c0, {{18.0, 719.9}, {362.0, 20.0}}, Focused
+                            StaticText, 0x105881cc0, {{18.0, 719.9}, {253.0, 19.0}}, label: 'The list fills up in the days before the game.', value: The list fills up ..., Focused
+                          Other, 0x105883e80, {{16.0, 756.9}, {366.0, 33.0}}, label: 'PAST MEETINGS', value: 2, Focused
+                            StaticText, 0x105883340, {{16.0, 756.9}, {146.0, 33.0}}, label: 'PAST MEETINGS', value: PAST MEETINGS, Focused
+                          Other, 0x105882e40, {{31.0, 803.0}, {336.0, 64.1}}, label: 'Wins in the last 2 games', Focused
+                            Other, 0x105882a80, {{31.0, 803.0}, {107.0, 37.0}}, Focused
+                              StaticText, 0x105881400, {{80.0, 803.0}, {9.0, 37.0}}, label: '1', value: 1, Focused
+                            Other, 0x105883c00, {{31.0, 836.0}, {107.0, 19.0}}, Focused
+                              StaticText, 0x105883d40, {{44.0, 836.0}, {81.0, 19.0}}, label: 'Ipswich Town', value: Ipswich Town, Focused
+                            Other, 0x105881540, {{145.0, 803.0}, {108.0, 37.0}}, Focused
+                              StaticText, 0x1058812c0, {{194.0, 803.0}, {10.0, 37.0}}, label: '1', value: 1, Focused
+                            Other, 0x106a80b40, {{145.0, 836.0}, {108.0, 19.0}}, Focused
+                              StaticText, 0x106a80c80, {{180.0, 836.0}, {38.0, 19.0}}, label: 'Draws', value: Draws, Focused
+                            Other, 0x106a80dc0, {{260.0, 803.0}, {107.0, 37.0}}, Focused
+                              StaticText, 0x106a80f00, {{306.0, 803.0}, {15.0, 37.0}}, label: '0', value: 0, Focused
+                            Other, 0x106a81040, {{260.0, 836.0}, {107.0, 19.0}}, Focused
+                              StaticText, 0x106a81180, {{290.0, 836.0}, {47.0, 19.0}}, label: 'Chelsea', value: Chelsea, Focused
+                          Other, 0x106a812c0, {{31.0, 876.0}, {336.0, 140.1}}, Focused
+                            Other, 0x106a81540, {{31.0, 876.0}, {336.0, 70.1}}, label: 'April 13, 2025 · Premier League Chelsea 2–2 Ipswich Town', Focused
+                              StaticText, 0x106a81680, {{31.0, 888.1}, {105.0, 18.0}}, label: 'April 13, 2025', value: April 13, 2025, Focused
+                              StaticText, 0x106a817c0, {{135.0, 888.1}, {23.0, 18.0}}, label: '·', value:  · , Focused
+                              StaticText, 0x106a81900, {{157.0, 888.1}, {105.0, 18.0}}, label: 'Premier League', value: Premier League, Focused
+                              StaticText, 0x106a81a40, {{31.0, 912.1}, {54.0, 22.0}}, label: 'Chelsea', value: Chelsea, Focused
+                              StaticText, 0x106a83d40, {{185.0, 911.1}, {28.0, 25.0}}, label: '2–2', value: 2–2, Focused
+                              StaticText, 0x106a83e80, {{274.0, 912.1}, {93.0, 22.0}}, label: 'Ipswich Town', value: Ipswich Town, Focused
+                            Other, 0x106a835c0, {{31.0, 945.1}, {336.0, 71.1}}, label: 'December 30, 2024 · Premier League Ipswich Town 2–0 Chelsea', Focused
+                              StaticText, 0x106a83c00, {{31.0, 957.1}, {127.0, 18.0}}, label: 'December 30, 2024', value: December 30, 2024, Focused
+                              StaticText, 0x106a83ac0, {{157.0, 957.1}, {23.0, 18.0}}, label: '·', value:  · , Focused
+                              StaticText, 0x106a83980, {{179.0, 957.1}, {105.0, 18.0}}, label: 'Premier League', value: Premier League, Focused
+                              StaticText, 0x106a83840, {{31.0, 982.1}, {98.0, 22.0}}, label: 'Ipswich Town', value: Ipswich Town, Focused
+                              StaticText, 0x106a83700, {{185.0, 980.1}, {28.0, 25.0}}, label: '2–0', value: 2–0, Focused
+                              StaticText, 0x106a82440, {{313.0, 982.1}, {54.0, 22.0}}, label: 'Chelsea', value: Chelsea, Focused
+                          Other, 0x106a83340, {{16.0, 1046.2}, {366.0, 33.0}}, label: 'TABLE AND FORM', value: 2, Focused
+                            StaticText, 0x106a83480, {{16.0, 1046.2}, {159.0, 33.0}}, label: 'TABLE AND FORM', value: TABLE AND FORM, Focused
+                          Other, 0x106a83200, {{67.0, 1089.3}, {116.0, 23.0}}, Focused
+                            StaticText, 0x106a830c0, {{67.0, 1089.3}, {21.0, 23.0}}, label: 'IPS', value: IPS, Focused
+                          Other, 0x106a82f80, {{67.0, 1113.3}, {116.0, 36.0}}, Focused
+                            StaticText, 0x106a82d00, {{67.0, 1114.3}, {108.0, 35.0}}, label: '19th · 12 pts · 16 played', value: 19th · 12 pts · 16..., Focused
+                          Image, 0x106a82e40, {{67.0, 1157.3}, {112.0, 21.0}}, label: 'Ipswich Town. Last 5 games, latest last: drew, lost, lost, lost, lost', Focused
+                          Other, 0x106a82a80, {{255.0, 1089.3}, {116.0, 23.0}}, Focused
+                            StaticText, 0x106a82bc0, {{255.0, 1089.3}, {25.0, 23.0}}, label: 'CHE', value: CHE, Focused
+                          Other, 0x106a82940, {{255.0, 1113.3}, {116.0, 36.0}}, Focused
+                            StaticText, 0x106a82800, {{255.0, 1114.3}, {108.0, 35.0}}, label: '10th · 23 pts · 16 played', value: 10th · 23 pts · 16..., Focused
+                          Image, 0x106a82580, {{255.0, 1157.3}, {112.0, 21.0}}, label: 'Chelsea. Last 5 games, latest last: lost, won, won, drew, lost', Focused
+                          Other, 0x106a826c0, {{16.0, 1200.4}, {366.0, 417.4}}, label: '2026-27 table', Focused
+                            Other, 0x106a821c0, {{16.0, 1200.4}, {366.0, 35.0}}, Focused
+                              Other, 0x106a82300, {{16.0, 1200.4}, {35.0, 35.0}}, Focused
+                                Other, 0x106a81b80, {{36.0, 1209.4}, {9.0, 18.0}}, label: 'Position', Focused
+                                  StaticText, 0x106a82080, {{37.0, 1208.4}, {8.0, 18.0}}, label: '#', value: #, Focused
+                              Other, 0x106a81cc0, {{50.0, 1200.4}, {158.0, 35.0}}, Focused
+                                StaticText, 0x106a81f40, {{52.0, 1208.4}, {30.0, 18.0}}, label: 'Club', value: Club, Focused
+                              Other, 0x106a81e00, {{207.0, 1200.4}, {26.0, 35.0}}, Focused
+                                Other, 0x106a81400, {{223.0, 1209.4}, {8.0, 18.0}}, label: 'Games played', Focused
+                                  StaticText, 0x106b5e080, {{223.0, 1208.4}, {8.0, 18.0}}, label: 'P', value: P, Focused
+                              Other, 0x106b5fe80, {{232.0, 1200.4}, {26.0, 35.0}}, Focused
+                                Other, 0x106b5d7c0, {{248.0, 1209.4}, {8.0, 18.0}}, label: 'Won', Focused
+                                  StaticText, 0x106b5e800, {{248.0, 1208.4}, {8.0, 18.0}}, label: 'W', value: W, Focused
+                              Other, 0x106b5fd40, {{257.0, 1200.4}, {26.0, 35.0}}, Focused
+                                Other, 0x106b5f0c0, {{273.0, 1209.4}, {8.0, 18.0}}, label: 'Drawn', Focused
+                                  StaticText, 0x106b5fc00, {{273.0, 1208.4}, {8.0, 18.0}}, label: 'D', value: D, Focused
+                              Other, 0x106b5e580, {{282.0, 1200.4}, {26.0, 35.0}}, Focused
+                                Other, 0x106b5e440, {{298.0, 1209.4}, {8.0, 18.0}}, label: 'Lost', Focused
+                                  StaticText, 0x106b5e6c0, {{298.0, 1208.4}, {8.0, 18.0}}, label: 'L', value: L, Focused
+                              Other, 0x106b5e1c0, {{307.0, 1200.4}, {35.0, 35.0}}, Focused
+                                Other, 0x106b5e940, {{325.0, 1209.4}, {15.0, 18.0}}, label: 'Goal difference', Focused
+                                  StaticText, 0x106b5ed00, {{325.0, 1208.4}, {15.0, 18.0}}, label: 'GD', value: GD, Focused
+                              Other, 0x106b5cdc0, {{341.0, 1200.4}, {41.0, 35.0}}, Focused
+                                Other, 0x106b5d180, {{349.0, 1209.4}, {23.0, 18.0}}, label: 'Points', Focused
+                                  StaticText, 0x106b5c8c0, {{349.0, 1208.4}, {23.0, 18.0}}, label: 'Pts', value: Pts, Focused
+                            Other, 0x106b5c280, {{16.0, 1234.4}, {366.0, 42.0}}, Focused
+                              Other, 0x106b5c500, {{16.0, 1234.4}, {35.0, 42.0}}, Focused
+                                StaticText, 0x106b5c000, {{43.0, 1245.4}, {130.0, 19.0}}, label: '1, Champions League', value: 1, Champions League, Focused
+                              Other, 0x106b5c140, {{50.0, 1234.4}, {158.0, 42.0}}, Focused
+                                StaticText, 0x106b5c3c0, {{80.0, 1246.4}, {47.0, 19.0}}, label: 'Arsenal', value: Arsenal, Focused
+                              Other, 0x106b5ca00, {{207.0, 1234.4}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106b5cc80, {{214.0, 1246.4}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x106b5cf00, {{232.0, 1234.4}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106b5c640, {{239.0, 1246.4}, {17.0, 19.0}}, label: '11', value: 11, Focused
+                              Other, 0x106b5fac0, {{257.0, 1234.4}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106b5d040, {{272.0, 1246.4}, {9.0, 19.0}}, label: '4', value: 4, Focused
+                              Other, 0x106b5f480, {{282.0, 1234.4}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106b5dcc0, {{297.0, 1246.4}, {9.0, 19.0}}, label: '1', value: 1, Focused
+                              Other, 0x106b5f5c0, {{307.0, 1234.4}, {35.0, 42.0}}, Focused
+                                StaticText, 0x106b5f980, {{315.0, 1246.4}, {25.0, 19.0}}, label: '+14', value: +14, Focused
+                              Other, 0x106b5f840, {{341.0, 1234.4}, {41.0, 42.0}}, Focused
+                                StaticText, 0x106b5ee40, {{354.0, 1244.4}, {18.0, 22.0}}, label: '37', value: 37, Focused
+                            Other, 0x106b5f700, {{16.0, 1275.4}, {366.0, 43.0}}, Focused
+                              Other, 0x106b5ea80, {{16.0, 1275.4}, {35.0, 43.0}}, Focused
+                                StaticText, 0x106b5ef80, {{43.0, 1286.5}, {130.0, 19.0}}, label: '2, Champions League', value: 2, Champions League, Focused
+                              Other, 0x106b5ebc0, {{50.0, 1275.4}, {158.0, 43.0}}, Focused
+                                StaticText, 0x106b5f340, {{80.0, 1287.5}, {98.0, 19.0}}, label: 'Manchester City', value: Manchester City, Focused
+                              Other, 0x106b5de00, {{207.0, 1275.4}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106b5d540, {{214.0, 1287.5}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x106b5df40, {{232.0, 1275.4}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106b5db80, {{247.0, 1287.5}, {9.0, 19.0}}, label: '9', value: 9, Focused
+                              Other, 0x106b5d2c0, {{257.0, 1275.4}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106b5da40, {{272.0, 1287.5}, {9.0, 19.0}}, label: '4', value: 4, Focused
+                              Other, 0x106b5e300, {{282.0, 1275.4}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106b5d400, {{297.0, 1287.5}, {9.0, 19.0}}, label: '3', value: 3, Focused
+                              Other, 0x106b5cb40, {{307.0, 1275.4}, {35.0, 43.0}}, Focused
+                                StaticText, 0x106b5d680, {{315.0, 1287.5}, {25.0, 19.0}}, label: '+11', value: +11, Focused
+                              Other, 0x106b5f200, {{341.0, 1275.4}, {41.0, 43.0}}, Focused
+                                StaticText, 0x106b5c780, {{354.0, 1285.4}, {18.0, 22.0}}, label: '31', value: 31, Focused
+                            Other, 0x106b70780, {{16.0, 1317.5}, {366.0, 49.0}}, Focused
+                              Other, 0x106b712c0, {{16.0, 1317.5}, {35.0, 49.0}}, Focused
+                                StaticText, 0x106b70500, {{43.0, 1330.5}, {130.0, 19.0}}, label: '3, Champions League', value: 3, Champions League, Focused
+                              Other, 0x106b70640, {{50.0, 1317.5}, {158.0, 49.0}}, Focused
+                                StaticText, 0x106b72940, {{80.0, 1324.5}, {99.0, 34.0}}, label: 'Brighton & Hove Albion', value: Brighton & Hove Al..., Focused
+                              Other, 0x106b70dc0, {{207.0, 1317.5}, {26.0, 49.0}}, Focused
+                                StaticText, 0x106b71180, {{214.0, 1331.5}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x106b70a00, {{232.0, 1317.5}, {26.0, 49.0}}, Focused
+                                StaticText, 0x106b70c80, {{247.0, 1331.5}, {9.0, 19.0}}, label: '9', value: 9, Focused
+                              Other, 0x106b708c0, {{257.0, 1317.5}, {26.0, 49.0}}, Focused
+                                StaticText, 0x106b726c0, {{272.0, 1331.5}, {9.0, 19.0}}, label: '3', value: 3, Focused
+                              Other, 0x106b71040, {{282.0, 1317.5}, {26.0, 49.0}}, Focused
+                                StaticText, 0x106b721c0, {{297.0, 1331.5}, {9.0, 19.0}}, label: '4', value: 4, Focused
+                              Other, 0x106b70f00, {{307.0, 1317.5}, {35.0, 49.0}}, Focused
+                                StaticText, 0x106b72800, {{315.0, 1331.5}, {25.0, 19.0}}, label: '+21', value: +21, Focused
+                              Other, 0x106b73700, {{341.0, 1317.5}, {41.0, 49.0}}, Focused
+                                StaticText, 0x106b72f80, {{354.0, 1330.5}, {18.0, 22.0}}, label: '30', value: 30, Focused
+                            Other, 0x106b72080, {{16.0, 1365.5}, {366.0, 44.0}}, Focused
+                              Other, 0x106b72300, {{16.0, 1365.5}, {35.0, 44.0}}, Focused
+                                StaticText, 0x106b71cc0, {{36.0, 1378.5}, {9.0, 19.0}}, label: '9', value: 9, Focused
+                              Other, 0x106b72580, {{50.0, 1365.5}, {158.0, 44.0}}, Focused
+                                StaticText, 0x106b71540, {{80.0, 1378.5}, {52.0, 19.0}}, label: 'Hull City', value: Hull City, Focused
+                              Other, 0x106b71b80, {{207.0, 1365.5}, {26.0, 44.0}}, Focused
+                                StaticText, 0x106b73200, {{214.0, 1378.5}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x106b72440, {{232.0, 1365.5}, {26.0, 44.0}}, Focused
+                                StaticText, 0x106b71f40, {{247.0, 1378.5}, {9.0, 19.0}}, label: '6', value: 6, Focused
+                              Other, 0x106b72d00, {{257.0, 1365.5}, {26.0, 44.0}}, Focused
+                                StaticText, 0x106b70280, {{272.0, 1378.5}, {9.0, 19.0}}, label: '6', value: 6, Focused
+                              Other, 0x106b703c0, {{282.0, 1365.5}, {26.0, 44.0}}, Focused
+                                StaticText, 0x106b73ac0, {{297.0, 1378.5}, {9.0, 19.0}}, label: '4', value: 4, Focused
+                              Other, 0x106b73d40, {{307.0, 1365.5}, {35.0, 44.0}}, Focused
+                                StaticText, 0x106b70000, {{323.0, 1378.5}, {17.0, 19.0}}, label: '+6', value: +6, Focused
+                              Other, 0x106b717c0, {{341.0, 1365.5}, {41.0, 44.0}}, Focused
+                                StaticText, 0x106b73c00, {{354.0, 1376.5}, {18.0, 22.0}}, label: '24', value: 24, Focused
+                            Other, 0x106b71400, {{16.0, 1408.6}, {366.0, 42.0}}, Focused
+                              Other, 0x106b72a80, {{16.0, 1408.6}, {35.0, 42.0}}, Focused
+                                StaticText, 0x10fdac000, {{28.0, 1419.6}, {17.0, 19.0}}, label: '10', value: 10, Focused
+                              Other, 0x10fdac140, {{50.0, 1408.6}, {158.0, 42.0}}, Focused
+                                StaticText, 0x10fdac280, {{80.0, 1419.6}, {51.0, 19.0}}, label: 'Chelsea', value: Chelsea, Focused
+                              Other, 0x10fdac3c0, {{207.0, 1408.6}, {26.0, 42.0}}, Focused
+                                StaticText, 0x10fdac500, {{214.0, 1419.6}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x10fdac640, {{232.0, 1408.6}, {26.0, 42.0}}, Focused
+                                StaticText, 0x10fdac780, {{247.0, 1419.6}, {9.0, 19.0}}, label: '7', value: 7, Focused
+                              Other, 0x10fdac8c0, {{257.0, 1408.6}, {26.0, 42.0}}, Focused
+                                StaticText, 0x10fdaca00, {{272.0, 1419.6}, {9.0, 19.0}}, label: '2', value: 2, Focused
+                              Other, 0x10fdacb40, {{282.0, 1408.6}, {26.0, 42.0}}, Focused
+                                StaticText, 0x10fdacc80, {{297.0, 1419.6}, {9.0, 19.0}}, label: '7', value: 7, Focused
+                              Other, 0x10fdacdc0, {{307.0, 1408.6}, {35.0, 42.0}}, Focused
+                                StaticText, 0x10fdacf00, {{323.0, 1419.6}, {17.0, 19.0}}, label: '+1', value: +1, Focused
+                              Other, 0x10fdad040, {{341.0, 1408.6}, {41.0, 42.0}}, Focused
+                                StaticText, 0x10fdad180, {{355.0, 1418.6}, {17.0, 22.0}}, label: '23', value: 23, Focused
+                            Other, 0x10fdad2c0, {{16.0, 1449.6}, {366.0, 43.0}}, Focused
+                              Other, 0x10fdad400, {{16.0, 1449.6}, {35.0, 43.0}}, Focused
+                                StaticText, 0x10fdad540, {{28.0, 1461.6}, {17.0, 19.0}}, label: '11', value: 11, Focused
+                              Other, 0x10fdad680, {{50.0, 1449.6}, {158.0, 43.0}}, Focused
+                                StaticText, 0x10fdad7c0, {{80.0, 1461.6}, {84.0, 19.0}}, label: 'Bournemouth', value: Bournemouth, Focused
+                              Other, 0x10fdad900, {{207.0, 1449.6}, {26.0, 43.0}}, Focused
+                                StaticText, 0x10fdada40, {{214.0, 1461.6}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x10fdadb80, {{232.0, 1449.6}, {26.0, 43.0}}, Focused
+                                StaticText, 0x10fdadcc0, {{247.0, 1461.6}, {9.0, 19.0}}, label: '6', value: 6, Focused
+                              Other, 0x10fdade00, {{257.0, 1449.6}, {26.0, 43.0}}, Focused
+                                StaticText, 0x10fdadf40, {{272.0, 1461.6}, {9.0, 19.0}}, label: '5', value: 5, Focused
+                              Other, 0x10fdae080, {{282.0, 1449.6}, {26.0, 43.0}}, Focused
+                                StaticText, 0x10fdae1c0, {{297.0, 1461.6}, {9.0, 19.0}}, label: '5', value: 5, Focused
+                              Other, 0x10fdae300, {{307.0, 1449.6}, {35.0, 43.0}}, Focused
+                                StaticText, 0x10fdae440, {{331.0, 1461.6}, {9.0, 19.0}}, label: '0', value: 0, Focused
+                              Other, 0x10fdae580, {{341.0, 1449.6}, {41.0, 43.0}}, Focused
+                                StaticText, 0x10fdae6c0, {{354.0, 1459.6}, {18.0, 22.0}}, label: '23', value: 23, Focused
+                            Other, 0x10fdae800, {{16.0, 1491.7}, {366.0, 44.0}}, Focused
+                              Other, 0x10fdae940, {{16.0, 1491.7}, {35.0, 44.0}}, Focused
+                                StaticText, 0x10fdaea80, {{43.0, 1503.7}, {88.0, 19.0}}, label: '18, Relegation', value: 18, Relegation, Focused
+                              Other, 0x10fdaebc0, {{50.0, 1491.7}, {158.0, 44.0}}, Focused
+                                StaticText, 0x10fdaed00, {{80.0, 1504.7}, {87.0, 19.0}}, label: 'Crystal Palace', value: Crystal Palace, Focused
+                              Other, 0x10fdaee40, {{207.0, 1491.7}, {26.0, 44.0}}, Focused
+                                StaticText, 0x10fdaef80, {{214.0, 1504.7}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x10fdaf0c0, {{232.0, 1491.7}, {26.0, 44.0}}, Focused
+                                StaticText, 0x10fdaf200, {{247.0, 1504.7}, {9.0, 19.0}}, label: '3', value: 3, Focused
+                              Other, 0x10fdaf340, {{257.0, 1491.7}, {26.0, 44.0}}, Focused
+                                StaticText, 0x10fdaf480, {{272.0, 1504.7}, {9.0, 19.0}}, label: '3', value: 3, Focused
+                              Other, 0x10fdaf5c0, {{282.0, 1491.7}, {26.0, 44.0}}, Focused
+                                StaticText, 0x10fdaf700, {{289.0, 1504.7}, {17.0, 19.0}}, label: '10', value: 10, Focused
+                              Other, 0x10fdaf840, {{307.0, 1491.7}, {35.0, 44.0}}, Focused
+                                StaticText, 0x10fdaf980, {{318.0, 1504.7}, {22.0, 19.0}}, label: '-16', value: -16, Focused
+                              Other, 0x10fdafac0, {{341.0, 1491.7}, {41.0, 44.0}}, Focused
+                                StaticText, 0x10fdafc00, {{354.0, 1502.7}, {18.0, 22.0}}, label: '12', value: 12, Focused
+                            Other, 0x10fdafd40, {{16.0, 1533.7}, {366.0, 43.0}}, Focused
+                              Other, 0x10fdafe80, {{16.0, 1533.7}, {35.0, 43.0}}, Focused
+                                StaticText, 0x106a7c000, {{43.0, 1544.7}, {91.0, 19.0}}, label: '19, Relegation', value: 19, Relegation, Focused
+                              Other, 0x106a7c140, {{50.0, 1533.7}, {158.0, 43.0}}, Focused
+                                StaticText, 0x106a7c280, {{80.0, 1545.7}, {87.0, 19.0}}, label: 'Ipswich Town', value: Ipswich Town, Focused
+                              Other, 0x106a7c3c0, {{207.0, 1533.7}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106a7c500, {{214.0, 1545.7}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x106a7c640, {{232.0, 1533.7}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106a7c780, {{247.0, 1545.7}, {9.0, 19.0}}, label: '3', value: 3, Focused
+                              Other, 0x106a7c8c0, {{257.0, 1533.7}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106a7ca00, {{272.0, 1545.7}, {9.0, 19.0}}, label: '3', value: 3, Focused
+                              Other, 0x106a7cb40, {{282.0, 1533.7}, {26.0, 43.0}}, Focused
+                                StaticText, 0x106a7cc80, {{289.0, 1545.7}, {17.0, 19.0}}, label: '10', value: 10, Focused
+                              Other, 0x106a7cdc0, {{307.0, 1533.7}, {35.0, 43.0}}, Focused
+                                StaticText, 0x106a7cf00, {{318.0, 1545.7}, {22.0, 19.0}}, label: '-17', value: -17, Focused
+                              Other, 0x106a7d040, {{341.0, 1533.7}, {41.0, 43.0}}, Focused
+                                StaticText, 0x106a7d180, {{355.0, 1544.7}, {17.0, 22.0}}, label: '12', value: 12, Focused
+                            Other, 0x106a7d2c0, {{16.0, 1575.7}, {366.0, 42.0}}, Focused
+                              Other, 0x106a7d400, {{16.0, 1575.7}, {35.0, 42.0}}, Focused
+                                StaticText, 0x106a7d540, {{43.0, 1585.7}, {88.0, 19.0}}, label: '20, Relegation', value: 20, Relegation, Focused
+                              Other, 0x106a7d680, {{50.0, 1575.7}, {158.0, 42.0}}, Focused
+                                StaticText, 0x106a7d7c0, {{80.0, 1586.8}, {115.0, 19.0}}, label: 'Manchester United', value: Manchester United, Focused
+                              Other, 0x106a7d900, {{207.0, 1575.7}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106a7da40, {{214.0, 1586.8}, {17.0, 19.0}}, label: '16', value: 16, Focused
+                              Other, 0x106a7db80, {{232.0, 1575.7}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106a7dcc0, {{247.0, 1586.8}, {9.0, 19.0}}, label: '2', value: 2, Focused
+                              Other, 0x106a7de00, {{257.0, 1575.7}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106a7df40, {{272.0, 1586.8}, {9.0, 19.0}}, label: '5', value: 5, Focused
+                              Other, 0x106a7e080, {{282.0, 1575.7}, {26.0, 42.0}}, Focused
+                                StaticText, 0x106a7e1c0, {{297.0, 1586.8}, {9.0, 19.0}}, label: '9', value: 9, Focused
+                              Other, 0x106a7e300, {{307.0, 1575.7}, {35.0, 42.0}}, Focused
+                                StaticText, 0x106a7e440, {{318.0, 1586.8}, {22.0, 19.0}}, label: '-14', value: -14, Focused
+                              Other, 0x106a7e580, {{341.0, 1575.7}, {41.0, 42.0}}, Focused
+                                StaticText, 0x106a7e6c0, {{354.0, 1585.7}, {18.0, 22.0}}, label: '11', value: 11, Focused
+                          Other, 0x106a7e800, {{18.0, 1626.8}, {362.0, 20.0}}, label: 'What the colors mean', Focused
+                            Other, 0x106a7e940, {{18.0, 1626.8}, {130.0, 20.0}}, Focused
+                              StaticText, 0x106a7ea80, {{37.0, 1627.8}, {111.0, 19.0}}, label: 'Champions League', value: Champions League, Focused
+                            Other, 0x106a7ebc0, {{163.0, 1626.8}, {82.0, 20.0}}, Focused
+                              StaticText, 0x106a7ed00, {{182.0, 1627.8}, {63.0, 19.0}}, label: 'Relegation', value: Relegation, Focused
+                          Other, 0x106a7ee40, {{18.0, 1655.8}, {362.0, 58.1}}, Focused
+                            StaticText, 0x106a7ef80, {{18.0, 1656.8}, {340.0, 56.1}}, label: '2026-27 season. Form reads left to right, latest game last. The table can take a few hours to catch up after the final whistle.', value: 2026-27 season. Fo..., Focused
+                        Other, 0x106a7f0c0, {{0.0, 577.7}, {695.0, 100.1}}, label: 'Main menu, navigation', Focused
+                          Link, 0x106a7f200, {{27.0, 615.8}, {45.0, 16.0}}, label: 'MY WEEK', Focused
+                            StaticText, 0x106a7f340, {{27.0, 615.8}, {45.0, 16.0}}, label: 'MY WEEK', value: MY WEEK, Focused
+                          Link, 0x106a7f480, {{123.0, 615.8}, {37.0, 16.0}}, label: 'TABLES', Focused
+                            StaticText, 0x106a7f5c0, {{123.0, 615.8}, {37.0, 16.0}}, label: 'TABLES', value: TABLES, Focused
+                          Link, 0x106a7f700, {{219.0, 615.8}, {28.0, 16.0}}, label: 'NEWS', Focused
+                            StaticText, 0x106a7f840, {{219.0, 615.8}, {28.0, 16.0}}, label: 'NEWS', value: NEWS, Focused
+                          Link, 0x106a7f980, {{296.0, 615.8}, {57.0, 16.0}}, label: 'FOLLOWING', Focused
+                            StaticText, 0x106a7fac0, {{296.0, 615.8}, {57.0, 16.0}}, label: 'FOLLOWING', value: FOLLOWING, Focused
+                          Link, 0x106a7fc00, {{403.0, 615.8}, {26.0, 16.0}}, label: 'APPS', Focused
+                            StaticText, 0x106a7fd40, {{403.0, 615.8}, {26.0, 16.0}}, label: 'APPS', value: APPS, Focused
+              Other, 0x106a7fe80, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 13%
+                Other, 0x106b74000, {{460.0, 127.7}, {3.0, 267.3}}
+              Other, 0x106b74140, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x106b74280, {{11.0, 672.0}, {393.0, 3.0}}
+              Other, 0x106b743c0, {{433.0, 59.0}, {30.0, 560.0}}, label: 'Vertical scroll bar, 3 pages', value: 13%
+                Other, 0x106b74500, {{460.0, 127.7}, {3.0, 267.3}}
+              Other, 0x106b74640, {{8.0, 645.0}, {399.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                Other, 0x106b74780, {{11.0, 672.0}, {393.0, 3.0}}
+    Window, 0x106b748c0, {{0.0, 0.0}, {466.0, 678.0}}
+      Other, 0x106b74a00, {{0.0, 0.0}, {466.0, 678.0}}
+        Other, 0x106b74b40, {{0.0, 0.0}, {466.0, 678.0}}
+Path to element:
+ →Application, 0x102a7bac0, pid: 50850, label: 'Pitchside'
+Query chain:
+ →Find: Target Application 'com.pitchside.app'
+  Output: {
+    Application, 0x106b74c80, pid: 50850, label: 'Pitchside'
+  }
