@@ -1,0 +1,33 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 23:37:01.515 Df App[32730:16d46] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:37:01.530 Df App[32730:16d46] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:37:07.745 Df App[32730:16d46] [com.pitchside.app:page] Drawn 8 s after start 1
+2026-12-23 23:38:54.680 Df App[32730:16d46] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 23:39:57.353 Df App[41121:1bd7b] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:39:57.935 Df App[41121:1bd7b] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:39:59.356 Df App[41121:1bd7b] [com.pitchside.app:page] Drawn 7 s after start 1
+2026-12-23 23:40:24.326 Df App[42487:1caac] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 16%
+2026-12-23 23:40:24.344 Df App[42487:1caac] [com.pitchside.app:page] The page asked after 5 s says: interactive, 1 scripts, theme undefined, root 0
+2026-12-23 23:40:25.133 Df App[42487:1caac] [com.pitchside.app:page] Drawn 6 s after start 1
+2026-12-23 23:40:27.434 Df App[42487:1cbf9] [com.pitchside.app:goals] On the lock screen: 1557532
+2026-12-23 23:40:34.547 Df App[42487:1caac] [com.pitchside.app:goals] Our server knows that 1557532 is on the lock screen
+2026-12-23 23:40:43.325 Df App[42487:1cbf8] [com.pitchside.app:goals] The lock screen now says 0 to 0, the clock runs
+2026-12-23 23:40:59.310 Df App[42487:1cbf4] [com.pitchside.app:goals] The lock screen now says 0 to 1, the clock runs
+2026-12-23 23:41:15.309 Df App[42487:1cc06] [com.pitchside.app:goals] The lock screen now says 0 to 1, Half-time
+2026-12-23 23:41:54.083 Df App[42487:1caac] [com.pitchside.app:page] Drawn 1 s after start 1
+127.0.0.1 - - [23/Dec/2026 23:38:16] "GET /goals HTTP/1.1" 200 -
+THE PHONE ASKED {"hide": false, "language": "en", "quiet": [], "clubs": ["49", "40"], "token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "voice": null, "kinds": ["ends"], "country": "us", "test": true}
+127.0.0.1 - - [23/Dec/2026 23:38:25] "POST /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:38:31] "GET /heard HTTP/1.1" 200 -
+THE PHONE ASKED {"clubs": ["49", "40"], "voice": null, "token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "test": true, "hide": false, "kinds": ["ends", "goals"], "country": "us", "quiet": [], "language": "en"}
+127.0.0.1 - - [23/Dec/2026 23:38:32] "POST /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:38:33] "GET /heard HTTP/1.1" 200 -
+Notification sent to 'com.pitchside.app'
+127.0.0.1 - - [23/Dec/2026 23:38:54] "GET /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:39:18] "GET /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:40:25] "GET /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:40:31] "GET /heard HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:40:33] "GET /heard HTTP/1.1" 200 -
+THE PHONE ASKED {"lock": {"test": true, "token": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "hide": false, "language": "en", "game": "1557532", "country": "us"}}
+127.0.0.1 - - [23/Dec/2026 23:40:34] "POST /goals HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:40:35] "GET /heard HTTP/1.1" 200 -
