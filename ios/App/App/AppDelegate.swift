@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import os
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -17,9 +18,30 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 Logger(subsystem: "com.pitchside.app", category: "siri").notice("Siri would say: \(words, privacy: .public)")
             }
         }
+        if ProcessInfo.processInfo.environment["PRACTICE_ASK"] != nil { Self.watchPermission() }
         #endif
         return true
     }
+
+    #if DEBUG
+    /// Writes down, every three seconds while the app is on the screen, what the iPhone allows, what is waiting and what has been delivered.
+    private static func watchPermission() {
+        let log = Logger(subsystem: "com.pitchside.app", category: "ask")
+        let center = UNUserNotificationCenter.current()
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+            center.getNotificationSettings { s in
+                log.notice("Allowed \(s.authorizationStatus.rawValue), alert \(s.alertSetting.rawValue), style \(s.alertStyle.rawValue), center \(s.notificationCenterSetting.rawValue), lock \(s.lockScreenSetting.rawValue), sound \(s.soundSetting.rawValue), summary \(s.scheduledDeliverySetting.rawValue), sensitive \(s.timeSensitiveSetting.rawValue)")
+            }
+            center.getPendingNotificationRequests { all in
+                let next = all.compactMap { ($0.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate() ?? ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }.min()
+                log.notice("Waiting \(all.count), next in \(next.map { Int($0.timeIntervalSinceNow) } ?? -1) s")
+            }
+            center.getDeliveredNotifications { all in
+                log.notice("Delivered \(all.count): \(all.map { "\($0.request.content.title) \(Int(-$0.date.timeIntervalSinceNow)) s ago" }.joined(separator: " | "), privacy: .public)")
+            }
+        }
+    }
+    #endif
 
     /// The phone's address for goal alerts, from Apple. Capacitor hands it to the page (src/native/goals.ts).
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {

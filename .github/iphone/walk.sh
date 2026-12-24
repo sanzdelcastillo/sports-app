@@ -57,6 +57,30 @@ if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   kill $server 2>/dev/null
   exit $failed
 fi
+if [[ "$GITHUB_REF_NAME" == *only-alerts* ]]; then
+  mkdir -p out/shots out/frames
+  practice_server
+  echo '{"aps":{"alert":{"title":"From the Mac","body":"This one was sent by the Mac."},"sound":"default"}}' > mac.json
+  (
+    until grep -q "WALK now watching" part.log 2>/dev/null; do sleep 2; done
+    began=$(date +%s)
+    for n in $(seq 1 130); do
+      t=$(( $(date +%s) - began ))
+      xcrun simctl io "$UDID" screenshot --type=jpeg frame.jpg >/dev/null 2>&1 && sips -Z 520 frame.jpg --out "out/frames/$(printf %04d $t).jpg" >/dev/null 2>&1
+      if (( n % 12 == 0 )); then xcrun simctl push "$UDID" com.pitchside.app mac.json 2>&1 | sed "s/^/$t s: /" >> out/pushes.txt; echo "$t s: sent" >> out/pushes.txt; fi
+      sleep 2
+    done
+  ) &
+  camera=$!
+  part 1 testAskForAlerts
+  kill $camera 2>/dev/null
+  uptime > out/uptime.txt
+  xcrun simctl spawn "$UDID" log show --last 40m --style compact --predicate '(process == "SpringBoard" OR process == "usernotificationsd") AND eventMessage CONTAINS[c] "pitchside" AND (subsystem CONTAINS[c] "notification" OR subsystem CONTAINS[c] "bulletin" OR category CONTAINS[c] "notification" OR category CONTAINS[c] "bulletin")' | grep -v "runningboard\|UNNotificationSource:" | cut -c1-330 | tail -400 > out/system-says.txt || true
+  xcrun simctl spawn "$UDID" log show --last 40m --style compact --predicate 'subsystem == "com.pitchside.app"' | cut -c1-300 | tail -300 > out/kickoffs.txt || true
+  cat server.log >> out/kickoffs.txt || true
+  kill $server 2>/dev/null
+  exit $failed
+fi
 # iphone/only-no… says no when the iPhone asks about alerts.
 if [[ "$GITHUB_REF_NAME" == *only-no* ]]; then
   part 1 testSayingNo
