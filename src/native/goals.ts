@@ -6,7 +6,7 @@ import { readJson, writeJson } from '../lib/storage'
 import type { Language } from '../lib/words'
 import type { NoteKind } from '../server/goalNotes'
 import { alertsPermitted } from './alerts'
-import { aboutPhone } from './liveScore'
+import { aboutPhone, LiveScore } from './liveScore'
 import { platform } from './platform'
 
 /**
@@ -54,8 +54,23 @@ export async function goalsOffered(): Promise<boolean> {
   }
 }
 
-/** The phone's address for this app, from Apple. The phone may get a new one at any time, so it is asked for each time. */
-async function myAddress(): Promise<string | null> {
+let address: string | null = null
+let asking: Promise<string | null> | null = null
+
+/**
+ * The phone's address for this app, from Apple. The phone may get a new one at any time, so it is asked for once each
+ * time the app starts, and before a fan touches the switches: whoever switches goals on may be gone a second later.
+ */
+export function myAddress(): Promise<string | null> {
+  if (address) return Promise.resolve(address)
+  asking ??= askApple().then((token) => {
+    asking = null
+    return (address = token)
+  })
+  return asking
+}
+
+async function askApple(): Promise<string | null> {
   const { practice } = await aboutPhone()
   return new Promise((done) => {
     const handles: Promise<{ remove: () => Promise<void> }>[] = []
@@ -65,7 +80,7 @@ async function myAddress(): Promise<string | null> {
       // A simulated iPhone often gets no address. On the practice server any will do.
       done(token ?? (practice ? 'f'.repeat(64) : null))
     }
-    const timer = setTimeout(() => finish(null), ADDRESS_WAIT_MS)
+    const timer = setTimeout(() => finish(null), practice ? 4000 : ADDRESS_WAIT_MS)
     handles.push(PushNotifications.addListener('registration', ({ value }) => finish(value)))
     handles.push(PushNotifications.addListener('registrationError', () => finish(null)))
     void PushNotifications.register().catch(() => finish(null))
@@ -73,12 +88,10 @@ async function myAddress(): Promise<string | null> {
 }
 
 async function post(body: object): Promise<boolean> {
-  try {
-    const reply = await fetch(await goalsAddress(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) })
-    return reply.ok
-  } catch {
-    return false
-  }
+  return LiveScore.send({ url: await goalsAddress(), body }).then(
+    ({ ok }) => ok,
+    () => false,
+  )
 }
 
 /** Ask the server to forget this phone. */
@@ -86,6 +99,9 @@ export async function leaveGoals(): Promise<void> {
   const told = readJson<Told | null>(TOLD_KEY, null)
   if (told && (await post({ token: told.token, forget: true }))) writeJson(TOLD_KEY, null)
 }
+
+/** What is on its way to the server right now. */
+let telling = ''
 
 /** Tell the server what this fan wants, when that has changed or was long ago. */
 export async function tellGoals(choice: GoalChoice): Promise<void> {
@@ -98,8 +114,10 @@ export async function tellGoals(choice: GoalChoice): Promise<void> {
   const wish = { clubs, quiet: choice.quiet, kinds: choice.kinds, hide: choice.hideScores, country: choice.country, voice: choice.voice, language: choice.language, test }
   const told = readJson<Told | null>(TOLD_KEY, null)
   const text = JSON.stringify(wish)
-  if (told?.token === token && told.wish === text && Date.now() - told.at < TELL_AGAIN_MS) return
+  if (telling === text || (told?.token === token && told.wish === text && Date.now() - told.at < TELL_AGAIN_MS)) return
+  telling = text
   if (await post({ token, ...wish })) writeJson(TOLD_KEY, { token, wish: text, at: Date.now() } satisfies Told)
+  if (telling === text) telling = ''
 }
 
 /** Whether the phone lets the app ring. It is one permission for every kind of alert. */

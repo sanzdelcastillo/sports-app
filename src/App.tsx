@@ -25,7 +25,6 @@ import { WhoShows } from './screens/WhoShows'
 import { WorldCup } from './screens/WorldCup'
 import { onAlertTap } from './native/alerts'
 import { onGoalTap } from './native/goals'
-import { followLockScreen } from './native/lockScreen'
 import { onWidgetTap } from './native/widget'
 import { useAppState } from './stores/AppState'
 
@@ -52,7 +51,6 @@ export default function App() {
     onGoalTap((fixtureId) => navigate(`/game/${fixtureId}`))
     onWidgetTap((fixtureId) => navigate(`/game/${fixtureId}`))
   }, [navigate])
-  useEffect(followLockScreen, [])
 
   // Shared game links open for anyone, and so does the page that says where our data comes from; the rest waits for the welcome flow.
   const guestOk = location.pathname === '/welcome' || location.pathname === '/sources' || location.pathname.startsWith('/game/')

@@ -7,12 +7,12 @@ import { formatKickoff, parseUtc } from '../lib/time'
 import { language, t } from '../lib/words'
 import type { LiveState } from '../server/goalNotes'
 import { goalsAddress } from './goals'
-import { aboutPhone, LiveScore, type LockAddress, type LockGame } from './liveScore'
-import { platform } from './platform'
+import { aboutPhone, LiveScore, type LockGame } from './liveScore'
 
 /**
  * A game's score on the lock screen. The phone draws it and runs its clock (ios/App/Widget/LiveScoreFace.swift); our
- * server sends each change to an address that Apple made for this one game (api/_watch.js).
+ * server sends each change to an address that Apple makes for this one game (api/_watch.js). The phone passes that
+ * address on by itself (ios/App/App/LiveScorePlugin.swift).
  */
 const SOON_MS = 60 * 60_000
 
@@ -52,39 +52,11 @@ export function lockGame(fixture: Fixture, subscribed: DestinationId[]): LockGam
   }
 }
 
-/** Remembered so that the server hears the fan's own choices when Apple changes an address later. */
-let chosen: { hide: boolean; country: Country } = { hide: false, country: 'us' }
-
-async function tellLock({ game, token }: LockAddress, end = false): Promise<void> {
-  const { test } = await aboutPhone()
-  await fetch(await goalsAddress(), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ lock: { game, token, test, language: language(), ...chosen, ...(end ? { end: true } : {}) } }),
-    signal: AbortSignal.timeout(15_000),
-  }).catch(() => undefined)
-}
-
-const addresses = new Map<string, string>()
-
-/** Pass on every address Apple hands out, and say when the fan has swiped a game away. Once, when the app starts. */
-export function followLockScreen(): void {
-  if (platform() !== 'ios') return
-  void LiveScore.addListener('address', (one) => {
-    addresses.set(one.game, one.token)
-    void tellLock(one)
-  })
-  void LiveScore.addListener('gone', ({ game }) => {
-    const token = addresses.get(game)
-    addresses.delete(game)
-    if (token) void tellLock({ game, token }, true)
-  })
-}
-
 export async function showOnLock(fixture: Fixture, subscribed: DestinationId[], hide: boolean, country: Country): Promise<boolean> {
-  chosen = { hide, country }
+  const { test } = await aboutPhone()
+  const tell = { url: await goalsAddress(), lock: { game: fixture.id, test, hide, country, language: language() } }
   try {
-    await LiveScore.show({ ...lockGame(fixture, subscribed), state: stateNow(fixture, hide) })
+    await LiveScore.show({ ...lockGame(fixture, subscribed), state: stateNow(fixture, hide), tell })
     return true
   } catch {
     return false

@@ -1,14 +1,16 @@
-import { registerPlugin, type PluginListenerHandle } from '@capacitor/core'
+import { registerPlugin } from '@capacitor/core'
+import type { Country } from '../data/rights'
+import type { Language } from '../lib/words'
 import type { LiveState } from '../server/goalNotes'
 import { platform } from './platform'
 
 /** Our own half on the iPhone: ios/App/App/LiveScorePlugin.swift. */
 interface LiveScorePlugin {
   about(): Promise<AboutPhone>
-  show(game: LockGame & { state: LiveState }): Promise<void>
+  show(game: LockGame & { state: LiveState; tell: { url: string; lock: LockNote } }): Promise<void>
   hide(which: { game: string }): Promise<void>
-  addListener(name: 'address', heard: (one: LockAddress) => void): Promise<PluginListenerHandle>
-  addListener(name: 'gone', heard: (one: { game: string }) => void): Promise<PluginListenerHandle>
+  /** Sent by the phone and not by the page, which sleeps as soon as the fan leaves the app. */
+  send(note: { url: string; body: object }): Promise<{ ok: boolean }>
 }
 
 export interface AboutPhone {
@@ -22,9 +24,13 @@ export interface AboutPhone {
   practice?: string
 }
 
-export interface LockAddress {
+/** What our server must know to keep a score right. The phone adds the address that Apple makes for it (api/_phones.js). */
+export interface LockNote {
   game: string
-  token: string
+  test: boolean
+  hide: boolean
+  country: Country
+  language: Language
 }
 
 /** What stays the same on the lock screen while a game is on, in the fan's own words. */

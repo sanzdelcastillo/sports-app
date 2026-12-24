@@ -91,16 +91,7 @@ enum KickoffRefresh {
     static func appLeftScreen() {
         guard feed() != nil else { return }
         planNext()
-        var moment = UIBackgroundTaskIdentifier.invalid
-        moment = UIApplication.shared.beginBackgroundTask(withName: taskName) {
-            UIApplication.shared.endBackgroundTask(moment)
-            moment = .invalid
-        }
-        Task { @MainActor in
-            _ = await run()
-            if moment != .invalid { UIApplication.shared.endBackgroundTask(moment) }
-            moment = .invalid
-        }
+        LastMoment.finish(taskName) { _ = await run() }
     }
 
     private static func planNext() {
@@ -285,5 +276,22 @@ enum KickoffRefresh {
     /// When a waiting alert is due. iOS itself only knows "so many seconds from when it was filed".
     private static func ringsAt(_ request: UNNotificationRequest) -> Date? {
         ((request.content.userInfo["cap_extra"] as? [String: Any])?["at"] as? String).flatMap(date)
+    }
+}
+
+/// iOS puts an app to sleep a few seconds after it has left the screen. This asks for the moment that something the app
+/// has begun still needs, which can be half a minute.
+enum LastMoment {
+    static func finish(_ name: String, _ work: @escaping @MainActor () async -> Void) {
+        var moment = UIBackgroundTaskIdentifier.invalid
+        moment = UIApplication.shared.beginBackgroundTask(withName: name) {
+            UIApplication.shared.endBackgroundTask(moment)
+            moment = .invalid
+        }
+        Task { @MainActor in
+            await work()
+            if moment != .invalid { UIApplication.shared.endBackgroundTask(moment) }
+            moment = .invalid
+        }
     }
 }

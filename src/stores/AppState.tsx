@@ -220,11 +220,17 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => writeJson(ALERTS_KEY, kickoffAlerts), [kickoffAlerts])
   useEffect(() => writeJson(EVENINGS_KEY, eveningNotes), [eveningNotes])
   useEffect(() => writeJson(GOALS_KEY, goalKinds), [goalKinds])
-  // Goals come from our server, which has to know what to watch. Told a moment after the last change, not at every tap.
+  // Goals come from our server, which has to know what to watch. Told a moment after the last change and not at every
+  // tap, or at once when the fan leaves before that; and asked again on the way back, should it not have arrived.
   useEffect(() => {
     if (!isNative()) return
-    const soon = window.setTimeout(() => void tellGoals({ kinds: goalKinds, follows, quiet: watchLater, hideScores, country, voice, language: language() }), 1500)
-    return () => window.clearTimeout(soon)
+    const tell = () => void tellGoals({ kinds: goalKinds, follows, quiet: watchLater, hideScores, country, voice, language: language() })
+    const soon = window.setTimeout(tell, 1500)
+    document.addEventListener('visibilitychange', tell)
+    return () => {
+      window.clearTimeout(soon)
+      document.removeEventListener('visibilitychange', tell)
+    }
   }, [goalKinds, follows, watchLater, hideScores, country, voice])
 
   // Keep the notification queue in step with the schedule whenever alerts are on. Scores do not matter here,

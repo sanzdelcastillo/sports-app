@@ -1,7 +1,8 @@
 """The practice server for the last parts of the walk. It answers like /api/kickoffs, over https on this Mac only:
 the first time one game is about to kick off and another is hours away, the second time that other game has moved.
 /kickoffs-es does the same with one game, in Spanish. /kickoffs-early has two games tomorrow morning.
-/goals stands in for /api/goals and for Apple: it writes down what a phone asks for, and soon after sends it a goal."""
+/goals stands in for /api/goals and for Apple: it writes down what a phone asks for, and soon after sends it a goal.
+/heard tells the walk what has been asked so far."""
 import datetime
 import http.server
 import json
@@ -12,6 +13,7 @@ import sys
 import threading
 
 reads = {}
+heard = []
 
 
 def at(seconds):
@@ -57,14 +59,17 @@ class Kickoffs(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         wish = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         print('THE PHONE ASKED', json.dumps(wish), file=sys.stderr, flush=True)
+        heard.append(wish)
         self.answer({'ok': True})
-        if wish.get('kinds') and 'sent' not in reads:
+        if 'goals' in wish.get('kinds', []) and 'sent' not in reads:
             reads['sent'] = 1
             threading.Timer(15, send_goal).start()
 
     def do_GET(self):
         if self.path == '/goals':
             return self.answer({'on': True})
+        if self.path == '/heard':
+            return self.answer(heard)
         reads[self.path] = reads.get(self.path, 0) + 1
         first = reads[self.path] == 1
         if self.path.endswith('-es'):

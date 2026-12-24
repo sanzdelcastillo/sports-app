@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { t, type Phrase } from '../lib/words'
-import { goalsOffered } from '../native/goals'
+import { goalsOffered, myAddress } from '../native/goals'
 import type { NoteKind } from '../server/goalNotes'
 import { useAppState } from '../stores/AppState'
 
@@ -17,7 +17,10 @@ export function GoalSwitches({ refused }: { refused: (note: string | null) => vo
   const [offered, setOffered] = useState(false)
   useEffect(() => {
     let here = true
-    void goalsOffered().then((on) => here && setOffered(on))
+    void goalsOffered().then((on) => {
+      if (here) setOffered(on)
+      if (on) void myAddress()
+    })
     return () => {
       here = false
     }

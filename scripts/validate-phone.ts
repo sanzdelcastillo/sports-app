@@ -38,14 +38,50 @@ const plugins: Record<string, Record<string, Method>> = {
     cancel: async ({ notifications }: { notifications: { id: number }[] }) => notifications.forEach((n) => notes.delete(n.id)),
     schedule: async ({ notifications }: { notifications: Note[] }) => notifications.forEach((n) => notes.set(n.id, n)),
   },
+  PushNotifications: {
+    register: async () => {
+      asksApple += 1
+      setTimeout(() => ears.get('registration')?.({ value: ADDRESS }), 10)
+    },
+    addListener: async () => undefined,
+    removeListener: async () => undefined,
+  },
+  LiveScore: {
+    about: async () => ({ test: false, lockScreen: true, showing: [] }),
+    send: async (note: Sent) => {
+      sent.push(note)
+      await new Promise((done) => setTimeout(done, 5))
+      return { ok: serverHears }
+    },
+    show: async (shown: Shown) => void onLock.push(shown),
+  },
 }
+/** What Apple calls this phone, how often it was asked, and what the phone has told our server. */
+const ADDRESS = 'ab'.repeat(32)
+interface Sent {
+  url: string
+  body: { token?: string; clubs?: string[]; kinds?: string[]; forget?: boolean }
+}
+interface Shown {
+  game: string
+  tell: { url: string; lock: object }
+}
+let asksApple = 0
+let serverHears = true
+const sent: Sent[] = []
+const onLock: Shown[] = []
+const ears = new Map<string, (news: object) => void>()
 
 /** What Capacitor finds on a real iPhone: the bridge, the list of plug-ins, and one door to call them through. */
 const phone = globalThis as unknown as Record<string, unknown>
 phone.webkit = { messageHandlers: { bridge: {} } }
 phone.Capacitor = {
-  PluginHeaders: Object.entries(plugins).map(([name, methods]) => ({ name, methods: Object.keys(methods).map((m) => ({ name: m, rtype: 'promise' })) })),
+  PluginHeaders: Object.entries(plugins).map(([name, methods]) => ({ name, methods: Object.keys(methods).map((m) => ({ name: m, rtype: m === 'addListener' ? 'callback' : 'promise' })) })),
   nativePromise: (plugin: string, method: string, options: never) => plugins[plugin][method](options),
+  nativeCallback: async (_plugin: string, _method: string, { eventName }: { eventName: string }, heard: (news: object) => void) => {
+    ears.set(eventName, heard)
+    return eventName
+  },
 }
 
 class MemoryStorage {
@@ -194,6 +230,38 @@ console.log('The widget on the Home Screen')
   await setWidget([game('2', 5)], [], ['ars'], 'us', null)
   const { words, games: [one] } = plan()
   expect(names('Game') === Object.keys(one).sort().join() && names('Words') === Object.keys(words).sort().join(), 'the app and the widget call everything by the same names')
+}
+
+console.log('Goal alerts and the lock screen: what the phone tells our server')
+{
+  const { myAddress, tellGoals } = await import('../src/native/goals')
+  const { showOnLock } = await import('../src/native/lockScreen')
+  const { lockOf, wishOf } = (await import('../api/_phones.js')) as { lockOf: (body: object) => object | null; wishOf: (body: object) => { clubs: string[]; kinds: string[]; quiet: string[] } | null }
+  const want = { kinds: ['goals'] as ('goals' | 'cards' | 'ends')[], follows: ['liv', 'ars'], quiet: ['77'], hideScores: false, country: 'us' as const, voice: null, language: 'en' as const }
+  await Promise.all([myAddress(), myAddress()])
+  await tellGoals(want)
+  expect(sent.length === 1 && sent[0].url.endsWith('/api/goals') && sent[0].body.token === ADDRESS, 'it says who it is and what the fan wants, once', JSON.stringify(sent))
+  const wish = wishOf(sent[0].body)
+  expect(wish?.clubs.join() === '40,42' && wish.kinds.join() === 'goals' && wish.quiet.join() === '77', 'in words that our server understands', JSON.stringify(wish))
+  await tellGoals(want)
+  expect(sent.length === 1, 'and not again while nothing changes')
+  // The fan leaves the app a moment after the last tap: the change is told on the way out and once more by the clock.
+  const more = { ...want, kinds: ['goals' as const, 'cards' as const] }
+  await Promise.all([tellGoals(more), tellGoals(more)])
+  expect(sent.length === 2 && asksApple === 1, 'a change goes out once, also when two moments want to tell it, and Apple is asked for the address once')
+  serverHears = false
+  await tellGoals(want)
+  serverHears = true
+  await tellGoals(want)
+  expect(sent.length === 4, 'what did not arrive is told again')
+  await tellGoals({ ...want, kinds: [] })
+  await tellGoals({ ...want, kinds: [] })
+  expect(sent.length === 5 && sent[4].body.forget === true && sent[4].body.token === ADDRESS, 'with every switch off it asks to be forgotten')
+
+  await showOnLock(game('9001', 0.1), ['usa-network'], true, 'ca')
+  const [{ tell }] = onLock
+  expect(tell.url.endsWith('/api/goals') && lockOf(tell.lock) === null, 'a score on the lock screen waits for the address that Apple makes for it')
+  expect(JSON.stringify(lockOf({ ...tell.lock, token: ADDRESS })) === JSON.stringify({ token: ADDRESS, game: '9001', test: false, hide: true, language: 'en', country: 'ca', voice: null }), 'and then our server knows all it needs', JSON.stringify(tell.lock))
 }
 
 console.log('What Siri says')
