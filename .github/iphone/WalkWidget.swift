@@ -8,11 +8,13 @@ extension Walk {
     // MARK: - Pictures of every face
 
     private func plan(_ language: String, games: [WidgetPlan.Game], follows: Bool = true, zone: String = "America/New_York") -> WidgetPlan {
-        let words = language == "es"
+        let words = language == "fr"
+            ? WidgetPlan.Words(live: "En direct", today: "Aujourd'hui", tomorrow: "Demain", next: "Vos prochains matchs", unset: "Chaîne à confirmer", none: "Aucun match dans les deux prochaines semaines", pick: "Choisissez vos équipes dans Pitchside", versus: "c.")
+            : language == "es"
             ? WidgetPlan.Words(live: "En vivo", today: "Hoy", tomorrow: "Mañana", next: "Tus próximos partidos", unset: "Canal por definir", none: "Sin partidos en las próximas dos semanas", pick: "Elige tus equipos en Pitchside")
             : WidgetPlan.Words(live: "Live now", today: "Today", tomorrow: "Tomorrow", next: "Your next games", unset: "Channel not set yet", none: "No games in the next two weeks", pick: "Pick your teams in Pitchside")
         let feed = follows ? WidgetPlan.Feed(url: "https://localhost", whole: true) : nil
-        return WidgetPlan(locale: language == "es" ? "es-MX" : "en-US", zone: zone, feed: feed, words: words, games: games)
+        return WidgetPlan(locale: ["es": "es-MX", "fr": "fr-CA"][language] ?? "en-US", zone: zone, feed: feed, words: words, games: games)
     }
 
     private func sheet(_ moment: Moment, _ light: ColorScheme, tinted: Bool = false) -> some View {
@@ -58,6 +60,7 @@ extension Walk {
             ("70-widget-light", Moment(date: now, plan: plan("en", games: busy)), .light, false),
             ("71-widget-es-dark", Moment(date: now, plan: plan("es", games: busy)), .dark, false),
             ("72-widget-live-one-game", Moment(date: now.addingTimeInterval(4 * 3600), plan: plan("es", games: [busy[0]])), .light, false),
+            ("76-widget-fr", Moment(date: now, plan: plan("fr", games: busy)), .light, false),
             ("73-widget-tinted", Moment(date: now, plan: plan("en", games: Array(busy.dropFirst(2)))), .dark, true),
             ("74-widget-no-teams", Moment(date: now, plan: plan("en", games: [], follows: false)), .light, false),
             ("75-widget-no-games", Moment(date: now, plan: plan("es", games: [])), .dark, false),
@@ -75,6 +78,11 @@ extension Walk {
         let start = plan("en", games: busy)
         let moments = start.moments(from: now)
         XCTAssertEqual(moments.first?.games.first?.id, "a")
+        let french = Moment(date: now, plan: plan("fr", games: busy))
+        XCTAssertEqual(french.when(busy[1]), "Aujourd'hui 15\u{a0}h")
+        XCTAssertEqual(french.when(busy[3]), "Lun. 28 déc. 11\u{a0}h")
+        XCTAssertEqual(french.when(busy[0]), "Aujourd'hui 12\u{a0}h\u{a0}30")
+        XCTAssertEqual(french.sides(busy[1]), "Real Madrid c. Girona")
         XCTAssertEqual(moments.first(where: { $0.date > now.addingTimeInterval(5.7 * 3600) })?.games.first?.id, "b", "A game that is over makes way for the next")
         let row = { (id: String, hours: Double, off: Bool) in
             WidgetPlan.Answer.Row(id: id, kickoff: Dates.text(now.addingTimeInterval(hours * 3600)), home: "H", away: "A", league: "L", channel: "NBC", mine: false, colors: ["", ""], off: off)

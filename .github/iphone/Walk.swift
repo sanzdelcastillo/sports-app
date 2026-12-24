@@ -85,7 +85,7 @@ final class Walk: XCTestCase {
             .matching(NSPredicate(format: "label CONTAINS[c] %@", words)).firstMatch
     }
 
-    private func section(_ name: String, expect: String, picture: String) {
+    func section(_ name: String, expect: String, picture: String) {
         let tab = app.webViews.links.matching(NSPredicate(format: "label ==[c] %@", name)).firstMatch
         guard tab.waitForExistence(timeout: 15) else {
             XCTFail("No “\(name)” in the bar")
@@ -113,7 +113,7 @@ final class Walk: XCTestCase {
     }
 
     /// Type in the search box, look, and put the keyboard away with its own key.
-    private func search(_ words: String, erase: Int = 0, picture: String? = nil) {
+    func search(_ words: String, erase: Int = 0, picture: String? = nil) {
         let box = app.webViews.searchFields.firstMatch
         guard box.waitForExistence(timeout: 15), open(box) else {
             XCTFail("No search box")

@@ -73,6 +73,23 @@ if [[ "$GITHUB_REF_NAME" == *only-goals* ]]; then
   kill $server 2>/dev/null
   exit $failed
 fi
+# iphone/only-french… walks a new fan through the app on a phone that is set to French.
+set_language() { # set_language fr-CA fr_CA
+  xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$1" en-US
+  xcrun simctl spawn "$UDID" defaults write -g AppleLocale "$2"
+  # It takes a restart to take that in.
+  xcrun simctl shutdown "$UDID"
+  xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b >/dev/null
+  xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+}
+if [[ "$GITHUB_REF_NAME" == *only-french* ]]; then
+  set_language fr-CA fr_CA
+  part 1 testFrench
+  part 2 testFrenchShortcut
+  part 3 test6WidgetPictures
+  app_log
+  exit $failed
+fi
 # A branch named iphone/only-widget… walks through the widget alone, and iphone/only-new… through the newest pages.
 if [[ "$GITHUB_REF_NAME" == *only-widget* ]]; then
   part 1 test0StoreWidget test6WidgetPictures test7WidgetOnTheHomeScreen
@@ -118,12 +135,8 @@ part 3 test4AlertsRing
 part 9 testEveningNote testSiri
 part 5 test0StoreWidget test6WidgetPictures test7WidgetOnTheHomeScreen
 
-# The whole phone in Spanish, as a fan in Mexico has it. It needs a restart to take that in.
-xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array es-MX en-US
-xcrun simctl spawn "$UDID" defaults write -g AppleLocale es_MX
-xcrun simctl shutdown "$UDID"
-xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b >/dev/null
-xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+# The whole phone in Spanish, as a fan in Mexico has it.
+set_language es-MX es_MX
 part 4 test5Spanish
 kill $server 2>/dev/null
 
