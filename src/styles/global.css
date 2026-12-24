@@ -430,6 +430,8 @@ h3 {
 .hero-stats div {
   display: flex;
   flex-direction: column-reverse;
+  /* From the top down, so the numbers stay level when a label takes two lines. */
+  justify-content: flex-end;
   min-width: 0;
 }
 
