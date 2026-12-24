@@ -127,15 +127,38 @@ extension Walk {
         tree("home", home)
         tree("app", app)
         print("WALK alerts \(home.alerts.count), with Allow \(home.buttons["Allow"].exists), in the app \(app.alerts.count)")
-        // Once more, without the page: the app asks by itself.
-        app.terminate()
-        app.launchEnvironment["PRACTICE_ASK"] = "now"
-        app.launch()
-        sleep(45)
-        shot("14-asked-by-the-app-itself")
-        tree("home-later", home)
         if home.buttons["Allow"].exists { home.buttons["Allow"].tap() }
         sleep(3)
         shot("15-end")
+    }
+
+    /// Does "Add to Apple Calendar" open anything, and can the iPhone still ask about alerts after it?
+    func testCalendarThenAlerts() throws {
+        app.launchEnvironment["PRACTICE_ASK"] = "look"
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
+        becomeAFan()
+        press(find("Calendar", .link), "Calendar")
+        see("Your games in your calendar")
+        sleep(2)
+        press(find("Add to Apple Calendar", .link), "Add to Apple Calendar")
+        for n in 1...4 {
+            sleep(n == 1 ? 3 : 10)
+            shot("4\(n)-calendar")
+            print("WALK calendar look \(n): calendar \(calendar.state.rawValue), app \(app.state.rawValue), questions \(home.alerts.count)")
+        }
+        tree("home-calendar", home)
+        app.terminate()
+        app.launch()
+        see("Your week in soccer", wait: 60, "The app forgot its fan")
+        press(app.webViews.links["Settings"].firstMatch, "the gear")
+        see("Kickoff alerts")
+        press(find("Kickoff alerts", .switch), "Kickoff alerts")
+        for n in 5...7 {
+            sleep(n == 5 ? 3 : 10)
+            shot("4\(n)-alerts-after")
+            print("WALK alerts look \(n): questions \(home.alerts.count), with Allow \(home.buttons["Allow"].exists), app \(app.state.rawValue)")
+        }
+        tree("home-alerts-after", home)
     }
 }
