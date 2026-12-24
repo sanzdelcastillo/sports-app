@@ -1,0 +1,59 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 23:09:10.866 Df App[29950:1539c] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:09:14.987 Df App[29950:1539c] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:09:17.163 Df App[29950:1539c] [com.pitchside.app:page] Drawn 9 s after start 1
+2026-12-23 23:09:17.166 Df App[29950:1539c] [com.pitchside.app:page] The bar:  on /welcome
+2026-12-23 23:11:06.130 Df App[29950:1539c] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 23:11:26.816 Df App[29950:1539c] [com.pitchside.app:page] The bar:  on /tonight
+2026-12-23 23:11:41.849 Df App[29950:1539c] [com.pitchside.app:page] The bar: Tables on /tables
+2026-12-23 23:11:49.816 Df App[29950:1539c] [com.pitchside.app:page] The bar: Tables on /news
+2026-12-23 23:11:50.333 Df App[29950:1539c] [com.pitchside.app:page] The bar: News on /news
+2026-12-23 23:11:57.037 Df App[29950:1539c] [com.pitchside.app:page] The bar: Following on /clubs
+2026-12-23 23:12:04.250 Df App[29950:1539c] [com.pitchside.app:page] The bar: Apps on /watch
+2026-12-23 23:12:12.071 Df App[29950:1539c] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 23:12:25.002 Df App[29950:1539c] [com.pitchside.app:page] The bar:  on /game/1557543
+2026-12-23 23:13:12.536 Df App[29950:1539c] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 23:13:12.537 Df App[29950:1539c] [com.pitchside.app:page] The bar:  on /game/1557543
+2026-12-23 23:13:17.258 Df App[29950:1539c] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 23:13:17.260 Df App[29950:1539c] [com.pitchside.app:page] The bar: My Week on /
+2026-12-23 23:13:28.185 Df App[29950:1539c] [com.pitchside.app:page] The bar:  on /calendar
+2026-12-23 23:13:28.186 Df App[29950:1539c] [com.pitchside.app:page] The bar:  on /calendar
+2026-12-23 23:15:13.582 Df App[45772:1e8f8] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:15:13.926 Df App[45772:1e8f8] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:15:14.597 Df App[45772:1e8f8] [com.pitchside.app:page] Drawn 6 s after start 1
+2026-12-23 23:15:49.374 Df App[45772:1eb76] [com.pitchside.app:kickoffs] Read 6 games: 6 alerts waiting, 0 moved, 0 called off, 0 evening notes
+2026-12-23 23:16:02.809 Df App[45772:1e8f8] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 23:17:50.836 Df App[53213:22fc5] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:17:52.156 Df App[53213:22fc5] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:17:52.884 Df App[53213:22fc5] [com.pitchside.app:page] Drawn 7 s after start 1
+2026-12-23 23:18:05.382 Df App[53213:2332f] [com.pitchside.app:kickoffs] Read 2 games: 2 alerts waiting, 0 moved, 0 called off, 0 evening notes
+2026-12-23 23:19:00.151 Df App[53213:22fc5] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 23:19:02.400 Df App[53213:25d86] [com.pitchside.app:kickoffs] Read 1 games: 1 alerts waiting, 1 moved, 0 called off, 0 evening notes
+2026-12-23 23:19:42.176 Df App[59520:26c70] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:19:42.941 Df App[59520:26c70] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:19:44.224 Df App[59520:26c70] [com.pitchside.app:page] Drawn 7 s after start 1
+2026-12-23 23:20:54.880 Df App[63549:290e0] [com.pitchside.app:siri] Siri would say: None of your teams plays today. Next is Coventry City against Chelsea, Sunday at 9:00 AM, on USA Network.
+2026-12-23 23:20:58.474 Df App[63549:290e0] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:20:59.810 Df App[63549:290e0] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:21:00.897 Df App[63549:290e0] [com.pitchside.app:page] Drawn 7 s after start 1
+2026-12-23 23:21:10.099 Df App[63549:292e8] [com.pitchside.app:kickoffs] Read 2 games: 3 alerts waiting, 0 moved, 0 called off, 1 evening notes
+2026-12-23 23:23:16.759 Df App[71772:2da35] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:23:17.520 Df App[71772:2da35] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:23:18.758 Df App[71772:2da35] [com.pitchside.app:page] Drawn 7 s after start 1
+2026-12-23 23:23:30.482 Df App[71772:2dc9b] [com.pitchside.app:kickoffs] Read 6 games: 8 alerts waiting, 0 moved, 0 called off, 2 evening notes
+2026-12-23 23:26:48.521 Df App[82184:33cf6] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:26:49.422 Df App[82184:33cf6] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:26:51.520 Df App[82184:33cf6] [com.pitchside.app:page] Drawn 8 s after start 1
+2026-12-23 23:27:05.233 Df App[82184:34026] [com.pitchside.app:kickoffs] Read 6 games: 8 alerts waiting, 0 moved, 0 called off, 2 evening notes
+2026-12-23 23:28:30.097 Df App[82184:33cf6] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 23:32:08.273 Df App[89925:390d8] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 23:32:08.281 Df App[89925:390d8] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 23:32:11.284 Df App[89925:390d8] [com.pitchside.app:page] Drawn 8 s after start 1
+2026-12-23 23:33:43.505 Df App[89925:39299] [com.pitchside.app:kickoffs] Read 1 games: 1 alerts waiting, 0 moved, 0 called off, 0 evening notes
+2026-12-23 23:33:49.245 Df App[89925:390d8] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 23:33:53.061 Df App[89925:3927d] [com.pitchside.app:kickoffs] Read 1 games: 1 alerts waiting, 1 moved, 0 called off, 0 evening notes
+127.0.0.1 - - [23/Dec/2026 23:18:05] "GET /kickoffs HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:19:02] "GET /kickoffs HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:21:10] "GET /kickoffs-early HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:33:43] "GET /kickoffs-es HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 23:33:52] "GET /kickoffs-es HTTP/1.1" 200 -
