@@ -145,7 +145,7 @@ extension Walk {
         if home.buttons["Allow"].waitForExistence(timeout: 900) { home.buttons["Allow"].tap() }
         sleep(4)
         shot("10-alerts-on")
-        app.terminate()
+        XCUIDevice.shared.press(.home)
         app.launchEnvironment["PRACTICE_KICKOFFS"] = "https://localhost:8443/kickoffs"
         app.launch()
         see("Your week in soccer", wait: 120, "The app forgot its fan")
