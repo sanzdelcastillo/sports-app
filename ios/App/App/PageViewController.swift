@@ -27,6 +27,10 @@ final class PageViewController: CAPBridgeViewController {
     private let practice = ProcessInfo.processInfo.environment["PRACTICE_PAGE"] ?? ""
     #endif
 
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(LiveScorePlugin())
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         #if DEBUG

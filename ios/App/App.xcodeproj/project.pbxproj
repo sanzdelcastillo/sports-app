@@ -11,6 +11,7 @@
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		3EE459CA1FD7E3329B33F207 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 3B04BF2B68462AF8081F6DB3 /* AppShortcuts.strings */; };
 		488E59490655937A2B73F072 /* IBMPlexMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 388CF601AA82A93206D60002 /* IBMPlexMono-Medium.ttf */; };
+		4A523C5E81510E2258410C69 /* LiveScoreAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5DE1B66D22DD9043A0F6760 /* LiveScoreAttributes.swift */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
@@ -20,16 +21,19 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		7A1D5C0B2FE993A70072D4E8 /* KickoffRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D5C0A2FE993A50072D4E8 /* KickoffRefresh.swift */; };
 		7E0965819D6284469104C255 /* SiriAnswers.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAE3105320ABD9EEC18DED19 /* SiriAnswers.swift */; };
+		85FA2365018DC70D8073D951 /* LiveScoreAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5DE1B66D22DD9043A0F6760 /* LiveScoreAttributes.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		9868032A29159DDACBE7BBDD /* PitchsideWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E8827448A25562ADE8CD07F /* PitchsideWidget.swift */; };
 		9DEC40A2A1A1265A17E6CF29 /* BarlowCondensed-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8E13D1796250CC4C710DDD3D /* BarlowCondensed-SemiBold.ttf */; };
 		A1B2C3D52FED79650016851F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D42FED79650016851F /* PrivacyInfo.xcprivacy */; };
+		A27F8C4A0CF6C78A19BFFCD0 /* LiveScorePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9DA3018F3256CFBEF58123E /* LiveScorePlugin.swift */; };
 		A69C0CECD35119594565D9E2 /* PitchsideWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4C86B3BD9837AE9770628538 /* PitchsideWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BBF0DD063D9D3EFF2F6AB6E9 /* WidgetShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 050B4668E6D2F11BAA23BE6B /* WidgetShelf.swift */; };
 		C632BB33B3C76DA7AB406B1D /* PageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 611C5CC12C05B1879EF20810 /* PageViewController.swift */; };
 		C9405AB8B52402031D9FF206 /* WidgetPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 465ED6AC4F92C7030CEA605E /* WidgetPlan.swift */; };
 		CF108268C7EA96E5AAB91C8F /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = E4D98D1AAF8D16E2396645E7 /* Localizable.strings */; };
 		CF5FCCC211256B0E29B40AEC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4BAF7A8D004A97661F450C27 /* PrivacyInfo.xcprivacy */; };
+		E32EC7276CBDA749FA0A438C /* LiveScoreFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377E3C5961280D5343EC749D /* LiveScoreFace.swift */; };
 		F09ACFFB4E9EC58D6753E670 /* WidgetFaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE668AD65438E2F5DD4BEB5 /* WidgetFaces.swift */; };
 		F3F561EAE155D60EB003DD3B /* WidgetPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 465ED6AC4F92C7030CEA605E /* WidgetPlan.swift */; };
 		FB385044ED77509C8C42B3B4 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8FB89D1976DC250B76948F06 /* Localizable.strings */; };
@@ -64,6 +68,7 @@
 		050B4668E6D2F11BAA23BE6B /* WidgetShelf.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetShelf.swift; sourceTree = "<group>"; };
 		2BE668AD65438E2F5DD4BEB5 /* WidgetFaces.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetFaces.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		377E3C5961280D5343EC749D /* LiveScoreFace.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveScoreFace.swift; sourceTree = "<group>"; };
 		388CF601AA82A93206D60002 /* IBMPlexMono-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "IBMPlexMono-Medium.ttf"; sourceTree = "<group>"; };
 		465ED6AC4F92C7030CEA605E /* WidgetPlan.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetPlan.swift; sourceTree = "<group>"; };
 		4BAF7A8D004A97661F450C27 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -87,11 +92,13 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		A1B2C3D42FED79650016851F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C84383A78FF40C9BAC1E1F28 /* BarlowCondensed-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "BarlowCondensed-Bold.ttf"; sourceTree = "<group>"; };
+		C9DA3018F3256CFBEF58123E /* LiveScorePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveScorePlugin.swift; sourceTree = "<group>"; };
 		CABEFC4C718F6EB3A98996BA /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
 		CAE3105320ABD9EEC18DED19 /* SiriAnswers.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SiriAnswers.swift; sourceTree = "<group>"; };
 		D41D2A2DDF688659091DF544 /* Widget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
 		DABD61550DF3049C93455403 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		E3F96A7A67F521C4B70C34C4 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		E5DE1B66D22DD9043A0F6760 /* LiveScoreAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveScoreAttributes.swift; sourceTree = "<group>"; };
 		E9C76F100C6DCE9962FA7385 /* LICENSES.txt */ = {isa = PBXFileReference; includeInIndex = 1; path = LICENSES.txt; sourceTree = "<group>"; };
 		F8A4A238113652E51DBB3E5B /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		FA96BD25E765F9BAFB1801B3 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -156,6 +163,7 @@
 				8FB89D1976DC250B76948F06 /* Localizable.strings */,
 				3B04BF2B68462AF8081F6DB3 /* AppShortcuts.strings */,
 				611C5CC12C05B1879EF20810 /* PageViewController.swift */,
+				C9DA3018F3256CFBEF58123E /* LiveScorePlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -199,6 +207,8 @@
 				4BAF7A8D004A97661F450C27 /* PrivacyInfo.xcprivacy */,
 				86A29F2FA22579F53BA5DE36 /* Fonts */,
 				E4D98D1AAF8D16E2396645E7 /* Localizable.strings */,
+				E5DE1B66D22DD9043A0F6760 /* LiveScoreAttributes.swift */,
+				377E3C5961280D5343EC749D /* LiveScoreFace.swift */,
 			);
 			name = Widget;
 			path = Widget;
@@ -328,6 +338,8 @@
 				9868032A29159DDACBE7BBDD /* PitchsideWidget.swift in Sources */,
 				F3F561EAE155D60EB003DD3B /* WidgetPlan.swift in Sources */,
 				F09ACFFB4E9EC58D6753E670 /* WidgetFaces.swift in Sources */,
+				4A523C5E81510E2258410C69 /* LiveScoreAttributes.swift in Sources */,
+				E32EC7276CBDA749FA0A438C /* LiveScoreFace.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -342,6 +354,8 @@
 				7E0965819D6284469104C255 /* SiriAnswers.swift in Sources */,
 				C9405AB8B52402031D9FF206 /* WidgetPlan.swift in Sources */,
 				C632BB33B3C76DA7AB406B1D /* PageViewController.swift in Sources */,
+				85FA2365018DC70D8073D951 /* LiveScoreAttributes.swift in Sources */,
+				A27F8C4A0CF6C78A19BFFCD0 /* LiveScorePlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

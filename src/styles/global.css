@@ -5270,3 +5270,23 @@ section > .display-head:not(:first-child) {
 [data-text='larger'] :is(.player-hero-meta .mono-label, .trophy-row > *) {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Goal alerts, and the score on the lock screen ---------- */
+
+.goal-switches > .option-row {
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.goal-switches > .option-sub {
+  margin: 0;
+}
+
+.lock-button {
+  margin-top: 10px;
+}
+
+.lock-button.on {
+  border-color: var(--pitch);
+}

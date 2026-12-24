@@ -2131,6 +2131,7 @@ init_define_import_meta_env();
 
 // src/lib/words.ts
 init_define_import_meta_env();
+var isLanguage = (value) => value === "en" || value === "es";
 var current = "en";
 var speech = null;
 var tooEarly = [];
@@ -2153,6 +2154,10 @@ function t(phrase, values) {
   if (!ready) tooEarly.push(phrase);
   const own = speech?.phrases[phrase];
   return typeof own === "string" ? smooth(fill(own, values)) : fill(english(phrase), values);
+}
+function tn(n, one2, many, values) {
+  const own = speech?.phrases[many];
+  return fill(Array.isArray(own) ? own[n === 1 ? 0 : 1] : english(n === 1 ? one2 : many), { n: number(n), ...values });
 }
 function count(n, one2, many = `${one2}s`) {
   const own = speech?.things[one2];
@@ -3976,24 +3981,24 @@ function accessFor(fixture, subscribed) {
     if (!namesChannels(fixture.leagueId)) return access("pending", first, two, either, true);
     return access("pending", first, t("{either} \xB7 not set yet", { either: two }), t("{either} (channel not set yet)", { either }), true);
   }
-  const whereOf = (d) => {
+  const whereOf2 = (d) => {
     const blanks = { channel: d.shortName, package: d.via?.shortName ?? "" };
     return (d.via ? inOwnApp(d.id) ? t("{channel} (with {package})", blanks) : t("{channel} (on {package})", blanks) : d.shortName) + tongue(d);
   };
   const mine = full.find((d) => d.owned && !foreign(d)) ?? null;
-  if (mine) return access("owned", mine, mineLabel(mine.shortName + tongue(mine)), whereOf(mine));
+  if (mine) return access("owned", mine, mineLabel(mine.shortName + tongue(mine)), whereOf2(mine));
   const free = full.find((d) => d.kind === "free" && !foreign(d));
   if (free) return access("free", free, freeLabel(free.shortName + tongue(free)), free.shortName + tongue(free));
   const mineOther = full.find((d) => d.owned);
-  if (mineOther) return access("owned", mineOther, mineLabel(mineOther.shortName + tongue(mineOther)), whereOf(mineOther));
+  if (mineOther) return access("owned", mineOther, mineLabel(mineOther.shortName + tongue(mineOther)), whereOf2(mineOther));
   const freeOther = full.find((d) => d.kind === "free");
-  if (freeOther) return access("free", freeOther, freeLabel(freeOther.shortName + tongue(freeOther)), whereOf(freeOther));
+  if (freeOther) return access("free", freeOther, freeLabel(freeOther.shortName + tongue(freeOther)), whereOf2(freeOther));
   const need = full.find((d) => inTheirs(d) && d.kind !== "linear") ?? full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== "linear") ?? full.find((d) => !foreign(d)) ?? full[0];
   if (!need) {
     return access("unknown", UNKNOWN(fixture), said(book.noListing), t("not confirmed yet"));
   }
-  if (need.id === "other-tv") return access("missing", need, t("On {channel}", { channel: need.shortName }), whereOf(need));
-  return access("missing", need, t("Needs {service}", { service: need.shortName + tongue(need) }), whereOf(need));
+  if (need.id === "other-tv") return access("missing", need, t("On {channel}", { channel: need.shortName }), whereOf2(need));
+  return access("missing", need, t("Needs {service}", { service: need.shortName + tongue(need) }), whereOf2(need));
 }
 function listingNote(fixture) {
   const named = namesChannels(fixture.leagueId);
@@ -6353,6 +6358,32 @@ var phrases = {
   "Kickoff moved": "Cambio de hora",
   "{matchup} is now {now}. It was {was}.": "{matchup}: nueva hora, {now} (antes {was}).",
   "15 minutes before your teams play": "15 minutos antes de que jueguen tus equipos",
+  "Goal for {team}": "\xA1Gol de {team}!",
+  "Own goal by {player}, {minute}": "Autogol de {player}, {minute}",
+  "{player}, {minute}, from the penalty spot": "{player}, {minute}, de penal",
+  "No goal": "Gol anulado",
+  "The goal for {team} does not count. {score}.": "No cuenta el gol de {team}. {score}.",
+  "Red card for {team}": "Roja para {team}",
+  "Half-time": "Medio tiempo",
+  "After extra time.": "En tiempo extra.",
+  "Penalties: {n}\u2013{m} to {team}.": "Penales: {n}\u2013{m} para {team}.",
+  "Lineups are out": "Ya hay alineaciones",
+  "Kickoff in {n} minutes.": ["Empieza en {n} minuto.", "Empieza en {n} minutos."],
+  "The moment it counts, with the scorer and the app the game is on.": "En el momento en que cuenta, con el goleador y la app donde va el partido.",
+  "Who has to go, and the score.": "Qui\xE9n se va y c\xF3mo va el marcador.",
+  "Half-time and full time": "Medio tiempo y final",
+  "The score at the break and at the end.": "El marcador en el descanso y al final.",
+  "When both teams are named, about an hour before kickoff.": "Cuando salen las dos alineaciones, como una hora antes del partido.",
+  "While your teams play. Games you saved for later stay quiet.": "Mientras juegan tus equipos. De los partidos que guardaste no se dice nada.",
+  "You hide scores, so only the lineups ring.": "Tienes los marcadores ocultos, as\xED que solo suenan las alineaciones.",
+  "For these, our server keeps the address Apple gave this phone and the teams you follow, and nothing else. Switch them all off and it forgets both.": "Para esto, nuestro servidor guarda la direcci\xF3n que Apple le dio a este tel\xE9fono y los equipos que sigues, y nada m\xE1s. Si las apagas todas, borra las dos cosas.",
+  "Show the score on your lock screen": "Ver el marcador en la pantalla de bloqueo",
+  "On your lock screen. Tap to take it off": "Est\xE1 en tu pantalla de bloqueo. Toca para quitarlo",
+  "Your iPhone does not let Pitchside show it. Look in Settings, Pitchside, Live Activities.": "Tu iPhone no deja que Pitchside lo muestre. Mira en Configuraci\xF3n, Pitchside, Actividades en vivo.",
+  "May be out of date": "Puede no estar al d\xEDa",
+  Break: "Descanso",
+  Penalties: "Penales",
+  Stopped: "Detenido",
   /* ---------- Services: names ---------- */
   "Cable or satellite TV": "TV por cable o sat\xE9lite",
   "DAZN+ (with Fubo Sports)": "DAZN+ (con Fubo Sports)",
@@ -6821,6 +6852,163 @@ function planCard(row, fan, asked, now = /* @__PURE__ */ new Date()) {
       };
     }
   };
+}
+
+// src/server/goalNotes.ts
+init_define_import_meta_env();
+var NOTE_KINDS = ["goals", "cards", "ends", "lineups"];
+var SWITCH_OF = { goal: "goals", undone: "goals", red: "cards", break: "ends", over: "ends", lineups: "lineups" };
+var gameOf = (row) => mapFixture(row);
+var listingsOf = (game) => listingsNeeded([game]).days;
+function whereOf(game, listings) {
+  const [listed] = attachBroadcasts([game], listingsNeeded([game]).read(listings));
+  return alertWords(listed ?? game, []).where;
+}
+var namesOf = (game) => ({ home: teamName(getTeam(game.homeTeamId)) || t("Home"), away: teamName(getTeam(game.awayTeamId)) || t("Away") });
+var scoreOf = (row, names) => `${names.home} ${row.goals.home ?? 0}\u2013${row.goals.away ?? 0} ${names.away}`;
+var MINUTE = 60;
+function goalNote({ kind, row, side: side2 = "home", player, minute, how }, game, fan, listings) {
+  setFan(fan);
+  const names = namesOf(game);
+  const team = names[side2];
+  const score = scoreOf(row, names);
+  const clock = minute ? `${minute}'` : "";
+  const total = (row.goals.home ?? 0) + (row.goals.away ?? 0);
+  switch (kind) {
+    case "goal": {
+      const who = player ? how === "own" ? t("Own goal by {player}, {minute}", { player, minute: clock }) : how === "penalty" ? t("{player}, {minute}, from the penalty spot", { player, minute: clock }) : `${player}, ${clock}` : clock;
+      return { title: t("Goal for {team}", { team }), body: `${score}. ${who ? `${who.replace(/, $/, "")}. ` : ""}${whereOf(game, listings)}.`, name: `goal-${game.id}-${side2}-${total}`, lasts: 20 * MINUTE };
+    }
+    case "undone":
+      return { title: t("No goal"), body: t("The goal for {team} does not count. {score}.", { team, score }), name: `goal-${game.id}-${side2}-${total + 1}`, lasts: 20 * MINUTE };
+    case "red":
+      return { title: t("Red card for {team}", { team }), body: `${player ? `${player}, ${clock}. ` : ""}${score}.`, name: `red-${game.id}-${side2}-${minute ?? ""}`, lasts: 30 * MINUTE };
+    case "break":
+      return { title: t("Half-time"), body: `${score}.`, name: `break-${game.id}`, lasts: 15 * MINUTE };
+    case "over": {
+      const kicks = row.score?.penalty;
+      const shootout = row.fixture.status.short === "PEN" && kicks?.home != null && kicks.away != null;
+      const winner = shootout && kicks.home > kicks.away ? names.home : names.away;
+      const more = shootout ? ` ${t("Penalties: {n}\u2013{m} to {team}.", { n: Math.max(kicks.home, kicks.away), m: Math.min(kicks.home, kicks.away), team: winner })}` : row.fixture.status.short === "AET" ? ` ${t("After extra time.")}` : "";
+      return { title: t("Full time"), body: `${score}.${more}`, name: `over-${game.id}`, lasts: 6 * 60 * MINUTE };
+    }
+  }
+}
+function lineupsNote(game, fan, listings, now = Date.now()) {
+  setFan(fan);
+  const minutes = Math.max(1, Math.round((Date.parse(game.kickoffUtc) - now) / 6e4));
+  const matchup = matchupOf(getTeam(game.homeTeamId), getTeam(game.awayTeamId));
+  return {
+    title: t("Lineups are out"),
+    body: `${matchup}. ${tn(minutes, "Kickoff in {n} minute.", "Kickoff in {n} minutes.")} ${whereOf(game, listings)}.`,
+    name: `lineups-${game.id}`,
+    lasts: minutes * MINUTE
+  };
+}
+var CLOCK_RUNS = /* @__PURE__ */ new Set(["1H", "2H", "ET", "LIVE"]);
+function liveState(row, fan, hide, now = Date.now()) {
+  setFan(fan);
+  const { short, elapsed, extra } = row.fixture.status;
+  const over = ["FT", "AET", "PEN", "ABD", "AWD", "WO", "CANC", "PST"].includes(short);
+  const state = { over };
+  if (!hide) {
+    state.h = row.goals.home ?? 0;
+    state.a = row.goals.away ?? 0;
+    const goals = (row.events ?? []).filter((e) => e.type === "Goal" && !/missed/i.test(e.detail ?? "") && !/shoot/i.test(e.comments ?? ""));
+    const last = goals[goals.length - 1];
+    if (last?.player?.name && last.time.elapsed != null) state.last = `${last.player.name} ${last.time.elapsed}${last.time.extra ? `+${last.time.extra}` : ""}'`;
+  }
+  if (CLOCK_RUNS.has(short) && elapsed != null) {
+    const { first, second } = row.fixture.periods ?? { first: null, second: null };
+    const began = short === "1H" && first ? first : short === "2H" && second ? second - 45 * 60 : null;
+    const heard = Math.floor(now / 1e3) - (elapsed + (extra ?? 0)) * 60;
+    state.from = began && Math.abs(began - heard) < 4 * 60 ? began : heard;
+  } else {
+    state.label = short === "HT" || short === "BT" ? t(short === "HT" ? "Half-time" : "Break") : short === "P" ? t("Penalties") : over ? t(["FT", "AET", "PEN"].includes(short) ? "Full time" : "Stopped") : t("Stopped");
+  }
+  return state;
+}
+
+// src/server/goalWatch.ts
+init_define_import_meta_env();
+var NAME_WAIT_MS = 25e3;
+var ASLEEP_MS = 5 * 6e4;
+var REMEMBER_MS = 6 * 36e5;
+var NEW_UNTIL_MINUTE = 10;
+var PLAYING = /* @__PURE__ */ new Set(["1H", "HT", "2H", "ET", "BT", "P", "INT", "SUSP", "LIVE"]);
+var FINISHED = /* @__PURE__ */ new Set(["FT", "AET", "PEN"]);
+var SIDES2 = ["home", "away"];
+var isGoal = (e) => e.type === "Goal" && !/missed/i.test(e.detail ?? "") && !/shoot/i.test(e.comments ?? "");
+var isRed = (e) => e.type === "Card" && /red card|second yellow/i.test(e.detail ?? "");
+var of = (row, side2, what) => (row.events ?? []).filter((e) => e.team?.id === row.teams[side2].id && what(e));
+var minuteOf = (e) => e?.time?.elapsed == null ? void 0 : `${e.time.elapsed}${e.time.extra ? `+${e.time.extra}` : ""}`;
+var howOf = (e) => /own/i.test(e?.detail ?? "") ? "own" : /penalty/i.test(e?.detail ?? "") ? "penalty" : void 0;
+var fresh = (on) => ({ s: "NS", g: [0, 0], r: [0, 0], on });
+var asItIs = (row, on) => ({
+  s: row.fixture.status.short,
+  g: [row.goals.home ?? 0, row.goals.away ?? 0],
+  r: [of(row, "home", isRed).length, of(row, "away", isRed).length],
+  on
+});
+function look(before, rows, now, lastLook) {
+  const awake = lastLook !== null && now - lastLook < ASLEEP_MS;
+  const seen = {};
+  for (const [id, was] of Object.entries(before)) if (now - was.on < REMEMBER_MS) seen[id] = was;
+  const news = [];
+  for (const row of rows) {
+    const id = String(row.fixture.id);
+    const status = row.fixture.status.short;
+    const playing = PLAYING.has(status);
+    const finished = FINISHED.has(status);
+    const known = seen[id];
+    if (!playing && !finished) {
+      if (known) seen[id] = { ...known, s: status, on: now };
+      continue;
+    }
+    if (!awake || !known && (!playing || (row.fixture.status.elapsed ?? 0) > NEW_UNTIL_MINUTE)) {
+      seen[id] = asItIs(row, now);
+      continue;
+    }
+    const was = known ?? fresh(now);
+    if (FINISHED.has(was.s)) continue;
+    const is = { s: status, g: [...was.g], r: [...was.r], on: now, ...was.b ? { b: true } : {} };
+    SIDES2.forEach((side2, i) => {
+      const goals = row.goals[side2] ?? was.g[i];
+      if (goals < was.g[i]) {
+        news.push({ kind: "undone", row, side: side2, minute: row.fixture.status.elapsed ? String(row.fixture.status.elapsed) : void 0 });
+        is.g[i] = goals;
+        return;
+      }
+      if (goals > was.g[i]) {
+        const named = of(row, side2, isGoal);
+        const waited = was.w ? now - was.w : 0;
+        if (named.length < goals && waited < NAME_WAIT_MS && playing) {
+          is.w = was.w ?? now;
+          return;
+        }
+        const last = named.length >= goals ? named[named.length - 1] : void 0;
+        news.push({ kind: "goal", row, side: side2, player: last?.player?.name ?? void 0, minute: minuteOf(last) ?? (row.fixture.status.elapsed ? String(row.fixture.status.elapsed) : void 0), how: howOf(last) });
+        is.g[i] = goals;
+      }
+      const reds = of(row, side2, isRed);
+      if (reds.length > was.r[i]) {
+        const last = reds[reds.length - 1];
+        news.push({ kind: "red", row, side: side2, player: last.player?.name ?? void 0, minute: minuteOf(last) });
+      }
+      is.r[i] = Math.max(was.r[i], reds.length);
+    });
+    if (status === "HT" && !was.b) {
+      news.push({ kind: "break", row });
+      is.b = true;
+    }
+    if (finished) news.push({ kind: "over", row });
+    seen[id] = is;
+  }
+  return { seen, news };
+}
+function gone(before, rows) {
+  const listed = new Set(rows.map((r) => String(r.fixture.id)));
+  return Object.entries(before).filter(([id, was]) => PLAYING.has(was.s) && !listed.has(id)).map(([id]) => id);
 }
 
 // src/server/guide.ts
@@ -7397,12 +7585,23 @@ ${pages.flatMap((paths) => LANGUAGES.map((l) => entry(paths, l))).join("\n")}
 `;
 }
 export {
+  ASLEEP_MS,
   COUNTRIES as COUNTRY_LIST,
+  NOTE_KINDS,
+  SWITCH_OF,
   gameIdIn,
+  gameOf,
+  goalNote,
+  gone,
   guideDay,
   isCountry,
+  isLanguage,
   isVoice,
   isZone,
+  lineupsNote,
+  listingsOf,
+  liveState,
+  look,
   lostPage,
   nameScore,
   planCalendar,

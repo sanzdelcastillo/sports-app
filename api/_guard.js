@@ -74,11 +74,11 @@ export function forgetVisitors() {
 
 /**
  * The checks every address makes before it does any work. Returns true when the request may go on;
- * otherwise the reply has already been sent.
+ * otherwise the reply has already been sent. Only an address that takes something in names more than GET.
  */
-export function admit(req, res, name, limits) {
+export function admit(req, res, name, limits, methods = ['GET']) {
   res.setHeader('access-control-allow-origin', '*')
-  res.setHeader('access-control-allow-methods', 'GET, OPTIONS')
+  res.setHeader('access-control-allow-methods', [...methods, 'OPTIONS'].join(', '))
   res.setHeader('access-control-allow-headers', 'content-type')
   const refuse = (status, error) => {
     res.setHeader('cache-control', 'no-store')
@@ -89,7 +89,7 @@ export function admit(req, res, name, limits) {
     res.status(204).end()
     return false
   }
-  if (req.method !== 'GET') return refuse(405, 'GET only')
+  if (!methods.includes(req.method)) return refuse(405, `${methods.join(' or ')} only`)
   if (!originAllowed(req)) return refuse(403, 'Not allowed from this site')
   if (limits && overLimit(req, name, limits)) {
     res.setHeader('retry-after', '60')

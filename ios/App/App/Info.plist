@@ -13,6 +13,9 @@
 	<array>
 		<string>fetch</string>
 	</array>
+	<!-- A game's score on the lock screen: see LiveScorePlugin.swift. -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<!-- Pitchside uses only the encryption that iOS itself provides (https), so Apple need not ask at every upload. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>

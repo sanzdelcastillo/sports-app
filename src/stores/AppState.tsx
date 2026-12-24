@@ -11,6 +11,8 @@ import {
 import type { DestinationId, Fixture, FixtureBroadcast, FixtureChange, Prediction, SeenMap } from '../domain/types'
 import { diffWeek, mergeChanges, snapshotWeek } from '../lib/changes'
 import { shows } from '../lib/edition'
+import { language } from '../lib/words'
+import type { NoteKind } from '../server/goalNotes'
 import { guessCountry, isCountry, isVoice, type Country, type VoiceChoice } from '../data/rights'
 import { canonicalFollow } from '../data/teams'
 import { setCountry, setVoice } from '../data/watch'
@@ -21,6 +23,7 @@ import { isZone } from '../lib/zones'
 import { bootTeams, learnUnknownClubs, rememberFollowed } from '../services/clubs'
 import { alertsPermitted, cancelAllAlerts, scheduleAlerts } from '../native/alerts'
 import { setAlertsFeed } from '../native/alertsFeed'
+import { goalsPermitted, leaveGoals, tellGoals } from '../native/goals'
 import { setWidget } from '../native/widget'
 import { isNative } from '../native/platform'
 import { loadFollowedWeek, readLastGood, rememberWeek, savedWeek, staleTeams, type WeekResult } from '../services/fixtures'
@@ -40,6 +43,7 @@ const CRESTS_KEY = 'sfp.showCrests.v1'
 const ONBOARDED_KEY = 'sfp.onboarded.v1'
 const ALERTS_KEY = 'sfp.kickoffAlerts.v1'
 const EVENINGS_KEY = 'sfp.eveningNotes.v1'
+const GOALS_KEY = 'sfp.goalAlerts.v1'
 const SEEN_KEY = 'sfp.seen.v1'
 const CHANGES_KEY = 'sfp.changes.v1'
 const LATER_KEY = 'sfp.watchLater.v1'
@@ -107,6 +111,9 @@ interface AppState {
   /** A note at eight the evening before a game that starts before eleven (native only). */
   eveningNotes: boolean
   setEveningNotes: (on: boolean) => Promise<boolean>
+  /** What our server may ring about while the fan's teams play (iPhone only): goals, red cards, half-time and the end, lineups. */
+  goalKinds: NoteKind[]
+  setGoalKinds: (kinds: NoteKind[]) => Promise<boolean>
   /** First-run flow finished. */
   onboarded: boolean
   finishOnboarding: () => void
@@ -171,6 +178,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [onboarded, setOnboarded] = useState<boolean>(() => readJson<boolean>(ONBOARDED_KEY, false))
   const [kickoffAlerts, setKickoffAlertsState] = useState<boolean>(() => readJson<boolean>(ALERTS_KEY, false))
   const [eveningNotes, setEveningNotesState] = useState<boolean>(() => readJson<boolean>(EVENINGS_KEY, false))
+  const [goalKinds, setGoalKindsState] = useState<NoteKind[]>(() => readJson<NoteKind[]>(GOALS_KEY, []))
   const [seen, setSeen] = useState<SeenMap>(() => readJson<SeenMap>(SEEN_KEY, {}))
   const [changes, setChanges] = useState<FixtureChange[]>(() =>
     readJson<FixtureChange[]>(CHANGES_KEY, []),
@@ -211,6 +219,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => writeJson(ONBOARDED_KEY, onboarded), [onboarded])
   useEffect(() => writeJson(ALERTS_KEY, kickoffAlerts), [kickoffAlerts])
   useEffect(() => writeJson(EVENINGS_KEY, eveningNotes), [eveningNotes])
+  useEffect(() => writeJson(GOALS_KEY, goalKinds), [goalKinds])
+  // Goals come from our server, which has to know what to watch. Told a moment after the last change, not at every tap.
+  useEffect(() => {
+    if (!isNative()) return
+    const soon = window.setTimeout(() => void tellGoals({ kinds: goalKinds, follows, quiet: watchLater, hideScores, country, voice, language: language() }), 1500)
+    return () => window.clearTimeout(soon)
+  }, [goalKinds, follows, watchLater, hideScores, country, voice])
 
   // Keep the notification queue in step with the schedule whenever alerts are on. Scores do not matter here,
   // only kickoffs and channels, so a goal does not rebuild the queue.
@@ -500,6 +515,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     },
     [kickoffAlerts],
   )
+  const setGoalKinds = useCallback(async (kinds: NoteKind[]) => {
+    const ok = kinds.length === 0 || (await goalsPermitted())
+    setGoalKindsState(ok ? kinds : [])
+    return ok
+  }, [])
 
   const applySetup = useCallback((setup: Setup) => {
     // decodeSetup has already introduced the clubs and leagues it carried, so these follows have names and games.
@@ -516,6 +536,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const clearAll = useCallback(async () => {
     await cancelAllAlerts().catch(() => undefined)
+    // Without a connection the server forgets this phone by itself after a while.
+    await Promise.race([leaveGoals(), new Promise((go) => setTimeout(go, 3000))])
     await forgetEverything()
     window.location.assign('/')
   }, [])
@@ -561,6 +583,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setKickoffAlerts,
       eveningNotes,
       setEveningNotes,
+      goalKinds,
+      setGoalKinds,
       onboarded,
       finishOnboarding,
       applySetup,
@@ -606,6 +630,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setKickoffAlerts,
       eveningNotes,
       setEveningNotes,
+      goalKinds,
+      setGoalKinds,
       onboarded,
       finishOnboarding,
       applySetup,

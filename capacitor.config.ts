@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
   android: {
     // Serve the bundled app over https so secure-context APIs (clipboard, share) work.
     allowMixedContent: false,
+    // All but the part for Apple's push alerts: on Android that one wants Google's service, which the app does not use.
+    includePlugins: ['app', 'browser', 'filesystem', 'keyboard', 'local-notifications', 'preferences', 'share', 'splash-screen', 'status-bar'].map((name) => `@capacitor/${name}`),
   },
   ios: {
     // The page keeps its own distance from the clock and the home bar. With 'automatic' the iPhone added its share
@@ -37,6 +39,10 @@ const config: CapacitorConfig = {
     LocalNotifications: {
       smallIcon: 'ic_stat_pitchside',
       iconColor: '#0E3C29',
+    },
+    PushNotifications: {
+      // A goal is worth a word while the app is open too: the fan may be reading about another game.
+      presentationOptions: ['alert', 'sound'],
     },
   },
 }

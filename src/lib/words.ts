@@ -10,6 +10,7 @@
 import type { SPANISH } from '../words/es'
 
 export type Language = 'en' | 'es'
+export const isLanguage = (value: unknown): value is Language => value === 'en' || value === 'es'
 
 type Entry = string | readonly [one: string, many: string]
 type Every = typeof SPANISH.phrases

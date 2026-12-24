@@ -57,6 +57,22 @@ if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   kill $server 2>/dev/null
   exit $failed
 fi
+# iphone/only-goals… walks through the goal alerts and the score on the lock screen.
+goal_parts() {
+  export UDID GOALS="$PWD/goals"
+  node .github/iphone/goal-payloads.mjs "$GOALS" | tee -a walk.log
+  # xcodebuild hands these to the walk without their first two words.
+  export TEST_RUNNER_PRACTICE_GAME="$(cat goals/game.txt)" TEST_RUNNER_PRACTICE_LOCK="$(cat goals/lock.json)"
+  practice_server
+  part 1 testGoalAlerts
+  part 2 testLockScreen
+}
+if [[ "$GITHUB_REF_NAME" == *only-goals* ]]; then
+  goal_parts
+  app_log
+  kill $server 2>/dev/null
+  exit $failed
+fi
 # A branch named iphone/only-widget… walks through the widget alone, and iphone/only-new… through the newest pages.
 if [[ "$GITHUB_REF_NAME" == *only-widget* ]]; then
   part 1 test0StoreWidget test6WidgetPictures test7WidgetOnTheHomeScreen

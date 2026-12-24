@@ -1,8 +1,15 @@
 import SwiftUI
 import WidgetKit
 
-/// The Home Screen and Lock Screen widget: the fan's next games, their time and the app each one is on. Never a score.
 @main
+struct PitchsideWidgets: WidgetBundle {
+    var body: some Widget {
+        NextGamesWidget()
+        LiveScoreWidget()
+    }
+}
+
+/// The Home Screen and Lock Screen widget: the fan's next games, their time and the app each one is on. Never a score.
 struct NextGamesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "next-games", provider: NextGames()) { moment in

@@ -9,7 +9,7 @@ walk = project.new_target(:ui_test_bundle, 'Walk', :ios, old ? '16.4' : '17.0')
 walk.add_dependency(app)
 group = project.main_group.new_group('Walk')
 # The widget's own drawing code too, so its pictures can be made in every size at once.
-code = ['.github/iphone/Walk.swift', '.github/iphone/WalkMore.swift', '.github/iphone/WalkSiri.swift']
+code = ['.github/iphone/Walk.swift', '.github/iphone/WalkMore.swift', '.github/iphone/WalkSiri.swift', '.github/iphone/WalkGoals.swift']
 code += ['.github/iphone/WalkWidget.swift', 'ios/App/Widget/WidgetPlan.swift', 'ios/App/Widget/WidgetFaces.swift'] unless old
 walk.add_file_references(code.map { |file| group.new_file(File.expand_path(file)) })
 Dir['ios/App/Widget/Fonts/*.ttf'].each { |font| walk.resources_build_phase.add_file_reference(group.new_file(File.expand_path(font))) }

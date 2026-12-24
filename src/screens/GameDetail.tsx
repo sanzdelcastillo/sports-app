@@ -5,6 +5,7 @@ import { BackLink } from '../components/BackLink'
 import { EmptyState } from '../components/EmptyState'
 import { ChangeBadge, SaveLaterButton, Scoreboard, type CameFrom } from '../components/GameCard'
 import { CalendarPlusIcon } from '../components/icons'
+import { LockScreenButton } from '../components/LockScreenButton'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
 import { PastMeetings, WhoIsOut } from '../components/Preview'
 import { AccessChip, AvailabilityBadge, OutletLink, RouteChips, WatchCta } from '../components/WatchCta'
@@ -108,6 +109,7 @@ export function GameDetail() {
           <WatchCta fixture={fixture} subscribed={subscribed} wide />
           <SaveLaterButton fixture={fixture} />
         </div>
+        <LockScreenButton fixture={fixture} />
         <div className="badges" style={{ marginTop: 12 }}>
           {primary.availability === 'unknown' ? null : <AvailabilityBadge availability={primary.availability} />}
           <AccessChip fixture={fixture} subscribed={subscribed} />

@@ -3,5 +3,7 @@
  */
 export * from './calendar'
 export * from './card'
+export * from './goalNotes'
+export * from './goalWatch'
 export * from './guide'
 export { nameScore } from '../services/broadcasts'

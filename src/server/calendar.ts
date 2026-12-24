@@ -8,12 +8,12 @@ import type { Fixture } from '../domain/types'
 import { alertTime, alertWords, eveningWords, notificationId, type EveningWords } from '../lib/alertText'
 import { buildIcs } from '../lib/ics'
 import { widgetGame, type WidgetGame } from '../lib/widgetPlan'
-import { locale, speak, t, type Language } from '../lib/words'
+import { isLanguage, locale, speak, t, type Language } from '../lib/words'
 import { isWanted, mapFixture, type AfFixture } from '../services/apiFootball'
 import { attachBroadcasts, listingsNeeded, type ListingEvent } from '../services/broadcasts'
 import { SPANISH } from '../words/es'
 
-export { isCountry, isVoice }
+export { isCountry, isLanguage, isVoice }
 /** Every country the app knows the channels of. */
 export { COUNTRIES as COUNTRY_LIST } from '../data/rights'
 

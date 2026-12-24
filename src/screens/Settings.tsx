@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { CountryChoice } from '../components/CountryChoice'
+import { GoalSwitches } from '../components/GoalSwitches'
 import { SearchBox } from '../components/SearchBox'
 import { Sign } from '../components/Sign'
 import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
@@ -145,6 +146,7 @@ export function Settings() {
               {eveningNotes ? t('On') : t('Off')}
             </button>
           </div>
+          <GoalSwitches refused={setAlertNote} />
           {alertNote ? <p className="source-note">{alertNote}</p> : null}
           {platform() === 'ios' ? (
             <div className="card option-row">
