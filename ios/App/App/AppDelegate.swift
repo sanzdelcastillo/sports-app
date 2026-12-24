@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import os
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -17,9 +18,30 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 Logger(subsystem: "com.pitchside.app", category: "siri").notice("Siri would say: \(words, privacy: .public)")
             }
         }
+        if ProcessInfo.processInfo.environment["PRACTICE_ASK"] != nil { Self.watchPermission() }
         #endif
         return true
     }
+
+    #if DEBUG
+    private static func watchPermission() {
+        let log = Logger(subsystem: "com.pitchside.app", category: "ask")
+        Task { @MainActor in
+            for n in 0..<60 {
+                let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus.rawValue
+                let scenes = UIApplication.shared.connectedScenes.map { "\($0.activationState.rawValue)" }.joined(separator: ",")
+                log.notice("After \(n * 3) s: permission \(status), app \(UIApplication.shared.applicationState.rawValue), scenes \(scenes, privacy: .public)")
+                if n == 40 {
+                    log.notice("The app asks by itself")
+                    UNUserNotificationCenter.current().requestAuthorization(options: [.badge, .alert, .sound]) { granted, trouble in
+                        log.notice("The answer to the app: \(granted), \(trouble?.localizedDescription ?? "no trouble", privacy: .public)")
+                    }
+                }
+                try? await Task.sleep(for: .seconds(3))
+            }
+        }
+    }
+    #endif
 
     /// The phone's address for goal alerts, from Apple. Capacitor hands it to the page (src/native/goals.ts).
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
