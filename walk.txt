@@ -1,0 +1,24 @@
+2026-12-23 23:32:43.931 xcodebuild[29311:84540] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-23 23:34:58.374729-0500 Walk-Runner[31858:92669] [connection] nw_endpoint_flow_failed_with_error [C1.1.1.1 ::1.8443 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:34:58.376062-0500 Walk-Runner[31858:92669] [connection] nw_endpoint_flow_failed_with_error [C1.1.1.1 ::1.8443 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:35:00.973161-0500 Walk-Runner[31858:91963] [connection] nw_endpoint_flow_failed_with_error [C2.1.1.1 ::1.8443 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:35:00.973601-0500 Walk-Runner[31858:91963] [connection] nw_endpoint_flow_failed_with_error [C2.1.1.1 ::1.8443 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[Walk.Walk testGoalAlerts]' passed (193.273 seconds).
+Test Suite 'Walk' passed at 2026-12-23 23:35:52.676.
+Test Suite 'Walk.xctest' passed at 2026-12-23 23:35:52.677.
+Test Suite 'Selected tests' passed at 2026-12-23 23:35:52.677.
+** TEST EXECUTE SUCCEEDED **
+2026-12-23 23:36:20.264 xcodebuild[39647:110714] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-23 23:36:51.996 xcodebuild[39647:110714] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-23 23:37:12.612050-0500 Walk-Runner[40127:112721] [connection] nw_endpoint_flow_failed_with_error [C1.1.1.1 ::1.8443 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:37:12.613092-0500 Walk-Runner[40127:112721] [connection] nw_endpoint_flow_failed_with_error [C1.1.1.1 ::1.8443 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:37:14.907666-0500 Walk-Runner[40127:112721] [connection] nw_endpoint_flow_failed_with_error [C2.1.1.1 ::1.8443 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:37:14.908179-0500 Walk-Runner[40127:112721] [connection] nw_endpoint_flow_failed_with_error [C2.1.1.1 ::1.8443 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:37:16.962150-0500 Walk-Runner[40127:116144] [connection] nw_endpoint_flow_failed_with_error [C3.1.1.1 ::1.8443 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:37:16.962272-0500 Walk-Runner[40127:116144] [connection] nw_endpoint_flow_failed_with_error [C3.1.1.1 ::1.8443 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:37:19.015438-0500 Walk-Runner[40127:115319] [connection] nw_endpoint_flow_failed_with_error [C4.1.1.1 ::1.8443 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+2026-12-23 23:37:19.015569-0500 Walk-Runner[40127:115319] [connection] nw_endpoint_flow_failed_with_error [C4.1.1.1 ::1.8443 failed socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+Test Case '-[Walk.Walk testLockScreen]' passed (137.328 seconds).
+Test Suite 'Walk' passed at 2026-12-23 23:38:36.241.
+Test Suite 'Walk.xctest' passed at 2026-12-23 23:38:36.249.
+Test Suite 'Selected tests' passed at 2026-12-23 23:38:36.250.
