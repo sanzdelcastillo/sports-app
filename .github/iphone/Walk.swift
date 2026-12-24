@@ -227,6 +227,10 @@ final class Walk: XCTestCase {
         }
     }
 
+    /// A simulated iPhone with iOS 27 needs up to ten minutes after its very first start before it can ask anything about
+    /// alerts, whichever app wants to know. The question waits for it, and so does the walk.
+    static let patience: TimeInterval = ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0)) ? 900 : 30
+
     func test2AlertsAndMemory() throws {
         let start = Date()
         app.launch()
@@ -236,7 +240,7 @@ final class Walk: XCTestCase {
         see("Kickoff alerts")
         press(find("Kickoff alerts", .switch), "Kickoff alerts")
         let ask = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
-        if ask.waitForExistence(timeout: 12) {
+        if ask.waitForExistence(timeout: Self.patience) {
             shot("20-asks-for-alerts")
             ask.buttons["Allow"].tap()
         } else {

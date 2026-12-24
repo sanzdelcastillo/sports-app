@@ -13,7 +13,7 @@ extension Walk {
         see("Early games")
         press(find("Early games", .switch), "Early games")
         let ask = home.alerts.firstMatch
-        if ask.waitForExistence(timeout: 12) { ask.buttons["Allow"].tap() }
+        if ask.waitForExistence(timeout: 20) { ask.buttons["Allow"].tap() }
         sleep(3)
         shot("70-early-games")
         app.terminate()

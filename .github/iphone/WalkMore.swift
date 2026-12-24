@@ -117,7 +117,7 @@ extension Walk {
         see("Kickoff alerts")
         press(find("Kickoff alerts", .switch), "Kickoff alerts")
         let no = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Don’t Allow"].firstMatch
-        guard no.waitForExistence(timeout: 60) else {
+        guard no.waitForExistence(timeout: Self.patience) else {
             shot("missing-question")
             return XCTFail("The iPhone never asked about alerts")
         }
