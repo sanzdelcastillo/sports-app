@@ -1,0 +1,215 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-23 22:40:24.500 Df App[12856:acce] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:24.500 Df App[12856:acce] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:24.517 Df App[12856:acd5] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:27.313 Df App[12856:aced] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:27.313 Df App[12856:aced] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:27.314 Df App[12856:acf0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:28.010 Df App[12856:abe6] [com.pitchside.app:page] After 5 s: capacitor://localhost, loading, 10%
+2026-12-23 22:40:28.149 Df App[12856:abe6] [com.pitchside.app:page] The page asked after 5 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 22:40:31.140 Df App[12856:acd1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:31.140 Df App[12856:acd1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:31.144 Df App[12856:acd1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:33.008 Df App[12856:abe6] [com.pitchside.app:page] After 10 s: capacitor://localhost, loading, 10%
+2026-12-23 22:40:33.009 Df App[12856:abe6] [com.pitchside.app:page] The page asked after 10 s says: complete, 0 scripts, theme undefined, root undefined
+2026-12-23 22:40:33.315 Df App[12856:acce] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:33.315 Df App[12856:acce] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:33.317 Df App[12856:acce] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:37.467 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:37.467 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:37.469 Df App[12856:acf6] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:39.315 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:39.316 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:39.317 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:40.010 Df App[12856:abe6] [com.pitchside.app:page] After 15 s: capacitor://localhost, not loading, 100%
+2026-12-23 22:40:42.312 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:42.312 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:42.315 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:44.008 Df App[12856:abe6] [com.pitchside.app:page] The page asked after 15 s says: interactive, 1 scripts, theme undefined, root 0
+2026-12-23 22:40:45.009 Df App[12856:abe6] [com.pitchside.app:page] After 20 s: capacitor://localhost, not loading, 100%
+2026-12-23 22:40:45.317 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:45.318 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:45.323 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:46.801 Df App[12856:abe6] [com.pitchside.app:page] The page asked after 20 s says: complete, 1 scripts, theme light, root 0
+2026-12-23 22:40:48.028 Df App[12856:abe6] [com.pitchside.app:page] Drawn 23 s after start 1
+2026-12-23 22:40:48.594 Df App[12856:bda9] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:48.604 Df App[12856:bda9] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:48.604 Df App[12856:bda9] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:51.313 Df App[12856:acf6] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:51.313 Df App[12856:acf6] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:51.314 Df App[12856:acf6] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:54.315 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:54.322 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:54.322 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:40:58.755 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:40:58.755 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:40:58.758 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:00.313 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:00.313 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:00.316 Df App[12856:bda9] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:03.311 Df App[12856:bda9] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:03.312 Df App[12856:bda9] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:03.315 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:06.313 Df App[12856:bda9] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:06.313 Df App[12856:bda9] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:06.315 Df App[12856:bda9] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:10.394 Df App[12856:bda9] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:10.394 Df App[12856:bda9] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:10.397 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:12.942 Df App[12856:bda9] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:12.942 Df App[12856:bda9] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:12.944 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:15.441 Df App[12856:bda9] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:15.442 Df App[12856:bda9] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:15.444 Df App[12856:bda9] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:18.312 Df App[12856:bda9] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:18.313 Df App[12856:bda9] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:18.315 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:23.006 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:23.006 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:23.009 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:24.312 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:24.312 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:24.313 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:27.314 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:27.314 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:27.317 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:30.312 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:30.312 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:30.314 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:33.311 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:33.311 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:33.313 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:36.313 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:36.313 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:36.315 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:39.313 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:39.313 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:39.316 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:42.539 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:42.539 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:42.541 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:45.524 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:45.525 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:45.540 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:48.314 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:48.316 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:48.318 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:51.313 Df App[12856:acd0] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:51.313 Df App[12856:acd0] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:51.315 Df App[12856:acd0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:54.313 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 0, alert 0, style 0, center 0, lock 0, sound 0, summary 0, sensitive 0
+2026-12-23 22:41:54.313 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 0, next in -1 s
+2026-12-23 22:41:54.315 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:41:57.314 Df App[12856:acf1] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:41:57.320 Df App[12856:dcd3] [com.pitchside.app:ask] Waiting 4, next in 221584 s
+2026-12-23 22:41:57.320 Df App[12856:dcd3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:00.313 Df App[12856:dcd3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:00.319 Df App[12856:acf1] [com.pitchside.app:ask] Waiting 4, next in 221584 s
+2026-12-23 22:42:00.319 Df App[12856:acf1] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:07.271 Df App[18056:e02b] [com.pitchside.app:page] Drawn 2 s after start 1
+2026-12-23 22:42:07.964 Df App[18056:e1b5] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:07.970 Df App[18056:e1b5] [com.pitchside.app:ask] Waiting 4, next in 221584 s
+2026-12-23 22:42:07.970 Df App[18056:e1b5] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:10.955 Df App[18056:e1b9] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:10.960 Df App[18056:e1b0] [com.pitchside.app:ask] Waiting 4, next in 221571 s
+2026-12-23 22:42:10.960 Df App[18056:e1b0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:13.956 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:13.961 Df App[18056:e1b0] [com.pitchside.app:ask] Waiting 4, next in 221571 s
+2026-12-23 22:42:13.961 Df App[18056:e1b0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:16.957 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:16.962 Df App[18056:e1b0] [com.pitchside.app:ask] Waiting 4, next in 221571 s
+2026-12-23 22:42:16.963 Df App[18056:e1b0] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:20.228 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:20.235 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 4, next in 221571 s
+2026-12-23 22:42:20.235 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:21.023 Df App[18056:e1b7] [com.pitchside.app:kickoffs] Read 2 games: 2 alerts waiting, 0 moved, 0 called off, 0 evening notes
+2026-12-23 22:42:22.955 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:22.962 Df App[18056:e93c] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:22.962 Df App[18056:e93c] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:26.263 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:26.268 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:26.268 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:28.978 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:28.984 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:28.984 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:31.958 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:31.962 Df App[18056:e1b3] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:31.962 Df App[18056:e1b3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:34.956 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:34.959 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:34.959 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:37.956 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:37.960 Df App[18056:e1b3] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:37.960 Df App[18056:e1b3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:40.963 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:40.969 Df App[18056:e1b3] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:40.969 Df App[18056:e1b3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:43.963 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:43.967 Df App[18056:e1b3] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:43.967 Df App[18056:e1b3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:46.956 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:46.962 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:46.962 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:49.955 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:49.959 Df App[18056:e1b3] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:49.959 Df App[18056:e1b3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:52.960 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:52.964 Df App[18056:e1b3] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:52.964 Df App[18056:e1b3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:55.964 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:55.975 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:55.975 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:42:58.959 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:42:58.963 Df App[18056:e1b3] [com.pitchside.app:ask] Waiting 6, next in 39 s
+2026-12-23 22:42:58.963 Df App[18056:e1b3] [com.pitchside.app:ask] Delivered 0:
+2026-12-23 22:43:01.954 Df App[18056:e1b3] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:01.959 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 7199 s
+2026-12-23 22:43:01.963 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 2: From the Mac 1 s ago | Arsenal v Chelsea in 15 minutes 1 s ago
+2026-12-23 22:43:04.961 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:04.969 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 7199 s
+2026-12-23 22:43:04.971 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 2: From the Mac 4 s ago | Arsenal v Chelsea in 15 minutes 4 s ago
+2026-12-23 22:43:08.040 Df App[18056:e1b0] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:08.079 Df App[18056:e1b0] [com.pitchside.app:ask] Waiting 5, next in 7199 s
+2026-12-23 22:43:08.117 Df App[18056:102a2] [com.pitchside.app:ask] Delivered 2: From the Mac 7 s ago | Arsenal v Chelsea in 15 minutes 8 s ago
+2026-12-23 22:43:08.845 Df App[18056:e02b] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 22:43:10.956 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:10.960 Df App[18056:e1b0] [com.pitchside.app:ask] Waiting 5, next in 7199 s
+2026-12-23 22:43:10.962 Df App[18056:e1b0] [com.pitchside.app:ask] Delivered 2: From the Mac 10 s ago | Arsenal v Chelsea in 15 minutes 10 s ago
+2026-12-23 22:43:13.956 Df App[18056:e1b0] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:13.961 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 7199 s
+2026-12-23 22:43:13.964 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 2: From the Mac 13 s ago | Arsenal v Chelsea in 15 minutes 13 s ago
+2026-12-23 22:43:16.956 Df App[18056:e1b0] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:16.960 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 7199 s
+2026-12-23 22:43:16.963 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 2: From the Mac 16 s ago | Arsenal v Chelsea in 15 minutes 16 s ago
+2026-12-23 22:43:19.957 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:19.962 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 7199 s
+2026-12-23 22:43:19.964 Df App[18056:e1b0] [com.pitchside.app:ask] Delivered 2: From the Mac 19 s ago | Arsenal v Chelsea in 15 minutes 19 s ago
+2026-12-23 22:43:22.215 Df App[18056:e93b] [com.pitchside.app:kickoffs] Read 1 games: 1 alerts waiting, 1 moved, 0 called off, 0 evening notes
+2026-12-23 22:43:22.964 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:22.969 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:22.975 Df App[18056:10c99] [com.pitchside.app:ask] Delivered 3: Kickoff moved 0 s ago | From the Mac 22 s ago | Arsenal v Chelsea in 15 minutes 22 s ago
+2026-12-23 22:43:25.998 Df App[18056:10c99] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:26.004 Df App[18056:10c99] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:26.007 Df App[18056:10c99] [com.pitchside.app:ask] Delivered 3: Kickoff moved 3 s ago | From the Mac 25 s ago | Arsenal v Chelsea in 15 minutes 26 s ago
+2026-12-23 22:43:28.957 Df App[18056:10c99] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:28.962 Df App[18056:10c99] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:28.966 Df App[18056:10c99] [com.pitchside.app:ask] Delivered 3: Kickoff moved 6 s ago | From the Mac 28 s ago | Arsenal v Chelsea in 15 minutes 28 s ago
+2026-12-23 22:43:31.956 Df App[18056:11160] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:31.960 Df App[18056:11160] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:31.963 Df App[18056:11160] [com.pitchside.app:ask] Delivered 3: Kickoff moved 9 s ago | From the Mac 31 s ago | Arsenal v Chelsea in 15 minutes 31 s ago
+2026-12-23 22:43:32.335 Df App[18056:e02b] [com.pitchside.app:page] Drawn 1 s after start 1
+2026-12-23 22:43:34.956 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:34.961 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:34.964 Df App[18056:10c99] [com.pitchside.app:ask] Delivered 3: Kickoff moved 12 s ago | From the Mac 34 s ago | Arsenal v Chelsea in 15 minutes 34 s ago
+2026-12-23 22:43:37.963 Df App[18056:10c99] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:37.972 Df App[18056:10c99] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:37.976 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 3: Kickoff moved 15 s ago | From the Mac 37 s ago | Arsenal v Chelsea in 15 minutes 37 s ago
+2026-12-23 22:43:40.964 Df App[18056:10c99] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:40.976 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:40.984 Df App[18056:e93b] [com.pitchside.app:ask] Delivered 3: Kickoff moved 18 s ago | From the Mac 40 s ago | Arsenal v Chelsea in 15 minutes 40 s ago
+2026-12-23 22:43:43.959 Df App[18056:e93b] [com.pitchside.app:ask] Allowed 2, alert 2, style 1, center 2, lock 2, sound 2, summary 1, sensitive 0
+2026-12-23 22:43:43.968 Df App[18056:e93b] [com.pitchside.app:ask] Waiting 5, next in 19799 s
+2026-12-23 22:43:43.976 Df App[18056:10c99] [com.pitchside.app:ask] Delivered 3: Kickoff moved 21 s ago | From the Mac 43 s ago | Arsenal v Chelsea in 15 minutes 43 s ago
+127.0.0.1 - - [23/Dec/2026 22:42:20] "GET /kickoffs HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 22:43:21] "GET /kickoffs HTTP/1.1" 200 -

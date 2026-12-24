@@ -1,0 +1,400 @@
+2026-12-23 22:43:03.241 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:03.247 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:03.253 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Incoming Section [NCNotificationStructuredSectionList] inserting notification request 549A-B766 in new group Group List [com.pitchside.app:82B2-ED24]
+2026-12-23 22:43:03.254 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Group List [com.pitchside.app:82B2-ED24] inserting notification request 549A-B766 at index 0
+2026-12-23 22:43:03.254 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Incoming Section [NCNotificationStructuredSectionList] inserting notificationGroup Group List [com.pitchside.app:82B2-ED24] at index 0
+2026-12-23 22:43:03.255 E  SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Incoming Section [NCNotificationStructuredSectionList] thread 'Group List [com.pitchside.app:82B2-ED24]' in 'Incoming' is not reveal correctly; isRevealed: 1; revealPercentage: 0.000000
+2026-12-23 22:43:03.258 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:03.259 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Saving notification 8332-7A5F: YES [ hasAlertContent: YES, shouldPresentAlert: YES settingsShouldSave: YES pipelineState: completed]
+2026-12-23 22:43:03.267 Df SpringBoard[5996:efd0] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:03.269 Df SpringBoard[5996:efd0] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:03.492 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Dispatch] Posting notification id: 8332-7A5F; section: com.pitchside.app; thread: 82B2-ED24; category: ; timestamp: 2026-12-24 03:43:00 +0000; interruption-level: active; priorityStatus: unknown; summaryStatus: unknown; relevance-score: 0.00; filte
+    BulletinDestinationCoverSheet,
+    BulletinDestinationBanner,
+    BulletinDestinationNotificationCenter,
+    BulletinDestinationLockScreen
+)} ]
+2026-12-23 22:43:03.492 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Notification Root List [NCNotificationRootModernList] Section for new request 8332-7A5F for Group List [com.pitchside.app:82B2-ED24] is Incoming
+2026-12-23 22:43:03.492 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Incoming Section [NCNotificationStructuredSectionList] inserting notification request 8332-7A5F in existing group Group List [com.pitchside.app:82B2-ED24] at index 0
+2026-12-23 22:43:03.493 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Group List [com.pitchside.app:82B2-ED24] inserting notification request 8332-7A5F at index 0
+2026-12-23 22:43:04.960 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:04.960 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:04.960 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:04.961 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:04.961 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:04.962 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:04.966 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:04.968 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:07.607 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] [com.pitchside.app] Foreground app will not request ephemeral notifications isAppClip: NO wantsEphemeral notifications: NO
+2026-12-23 22:43:07.765 Df SpringBoard[5996:662e] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] com.pitchside.app application state changed to <RBSProcessState| task:running-active debug:none endowmentNamespace:[
+	com.apple.frontboard.visibility
+	]>
+2026-12-23 22:43:07.776 Df SpringBoard[5996:662e] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] Ignore becoming foreground for application without push registration
+2026-12-23 22:43:07.991 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:08.006 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:08.006 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:08.039 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:08.039 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:08.041 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:08.044 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:08.048 Df SpringBoard[5996:e90b] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:10.954 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:10.955 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:10.955 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:10.955 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:10.956 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:10.956 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:10.959 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:10.959 Df SpringBoard[5996:cda0] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:13.954 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:13.955 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:13.955 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:13.955 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:13.955 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:13.956 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:13.959 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:13.960 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:16.954 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:16.955 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:16.955 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:16.955 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:16.955 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:16.956 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:16.958 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:16.959 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:19.954 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:19.956 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:19.956 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:19.957 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:19.957 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:19.958 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:19.959 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:19.960 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:21.285 Df SpringBoard[5996:662e] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] com.pitchside.app application state changed to <RBSProcessState| task:running-active debug:none>
+2026-12-23 22:43:21.312 Df SpringBoard[5996:662e] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] Ignore becoming background for application without push registration
+2026-12-23 22:43:21.329 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:21.329 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:21.329 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:21.330 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:21.618 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:21.618 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:21.620 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:21.624 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Adding notification request E39C-E99B to destinations: Default, contentDate: (null)
+2026-12-23 22:43:21.624 Df SpringBoard[5996:662e] [com.apple.UserNotifications:CommunicationNotifications] [com.pitchside.app] Notification serviced by the communication context service: 0. Has original context: 0. Has serviced context: 0. Type: UNNotificationContentTypeDefault
+2026-12-23 22:43:21.624 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Add 1 pending notifications: (
+    "E39C-E99B"
+)
+2026-12-23 22:43:21.626 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:21.629 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load last local notification fire date: 2026-12-23 22:43:20.627 -0500
+2026-12-23 22:43:21.630 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Save pending 5 notifications to pending notification repository
+2026-12-23 22:43:21.631 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Update timers for 5 pending notifications (monitoring: 1)
+2026-12-23 22:43:21.631 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Invalidate persistent timer
+2026-12-23 22:43:21.631 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:21.632 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Save 5 pending notification dictionaries
+2026-12-23 22:43:21.633 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load last local notification fire date: 2026-12-23 22:43:20.627 -0500
+2026-12-23 22:43:21.633 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Find next notification with current trigger date after last fire date 2026-12-23 22:43:20.627 -0500
+2026-12-23 22:43:21.634 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification 1744-8FA3 requested at 2026-12-23 22:42:08.309 -0500 has a trigger date 2026-12-26 12:15:00.006 -0500
+2026-12-23 22:43:21.638 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification A4BF-C5DE requested at 2026-12-23 22:42:08.325 -0500 has a trigger date 2026-12-27 08:45:00.022 -0500
+2026-12-23 22:43:21.639 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification 01B6-3875 requested at 2026-12-23 22:42:08.340 -0500 has a trigger date 2026-12-30 15:00:00.037 -0500
+2026-12-23 22:43:21.640 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification 0144-382B requested at 2026-12-23 22:42:08.354 -0500 has a trigger date 2026-12-30 15:00:00.050 -0500
+2026-12-23 22:43:21.641 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification E39C-E99B requested at 2026-12-23 22:43:21.627 -0500 has a trigger date 2026-12-24 04:13:21.004 -0500
+2026-12-23 22:43:21.642 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Scheduling persistent timer for next local notification at 2026-12-24 04:13:21.004 -0500
+2026-12-23 22:43:21.643 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Update regions for 5 pending notifications
+2026-12-23 22:43:21.644 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:21.649 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Setting 0 monitored regions [ stop: 0 start: 0 ]
+2026-12-23 22:43:22.202 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Connections] [com.pitchside.app] Adding notification request 5C8B-C5A7 to destinations: Default, contentDate: (null)
+2026-12-23 22:43:22.203 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:CommunicationNotifications] [com.pitchside.app] Notification serviced by the communication context service: 0. Has original context: 0. Has serviced context: 0. Type: UNNotificationContentTypeDefault
+2026-12-23 22:43:22.203 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.203 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.203 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:22.203 Df SpringBoard[5996:662e] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Badge can be set for notification 5C8B-C5A7: 0 [ canBadge: 1 badgeNumber: (null) ]
+2026-12-23 22:43:22.205 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.205 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.205 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:22.206 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.206 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.206 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:22.207 Df SpringBoard[5996:662e] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Saving notification 5C8B-C5A7: YES [ hasAlertContent: YES, shouldPresentAlert: YES settingsShouldSave: YES pipelineState: pending]
+2026-12-23 22:43:22.212 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:22.212 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Connections] [com.pitchside.app] Removing pending notification requests
+2026-12-23 22:43:22.214 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Remove 0 pending notifications by identifier: (
+)
+2026-12-23 22:43:22.215 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:22.216 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load last local notification fire date: 2026-12-23 22:43:20.627 -0500
+2026-12-23 22:43:22.216 Df SpringBoard[5996:10be8] [com.apple.UserNotifications:DataProvider] [com.pitchside.app] Adding notification 5C8B-C5A7 [ hasAlertContent: 1, shouldPresentAlert: 1 hasSound: 1 shouldPlaySound: 1 ]; interruption-level: 1; destinations 398: (
+    NotificationCenter,
+    LockScreen,
+    Alert,
+    Spoken,
+    Forwarding
+); contentDate: (null)
+2026-12-23 22:43:22.216 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Save pending 5 notifications to pending notification repository
+2026-12-23 22:43:22.217 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Update timers for 5 pending notifications (monitoring: 1)
+2026-12-23 22:43:22.217 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:22.218 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Invalidate persistent timer
+2026-12-23 22:43:22.220 Df SpringBoard[5996:10be8] [com.apple.UserNotifications:DataProvider] [com.pitchside.app] Starting add notification pipeline for 5C8B-C5A7
+2026-12-23 22:43:22.220 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load last local notification fire date: 2026-12-23 22:43:20.627 -0500
+2026-12-23 22:43:22.220 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [com.pitchside.app] 1 scheduled requests: [
+	[id=5C8B-C5A7, action=create, state=pending, elapsedTime=0.000s]
+]
+2026-12-23 22:43:22.221 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Find next notification with current trigger date after last fire date 2026-12-23 22:43:20.627 -0500
+2026-12-23 22:43:22.221 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.002 sec]: Request: Starting
+2026-12-23 22:43:22.222 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification 1744-8FA3 requested at 2026-12-23 22:42:08.309 -0500 has a trigger date 2026-12-26 12:15:00.006 -0500
+2026-12-23 22:43:22.222 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.002 sec]: Running step 'Step: UserNotificationsCore.OneTimeCodeActor, index: 0'. Remaining steps after this step: 2'
+2026-12-23 22:43:22.223 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification A4BF-C5DE requested at 2026-12-23 22:42:08.325 -0500 has a trigger date 2026-12-27 08:45:00.022 -0500
+2026-12-23 22:43:22.223 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification 01B6-3875 requested at 2026-12-23 22:42:08.340 -0500 has a trigger date 2026-12-30 15:00:00.037 -0500
+2026-12-23 22:43:22.224 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.004 sec]: Starting step 'Step: UserNotificationsCore.OneTimeCodeActor, index: 0'
+2026-12-23 22:43:22.224 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification 0144-382B requested at 2026-12-23 22:42:08.354 -0500 has a trigger date 2026-12-30 15:00:00.050 -0500
+2026-12-23 22:43:22.225 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Notification E39C-E99B requested at 2026-12-23 22:43:21.627 -0500 has a trigger date 2026-12-24 04:13:21.004 -0500
+2026-12-23 22:43:22.226 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Scheduling persistent timer for next local notification at 2026-12-24 04:13:21.004 -0500
+2026-12-23 22:43:22.226 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Update regions for 5 pending notifications
+2026-12-23 22:43:22.228 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Setting 0 monitored regions [ stop: 0 start: 0 ]
+2026-12-23 22:43:22.250 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.031 sec]: Calling out to completion with success([id=moved-900002, time=2026-12-24 03:43:22, bundle=com.pitchside.app]) from 'run(_:_:
+2026-12-23 22:43:22.252 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.032 sec]: Success for 'Step: UserNotificationsCore.OneTimeCodeActor, index: 0'.
+2026-12-23 22:43:22.253 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.033 sec]: Running step 'Step: UserNotificationsCore.IntelligenceActor, index: 1'. Remaining steps after this step: 1'
+2026-12-23 22:43:22.253 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.034 sec]: Starting step 'Step: UserNotificationsCore.IntelligenceActor, index: 1'
+2026-12-23 22:43:22.254 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:moved-900002] Observing
+2026-12-23 22:43:22.255 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:moved-900002] 2 Observers waiting on inferences for 2 spotlightIdentifiers
+2026-12-23 22:43:22.256 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:IntelligenceService] Indexing: [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app]
+2026-12-23 22:43:22.256 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:Spotlight] [[id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app]] Adding notification index
+2026-12-23 22:43:22.257 Df SpringBoard[5996:10be8] [com.apple.UserNotifications:Connections] Getting notification source com.pitchside.app (sync)
+2026-12-23 22:43:22.258 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] UNSNotificationSettingsService [com.pitchside.app] Getting Notification Source For BundleIdentifier
+2026-12-23 22:43:22.258 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.258 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.258 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+), mute assertion: (null), isRestricted
+), mute assertion: (null), isRestricted: NO, bundlePath: /Users
+2026-12-23 22:43:22.263 Df SpringBoard[5996:10be8] [com.apple.UserNotifications:Connections] Getting notification source com.pitchside.app (sync)
+2026-12-23 22:43:22.263 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] UNSNotificationSettingsService [com.pitchside.app] Getting Notification Source For BundleIdentifier
+2026-12-23 22:43:22.263 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.263 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.263 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+), mute assertion: (null), isRestricted
+), mute assertion: (null), isRestricted: NO, bundlePath: /Users
+2026-12-23 22:43:22.265 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:Spotlight] Adding index: [com.pitchside.app:moved-900002]
+2026-12-23 22:43:22.270 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:Spotlight] Finished index: added=[com.pitchside.app:moved-900002], deleted=[], success=true
+2026-12-23 22:43:22.271 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:moved-900002] Waiting for inference
+2026-12-23 22:43:22.408 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Spotlight] SpotlightDaemonClient searchableItemsDidUpdate: 1, (
+    "<CSSearchableItem:0x118018be0, com.pitchside.app:moved-900002, 4, 4>"
+)
+2026-12-23 22:43:22.410 Df SpringBoard[5996:10beb] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:moved-900002] Observer received inference NotificationInference(summaryLength: nil, priority: nil, summaryStatus: ineligible, priorityStatus: ineligible
+2026-12-23 22:43:22.410 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:IntelligenceService] [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app] Got inference NotificationInference(summaryLength: nil, priority: nil, summaryStatus: ineligible, priorityStatus: ineligible
+2026-12-23 22:43:22.413 Df SpringBoard[5996:10be8] [com.apple.UserNotifications:Connections] Getting notification source com.pitchside.app (sync)
+2026-12-23 22:43:22.413 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Settings] UNSNotificationSettingsService [com.pitchside.app] Getting Notification Source For BundleIdentifier
+2026-12-23 22:43:22.413 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.413 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.414 Df SpringBoard[5996:10beb] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+), mute assertion: (null), isRestricted
+), mute assertion: (null), isRestricted: NO, bundlePath: /Users
+2026-12-23 22:43:22.414 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:IntelligenceService] com.pitchside.app systemSummarization 0, sourceSummarization 1, systemPrioritization 0, sourcePrioritization 1,
+2026-12-23 22:43:22.415 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:IntelligenceService] [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app] canSummarize false, canPrioritize false, summaryStatus: 5, hasSummary: 0, priorityStatus: 5, priority: false
+2026-12-23 22:43:22.416 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.196 sec]: Calling out to completion with success([id=moved-900002, time=2026-12-24 03:43:22, bundle=com.pitchside.app]) from 'run(_:_:
+2026-12-23 22:43:22.417 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.197 sec]: Success for 'Step: UserNotificationsCore.IntelligenceActor, index: 1'.
+2026-12-23 22:43:22.417 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.197 sec]: Running step 'Step: UserNotificationsCore.BehaviorResolutionActor, index: 2'. Remaining steps after this step: 0'
+2026-12-23 22:43:22.418 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.198 sec]: Starting step 'Step: UserNotificationsCore.BehaviorResolutionActor, index: 2'
+2026-12-23 22:43:22.420 Df SpringBoard[5996:10beb] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.200 sec]: Calling out to completion with success([id=moved-900002, time=2026-12-24 03:43:22, bundle=com.pitchside.app]) from 'run(_:_:
+2026-12-23 22:43:22.421 Df SpringBoard[5996:10beb] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.202 sec]: Success for 'Step: UserNotificationsCore.BehaviorResolutionActor, index: 2'.
+2026-12-23 22:43:22.422 Df SpringBoard[5996:10beb] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.202 sec]: Request: Completed
+2026-12-23 22:43:22.423 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.203 sec]: Request: Calling completion delegate
+2026-12-23 22:43:22.423 Df SpringBoard[5996:10be8] [com.apple.usernotificationsd:NotificationsPipeline] [com.pitchside.app]] No scheduled requests
+2026-12-23 22:43:22.423 Df SpringBoard[5996:10be9] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=5C8B-C5A7, time=2026-12-24 03:43:22, bundle=com.pitchside.app], Time elapsed=0.204 sec]: Request: Calling pipeline completion with success
+2026-12-23 22:43:22.424 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:DataProvider] [com.pitchside.app] Completed add notification pipeline for 5C8B-C5A7
+2026-12-23 22:43:22.424 Df SpringBoard[5996:10be8] [com.apple.BulletinBoard:BulletinLife] BBDataProviderProxy com.pitchside.app has enqueued a bulletin request
+2026-12-23 22:43:22.424 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Badge can be set for notification 5C8B-C5A7: 0 [ canBadge: 1 badgeNumber: (null) ]
+2026-12-23 22:43:22.424 Df SpringBoard[5996:10be8] [com.apple.BulletinBoard:BulletinLife] BBDataProviderProxy com.pitchside.app is now sending enqueued bulletin request to BBServer
+2026-12-23 22:43:22.425 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.425 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.425 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:22.425 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.425 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.426 Df SpringBoard[5996:10beb] [com.apple.BulletinBoard:Expiration] Publishing bulletin for section <com.pitchside.app>: subsectionIDs: (null), bulletinID = <52D6DE50-352E-43D3-90CC-9C1E8142E8B4>, expiration date = <Wed Dec 30 22:43:22 2026>, expiration events <0>
+2026-12-23 22:43:22.427 Df SpringBoard[5996:fe32] [com.apple.UserNotificationsKit:Dispatch] NCBulletinNotificationSource adding bulletin 5C8B-C5A7 for feed 19515 in section com.pitchside.app
+2026-12-23 22:43:22.428 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:22.429 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Saving notification 5C8B-C5A7: YES [ hasAlertContent: YES, shouldPresentAlert: YES settingsShouldSave: YES pipelineState: completed]
+2026-12-23 22:43:22.429 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Dispatch] Posting notification id: 5C8B-C5A7; section: com.pitchside.app; thread: 82B2-ED24; category: ; timestamp: 2026-12-24 03:43:22 +0000; interruption-level: active; priorityStatus: unknown; summaryStatus: unknown; relevance-score: 0.00; filte
+    BulletinDestinationCoverSheet,
+    BulletinDestinationBanner,
+    BulletinDestinationNotificationCenter,
+    BulletinDestinationLockScreen
+)} ]
+2026-12-23 22:43:22.432 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Notification Root List [NCNotificationRootModernList] Section for new request 5C8B-C5A7 for Group List [com.pitchside.app:82B2-ED24] is Incoming
+2026-12-23 22:43:22.432 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Incoming Section [NCNotificationStructuredSectionList] inserting notification request 5C8B-C5A7 in existing group Group List [com.pitchside.app:82B2-ED24] at index 0
+2026-12-23 22:43:22.432 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Group List [com.pitchside.app:82B2-ED24] inserting notification request 5C8B-C5A7 at index 0
+2026-12-23 22:43:22.434 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:22.962 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:22.962 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:22.962 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:22.963 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:22.963 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:22.964 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:22.965 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:22.968 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:25.994 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:25.994 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:25.994 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:25.995 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:25.996 Df SpringBoard[5996:10bf4] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:25.996 Df SpringBoard[5996:10bf4] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:25.998 Df SpringBoard[5996:10bf4] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:26.000 Df SpringBoard[5996:10bf4] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:28.955 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:28.956 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:28.956 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:28.956 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:28.956 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:28.957 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:28.960 Df SpringBoard[5996:662e] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:28.961 Df SpringBoard[5996:662e] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:31.126 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Foreground app will not request ephemeral notifications isAppClip: NO wantsEphemeral notifications: NO
+2026-12-23 22:43:31.266 Df SpringBoard[5996:10b5c] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] com.pitchside.app application state changed to <RBSProcessState| task:running-active debug:none endowmentNamespace:[
+	com.apple.frontboard.visibility
+	]>
+2026-12-23 22:43:31.273 Df SpringBoard[5996:10b5c] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] Ignore becoming foreground for application without push registration
+2026-12-23 22:43:31.954 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:31.955 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:31.955 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:31.956 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:31.956 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:31.956 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:31.957 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:31.959 Df SpringBoard[5996:10be9] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:34.955 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:34.955 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:34.955 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:34.956 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:34.956 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:34.957 Df SpringBoard[5996:6434] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:34.958 Df SpringBoard[5996:6434] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:34.959 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:37.955 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:37.961 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:37.961 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:37.962 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:37.962 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:37.964 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:37.968 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:37.970 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:40.958 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:40.961 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:40.961 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:40.963 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:40.963 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:40.966 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:40.969 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:40.973 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:43.956 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting notification settings
+2026-12-23 22:43:43.957 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:43.957 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:43.958 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:43.958 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting pending notification requests
+2026-12-23 22:43:43.960 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:43.963 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load pending 5 notifications
+2026-12-23 22:43:43.966 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:Connections] [com.pitchside.app] Getting delivered notifications
+2026-12-23 22:43:45.371 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Connections] [com.pitchside.app] Adding notification request F343-D021 to destinations: Default, contentDate: (null)
+2026-12-23 22:43:45.374 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:CommunicationNotifications] [com.pitchside.app] Notification serviced by the communication context service: 0. Has original context: 0. Has serviced context: 0. Type: UNNotificationContentTypeDefault
+2026-12-23 22:43:45.375 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:45.375 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:45.376 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:45.378 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:AppLaunching] [com.pitchside.app] Send willPresentNotification for notification F343-D021
+2026-12-23 22:43:45.398 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:AppLaunching] [com.pitchside.app] willPresentNotification delivery succeeded for notification F343-D021
+2026-12-23 22:43:45.398 Df SpringBoard[5996:10bf0] [com.apple.UserNotifications:AppLaunching] [com.pitchside.app] Created process assertion for will present notification
+2026-12-23 22:43:45.451 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:AppLaunching] [com.pitchside.app] Received response 26 for willPresentNotification for notification F343-D021
+2026-12-23 22:43:45.451 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:AppLaunching] [com.pitchside.app] Removing process assertion for will present notification
+2026-12-23 22:43:45.452 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Badge can be set for notification F343-D021: 0 [ canBadge: 0 badgeNumber: (null) ]
+2026-12-23 22:43:45.453 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:45.454 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:45.454 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:45.454 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:45.454 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:45.455 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:45.457 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Saving notification F343-D021: YES [ hasAlertContent: YES, shouldPresentAlert: YES settingsShouldSave: YES pipelineState: pending]
+2026-12-23 22:43:45.469 Df SpringBoard[5996:6434] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:45.476 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:DataProvider] [com.pitchside.app] Adding notification F343-D021 [ hasAlertContent: 1, shouldPresentAlert: 1 hasSound: 1 shouldPlaySound: 1 ]; interruption-level: 1; destinations 398: (
+    NotificationCenter,
+    LockScreen,
+    Alert,
+    Spoken,
+    Forwarding
+); contentDate: (null)
+2026-12-23 22:43:45.481 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:DataProvider] [com.pitchside.app] Starting add notification pipeline for F343-D021
+2026-12-23 22:43:45.482 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [com.pitchside.app] 1 scheduled requests: [
+	[id=F343-D021, action=create, state=pending, elapsedTime=0.000s]
+]
+2026-12-23 22:43:45.484 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.003 sec]: Request: Starting
+2026-12-23 22:43:45.488 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.007 sec]: Running step 'Step: UserNotificationsCore.OneTimeCodeActor, index: 0'. Remaining steps after this step: 2'
+2026-12-23 22:43:45.490 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.009 sec]: Starting step 'Step: UserNotificationsCore.OneTimeCodeActor, index: 0'
+2026-12-23 22:43:45.880 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.399 sec]: Calling out to completion with success([id=4B76DE75-4A86-407C-8DCA-7C18FF33B2DF, time=2026-12-24 03:43:45, bundle=com.pitchsi
+2026-12-23 22:43:45.882 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.401 sec]: Success for 'Step: UserNotificationsCore.OneTimeCodeActor, index: 0'.
+2026-12-23 22:43:45.885 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.404 sec]: Running step 'Step: UserNotificationsCore.IntelligenceActor, index: 1'. Remaining steps after this step: 1'
+2026-12-23 22:43:45.886 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.405 sec]: Starting step 'Step: UserNotificationsCore.IntelligenceActor, index: 1'
+2026-12-23 22:43:45.888 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:4B76DE75-4A86-407C-8DCA-7C18FF33B2DF] Observing
+2026-12-23 22:43:45.889 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:4B76DE75-4A86-407C-8DCA-7C18FF33B2DF] 2 Observers waiting on inferences for 2 spotlightIdentifiers
+2026-12-23 22:43:45.889 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:IntelligenceService] Indexing: [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app]
+2026-12-23 22:43:45.890 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:Spotlight] [[id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app]] Adding notification index
+2026-12-23 22:43:45.891 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] Getting notification source com.pitchside.app (sync)
+2026-12-23 22:43:45.892 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] UNSNotificationSettingsService [com.pitchside.app] Getting Notification Source For BundleIdentifier
+2026-12-23 22:43:45.892 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:45.892 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:45.892 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+), mute assertion: (null), isRestricted
+), mute assertion: (null), isRestricted: NO, bundlePath: /Users
+2026-12-23 22:43:45.899 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:Connections] Getting notification source com.pitchside.app (sync)
+2026-12-23 22:43:45.900 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] UNSNotificationSettingsService [com.pitchside.app] Getting Notification Source For BundleIdentifier
+2026-12-23 22:43:45.900 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:45.900 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:45.900 Df SpringBoard[5996:6434] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+), mute assertion: (null), isRestricted
+), mute assertion: (null), isRestricted: NO, bundlePath: /Users
+2026-12-23 22:43:45.903 Df SpringBoard[5996:fe32] [com.apple.usernotificationsd:Spotlight] Adding index: [com.pitchside.app:4B76DE75-4A86-407C-8DCA-7C18FF33B2DF]
+2026-12-23 22:43:45.908 Df SpringBoard[5996:6434] [com.apple.usernotificationsd:Spotlight] Finished index: added=[com.pitchside.app:4B76DE75-4A86-407C-8DCA-7C18FF33B2DF], deleted=[], success=true
+2026-12-23 22:43:45.909 Df SpringBoard[5996:6434] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:4B76DE75-4A86-407C-8DCA-7C18FF33B2DF] Waiting for inference
+2026-12-23 22:43:46.237 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Spotlight] SpotlightDaemonClient searchableItemsDidUpdate: 1, (
+    "<CSSearchableItem:0x1181455a0, com.pitchside.app:4B76DE75-4A86-407C-8DCA-7C18FF33B2DF, 4, 4>"
+)
+2026-12-23 22:43:46.260 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:IntelligenceService] [id=com.pitchside.app:4B76DE75-4A86-407C-8DCA-7C18FF33B2DF] Observer received inference NotificationInference(summaryLength: nil, priority: nil, summaryStatus: ineligible, priorityStatus: ineligible
+2026-12-23 22:43:46.279 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:IntelligenceService] [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app] Got inference NotificationInference(summaryLength: nil, priority: nil, summaryStatus: ineligible, priorityStatus: ineligible
+2026-12-23 22:43:46.286 Df SpringBoard[5996:fe33] [com.apple.UserNotifications:Connections] Getting notification source com.pitchside.app (sync)
+2026-12-23 22:43:46.286 Df SpringBoard[5996:118dd] [com.apple.UserNotifications:Settings] UNSNotificationSettingsService [com.pitchside.app] Getting Notification Source For BundleIdentifier
+2026-12-23 22:43:46.287 Df SpringBoard[5996:118dd] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:46.287 Df SpringBoard[5996:118dd] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:46.287 Df SpringBoard[5996:118dd] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+), mute assertion: (null), isRestricted
+), mute assertion: (null), isRestricted: NO, bundlePath: /Users
+2026-12-23 22:43:46.288 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:IntelligenceService] com.pitchside.app systemSummarization 0, sourceSummarization 1, systemPrioritization 0, sourcePrioritization 1,
+2026-12-23 22:43:46.289 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:IntelligenceService] [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app] canSummarize false, canPrioritize false, summaryStatus: 5, hasSummary: 0, priorityStatus: 5, priority: false
+2026-12-23 22:43:46.291 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.809 sec]: Calling out to completion with success([id=4B76DE75-4A86-407C-8DCA-7C18FF33B2DF, time=2026-12-24 03:43:45, bundle=com.pitchsi
+2026-12-23 22:43:46.292 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.811 sec]: Success for 'Step: UserNotificationsCore.IntelligenceActor, index: 1'.
+2026-12-23 22:43:46.294 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.813 sec]: Running step 'Step: UserNotificationsCore.BehaviorResolutionActor, index: 2'. Remaining steps after this step: 0'
+2026-12-23 22:43:46.296 Df SpringBoard[5996:fe33] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.815 sec]: Starting step 'Step: UserNotificationsCore.BehaviorResolutionActor, index: 2'
+2026-12-23 22:43:46.305 Df SpringBoard[5996:118dd] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.823 sec]: Calling out to completion with success([id=4B76DE75-4A86-407C-8DCA-7C18FF33B2DF, time=2026-12-24 03:43:45, bundle=com.pitchs
+2026-12-23 22:43:46.307 Df SpringBoard[5996:118dd] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.826 sec]: Success for 'Step: UserNotificationsCore.BehaviorResolutionActor, index: 2'.
+2026-12-23 22:43:46.310 Df SpringBoard[5996:118dd] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.829 sec]: Request: Completed
+2026-12-23 22:43:46.317 Df SpringBoard[5996:118dd] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.836 sec]: Request: Calling completion delegate
+2026-12-23 22:43:46.320 Df SpringBoard[5996:118dd] [com.apple.usernotificationsd:NotificationsPipeline] [com.pitchside.app]] No scheduled requests
+2026-12-23 22:43:46.321 Df SpringBoard[5996:118e0] [com.apple.usernotificationsd:NotificationsPipeline] [create, [id=F343-D021, time=2026-12-24 03:43:45, bundle=com.pitchside.app], Time elapsed=0.840 sec]: Request: Calling pipeline completion with success
+2026-12-23 22:43:46.332 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:DataProvider] [com.pitchside.app] Completed add notification pipeline for F343-D021
+2026-12-23 22:43:46.332 Df SpringBoard[5996:118e0] [com.apple.BulletinBoard:BulletinLife] BBDataProviderProxy com.pitchside.app has enqueued a bulletin request
+2026-12-23 22:43:46.333 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Badge can be set for notification F343-D021: 0 [ canBadge: 0 badgeNumber: (null) ]
+2026-12-23 22:43:46.335 Df SpringBoard[5996:118dd] [com.apple.BulletinBoard:BulletinLife] BBDataProviderProxy com.pitchside.app is now sending enqueued bulletin request to BBServer
+2026-12-23 22:43:46.343 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:46.345 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:46.363 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:46.363 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:Settings] Getting effectiveSectionInfo for section identifier: com.pitchside.app
+2026-12-23 22:43:46.367 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Getting effective section info
+2026-12-23 22:43:46.383 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:Settings] [com.pitchside.app] Got effective section info [ hasResult: 1 ]
+2026-12-23 22:43:46.385 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:DataStore] [com.pitchside.app] Saving notification F343-D021: YES [ hasAlertContent: YES, shouldPresentAlert: YES settingsShouldSave: YES pipelineState: completed]
+2026-12-23 22:43:46.386 Df SpringBoard[5996:10be9] [com.apple.BulletinBoard:Expiration] Publishing bulletin for section <com.pitchside.app>: subsectionIDs: (null), bulletinID = <EBB122D3-FE5B-42A5-98E6-DC59FD551BA2>, expiration date = <Wed Dec 30 22:43:45 2026>, expiration events <0>
+2026-12-23 22:43:46.404 Df SpringBoard[5996:fe33] [com.apple.UserNotificationsKit:Dispatch] NCBulletinNotificationSource adding bulletin F343-D021 for feed 19515 in section com.pitchside.app
+2026-12-23 22:43:46.404 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:LocalNotifications] [com.pitchside.app] Load 5 pending notification dictionaries
+2026-12-23 22:43:46.498 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] com.pitchside.app application state changed to <RBSProcessState| task:none debug:none>
+2026-12-23 22:43:46.519 Df SpringBoard[5996:fe32] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app] Ignore becoming background for application without push registration
+2026-12-23 22:43:46.535 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Dispatch] Posting notification id: F343-D021; section: com.pitchside.app; thread: 82B2-ED24; category: ; timestamp: 2026-12-24 03:43:45 +0000; interruption-level: active; priorityStatus: unknown; summaryStatus: unknown; relevance-score: 0.00; filte
+    BulletinDestinationCoverSheet,
+    BulletinDestinationBanner,
+    BulletinDestinationNotificationCenter,
+    BulletinDestinationLockScreen
+)} ]
+2026-12-23 22:43:46.537 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Notification Root List [NCNotificationRootModernList] Section for new request F343-D021 for Group List [com.pitchside.app:82B2-ED24] is Incoming
+2026-12-23 22:43:46.538 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Incoming Section [NCNotificationStructuredSectionList] inserting notification request F343-D021 in existing group Group List [com.pitchside.app:82B2-ED24] at index 0
+2026-12-23 22:43:46.538 Df SpringBoard[5996:5688] [com.apple.UserNotificationsKit:Lists] Group List [com.pitchside.app:82B2-ED24] inserting notification request F343-D021 at index 0
+2026-12-23 22:43:46.954 Df SpringBoard[5996:118e0] [com.apple.UserNotifications:RemoteNotifications] [com.pitchside.app.walk.xctrunner] com.pitchside.app.walk.xctrunner application state changed to <RBSProcessState| task:none debug:none>

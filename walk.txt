@@ -1,0 +1,9 @@
+WALK now watching
+WALK the kickoff alert was seen after 45 s
+WALK the alert sent by the Mac was seen after 48 s
+WALK the note about the move was seen after 64 s
+Test Case '-[Walk.Walk testAskForAlerts]' passed (261.741 seconds).
+Test Suite 'Walk' passed at 2026-12-23 22:43:44.045.
+Test Suite 'Walk.xctest' passed at 2026-12-23 22:43:44.046.
+Test Suite 'Selected tests' passed at 2026-12-23 22:43:44.047.
+** TEST EXECUTE SUCCEEDED **
