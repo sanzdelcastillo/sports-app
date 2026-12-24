@@ -221,14 +221,14 @@ final class Walk: XCTestCase {
             sleep(4)
             shot("18-apple-asks")
             let calendar = XCUIApplication(bundleIdentifier: "com.apple.mobilecal")
-            print("WALK Apple Calendar is \(calendar.wait(for: .runningForeground, timeout: 10) ? "open" : "not open")")
+            print("WALK Apple Calendar is \(calendar.wait(for: .runningForeground, timeout: max(60, Self.patience)) ? "open" : "not open")")
             sleep(3)
             shot("19-apple-calendar")
         }
     }
 
-    /// A simulated iPhone with iOS 27 needs up to ten minutes after its very first start before it can ask anything about
-    /// alerts, whichever app wants to know. The question waits for it, and so does the walk.
+    /// A simulated iPhone with iOS 27 needs up to a quarter of an hour after its very first start before it asks about alerts or
+    /// opens Apple's calendar, whichever app wants it. Both come in the end, and the walk waits for them.
     static let patience: TimeInterval = ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0)) ? 900 : 30
 
     func test2AlertsAndMemory() throws {
