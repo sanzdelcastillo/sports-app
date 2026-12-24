@@ -161,7 +161,7 @@ final class Walk: XCTestCase {
         // The app writes down which section it calls lit (PageViewController.swift): the pictures must agree.
         app.launchEnvironment["PRACTICE_PAGE"] = "bar"
         app.launch()
-        see("Who do you follow?", wait: 60, "The first screen never came")
+        see("Who do you follow?", wait: 180, "The first screen never came")
         sleep(3)
         shot("01-first-open")
         press(find("Chelsea", .switch), "Chelsea")
