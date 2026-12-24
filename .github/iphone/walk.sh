@@ -58,12 +58,22 @@ if [[ "$GITHUB_REF_NAME" == *only-siri* ]]; then
   exit $failed
 fi
 if [[ "$GITHUB_REF_NAME" == *only-alerts* ]]; then
-  part 1 testAskForAlerts
-  mkdir -p out diag
-  xcrun xcresulttool export diagnostics --path walk1.xcresult --output-path diag 2>&1 | tail -2
+  mkdir -p out/shots diag
+  part 1 testCalendarThenAlerts
+  xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate '(process == "SpringBoard" OR process == "usernotificationsd" OR process == "App" OR process == "MobileCal" OR process == "lsd" OR process == "dataaccessd") AND (eventMessage CONTAINS[c] "webcal" OR eventMessage CONTAINS[c] "mobilecal" OR eventMessage CONTAINS[c] "openurl" OR eventMessage CONTAINS[c] "open url")' | cut -c1-600 | tail -250 > out/system-says-calendar.txt || true
+  # The same address, opened by the Mac instead of by the app.
+  xcrun simctl terminate "$UDID" com.pitchside.app || true
+  { echo "From the Mac:"; xcrun simctl openurl "$UDID" "webcal://pitchside-multibrands1.vercel.app/calendar.ics?teams=33,49&country=US"; echo "exit $?"; } > out/opened-by-the-mac.txt 2>&1
+  sleep 12
+  xcrun simctl io "$UDID" screenshot --type=jpeg out/shots/50-opened-by-the-mac.jpg || true
+  xcrun simctl spawn "$UDID" launchctl list | grep -i "mobilecal\|springboard" >> out/opened-by-the-mac.txt || true
+  # A phone without a memory of our question.
+  xcrun simctl uninstall "$UDID" com.pitchside.app || true
+  part 2 testAskForAlerts
+  xcrun xcresulttool export diagnostics --path walk2.xcresult --output-path diag 2>&1 | tail -2
   find diag -type f | head -40 > out/diag.txt
   find diag -name '*pitchside*' -type f -size -3000k -exec grep -aE "⚡️|ermission|ERROR|error" {} + | cut -c1-400 | tail -300 > out/app-says.txt || true
-  xcrun simctl spawn "$UDID" log show --last 12m --style compact --predicate '(process == "SpringBoard" OR process == "usernotificationsd" OR process == "App") AND (eventMessage CONTAINS[c] "pitchside") AND (eventMessage CONTAINS[c] "uthoriz" OR eventMessage CONTAINS[c] "ermission" OR eventMessage CONTAINS[c] "alert" OR eventMessage CONTAINS[c] "ompt")' | cut -c1-500 | tail -200 > out/system-says.txt || true
+  xcrun simctl spawn "$UDID" log show --last 16m --style compact --predicate '(process == "SpringBoard" OR process == "usernotificationsd" OR process == "App") AND (eventMessage CONTAINS[c] "pitchside") AND (eventMessage CONTAINS[c] "uthoriz" OR eventMessage CONTAINS[c] "ermission" OR eventMessage CONTAINS[c] "alert" OR eventMessage CONTAINS[c] "ompt")' | cut -c1-500 | tail -260 > out/system-says.txt || true
   app_log
   exit $failed
 fi
