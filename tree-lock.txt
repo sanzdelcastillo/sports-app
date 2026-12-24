@@ -1,0 +1,148 @@
+Attributes: Application, 0x101d0f350, pid: 9806, label: ' '
+Element subtree:
+ →Application, 0x101d0f350, pid: 9806, label: ' '
+    Window, 0x101d0dea0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101d35f10, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101d494d0, {{518.5, -150.0}, {6.5, 6.5}}
+    Window, 0x101d35dc0, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101d12830, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101d495f0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x101d49710, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x101d49830, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d49950, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d49a70, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d49b90, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d49cb0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d49dd0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d49ef0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d4a010, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d4a130, {{0.0, 0.0}, {375.0, 667.0}}
+    Window, 0x101d4a250, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101d4a370, {{0.0, 0.0}, {375.0, 667.0}}
+    Window, 0x101d4a490, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101d4a5b0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101d4a6d0, {{0.0, 0.0}, {375.0, 667.0}}
+    Window, 0x101d4a7f0, {{0.0, 0.0}, {187.5, 333.5}}
+      Other, 0x101d4a910, {{0.0, 0.0}, {187.5, 333.5}}
+        Other, 0x101d4aa30, {{0.0, 0.0}, {187.5, 333.5}}
+    Window (Main), 0x101d4ab50, {{0.0, 0.0}, {375.0, 667.0}}, identifier: 'SBCoverSheetWindow'
+      Other, 0x101d4ac70, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101d4ad90, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x101d4aeb0, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x101d4afd0, {{0.0, 0.0}, {375.0, 667.0}}
+        Other, 0x101d4b0f0, {{0.0, 0.0}, {375.0, 667.0}}
+          Other, 0x101d4b210, {{0.0, 0.0}, {375.0, 667.0}}
+            Other, 0x101d4b330, {{0.0, 0.0}, {375.0, 1334.0}}
+              Other, 0x101d4b450, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x101d4b570, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101d4b690, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d4b7b0, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d4b8d0, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d4b9f0, {{0.0, 0.0}, {375.0, 667.0}}
+              Other, 0x101d4bb10, {{0.0, 0.0}, {375.0, 667.0}}
+                Other, 0x101d4bc30, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101d4bd50, {{0.0, 0.0}, {375.0, 100.0}}
+                Other, 0x101d4be70, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101d4bf90, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101d4c0b0, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d4c1d0, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x101d4c2f0, {{0.0, 0.0}, {375.0, 667.0}}
+                  Other, 0x101d4c410, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d4c530, {{-111.2, 277.9}, {597.3, 500.2}}
+                  Other, 0x101d4c650, {{0.0, 0.0}, {375.0, 667.0}}
+                  ScrollView, 0x101d4c770, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d4c890, {{0.0, 0.0}, {375.0, 667.0}}
+                      Other, 0x101d4c9b0, {{0.0, 0.0}, {375.0, 667.0}}
+                        Other, 0x101d4cad0, {{0.0, 0.0}, {375.0, 667.0}}
+                          Other, 0x101d4cbf0, {{0.0, 0.0}, {375.0, 667.0}}
+                            ScrollView, 0x101d4cd10, {{0.0, 0.0}, {375.0, 667.0}}
+                              ScrollView, 0x101d4ce30, {{10.0, 0.2}, {355.0, 175.5}}
+                                ScrollView, 0x101d4cf50, {{10.0, 0.5}, {355.0, 175.5}}
+                                  Button, 0x101d4d070, {{10.0, 0.3}, {355.0, 175.3}}, identifier: 'ListCell'
+                                    Other, 0x101d4d190, {{10.0, 0.3}, {355.0, 175.3}}, identifier: 'ListCell.ContentView'
+                                      Other, 0x101d4d2b0, {{10.0, 0.3}, {355.0, 175.3}}
+                                        Other, 0x101d4d3d0, {{10.0, 0.3}, {355.0, 175.0}}
+                                          Other, 0x101d4d4f0, {{10.0, 0.3}, {355.0, 175.0}}
+                                          Other, 0x101d4d610, {{10.0, 0.3}, {355.0, 175.0}}
+                                          Other, 0x101d4d730, {{10.0, 0.3}, {355.0, 175.0}}
+                                            Other, 0x101d4d850, {{10.0, 0.3}, {355.0, 175.3}}
+                                  Other, 0x101d4d970, {{332.0, 20.0}, {30.0, 156.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                    Other, 0x101d4da90, {{359.0, 23.5}, {3.0, 149.5}}
+                                  Other, 0x101d4dbb0, {{332.0, 20.0}, {30.0, 156.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                    Other, 0x101d4dcd0, {{359.0, 23.5}, {3.0, 149.5}}
+                                Other, 0x101d4ddf0, {{332.0, 20.0}, {30.0, 155.8}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                  Other, 0x101d4df10, {{359.0, 22.8}, {3.0, 150.0}}
+                                Other, 0x101d4e030, {{332.0, 20.0}, {30.0, 155.8}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                  Other, 0x101d4e150, {{359.0, 22.8}, {3.0, 150.0}}
+                              ScrollView, 0x101d4e270, {{10.0, 531.0}, {355.0, 66.0}}
+                                ScrollView, 0x101d4e390, {{10.0, 531.0}, {355.0, 66.0}}
+                                  Button, 0x101d4e4b0, {{10.0, 531.0}, {355.0, 66.0}}, identifier: 'ListCell', label: 'SETTINGS, 14 minutes ago, Ready for Apple Intelligence, Time to experience the new personal intelligence system.'
+                                    Other, 0x101d4e5d0, {{10.0, 531.0}, {355.0, 66.0}}, identifier: 'ListCell.ContentView'
+                                      Other, 0x101d4e6f0, {{10.0, 531.0}, {355.0, 66.0}}
+                                        Other, 0x101d4e810, {{10.0, 531.0}, {355.0, 66.0}}
+                                          BannerNotification, 0x101d4e930, {{10.0, 531.0}, {355.0, 66.0}}, identifier: 'NotificationShortLookView', label: 'SETTINGS, 14 minutes ago, Ready for Apple Intelligence, Time to experience the new personal intelligence system.'
+                                            Other, 0x101d4ea50, {{10.0, 531.0}, {355.0, 66.0}}, identifier: 'ShortLook.Platter'
+                                              Other, 0x101d4eb70, {{10.0, 531.0}, {355.0, 66.0}}
+                                              Other, 0x101d4ec90, {{10.0, 531.0}, {355.0, 66.0}}
+                                              Other, 0x101d4edb0, {{10.0, 531.0}, {355.0, 66.0}}, identifier: 'ShortLook.Platter.Content'
+                                                Button, 0x101d4eed0, {{10.0, 531.0}, {355.0, 66.0}}, identifier: 'ShortLook.Platter.Content.Seamless', label: '14 minutes ago, Ready for Apple Intelligence, Time to experience the new personal intelligence system.'
+                                                  Other, 0x101d4eff0, {{10.0, 531.0}, {355.0, 66.0}}, identifier: 'ShortLook.Platter.Content.Seamless.CrossFade'
+                                                    StaticText, 0x101d4f110, {{74.0, 542.5}, {212.0, 18.0}}, identifier: 'NotificationTitle', label: 'Ready for Apple Intelligence'
+                                                    Other, 0x101d4f230, {{74.0, 560.5}, {274.0, 36.0}}, identifier: 'NotificationBody.TopAligned.originalMessage'
+                                                      StaticText, 0x101d4f350, {{74.0, 560.5}, {274.0, 36.0}}, identifier: 'TextContent.Primary', label: 'Time to experience the new personal intelligence system.'
+                                                Other, 0x101d4f470, {{10.0, 531.0}, {355.0, 66.0}}
+                                                  Other, 0x101d4f590, {{10.0, 531.0}, {355.0, 66.0}}
+                                                    Other, 0x101d4f6b0, {{10.0, 531.0}, {355.0, 66.0}}
+                                                      Other, 0x101d4f7d0, {{10.0, 531.0}, {355.0, 66.0}}
+                                                        Other, 0x101d4f8f0, {{10.0, 531.0}, {355.0, 66.0}}
+                                                          Other, 0x101d4fa10, {{10.0, 531.0}, {355.0, 66.0}}
+                                                      Other, 0x101d4fb30, {{10.0, 531.0}, {355.0, 66.0}}
+                                                        Other, 0x101d4fc50, {{10.0, 531.0}, {355.0, 66.0}}
+                                  Other, 0x101d4fd70, {{332.0, 531.0}, {30.0, 66.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                    Other, 0x101d4fe90, {{359.0, 534.0}, {3.0, 60.0}}
+                                  Other, 0x101d4ffb0, {{332.0, 531.0}, {30.0, 66.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                    Other, 0x101d500d0, {{359.0, 534.0}, {3.0, 60.0}}
+                                Other, 0x101d501f0, {{332.0, 531.0}, {30.0, 66.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                  Other, 0x101d50310, {{359.0, 534.0}, {3.0, 60.0}}
+                                Other, 0x101d50430, {{332.0, 531.0}, {30.0, 66.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                  Other, 0x101d50550, {{359.0, 534.0}, {3.0, 60.0}}
+                              ScrollView, 0x101d50670, {{10.0, 605.0}, {355.0, 9.0}}
+                                Other, 0x101d50790, {{332.0, 605.0}, {30.0, 9.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                  Other, 0x101d508b0, {{359.0, 575.0}, {3.0, 36.0}}
+                                Other, 0x101d509d0, {{332.0, 605.0}, {30.0, 9.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                  Other, 0x101d50af0, {{359.0, 575.0}, {3.0, 36.0}}
+                            Other, 0x101d50c10, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d50d30, {{342.0, 20.0}, {30.0, 647.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                      Other, 0x101d50e50, {{369.0, 23.0}, {3.0, 641.0}}
+                    Other, 0x101d50f70, {{342.0, 20.0}, {30.0, 647.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                      Other, 0x101d51090, {{369.0, 23.0}, {3.0, 641.0}}
+                  Other, 0x101d511b0, {{0.0, 0.0}, {375.0, 667.0}}
+                    Other, 0x101d512d0, {{109.0, 615.0}, {157.5, 20.5}}
+                      Other, 0x101d513f0, {{109.0, 615.0}, {157.5, 20.5}}
+                        Button, 0x101d51510, {{109.0, 615.0}, {157.5, 20.5}}, identifier: 'call-to-action-label', label: 'Press home to open'
+                  Other, 0x101d51630, {{0.0, 0.0}, {375.0, 1334.0}}
+                    Other, 0x101d51750, {{0.0, 0.0}, {375.0, 667.0}}, identifier: 'lockscreen-date-view'
+                      Other, 0x101d51870, {{26.0, 170.0}, {323.0, 68.0}}
+                        Other, 0x101d51990, {{26.0, 170.0}, {323.0, 68.0}}
+                      StaticText, 0x101d51ab0, {{62.5, 64.5}, {248.0, 119.5}}, label: '7:48 PM'
+                      StaticText, 0x101d51bd0, {{12.0, 43.0}, {351.0, 36.5}}, label: 'Wednesday, December 23'
+                Other, 0x101d51cf0, {{0.0, 0.0}, {375.0, 667.0}}
+    Window, 0x101d51e10, {{0.0, 0.0}, {375.0, 667.0}}
+      StatusBar, 0x101d51f30, {{0.0, 0.0}, {375.0, 20.0}}
+        Other, 0x101d52050, {{0.0, 0.0}, {375.0, 20.0}}
+          Other, 0x101d52170, {{0.0, 0.0}, {375.0, 20.0}}
+            Other, 0x101d52290, {{6.5, 6.0}, {18.5, 11.5}}, label: 'Cellular', value: 4 of 4 bars, signa...
+            StaticText, 0x101d523b0, {{29.0, 3.5}, {44.5, 17.0}}, label: 'Carrier'
+            Other, 0x101d524d0, {{77.5, 5.5}, {16.5, 12.0}}, identifier: '3 of 3 Wi-Fi bars', value: SSID, 3 of 3 Wi-Fi...
+            Other, 0x101d525f0, {{343.0, 5.5}, {26.5, 12.5}}, label: '100% battery power'
+    Window, 0x101d52710, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101d52830, {{0.0, 0.0}, {375.0, 667.0}}
+    Window, 0x101d52950, {{0.0, 0.0}, {375.0, 667.0}}
+      Other, 0x101d52a70, {{0.0, 0.0}, {375.0, 667.0}}
+Path to element:
+ →Application, 0x101d0f350, pid: 9806, label: ' '
+Query chain:
+ →Find: Application 'com.apple.springboard'
+  Output: {
+    Application, 0x101d52fd0, pid: 9806, label: ' '
+  }
