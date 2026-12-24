@@ -8,12 +8,13 @@ import type { Fixture } from '../domain/types'
 import { alertTime, alertWords, eveningWords, notificationId, type EveningWords } from '../lib/alertText'
 import { buildIcs } from '../lib/ics'
 import { widgetGame, type WidgetGame } from '../lib/widgetPlan'
-import { isLanguage, locale, speak, t, type Language } from '../lib/words'
+import { isLanguage, languageOf, locale, speak, t, type Language, type Speech } from '../lib/words'
 import { isWanted, mapFixture, type AfFixture } from '../services/apiFootball'
 import { attachBroadcasts, listingsNeeded, type ListingEvent } from '../services/broadcasts'
 import { SPANISH } from '../words/es'
+import { FRENCH } from '../words/fr'
 
-export { isCountry, isLanguage, isVoice }
+export { isCountry, isLanguage, isVoice, languageOf }
 /** Every country the app knows the channels of. */
 export { COUNTRIES as COUNTRY_LIST } from '../data/rights'
 
@@ -29,11 +30,13 @@ export interface Fan {
   voice?: VoiceChoice | null
 }
 
+const WORDS: Record<Language, Speech | null> = { en: null, es: SPANISH, fr: FRENCH }
+
 /** Set again before writing: another fan's games may have been written in between. */
 export function setFan({ country, language = 'en', voice = null }: Fan): void {
   setCountry(country)
   setVoice(voice)
-  speak(language, language === 'es' ? SPANISH : null)
+  speak(language, WORDS[language])
 }
 
 export interface CalendarPlan {

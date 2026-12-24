@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { currentSeasonFor, fetchPlayerSeason, totals, type PlayerSeason } from '../services/players'
-import { count, t } from '../lib/words'
+import { count, decimal, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 import { PlayerFace } from './PlayerFace'
 
@@ -49,7 +49,7 @@ export function PlayerStrip() {
                     {t('G')} · {sum.assists}
                     {t('A')}
                   </span>
-                  {sum.rating ? <span className="player-rating">{t('{rating} avg', { rating: sum.rating.toFixed(2) })}</span> : null}
+                  {sum.rating ? <span className="player-rating">{t('{rating} avg', { rating: decimal(sum.rating, 2) })}</span> : null}
                 </span>
               ) : (
                 <span className="club-when">{season === null ? t('No numbers yet') : '…'}</span>

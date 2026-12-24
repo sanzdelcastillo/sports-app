@@ -22,7 +22,6 @@ export function Welcome() {
 
   const subs = providers().filter((p) => p.kind === 'subscription')
   const bundles = providers().filter((p) => p.kind === 'bundle')
-  const other = LANGUAGES.find((one) => one.id !== language())!
 
   function done() {
     finishOnboarding()
@@ -37,10 +36,14 @@ export function Welcome() {
           <span className="wm-watch">Pitch</span>
           <span className="wm-plan">side</span>
         </span>
-        {/* In its own language: whoever needs it cannot read the rest. */}
-        <button type="button" className="text-btn tap" lang={other.id} onClick={() => chooseLanguage(other.id)}>
-          {other.name}
-        </button>
+        {/* Each in its own language: whoever needs it cannot read the rest. */}
+        <span className="welcome-languages">
+          {LANGUAGES.filter((one) => one.id !== language()).map((one) => (
+            <button key={one.id} type="button" className="text-btn tap" lang={one.id} onClick={() => chooseLanguage(one.id)}>
+              {one.name}
+            </button>
+          ))}
+        </span>
       </header>
       <p className="mono-label welcome-step">{t('Step {n} of 2', { n: step === 'clubs' ? 1 : 2 })}</p>
 

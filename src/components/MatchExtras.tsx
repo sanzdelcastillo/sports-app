@@ -4,7 +4,7 @@ import { getTeam, teamByProviderId } from '../data/teams'
 import { isLightColor } from '../lib/color'
 import { shows } from '../lib/edition'
 import { groupName, leagueName, leagueShort, sideName, teamName } from '../lib/names'
-import { ordinal, said, t, type Phrase } from '../lib/words'
+import { decimal, ordinal, percent, said, t, type Phrase } from '../lib/words'
 import { loadNothing, useLoad } from '../lib/useLoad'
 import { useSpoilers } from '../lib/useSpoilers'
 import type { Fixture, LeagueId, Team } from '../domain/types'
@@ -363,7 +363,7 @@ const EVENT_NAME: Record<MatchEvent['kind'], Phrase> = {
 function StatBar({ stat }: { stat: MatchStat }) {
   const total = stat.percent ? 100 : stat.home + stat.away
   const homePct = total > 0 ? Math.round((stat.home / total) * 100) : 50
-  const fmt = (n: number) => (stat.percent ? `${n}%` : String(n))
+  const fmt = (n: number) => (stat.percent ? percent(n) : decimal(n))
   return (
     <div className="stat-row">
       <span className="stat-val">{fmt(stat.home)}</span>

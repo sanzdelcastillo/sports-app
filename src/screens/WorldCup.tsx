@@ -14,7 +14,7 @@ import type { Fixture } from '../domain/types'
 import { cupRows, cupTeam, cupTree, groupOf, roadFrom, rowSides, sideLabel, type CupRow } from '../lib/cup'
 import { formatKickoff, zoneName } from '../lib/time'
 import { useSpoilers } from '../lib/useSpoilers'
-import { t, tn, type Phrase } from '../lib/words'
+import { labelled, t, tn, type Phrase } from '../lib/words'
 import { fetchLeagueFixtures } from '../services/apiFootball'
 import { useAppState } from '../stores/AppState'
 
@@ -92,7 +92,7 @@ export function WorldCup() {
         {over ? null : days > 0 ? (
           <p className="bill-sum">
             <strong>{days}</strong>
-            <span>{tn(days, 'day to go until {game}', 'days to go until {game}', { game: `${sideLabel('BRA')} vs ${sideLabel('NZL')}, ${dayTime(CUP_STARTS)}` })}</span>
+            <span>{tn(days, 'day to go until {game}', 'days to go until {game}', { game: `${sideLabel('BRA')} ${t('vs')} ${sideLabel('NZL')}, ${dayTime(CUP_STARTS)}` })}</span>
           </p>
         ) : (
           <p className="cup-on">{t('It is on now.')}</p>
@@ -166,8 +166,8 @@ function FollowTeam({ code }: { code: string }) {
   if (!team) return null
   const on = follows.includes(team.id)
   return (
-    <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? `${t('Following')}: ${sideLabel(code)}` : `${t('Follow')} ${sideLabel(code)}`} onClick={() => toggleFollow(team.id)}>
-      {on ? t('Following') : t('Follow')}
+    <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} aria-label={on ? labelled(t('Following|state'), sideLabel(code)) : `${t('Follow')} ${sideLabel(code)}`} onClick={() => toggleFollow(team.id)}>
+      {on ? t('Following|state') : t('Follow')}
     </button>
   )
 }
@@ -179,7 +179,7 @@ function GameLine({ row, from, team, withGroup }: { row: CupRow; from: CameFrom;
   const { day, clock } = formatKickoff(kickoffUtc)
   const sides = rowSides(row, getTeam)
   const played = fixture && (fixture.status === 'live' || fixture.status === 'final')
-  const score = played && !spoilers.game(fixture) ? ` ${fixture.homeScore ?? 0}-${fixture.awayScore ?? 0} ` : ' vs '
+  const score = played && !spoilers.game(fixture) ? ` ${fixture.homeScore ?? 0}-${fixture.awayScore ?? 0} ` : ` ${t('vs')} `
   const inside = (
     <>
       <span className="cup-when">

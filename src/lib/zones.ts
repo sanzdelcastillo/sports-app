@@ -1,5 +1,5 @@
 import type { Country } from '../data/rights'
-import { nameFor } from './words'
+import { language, nameFor } from './words'
 
 /**
  * The places a fan can pick when they want kickoffs in another time than their phone's. One place for each clock that
@@ -167,21 +167,22 @@ export function hasShortName(zone: string): boolean {
 const SHORT_NAMES =
   /^(US|Canada)\/|^America\/(Detroit|Kentucky\/|Indiana\/|Indianapolis|Louisville|Menominee|North_Dakota\/|Boise|Juneau|Sitka|Metlakatla|Yakutat|Nome|Montreal|Moncton|Glace_Bay|Goose_Bay|Iqaluit|Thunder_Bay|Nipigon|Rainy_River|Rankin_Inlet|Resolute|Yellowknife|Inuvik|Cambridge_Bay)/
 
-let rest: ZoneGroup['zones'] | null = null
+let rest: { tongue: string; zones: ZoneGroup['zones'] } | null = null
 /** Zones the phone knows that are not in the lists above: "Kathmandu (Asia)". */
 function otherZones(): ZoneGroup['zones'] {
-  if (rest) return rest
+  if (rest?.tongue === language()) return rest.zones
   let all: string[] = []
   try {
     all = Intl.supportedValuesOf('timeZone')
   } catch {
     /* an older phone: the lists above are all it offers */
   }
-  rest = all
+  const zones = all
     .filter((id) => id.includes('/') && !/^(Etc|Antarctica)\//.test(id) && !LISTED.has(SAME[id] ?? id))
     .map((id) => ({ id, label: `${cityOf(id)} (${regionOf(id.slice(0, id.indexOf('/')))})` }))
     .sort((a, b) => a.label.localeCompare(b.label))
-  return rest
+  rest = { tongue: language(), zones }
+  return zones
 }
 
 /** Everything to choose from, the fan's own country first. `keep` is always among them. */

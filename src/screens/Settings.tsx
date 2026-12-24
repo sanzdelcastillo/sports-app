@@ -102,7 +102,7 @@ export function Settings() {
       <h2 className="date-head">{t('Language')}</h2>
       <div className="card option-row option-stack">
         <span className="option-sub">{t('The same as your phone, or the one you pick.')}</span>
-        <div className="view-toggle theme-toggle" role="group" aria-label={t('Language')}>
+        <div className="view-toggle theme-toggle four" role="group" aria-label={t('Language')}>
           {[{ id: 'system' as const, name: t('Match phone') }, ...LANGUAGES].map(({ id, name }) => (
             <button
               key={id}

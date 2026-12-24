@@ -1,16 +1,22 @@
 /**
  * The app's words, in the language of the fan.
  *
- * English is written where it is used: t('Hide scores'). That phrase is also the name its Spanish is kept under, in
- * src/words/es.ts, and the type check refuses a phrase that has no Spanish yet. Names that come from the data source
- * (countries, competitions, injuries) are in src/words/es-names.ts and read through src/lib/names.ts.
+ * English is written where it is used: t('Hide scores'). That phrase is also the name its Spanish and its French are
+ * kept under, in src/words/es.ts and fr.ts, and the type check refuses a phrase that is missing in either. Names that
+ * come from the data source (countries, competitions, injuries) are in es-names.ts and fr-names.ts beside them, and
+ * read through src/lib/names.ts.
  *
  * A bar tells two meanings of the same English apart: 'Off|game' reads "Off", and has a Spanish of its own.
  */
 import type { SPANISH } from '../words/es'
+import { smoothFrench, tied } from './french'
 
-export type Language = 'en' | 'es'
-export const isLanguage = (value: unknown): value is Language => value === 'en' || value === 'es'
+/** The languages the app speaks, and whose dates, times and numbers each one follows. */
+const LOCALES = { en: 'en-US', es: 'es-MX', fr: 'fr-CA' } as const
+export type Language = keyof typeof LOCALES
+export const isLanguage = (value: unknown): value is Language => typeof value === 'string' && Object.hasOwn(LOCALES, value)
+/** For what arrives from outside, such as "lang=fr" in an address. English when it is none of ours. */
+export const languageOf = (value: unknown): Language => (isLanguage(value) ? value : 'en')
 
 type Entry = string | readonly [one: string, many: string]
 type Every = typeof SPANISH.phrases
@@ -50,12 +56,24 @@ export function language(): Language {
 
 /** For dates, times and numbers. */
 export function locale(): string {
-  return current === 'es' ? 'es-MX' : 'en-US'
+  return LOCALES[current]
 }
 
-const fill = (text: string, values?: Values) => (values ? text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? '')) : text)
-/** Spanish says "a las 2:45" but "a la 1:45", and a sentence that ends in "p.m." takes no second full stop. */
-const smooth = (text: string) => text.replace(/\blas (?=1:\d\d)/g, 'la ').replace(/\.m\.\.(?!\.)/g, '.m.')
+/** A country by its French name: "Canada", "Canada (F)", "Mexique U20". */
+const isCountry = (name: string) => Object.values(speech?.names.countries ?? {}).includes(name.replace(/ (U\d{2}|\(F\))/g, ''))
+
+const fill = (text: string, values?: Values) =>
+  values
+    ? text.split(/(\{\w+\})/).reduce((out, part) => {
+        if (!/^\{\w+\}$/.test(part)) return out + part
+        const value = String(values[part.slice(1, -1)] ?? '')
+        return current === 'fr' ? tied(out, value, part.slice(1, -1), isCountry) : out + value
+      }, '')
+    : text
+/** Spanish says "a las 2:45" but "a la 1:45", and a sentence that ends in "p.m." takes no second full stop. French is in french.ts. */
+const smooth = (text: string) => (current === 'fr' ? smoothFrench(text) : text.replace(/\blas (?=1:\d\d)/g, 'la ').replace(/\.m\.\.(?!\.)/g, '.m.'))
+/** French counts nought and one as one: "0 match". */
+const single = (n: number) => (current === 'fr' ? Math.abs(n) < 2 : n === 1)
 const english = (phrase: string) => phrase.replace(/\|[\w ]+$/, '')
 
 /** A phrase, with its blanks filled in: t('Kickoffs in {zone}', { zone: 'EST' }). */
@@ -65,22 +83,26 @@ export function t(phrase: Phrase, values?: Values): string {
   return typeof own === 'string' ? smooth(fill(own, values)) : fill(english(phrase), values)
 }
 
+/** "Following: Canada", in French "Suivi : Canada". For a label and what follows it, put together where they are used. */
+export const labelled = (label: string, text: string): string => `${label}${current === 'fr' ? '\u00a0' : ''}: ${text}`
+
 /** A phrase that changes with a number: tn(3, 'Show it', 'Show them'). {n} is the number itself. */
 export function tn(n: number, one: string, many: Counted, values?: Values): string {
   const own = speech?.phrases[many]
-  return fill(Array.isArray(own) ? own[n === 1 ? 0 : 1] : english(n === 1 ? one : many), { n: number(n), ...values })
+  const blanks = { n: number(n), ...values }
+  return Array.isArray(own) ? smooth(fill(own[single(n) ? 0 : 1], blanks)) : fill(english(n === 1 ? one : many), blanks)
 }
 
 /** "1 competition", "2 competitions". */
 export function count(n: number, one: Thing, many = `${one}s`): string {
   const own = speech?.things[one]
-  return `${number(n)} ${own ? own[n === 1 ? 0 : 1] : n === 1 ? one : many}`
+  return `${number(n)} ${own ? own[single(n) ? 0 : 1] : n === 1 ? one : many}`
 }
 
 /** A phrase out of a list the app carries (services, countries). `npm test` checks that each has its Spanish. */
 export function said(text: string): string {
   const own = speech?.phrases[text]
-  return typeof own === 'string' ? own : text
+  return typeof own === 'string' ? smooth(own) : text
 }
 
 /** A name in the fan's language, or nothing when the source's own will do. */
@@ -99,9 +121,20 @@ export function number(n: number): string {
   return n.toLocaleString(locale())
 }
 
-/** "1st", "22nd"; in Spanish "1.º". */
+/** "7.81", or in French "7,81". `digits` says how many always show. */
+export function decimal(n: number, digits = 0): string {
+  return n.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, 2) })
+}
+
+/** "87%", in French "87 %". */
+export function percent(n: number): string {
+  return current === 'fr' ? `${number(n)}\u00a0%` : `${number(n)}%`
+}
+
+/** "1st", "22nd"; in Spanish "1.º"; in French "1er", "22e". */
 export function ordinal(n: number): string {
   if (current === 'es') return `${n}.º`
+  if (current === 'fr') return n === 1 ? '1er' : `${n}e`
   const s = ['th', 'st', 'nd', 'rd']
   const v = n % 100
   return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`
@@ -111,7 +144,7 @@ export function ordinal(n: number): string {
 export function orList(names: string[]): string {
   if (names.length < 2) return names.join('')
   const last = names[names.length - 1]
-  const or = current === 'es' ? (/^h?o/i.test(last) ? 'u' : 'o') : 'or'
+  const or = { en: 'or', es: /^h?o/i.test(last) ? 'u' : 'o', fr: 'ou' }[current]
   return `${names.slice(0, -1).join(', ')} ${or} ${last}`
 }
 
@@ -119,7 +152,7 @@ export function orList(names: string[]): string {
 export function andList(names: string[]): string {
   if (names.length < 2) return names.join('')
   const last = names[names.length - 1]
-  const and = current === 'es' ? (/^h?i(?![aeo])/i.test(last) ? 'e' : 'y') : 'and'
+  const and = { en: 'and', es: /^h?i(?![aeo])/i.test(last) ? 'e' : 'y', fr: 'et' }[current]
   return `${names.slice(0, -1).join(', ')} ${and} ${last}`
 }
 

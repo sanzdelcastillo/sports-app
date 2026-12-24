@@ -1,6 +1,6 @@
 /**
- * Checks the app's Spanish: every phrase the code asks for has one, nothing on a screen skips the word list, and dates,
- * names and sentences come out the way a fan in Mexico or Miami would write them.
+ * Checks the app's Spanish and French: every phrase the code asks for has them, nothing on a screen skips the word
+ * list, and dates, names and sentences come out the way a fan in Mexico, Miami or Montreal would write them.
  * Run: npm test
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -34,6 +34,7 @@ import { dayChip, dayName, dayWord, whenWord } from '../src/services/tonight'
 import { searchLocal } from '../src/lib/teamSearch'
 import { searchLeagues } from '../src/services/leagues'
 import { SPANISH } from '../src/words/es'
+import { FRENCH } from '../src/words/fr'
 
 let failures = 0
 function expect(condition: boolean, message: string): void {
@@ -143,8 +144,8 @@ const NY = 'America/New_York'
 const noon = new Date('2026-12-21T17:00:00Z')
 
 console.log('The language')
-expect(phoneLanguage(['es-MX', 'en-US']) === 'es' && phoneLanguage(['es-419']) === 'es' && phoneLanguage(['fr-CA', 'es-US']) === 'es' && phoneLanguage(['en-US', 'es']) === 'en' && phoneLanguage(['fr-CA']) === 'en' && phoneLanguage([]) === 'en', "the first language on the phone's list that the app speaks")
-expect(LANGUAGES.map((l) => l.name).join() === 'English,Español', 'each language under its own name')
+expect(phoneLanguage(['es-MX', 'en-US']) === 'es' && phoneLanguage(['es-419']) === 'es' && phoneLanguage(['pt-BR', 'es-US']) === 'es' && phoneLanguage(['fr-CA', 'es-US']) === 'fr' && phoneLanguage(['en-US', 'es']) === 'en' && phoneLanguage(['pt-BR']) === 'en' && phoneLanguage([]) === 'en', "the first language on the phone's list that the app speaks")
+expect(LANGUAGES.map((l) => l.name).join() === 'English,Español,Français', 'each language under its own name')
 
 console.log('Days, times and numbers')
 const kick = formatKickoff('2026-12-26T17:30:00Z', NY)
@@ -173,7 +174,7 @@ expect(injuryLine({ type: 'Missing Fixture', reason: 'Knee Injury', date: '2026-
 expect(groupName('Eastern Conference') === 'Conferencia Este' && groupName('Group A') === 'Grupo A', 'headings inside a table')
 expect(placeOf('Promotion - Champions League (League phase)')?.label === 'Champions League' && placeOf('Relegation - Championship')?.label === 'Descenso', 'what the places in a table mean')
 none(FAMOUS.map((f) => sideName(f.name)).filter((n) => /\b(Women|Mexico|Spain|Germany|Brazil|England|Italy)\b/.test(n) && n !== 'New England Revolution'), 'no well-known team keeps an English name')
-none([...new Set(Object.values(LEAGUES).flatMap((l) => [leagueName(l), leagueShort(l)]))].filter((n) => /\b(Cup|Women|Friendlies|Qualifying|Nations League|Championship)\b/.test(n) && !/^(FA Cup|Carabao Cup|Leagues Cup|U\.S\. Open Cup|Women's Super League.*|EFL Championship|Championship|USL Championship|Soccer)$/.test(n)), 'nor a competition, except those everyone calls so')
+none([...new Set(Object.values(LEAGUES).flatMap((l) => [leagueName(l), leagueShort(l)]))].filter((n) => /\b(Cup|Women|Friendlies|Qualifying|Nations League|Championship)\b/.test(n) && !/^(FA Cup|Carabao Cup|Leagues Cup|U\.S\. Open Cup|Women's Super League.*|National Women's Soccer League|EFL Championship|Championship|USL Championship|Soccer)$/.test(n)), 'nor a competition, except those everyone calls so')
 expect(cityOf(NY) === 'Nueva York' && zoneGroups('mx')[0].name === 'México' && zoneGroups('us').some((g) => g.name === 'Europa' && g.zones.some((z) => z.label === 'Londres, Dublín')), 'the list of time zones')
 
 console.log('Where to watch')
@@ -246,6 +247,65 @@ expect(isForYou(story('¿Messi jugará en México? Cruz Azul podría enfrentar a
 expect(isForYou(story('Mbappé, el rey de la Champions'), followInterests(['league:ucl'])) && !isForYou(stories[0], fan('bar')), 'a competition by its short name, and women’s stories for those who follow a women’s side')
 
 expect(language() === 'es', 'and all of that was in Spanish')
+
+/* ---------- And in French ---------- */
+console.log('Good French')
+{
+  const french: Record<string, string | readonly [string, string]> = FRENCH.phrases
+  const both = Object.entries(french).flatMap(([en, fr]) => (typeof fr === 'string' ? [[en, fr]] : fr.map((one) => [en, one]))) as [string, string][]
+  const words = (text: string) => text.replace(/\{\w+\}|<\/?\w+>|API-Football/g, ' ')
+  none(both.filter(([en, fr]) => blanks(en) !== blanks(fr)).map(([en]) => en), 'the same blanks and links in both')
+  // A colon and « » stand off by a space, and nothing else does.
+  none(both.filter(([, fr]) => /\s{2}|^\s|\s$|\s[.,;!?]|[^\s\d]:(?!\/)|«\S|\S»|\d:(?!\d)/.test(fr)).map(([, fr]) => fr), 'spaces where French wants them')
+  none(both.filter(([en, fr]) => /\.$/.test(en) !== /\.$/.test(fr) && !/^Pens$|^PENS$/.test(en) && !/(T\.A\.B|A\.P|déc|É\.-U|c|U\.S)\.$/.test(fr) && en !== 'the U.S.').map(([en]) => en), 'a sentence that ends in English ends in French')
+  none(both.filter(([, fr]) => /\b(the|and|with|your|games?|watch|from|yet|teams?|of)\b/i.test(words(fr)) && !/Fanatiz|NEXT/.test(fr)).map(([, fr]) => fr), 'no English left inside')
+  none(both.filter(([, fr]) => /(^|[^\p{L}])(tu|toi|ton|tes|week-?end|e-?mail|mail|football|smartphone|portable|mobile|streaming|canal|chaines?|parker|challenge)(?![\p{L}])/iu.test(words(fr))).map(([, fr]) => fr), 'one voice: "vous", "soccer", and the words of Quebec')
+  none(both.filter(([, fr]) => /[‘“”]/.test(fr)).map(([, fr]) => fr), 'French quotation marks')
+  const twin = Object.entries(french).filter(([en, fr]) => fr === en && !SAME.test(en) && !isName(en)).map(([en]) => en)
+  none(twin.filter((one) => !/^(Bench|Replay|Final|Saves|Points|Pts|Possession|Passes|Corners|Minutes|Min|Clubs|Club|Position|Promotion|Notifications|Canada|Union|penalty|A|G|W|D|L|P|GK|El Clásico|Le Classique|O Clássico|Der Klassiker|De Klassieker|El Tráfico|Cable|M)$/.test(one)), 'and no phrase left as it was')
+
+  speak('fr', FRENCH)
+  const plain = (text: string) => text.replace(/\u00a0/g, ' ')
+  const at = formatKickoff('2026-12-26T17:30:00Z', NY)
+  expect(plain(at.time) === '12 h 30 HE' && plain(at.clock) === '12 h 30' && at.day === 'sam. 26 déc.' && at.time24 === '12:30' && !/ h/.test(at.clock), 'a kickoff: "sam. 26 déc.", "12 h 30 HE", never cut in two')
+  expect(plain(formatKickoff('2027-01-02T01:00:00Z', NY).clock) === '20 h' && formatKickoff('2027-01-02T01:00:00Z', NY).day === 'ven. 1er janv.' && longDay('2027-01-01') === '1er janvier 2027', '"20 h", and the first of a month')
+  expect(plain(formatKickoff('2026-12-26T17:30:00Z', 'America/Halifax').time) === '13 h 30 HA' && plain(formatKickoff('2026-12-26T17:30:00Z', 'Europe/Paris').time) === '18 h 30', "with the letters of Canada's zones, and none anywhere else")
+  expect(dayLabel('2026-12-21T23:00:00Z', noon, NY) === "Aujourd'hui" && dayLabel('2026-12-26T17:30:00Z', noon, NY) === 'Sam. 26 déc.' && weekdayOf('2026-12-26', 'long') === 'Samedi', 'today, and a day by name')
+  expect(zoneName(noon, NY) === "heure de l'Est" && zoneName(noon, 'Africa/Cairo') === 'heure du Caire' && zoneName(noon, 'Europe/Athens') === "heure d'Athènes" && zoneName(noon, 'Europe/Madrid') === 'heure de Madrid', 'whose clock it is')
+  expect(count(0, 'game') === '0 match' && count(1, 'game') === '1 match' && count(2, 'game') === '2 matchs' && tn(0, '{n} headline held back', '{n} headlines held back') === '0 titre mis de côté', 'nought counts as one')
+  expect(t('In {place}: {channels}.', { place: said('Canada'), channels: 'TSN' }) === 'Au Canada\u00a0: TSN.' && t('In {place}: {channels}.', { place: said('the U.S.'), channels: 'NBC' }) === 'Aux États-Unis\u00a0: NBC.' && t('No channel has been named in {place} yet.', { place: said('Mexico') }).endsWith('au Mexique.'), '"au Canada", "aux États-Unis", "au Mexique"')
+  expect(t('assist {player}', { player: 'Andrew' }) === "passe d'Andrew" && t('assist {player}', { player: 'Rice' }) === 'passe de Rice' && t('assist {player}', { player: 'Le Normand' }) === 'passe de Le Normand' && t('Share this game') === 'Partager ce match', '"d\'Andrew", "de Rice", and a name kept whole')
+  expect(t('Missed the {day} game{reason}.', { day: '13 déc.', reason: ': repos' }) === 'A raté le match du 13 déc.\u00a0: repos.' && t('{matchup} is planned for {day}. The time is not set yet.', { matchup: 'A c. B', day: 'samedi' }).includes('samedi. L'), 'the colon stays with its word')
+  const goals = ['Canada', 'France', 'États-Unis', 'Argentine', 'Cuba', 'Mexique', 'Guinée-Bissau', 'Pays de Galles', 'Pays-Bas', 'Haïti', 'Canada (F)', 'Arsenal', 'Le Havre'].map((team) => t('Goal for {team}', { team }).replace('But pour ', '')).join()
+  expect(goals === "le Canada,la France,les États-Unis,l'Argentine,Cuba,le Mexique,la Guinée-Bissau,le Pays de Galles,les Pays-Bas,Haïti,le Canada (F),Arsenal,Le Havre", `a country takes its article and a club none: ${goals}`)
+  const refused = ['Canada', 'France', 'États-Unis', 'Argentine', 'Cuba', 'Arsenal', 'Liverpool', 'Le Havre'].map((team) => t('The goal for {team} does not count. {score}.', { team, score: 'x' }).replace(' ne compte pas. x.', '')).join()
+  expect(refused === "Le but du Canada,Le but de la France,Le but des États-Unis,Le but de l'Argentine,Le but de Cuba,Le but d'Arsenal,Le but de Liverpool,Le but du Havre", `"du", "de la", "des", "de l'", "d'": ${refused}`)
+  expect(t('As it stands, a win puts {team} {n} points clear at the top.', { team: 'France', n: 3 }).endsWith('à la France.') && t('As it stands, a win puts {team} {n} points clear at the top.', { team: 'Arsenal', n: 3 }).endsWith('à Arsenal.'), '"à la France", "à Arsenal"')
+  expect(orList(['A', 'B', 'C']) === 'A, B ou C' && andList(['A', 'B']) === 'A et B', '"ou" and "et"')
+  expect(sideName('USA') === 'États-Unis' && sideName('Mexico U20') === 'Mexique U20' && sideName('Canada Women') === 'Canada (F)' && sideName('CF Montreal') === 'CF Montréal' && sideName('Napoli') === 'Naples', 'countries, youth sides, women’s sides and clubs')
+  expect(leagueShort('ucl') === 'Ligue des champions' && leagueName('canpl') === 'Première Ligue canadienne' && leagueShort('nsl') === 'Super Ligue du Nord' && leagueName('nwsl') === "National Women's Soccer League" && leagueTitle({ id: 'l1', name: 'Super Cup', shortName: 'Super Cup', accent: '', country: 'Germany' }) === 'Supercoupe · Allemagne', 'competitions')
+  expect(injuryName('Knee Injury') === 'blessure au genou' && injuryName('Red Card') === 'carton rouge' && positionName('Goalkeeper') === 'Gardien' && groupName('Eastern Conference') === "Association de l'Est", 'injuries, positions and headings')
+  none(FAMOUS.map((f) => sideName(f.name)).filter((n) => /\b(Women|Mexico|Spain|Germany|Brazil|England|Italy|Femenil)\b/.test(n) && n !== 'New England Revolution'), 'no well-known team keeps an English name')
+  none([...new Set(Object.values(LEAGUES).flatMap((l) => [leagueName(l), leagueShort(l)]))].filter((n) => /\b(Cup|Women|Friendlies|Qualifying|Nations League|Championship)\b/.test(n) && !/^(FA Cup|Carabao Cup|Leagues Cup|Gold Cup.*|U\.S\. Open Cup|Women's Super League.*|National Women's Soccer League|EFL Championship|Championship|USL Championship|Soccer)$/.test(n)), 'nor a competition, except those everyone calls so')
+  expect(cityOf(NY) === 'New York' && cityOf('America/Toronto') === 'Montréal' && zoneGroups('ca')[1].name === 'États-Unis', 'the list of time zones')
+  setCountry('ca')
+  expect(label(epl) === 'Il faut Fubo' && label(epl, ['dazn-plus']) === 'Dans vos applis · Fubo', 'where to watch in Canada')
+  setCountry('us')
+  const text = gameShareText(listed('Peacock'), ['peacock'], { home: 2, away: 1 })
+  expect(plain(text).includes("Sam. 26 déc. · 12 h 30 heure de l'Est") && plain(text).includes('Arsenal c. Chelsea') && plain(text).includes('Mon pronostic : ARS 2–1 CHE') && text.includes('l=fr'), 'one game as a message')
+  expect(plain(alertWords(listed('Peacock'), ['peacock']).title) === 'ARS c. CHE dans 15 min', 'a kickoff alert')
+  expect(calendarLink(['liv'], 'ca', 'https://site.test')!.https === 'https://site.test/calendar.ics?teams=40&country=ca&lang=fr', 'the calendar’s address asks for French')
+  for (const [q, id] of [['allemagne', '25'], ['etats unis', '2384'], ['montreal', '1614'], ['cf montréal', '1614'], ['espagne', '9'], ['canada feminin', '1717'], ['naples', '492']] as const) {
+    const found = searchLocal(followableTeams(), q, 5)[0]
+    expect(found?.providerId === id, `"${q}" finds ${sideName(getTeam(found?.id ?? '')?.name ?? 'nothing')}`)
+  }
+  const papers = parseRss('<rss><channel><item><title>Les Roses pigent dans la cour des championnes</title><link>https://www.rds.ca/soccer/sln/article/x/</link><pubDate>Wed, 23 Dec 2026 20:45:57 -0400</pubDate><media:content url="https://www.rds.ca/resizer/v2/ABC.jpg?auth=0a1b&amp;smart=true&amp;width=1400&amp;height=933" type="image/jpeg"/></item></channel></rss>', 'RDS', true) as Headline[]
+  expect(papers[0].publishedAt === '2026-12-23T20:45:57.000Z' && papers[0].image === 'https://www.rds.ca/resizer/v2/ABC.jpg?auth=0a1b&smart=true&width=360' && isWomensStory(papers[0]), "RDS's hours, pictures and women's stories")
+  expect(sizedPictures('https://mobile-img.lpcdn.ca/v2/924x/r3996/03db.jpg').image === 'https://mobile-img.lpcdn.ca/v2/357x/r3996/03db.webp', "La Presse's pictures in a size for a phone")
+  expect(isForYou(story('Le CF Montréal repêche au 1er rang'), followInterests(['t1614'])) && isForYou(story('Le Real Madrid tient son attaquant'), fan('rma')) && isForYou(story('Ligue des champions : le tirage'), followInterests(['league:ucl'])) && !isForYou(story("L'ex-Montréalais signe à Toulouse"), followInterests(['t1614'])), 'news of the teams a fan follows')
+  expect(language() === 'fr', 'and all of that was in French')
+}
+
 speak('en')
 expect(t('Hide scores' satisfies Phrase) === 'Hide scores' && sideName('Germany') === 'Germany' && dayLabel('2026-12-26T17:30:00Z', noon, NY) === 'Sat, Dec 26', 'and back in English, English')
 

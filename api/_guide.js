@@ -1,13 +1,13 @@
 /* Pitchside → the pages a search engine can read. What they say and how they look is in src/server/guide.ts; this file
    asks for the games and the channels, and decides whether anybody may find the pages.
-     /soccer                                              today, in English (/futbol in Spanish)
+     /soccer                                              today, in English (/futbol in Spanish, /fr/soccer in French)
      /soccer/2026-12-26                                   one of the days ahead
      /soccer/2026-12-26/hull-city-vs-liverpool-1557532    one game
      /sitemap.xml                                         the list of them all
    Search engines are told to leave the pages out until PITCHSIDE_ADDRESS holds the app's own web address, such as
    https://pitchside.example. From then on the pages at that address may be found, and copies at any other still may not. */
 
-import { COUNTRY_LIST, gameIdIn, guideDay, lostPage, planDay, planGame, sitemap } from './_app.js'
+import { COUNTRY_LIST, gameIdIn, guideDay, guideRoot, languageOf, lostPage, planDay, planGame, sitemap } from './_app.js'
 import { channelsFor, siteOf } from './_fan.js'
 import { rowsOf } from './_games.js'
 import { admit } from './_guard.js'
@@ -18,6 +18,12 @@ const LIMITS = { perMinute: 120, perHour: 3000, perDay: 20_000 }
 export const DAYS = 10
 const DAY = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 const SLUG = /^[a-z0-9-]{1,200}$/
+
+const SORRY = {
+  en: ['Busy right now. Please try again in a few minutes.', 'Open Pitchside'],
+  es: ['Estamos ocupados. Intenta de nuevo en unos minutos.', 'Abrir Pitchside'],
+  fr: ['Nous sommes débordés. Réessayez dans quelques minutes.', 'Ouvrir Pitchside'],
+}
 
 /** Which of our files answer here: /api/game?as=… */
 export const isGuide = (as) => as === 'day' || as === 'page' || as === 'map' || as === 'robots'
@@ -69,8 +75,8 @@ export async function guide(request, res, query) {
   }
   if (as === 'robots') return send(200, `User-agent: *\nDisallow:\n${site.open ? `\nSitemap: ${site.address}/sitemap.xml\n` : ''}`, 's-maxage=3600', 'text/plain; charset=utf-8')
 
-  const tongue = query.get('l') === 'es' ? 'es' : 'en'
-  const root = tongue === 'es' ? '/futbol' : '/soccer'
+  const tongue = languageOf(query.get('l'))
+  const root = guideRoot(tongue)
   const moved = (path) => {
     res.setHeader('location', path)
     res.setHeader('cache-control', 's-maxage=3600')
@@ -113,7 +119,7 @@ export async function guide(request, res, query) {
   } catch (error) {
     console.error(`[guide] no page: ${error instanceof Error ? error.message : error}`)
     res.setHeader('retry-after', '600')
-    const [sorry, open] = tongue === 'es' ? ['Estamos ocupados. Intenta de nuevo en unos minutos.', 'Abrir Pitchside'] : ['Busy right now. Please try again in a few minutes.', 'Open Pitchside']
+    const [sorry, open] = SORRY[tongue]
     send(503, `<!doctype html><html lang="${tongue}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pitchside</title><p>${sorry} <a href="/">${open}</a></p></html>`, 'no-store')
   }
 }

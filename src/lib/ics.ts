@@ -8,7 +8,7 @@ import { gameShareUrl } from './shareGame'
 import { notListed } from './shareWeek'
 import { SITE_URL } from './site'
 import { parseUtc } from './time'
-import { said, t } from './words'
+import { labelled, said, t } from './words'
 
 const PRODID = '-//Pitchside//Week//EN'
 const UID_DOMAIN = 'pitchside.app'
@@ -72,7 +72,7 @@ export function fixtureToVevent(fixture: Fixture, subscribed: DestinationId[] | 
     live ? t('This calendar follows kickoff and channel changes by itself.') : t('Channels and kickoffs can change. Check before the game.'),
     ...(link ? [link] : []),
   ].join('\n')
-  const off = fixture.status === 'postponed' ? `${said(fixture.statusDetail ?? 'Postponed')}: ` : ''
+  const off = fixture.status === 'postponed' ? labelled(said(fixture.statusDetail ?? 'Postponed'), '') : ''
   // The day is known before the hour: a whole-day entry, instead of a time that was never announced.
   const noTime = fixture.statusDetail === 'Time TBD'
   const lines = [

@@ -22,16 +22,16 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] Terms of service: a first draft is written. It needs the owner's details and a lawyer's reading, then Spanish, a web page and a link in Settings
 - [ ] LLC and support email. "Send feedback" in Settings stays hidden until `VITE_FEEDBACK_EMAIL` is set in Vercel to an address we own
 - [ ] Kickoff alerts that follow moved games while the app is closed: they ring and announce a move on a simulated iPhone; still to be tried on a real one. Android does not have it yet
-- [ ] Spanish: a fan in Mexico reads it through once
+- [ ] Spanish: a fan in Mexico reads it through once. French: a fan in Quebec does, and the lawyer says what Quebec asks to have in French
 - [ ] Decide what goes into the stores: everything, without News and player photos, or without club crests too. All three are ready. See them on the website with `?edition=store` or `?edition=plain` at the end of the address; the choice is one word in `src/lib/edition.ts`
-- [ ] The app's own web address. Then: the domain in Vercel, and in its settings `PITCHSIDE_ORIGINS` and `PITCHSIDE_ADDRESS`, which opens the pages under `/soccer` and `/futbol` to search engines; the address in `src/lib/site.ts` and in the picture of `index.html`; `sitemap.xml` handed to Google Search Console and Bing; the App Store number in the pages for Apple's banner
+- [ ] The app's own web address. Then: the domain in Vercel, and in its settings `PITCHSIDE_ORIGINS` and `PITCHSIDE_ADDRESS`, which opens the pages under `/soccer`, `/futbol` and `/fr/soccer` to search engines; the address in `src/lib/site.ts` and in the picture of `index.html`; `sitemap.xml` handed to Google Search Console and Bing; the App Store number in the pages for Apple's banner
 - [ ] Store listing: words and pictures are drafted in English and Spanish. Make the pictures again in April (`store/pictures.py`)
 - [ ] The Home Screen widget, the largest text sizes, the note before early games and Siri: tried on simulated iPhones, still to be tried on a real one. Siri needs iOS 26.2 there, because from 26.5 on a simulated iPhone runs no app's question
 
 ## Launch (v1 in stores)
 - [ ] Free / Plus split — agreed: Free = up to 3 clubs, week view, where to watch, calendar export. Plus ≈ $19.99/yr or $2.99/mo = unlimited clubs + competitions, live scores/clock, Match tab, lineups/tables, alerts, catch-up mode
 - [ ] In-app purchases via RevenueCat (Apple/Google billing)
-- [ ] Goal alerts (push) — needs the Supabase backend
+- [ ] Goal alerts, and the score on the lock screen: built and tried on simulated iPhones, switched off. They need the Apple account and Vercel Pro (README, "Goal alerts"), then a real iPhone during a real game
 - [ ] Analytics for the actions that matter: reveal-score, open-live, must-watch, share, calendar
 
 ## After launch — social, in two stages (private, friends-only; no public feed or chat — decided Sep 2026)
@@ -40,12 +40,15 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - Never: public posting, public chat, comments on games or news
 
 ## Later
-- [ ] Lock-screen Live Activities (iPhone), and the widget for Android
+- [ ] The widget, goal alerts and the lock-screen score for Android
 - [ ] Accounts + sync across devices (replaces the setup code)
 - [ ] Full-history player statistics (career assists, minutes, cards, penalties; deeper pre-2015 seasons) — needs Opta/Stats Perform or Sportradar, a contract at four figures a month; do it once there are paying users. Until then the career card shows only games and goals (Wikipedia) and per-season detail from 2015
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-24 — Version 1.19:
+  - The whole app in French for Quebec and the rest of French-speaking Canada: every screen, the names of countries, clubs and competitions, the 24-hour clock, search, shared pictures and links, the calendar, the widget, what Siri says, and headlines from La Presse, RDS and RMC Sport. The pages for search engines are under `/fr/soccer`
+  - Goal alerts and the score on the lock screen, built and switched off until there is an Apple account (README, "Goal alerts")
 - 2026-12-23 — Version 1.18.10: on a player's page “Follow” did nothing for a fan who had ten players, and did not say why. Thirty fit now, and a full list says so
 - 2026-12-23 — Versions 1.18.8 and 1.18.9: the channels no longer hang on GitHub's timetable, whose first rounds on December 23 did not come. When the last reading of a broadcaster is more than 14 hours old the live server reads the broadcasters' schedules itself (`/api/broadcasts?about=schedules`). The morning check has four tries, and a weekly test that was dropped is made up for at the next reading
 - 2026-12-23 — Version 1.18.7: under "On other services" a small iPhone cut long names such as "Manchester United"; those rows now use the whole width of their box, and on the narrowest screens every name fits beside every button

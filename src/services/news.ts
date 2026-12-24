@@ -3,7 +3,7 @@ import { getTeam } from '../data/teams'
 import type { Team } from '../domain/types'
 import { askServer } from '../lib/ask'
 import { readJson, writeJson } from '../lib/storage'
-import { leagueName, leagueShort, teamName } from '../lib/names'
+import { leagueName, leagueShort, plainName } from '../lib/names'
 import { foldText } from '../lib/text'
 import { language } from '../lib/words'
 import { API_ORIGIN } from './apiFootball'
@@ -33,14 +33,14 @@ interface NewsPayload {
 const SHAPE = 2
 
 /** Each language has papers of its own. */
-const keyOf = () => (language() === 'es' ? 'sfp.news.es.v1' : 'sfp.news.v1')
+const keyOf = () => (language() === 'en' ? 'sfp.news.v1' : `sfp.news.${language()}.v1`)
 const TTL_MS = 15 * 60 * 1000
 
 export async function fetchHeadlines(force = false): Promise<NewsPayload> {
   const key = keyOf()
   const cached = readJson<NewsPayload | null>(key, null)
   if (!force && cached && cached.v === SHAPE && Date.now() - new Date(cached.fetchedAt).getTime() < TTL_MS) return cached
-  const { body: raw, status } = await askServer<NewsPayload>(`${API_ORIGIN}/api/news${language() === 'es' ? '?lang=es' : ''}`)
+  const { body: raw, status } = await askServer<NewsPayload>(`${API_ORIGIN}/api/news${language() === 'en' ? '' : `?lang=${language()}`}`)
   if (!raw) {
     if (cached) return cached
     throw new Error(`News ${status}`)
@@ -127,7 +127,53 @@ const PRESS_NAMES_ES: Record<string, string[]> = {
   '26': ['Albiceleste', 'Scaloneta'],
   '9': ['La Roja'],
 }
-/** What a competition is called in Spanish headlines besides its name. */
+/** In French, where "le Real" and "le City" need no more either, and Quebec's papers have words of their own. */
+const les = (name: string) => ['le', 'Le', 'du', 'au'].map((word) => `${word} ${name}`)
+const PRESS_NAMES_FR: Record<string, string[]> = {
+  '1614': ['CF Montréal', 'CFM', 'Bleu-blanc-noir', 'Bleu-Blanc-Noir'],
+  '27461': ['FC Supra', 'Supra'],
+  '25899': ['Roses'],
+  '541': ['Real Madrid', ...les('Real')],
+  '530': ['Atlético', 'Atletico', 'Colchoneros'],
+  '529': ['Barça', 'Barcelone'],
+  '531': ['Athletic'],
+  '33': ['MU', 'Red Devils'],
+  '50': [...les('City')],
+  '40': ['Reds'],
+  '42': ['Gunners'],
+  '49': ['Blues'],
+  '85': ['PSG', 'Paris SG'],
+  '81': ['OM'],
+  '80': ['OL'],
+  '79': ['LOSC'],
+  '91': ['ASM'],
+  '95': ['Racing'],
+  '94': ['Stade Rennais'],
+  '106': ['Stade Brestois'],
+  '496': ['Juve'],
+  '492': ['Naples'],
+  '157': ['Bayern'],
+  '2': ['Bleus', 'équipe de France', 'Équipe de France'],
+  '1724': ['Bleues'],
+  '5529': ['équipe canadienne', 'Équipe canadienne', 'Rouges'],
+  '26': ['Albiceleste'],
+  '9': ['Roja'],
+}
+/** What a competition is called in headlines besides its name. */
+const LEAGUE_WORDS_FR: Record<string, string[]> = {
+  ucl: ['C1'],
+  uel: ['Europa League', 'C3'],
+  uecl: ['Conference League', 'C4'],
+  laliga: ['Liga', 'LaLiga'],
+  worldcup: ['Mondial', 'Coupe du Monde'],
+  wwc: ['Mondial féminin', 'Coupe du Monde féminine'],
+  euros: ['Euro 2028'],
+  nsl: ['SLN'],
+  canpl: ['PLC', 'CPL'],
+  concacafcc: ['Coupe des champions'],
+  concacafnations: ['Ligue des nations', 'Ligue des Nations'],
+  uefanations: ['Ligue des nations', 'Ligue des Nations'],
+}
 const LEAGUE_WORDS_ES: Record<string, string[]> = {
   ucl: ['Champions'],
   epl: ['Premier'],
@@ -144,13 +190,14 @@ const NOT_THESE: Record<string, RegExp> = {
   '2287': /\b(Copa Am[eé]rica|Am[eé]rica (Latina|de Cali|Mineiro))/g,
 }
 /** First words too common to stand for one club ("Real", "Atlético"). */
-const SHARED_FIRST = new Set(['Real', 'Inter', 'Atlético', 'Atletico', 'Manchester', 'Paris', 'Borussia', 'Bayer', 'Sporting', 'Athletic', 'Deportivo', 'Racing', 'Santos', 'Club', 'United', 'North', 'South', 'Union', 'Orlando', 'Portland', 'Seattle', 'Houston', 'Chicago', 'Kansas', 'Washington', 'Angel', 'Crystal', 'Aston', 'Nottingham', 'Queens', 'London', 'Vancouver', 'Toronto', 'Minnesota', 'Philadelphia', 'Colorado', 'Columbus', 'Charlotte', 'Austin', 'Nashville', 'Dallas', 'Denver', 'Boston'])
+const SHARED_FIRST = new Set(['Montreal', 'Halifax', 'Ottawa', 'Calgary', 'Real', 'Inter', 'Atlético', 'Atletico', 'Manchester', 'Paris', 'Borussia', 'Bayer', 'Sporting', 'Athletic', 'Deportivo', 'Racing', 'Santos', 'Club', 'United', 'North', 'South', 'Union', 'Orlando', 'Portland', 'Seattle', 'Houston', 'Chicago', 'Kansas', 'Washington', 'Angel', 'Crystal', 'Aston', 'Nottingham', 'Queens', 'London', 'Vancouver', 'Toronto', 'Minnesota', 'Philadelphia', 'Colorado', 'Columbus', 'Charlotte', 'Austin', 'Nashville', 'Dallas', 'Denver', 'Boston'])
 
 function namesOf(team: Team): string[] {
   const plain = team.name.replace(/ (Women|Femenil)$/, '')
   const first = plain.split(' ')[0]
-  const spanish = language() === 'es' ? [teamName(team).replace(/ Femenil$/, ''), ...(PRESS_NAMES_ES[team.providerId] ?? [])] : []
-  return [plain, ...(PRESS_NAMES[team.providerId] ?? []), ...(first.length >= 5 && !SHARED_FIRST.has(first) ? [first] : []), ...spanish]
+  const press = { en: null, es: PRESS_NAMES_ES, fr: PRESS_NAMES_FR }[language()]
+  const own = press ? [plainName(team), ...(press[team.providerId] ?? [])] : []
+  return [plain, ...(PRESS_NAMES[team.providerId] ?? []), ...(first.length >= 5 && !SHARED_FIRST.has(first) ? [first] : []), ...own]
 }
 
 /** Everything the fan follows, as words to look for in a headline. */
@@ -160,8 +207,9 @@ export function followInterests(follows: string[], players: { name: string; full
     const league = leagueIdFromFollow(id)
     if (league) {
       const l = getLeague(league)
-      const spanish = language() === 'es' ? [leagueName(l).split(' · ')[0], leagueShort(l), ...(LEAGUE_WORDS_ES[league] ?? [])] : []
-      out.push({ words: [l.name.split(' · ')[0], l.shortName, ...spanish], women: isWomensLeague(league) })
+      const press = { en: null, es: LEAGUE_WORDS_ES, fr: LEAGUE_WORDS_FR }[language()]
+      const own = press ? [leagueName(l).split(' · ')[0], leagueShort(l), ...(press[league] ?? [])] : []
+      out.push({ words: [l.name.split(' · ')[0], l.shortName, ...own], women: isWomensLeague(league) })
       continue
     }
     const team = getTeam(id)
@@ -183,11 +231,11 @@ export function playerWords(p: { name: string; fullName?: string }): string[] {
   return [...new Set([...(p.fullName ? [p.fullName] : []), ...(parts.length > 1 && parts[0].length > 2 ? [p.name] : []), ...(alone ? [surname] : [])])]
 }
 
-const WOMENS_STORY = /\b(women|womens|women's|wsl|nwsl|uswnt|uwcl|lionesses|femen(í|i|il|ina|inas|ino)|rayadas|tuzas|liga f|girls)\b/i
+const WOMENS_STORY = /\b(women|womens|women's|wsl|nwsl|uswnt|uwcl|lionesses|femen(í|i|il|ina|inas|ino)|rayadas|tuzas|liga f|girls|f[ée]minine?s?|joueuses?|championnes|les (roses|bleues|lionnes|canadiennes)|sln)\b/i
 
 /** True for a story about the women's game: the publisher says so, or the headline does. */
 export function isWomensStory(h: Headline): boolean {
-  return h.womens || WOMENS_STORY.test(h.title.replace(/’/g, "'")) || /\/womens?[-/]|[/-](femenin[ao]|femenil)[-/]/i.test(h.link)
+  return h.womens || WOMENS_STORY.test(h.title.replace(/’/g, "'")) || /\/womens?[-/]|[/-](femenin[ao]|femenil|feminine?|sln)[-/]/i.test(h.link)
 }
 
 /** Accents off, capitals kept: "Palace" the club is not "palace" the building. */

@@ -190,7 +190,7 @@ console.log('The widget on the Home Screen')
 
   // The widget is written in another language, so the two halves can only agree by name.
   const swift = readFileSync(new URL('../ios/App/Widget/WidgetPlan.swift', import.meta.url), 'utf8')
-  const names = (struct: string) => [...(new RegExp(`struct ${struct}: [^{]*\\{([\\s\\S]*?)\\n {4,8}\\}`).exec(swift)?.[1] ?? '').matchAll(/^\s*(?:let|var) (\w+): (?:String|Bool|\[String\])$/gm)].map((m) => m[1]).sort().join()
+  const names = (struct: string) => [...(new RegExp(`struct ${struct}: [^{]*\\{([\\s\\S]*?)\\n {4,8}\\}`).exec(swift)?.[1] ?? '').matchAll(/^\s*(?:let|var) (\w+): (?:String\??|Bool|\[String\])$/gm)].map((m) => m[1]).sort().join()
   await setWidget([game('2', 5)], [], ['ars'], 'us', null)
   const { words, games: [one] } = plan()
   expect(names('Game') === Object.keys(one).sort().join() && names('Words') === Object.keys(words).sort().join(), 'the app and the widget call everything by the same names')
@@ -206,12 +206,20 @@ console.log('What Siri says')
   const said = [...swift.matchAll(/String\(localized: "((?:[^"\\]|\\\((?:[^()]|\([^()]*\))*\))*)"/g)].map((m) => blanks(m[1]))
   const shown = [...swift.matchAll(/(?:LocalizedStringResource = |IntentDescription\(|shortTitle: )"([^"]+)"/g)].map((m) => m[1])
   const asked = [...swift.matchAll(/^ +"(.*\\\(\.applicationName\).*)",$/gm)].map((m) => m[1].replace('\\(.applicationName)', '${applicationName}'))
-  const [english, spanish] = ['en', 'es'].map((language) => ({ words: pairs(`${language}.lproj/Localizable.strings`), questions: pairs(`${language}.lproj/AppShortcuts.strings`) }))
+  const tongues = ['en', 'es', 'fr'].map((language) => ({ words: pairs(`${language}.lproj/Localizable.strings`), questions: pairs(`${language}.lproj/AppShortcuts.strings`), widget: pairs(`../Widget/${language}.lproj/Localizable.strings`) }))
+  const [english, spanish, french] = tongues
   const keys = [...said, ...shown].sort().join('|')
-  expect(said.length === 9 && [...english.words.keys()].sort().join('|') === keys && [...spanish.words.keys()].sort().join('|') === keys, 'every sentence of the answer is there in both languages, and no other')
-  expect(asked.length === 5 && [english, spanish].every(({ questions }) => [...questions.keys()].sort().join('|') === [...asked].sort().join('|') && [...questions.values()].every((q) => q.includes('${applicationName}'))), "so is every question, each with the app's name, as Apple wants")
+  expect(said.length === 9 && tongues.every(({ words }) => [...words.keys()].sort().join('|') === keys), 'every sentence of the answer is there in each language, and no other')
+  expect(tongues.every(({ widget }) => widget.size === 10 && [...widget.keys()].join('|') === [...english.widget.keys()].join('|')), 'and every word of the widget')
+  expect(asked.length === 5 && tongues.every(({ questions }) => [...questions.keys()].sort().join('|') === [...asked].sort().join('|') && [...questions.values()].every((q) => q.includes('${applicationName}'))), "so is every question, each with the app's name, as Apple wants")
   const holes = (text: string) => (text.match(/%(?:\d\$)?(?:@|lld)/g) ?? []).length
-  expect([...spanish.words].every(([key, own]) => holes(key) === holes(own)), 'and no sentence loses a team or an hour on the way')
+  expect([spanish, french].every(({ words }) => [...words].every(([key, own]) => holes(key) === holes(own))), 'and no sentence loses a team or an hour on the way')
+  // Settings tells a fan what to say, so it has to be one of the questions Siri knows.
+  const { SPANISH } = await import('../src/words/es')
+  const { FRENCH } = await import('../src/words/fr')
+  const tip = 'Say “What soccer is on tonight with Pitchside?” and Siri reads out your games, their time and the app.'
+  const knows = (questions: Map<string, string>, sentence: string) => [...questions.values()].some((q) => sentence.includes(q.replace('${applicationName}', 'Pitchside')))
+  expect(knows(english.questions, tip) && knows(spanish.questions, SPANISH.phrases[tip]) && knows(french.questions, FRENCH.phrases[tip]), 'the question Settings suggests is one Siri knows, in each language')
 }
 
 console.log('The version for the stores')

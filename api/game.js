@@ -1,13 +1,13 @@
 /* Pitchside → what a chat shows for a shared game (Vercel serverless function).
      /api/game?id=1557532            the page a chat app reads: title, a line about the game, the address of the picture
      /api/game?id=1557532&as=png     the picture, 1200 by 630
-     &l=es in Spanish · &c=mx whose channels · &z=America/Mexico_City whose clock
+     &l=es in Spanish, &l=fr in French · &c=mx whose channels · &z=America/Mexico_City whose clock
    Only the programs that make link previews are sent here (vercel.json knows them by name); a person who opens the same
    link gets the app. There is never a score on a card. When anything goes wrong the chat gets the app's own card.
      /api/game?as=day … as=page … as=map … as=robots     the pages for search engines, see _guide.js */
 
 import { fileURLToPath } from 'node:url'
-import { isCountry, isZone, planCard } from './_app.js'
+import { isCountry, isZone, languageOf, planCard } from './_app.js'
 import { channelsFor, siteOf } from './_fan.js'
 import { rowsOf } from './_games.js'
 import { admit } from './_guard.js'
@@ -57,7 +57,7 @@ async function cardOf(query) {
   const row = reply.clean ? rowsOf(reply)[0] : null
   if (!row) return null
   const country = isCountry(query.get('c')) ? query.get('c') : 'us'
-  const plan = planCard(row, { country, language: query.get('l') === 'es' ? 'es' : 'en' }, query.get('z'))
+  const plan = planCard(row, { country, language: languageOf(query.get('l')) }, query.get('z'))
   if (!plan) return null
   const { found } = await channelsFor(plan.listings, country)
   return plan.write(found)

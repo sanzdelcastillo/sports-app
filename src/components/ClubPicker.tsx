@@ -245,7 +245,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                       <span className="comp-name">{leagueName(id)}</span>
                       <span className="league-actions">
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(leagueFollowId(id))}>
-                          {on ? t('Following') : t('Follow')}
+                          {on ? t('Following|state') : t('Follow')}
                         </button>
                       </span>
                     </div>
@@ -288,7 +288,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                           {t('Clubs')} <Sign>›</Sign>
                         </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(followId)}>
-                          {on ? t('Following') : t('Follow all')}
+                          {on ? t('Following|state') : t('Follow all')}
                         </button>
                       </span>
                     </div>
@@ -339,7 +339,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
                           {t('Clubs')} <Sign>›</Sign>
                         </button>
                         <button type="button" className={`toggle${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggleFollow(followId)}>
-                          {on ? t('Following') : t('Follow all')}
+                          {on ? t('Following|state') : t('Follow all')}
                         </button>
                       </span>
                     </div>
@@ -388,7 +388,7 @@ export function ClubPicker({ compact = false }: { compact?: boolean }) {
               <TeamCrest team={team} size="md" />
               <span className="club-card-name">{teamName(team)}</span>
               {q && (team.country || team.women) ? <span className="club-card-sub">{[team.women ? t('Women') : null, countryLabel(team.country) !== teamName(team) ? countryLabel(team.country) : null].filter(Boolean).join(' · ')}</span> : null}
-              <span className="club-card-state">{on ? t('Following') : t('Follow')}</span>
+              <span className="club-card-state">{on ? t('Following|state') : t('Follow')}</span>
             </button>
           )
         })}

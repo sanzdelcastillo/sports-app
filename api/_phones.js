@@ -7,7 +7,7 @@
      lock:<number>     the lock screens that show a game, each by its own address */
 
 import { createHash } from 'node:crypto'
-import { isCountry, isLanguage, isVoice, NOTE_KINDS } from './_app.js'
+import { isCountry, languageOf, isVoice, NOTE_KINDS } from './_app.js'
 
 const DAY = 86_400
 const KEEP = 45 * DAY
@@ -34,7 +34,7 @@ export function wishOf(body) {
     kinds: NOTE_KINDS.filter((k) => Array.isArray(body.kinds) && body.kinds.includes(k)),
     // Scores hidden: only the lineups may ring.
     hide: body.hide === true,
-    language: isLanguage(body.language) ? body.language : 'en',
+    language: languageOf(body.language),
     country: isCountry(body.country) ? body.country : 'us',
     voice: isVoice(body.voice) ? body.voice : null,
   }
@@ -98,7 +98,7 @@ export function lockOf(body) {
   const token = String(body?.token ?? '').toLowerCase()
   const game = String(body?.game ?? '')
   if (!ADDRESS.test(token) || !NUMBER.test(game)) return null
-  return { token, game, test: body.test === true, hide: body.hide === true, language: isLanguage(body.language) ? body.language : 'en', country: isCountry(body.country) ? body.country : 'us', voice: null }
+  return { token, game, test: body.test === true, hide: body.hide === true, language: languageOf(body.language), country: isCountry(body.country) ? body.country : 'us', voice: null }
 }
 
 /** `locks` holds the games that some lock screen shows, so that the lookout need not ask about every game in the world. */

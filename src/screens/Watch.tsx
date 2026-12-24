@@ -10,7 +10,7 @@ import { hasVoices, VoiceChoice } from '../components/VoiceChoice'
 import { currentBook, placeName, providers, type Provider } from '../data/watch'
 import { leagueShort } from '../lib/names'
 import { longDay } from '../lib/time'
-import { andList, orList, said, t } from '../lib/words'
+import { andList, labelled, orList, said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 
 export function Watch() {
@@ -150,7 +150,7 @@ function ProviderRow({
       {locked ? (
         <span className="badge access-free">{t('Always free')}</span>
       ) : (
-        <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label={on ? `${t('Added')}: ${said(provider.name)}` : `${t('Add')} ${said(provider.name)}`} aria-pressed={on} onClick={onToggle}>
+        <button type="button" className={`toggle${on ? ' on' : ''}`} aria-label={on ? labelled(t('Added'), said(provider.name)) : `${t('Add')} ${said(provider.name)}`} aria-pressed={on} onClick={onToggle}>
           {on ? t('Added') : t('Add')}
         </button>
       )}

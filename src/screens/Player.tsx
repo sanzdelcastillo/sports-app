@@ -15,7 +15,7 @@ import { shows } from '../lib/edition'
 import { countryLabel, positionName, sideName, sourceLeague, teamName } from '../lib/names'
 import { wikiDay } from '../lib/time'
 import { useSpoilers } from '../lib/useSpoilers'
-import { count, number, t } from '../lib/words'
+import { count, decimal, labelled, number, t } from '../lib/words'
 import { fetchHeadlines, isForYou, mentionsClub, playerWords, type Headline } from '../services/news'
 import {
   ageFrom,
@@ -39,7 +39,7 @@ import { seasonLabel } from '../services/apiFootball'
 import { useAppState } from '../stores/AppState'
 
 function CareerBlock({ label, side, keeper, caps = false }: { label: string; side: { apps: number; goals: number }; keeper: boolean; caps?: boolean }) {
-  const perGame = side.apps > 0 ? (side.goals / side.apps).toFixed(2) : '—'
+  const perGame = side.apps > 0 ? decimal(side.goals / side.apps, 2) : '—'
   return (
     <div className="career-block">
       <div className="career-block-label mono-label">{label}</div>
@@ -254,7 +254,7 @@ export function Player() {
               else if (player) followPlayer(player)
             }}
           >
-            {followed ? t('Following') : full ? t('Full') : t('Follow')}
+            {followed ? t('Following|state') : full ? t('Full') : t('Follow')}
           </button>
         </div>
         {full ? (
@@ -286,7 +286,7 @@ export function Player() {
             </div>
             <div>
               <dt>{t('Rating')}</dt>
-              <dd>{club.rating ?? '—'}</dd>
+              <dd>{club.rating === null ? '—' : decimal(club.rating)}</dd>
             </div>
           </dl>
         ) : null}
@@ -344,14 +344,14 @@ export function Player() {
                   <td className="pts">{r.goals}</td>
                   <td>{r.assists}</td>
                   <td>{r.minutes}</td>
-                  <td>{r.rating ?? '—'}</td>
+                  <td>{r.rating === null ? '—' : decimal(r.rating)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {all ? (
             <p className="source-note">
-              {season.rows.some((r) => r.isNationalTeam) ? t('With the national team included') : t('In all')}: {count(all.apps, 'game')}, {count(all.goals, 'goal')},{' '}
+              {labelled(season.rows.some((r) => r.isNationalTeam) ? t('With the national team included') : t('In all'), count(all.apps, 'game'))}, {count(all.goals, 'goal')},{' '}
               {count(all.assists, 'assist')}. {t('{n} of {shots} on target', { n: sum('shotsOn'), shots: count(sum('shots'), 'shot') })}, {count(sum('keyPasses'), 'key pass', 'key passes')},{' '}
               {count(sum('dribbles'), 'dribble')}, {count(sum('yellow'), 'yellow card')}, {count(sum('red'), 'red card')}.
             </p>

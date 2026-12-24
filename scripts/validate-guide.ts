@@ -77,6 +77,14 @@ console.log('The page of a game')
   expect(one.includes('a la 1:15 p.m., hora del centro'), '"a la 1:15", not "a las"', one.slice(0, 300))
 }
 {
+  const page = planGame(rows, '1557532', 'fr', now)!
+  const html = page.write(found, open)
+  const words = text(html).replace(/\u00a0/g, ' ')
+  expect(page.path === '/fr/soccer/2026-12-26/hull-city-c-liverpool-1557532' && words.includes("Hull City c. Liverpool commence le samedi 26 décembre à 12 h 30, heure de l'Est (13 h 30, heure de l'Atlantique)"), 'the French page starts from Quebec', words.slice(0, 400))
+  expect(/Au Canada, c'est sur /.test(words) && words.indexOf(' Canada ') < words.indexOf(' États-Unis NBC'), "and puts Canada's channels first", words.slice(0, 700))
+  expect(/<nav class="tongues"[^>]*><a [^>]*lang="en">English<\/a><a [^>]*lang="es">Español<\/a><\/nav>/.test(html), 'every page leads to its twins, each under its own name')
+}
+{
   const over = planGame([row(7, '2026-12-19T15:00:00Z', HULL, LIVERPOOL, { status: { long: '', short: 'FT', elapsed: 90 }, goals: [3, 4] })], '7', 'en', now)!.write(none, open)
   expect(!/\b[34]\b/.test(text(over).replace(/\d+ (AM|PM)/g, '')) && text(over).includes('was played on Saturday, December 19') && !text(over).includes('Where to watch'), 'a game already played says so, and never its score', text(over).slice(0, 300))
   expect(over.includes('content="noindex"') && !over.includes('BroadcastEvent'), 'and leaves the search results')
@@ -129,8 +137,8 @@ console.log('Who may find them')
   expect(lostPage('es', open).includes('noindex') && text(lostPage('es', open)).includes('Este partido no está en nuestro calendario'), 'an address that leads nowhere says so')
   const map = sitemap([...rows, row(7, '2026-12-23T15:00:00Z', HULL, LIVERPOOL, { status: { long: '', short: 'FT', elapsed: 90 } })], '2026-12-23', 5, open, now)
   const places = [...map.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
-  expect(places.includes(`https://site.test${PATH}`) && places.includes('https://site.test/futbol') && places.includes('https://site.test/soccer/2026-12-27') && !places.some((p) => /-(7|902)$/.test(p)), 'the list of pages has the days and the games ahead, in both languages', places.join(' '))
-  expect(places.length === new Set(places).size && places.length % 2 === 0 && count(map, /<url>/g) === count(map, /<\/url>/g), 'each once')
+  expect(places.includes(`https://site.test${PATH}`) && places.includes('https://site.test/futbol') && places.includes('https://site.test/fr/soccer') && places.includes('https://site.test/soccer/2026-12-27') && !places.some((p) => /-(7|902)$/.test(p)), 'the list of pages has the days and the games ahead, in every language', places.join(' '))
+  expect(places.length === new Set(places).size && places.length % 3 === 0 && count(map, /<url>/g) === count(map, /<\/url>/g), 'each once')
 }
 
 console.log('At the door')

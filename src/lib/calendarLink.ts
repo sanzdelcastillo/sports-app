@@ -41,7 +41,7 @@ export function calendarLink(follows: string[], country: Country, site = SITE_UR
   const keptTeams = numeric(teams).slice(0, MAX_IN_CALENDAR - keptLeagues.length)
   const key = [keptTeams.length ? `teams=${keptTeams.join(',')}` : '', keptLeagues.length ? `leagues=${keptLeagues.join(',')}` : '', `country=${country}`].filter(Boolean).join('&')
   const voice = pickedVoice() === voiceNow() ? pickedVoice() : null
-  const query = [key, language() === 'es' ? 'lang=es' : '', voice ? `voice=${voice}` : ''].filter(Boolean).join('&')
+  const query = [key, language() === 'en' ? '' : `lang=${language()}`, voice ? `voice=${voice}` : ''].filter(Boolean).join('&')
   const https = `${site}/calendar.ics?${query}`
   const webcal = https.replace(/^https?:/, 'webcal:')
   return {

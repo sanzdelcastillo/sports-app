@@ -1,7 +1,8 @@
 import { FAMOUS_BY_ID } from '../data/famous'
 import type { Team } from '../domain/types'
-import { teamName } from './names'
+import { plainName, teamName } from './names'
 import { searchWords } from './text'
+import { language } from './words'
 
 /** Teams outside the famous list rank after every famous one. */
 const UNRANKED = 10_000
@@ -11,17 +12,21 @@ interface Card {
   names: string[]
   also: string[]
   rank: number
+  /** The names are those of one language. */
+  tongue: string
 }
 
 const cards = new WeakMap<Team, Card>()
 
 function cardOf(team: Team): Card {
   let card = cards.get(team)
-  if (!card) {
+  if (card?.tongue !== language()) {
     const famous = FAMOUS_BY_ID.get(team.providerId)
     // A short form counts only where it is one fans use; one we made up from the name ("MAN") would jump the queue.
     const code = famous?.code ?? (/^t\d+$/.test(team.id) ? '' : team.shortName)
-    card = { names: [...new Set([team.name, teamName(team)].map(searchWords))], also: [...(famous?.also ?? []), code].map(searchWords).filter(Boolean), rank: famous?.rank ?? UNRANKED }
+    // "Canada (F)" on the screen, "canada féminin" in the search box.
+    const spoken = team.women && language() === 'fr' ? [`${plainName(team)} féminine`, `${plainName(team)} femmes`] : []
+    card = { names: [...new Set([team.name, teamName(team), ...spoken].map(searchWords))], also: [...(famous?.also ?? []), code].map(searchWords).filter(Boolean), rank: famous?.rank ?? UNRANKED, tongue: language() }
     cards.set(team, card)
   }
   return card

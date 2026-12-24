@@ -139,7 +139,7 @@ struct Hour: View {
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(moment.hour(game)).font(.display(size)).monospacedDigit().foregroundStyle(Ink.text)
-                Text(moment.half(game)).font(.mono(max(9, size * 0.29))).foregroundStyle(Ink.muted)
+                if !moment.half(game).isEmpty { Text(moment.half(game)).font(.mono(max(9, size * 0.29))).foregroundStyle(Ink.muted) }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -188,10 +188,10 @@ struct LaterGame: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            let when = moment.isOn(game) ? moment.plan.words.live : "\(moment.day(game, short: true)) \(moment.hour(game)) \(moment.half(game))"
+            let when = moment.when(game, short: true)
             // The narrow letters: day, hour and channel have to share one short line.
             Text(game.channel.isEmpty ? when : "\(when) · \(game.channel)").font(.display(12, bold: false)).textCase(.uppercase).foregroundStyle(Ink.muted).lineLimit(1).minimumScaleFactor(0.85)
-            Text("\(game.home) vs \(game.away)").font(.display(15, bold: false)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.75)
+            Text(moment.sides(game)).font(.display(15, bold: false)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.75)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)

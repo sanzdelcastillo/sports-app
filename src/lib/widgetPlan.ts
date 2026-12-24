@@ -16,7 +16,7 @@ export interface WidgetPlan {
   zone?: string
   /** Where the widget looks for moved kickoffs by itself. Missing while the fan follows nothing. */
   feed?: { url: string; whole: boolean }
-  words: Record<'live' | 'today' | 'tomorrow' | 'next' | 'unset' | 'none' | 'pick', string>
+  words: Record<'live' | 'today' | 'tomorrow' | 'next' | 'unset' | 'none' | 'pick' | 'versus', string>
   games: WidgetGame[]
 }
 
@@ -73,6 +73,7 @@ export function widgetPlan(fixtures: Fixture[], subscribed: DestinationId[], fee
       unset: t('Channel not set yet'),
       none: t('No games in the next two weeks'),
       pick: t('Pick your teams in Pitchside'),
+      versus: t('vs'),
     },
     games: feed ? games.slice(0, MOST).map((f) => widgetGame(f, subscribed)) : [],
   }

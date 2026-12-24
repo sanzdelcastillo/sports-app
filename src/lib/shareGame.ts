@@ -22,7 +22,7 @@ const PLAIN = { country: 'us', zone: 'America/New_York' }
 export function gameChatUrl(fixture: Fixture): string {
   const { country } = currentBook()
   const zone = currentZone()
-  const asked = [language() === 'es' ? 'l=es' : '', country === PLAIN.country ? '' : `c=${country}`, zone === PLAIN.zone ? '' : `z=${zone}`].filter(Boolean)
+  const asked = [language() === 'en' ? '' : `l=${language()}`, country === PLAIN.country ? '' : `c=${country}`, zone === PLAIN.zone ? '' : `z=${zone}`].filter(Boolean)
   return gameShareUrl(fixture) + (asked.length ? `?${asked.join('&')}` : '')
 }
 

@@ -26,13 +26,13 @@ On a computer without a terminal habit, double-click `start-pitchside.command` (
 ## Check it
 
 ```bash
-npm test         # the app's rules, the server's rules, the iPhone-only parts and the Spanish, without a connection
+npm test         # the app's rules, the server's rules, the iPhone-only parts, the Spanish and the French, without a connection
 npm run lint
 npm run build    # type check and bundle
 npm run check:doors   # which "Open in…" buttons open the service's own iPhone app (needs a connection)
 ```
 
-`scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. `scripts/validate-guide.ts` reads the pages for search engines. `scripts/validate-words.ts` reads the code for phrases without Spanish, words on a screen that skip the list, and Spanish nobody uses. A new repair gets a new check.
+`scripts/validate-access.ts` has a check for every fault found in the December 2026 audit. `scripts/validate-phone.ts` runs the phone-only code against a pretend iPhone. `scripts/validate-guide.ts` reads the pages for search engines. `scripts/validate-goals.ts` plays whole games past the lookout for goal alerts. `scripts/validate-words.ts` reads the code for phrases without Spanish or French, words on a screen that skip the list, and Spanish nobody uses. A new repair gets a new check.
 
 ## Screens
 
@@ -48,8 +48,8 @@ npm run check:doors   # which "Open in…" buttons open the service's own iPhone
 | Tables | Every league table, its top scorers and its assists: yours first, any other by league, country or club |
 | Game | Before: who is out and past meetings. During and after: running score, lineups, table and form. Always: where to watch, share card, calendar |
 | Following | Search or browse any club, country, competition or player. Men's and women's |
-| My apps | The country the fan watches in, English or Spanish commentary, and the streaming apps and TV packages they pay for |
-| News | Headlines about your teams: BBC Sport and Sky Sports, or AS México, AS and ESPN Deportes in Spanish |
+| My apps | The country the fan watches in, the language of the commentary, and the streaming apps and TV packages they pay for |
+| News | Headlines about your teams: BBC Sport and Sky Sports; in Spanish AS México, AS and ESPN Deportes; in French La Presse, RDS and RMC Sport |
 | Player | This season, every past season, career goals |
 | Games that overlap | One to watch live, the rest to catch up on |
 | Your games in your calendar | One calendar that keeps itself up to date, for Apple, Google or any other |
@@ -69,8 +69,9 @@ The phone never talks to the data source. It asks Pitchside's own server files i
 | `/api/broadcasts` | The channels listed for each game, a whole day in one trip |
 | `/calendar.ics` (`/api/calendar`) | A fan's calendar, read again by their phone every few hours |
 | `/api/kickoffs` | The next two weeks of kickoff alerts, read by the iPhone app while it is closed |
+| `/api/goals` | Goal alerts and the score on the lock screen. Says `{"on":false}` and does nothing until they are switched on, see below |
 | `/api/game` | What a chat shows for a shared game: a picture and a line of text. `vercel.json` sends only the chats' own readers there; people get the app |
-| `/soccer`, `/futbol`, `/sitemap.xml`, `/robots.txt` (`/api/game?as=…`) | Pages a search engine can read: one for every game and one for each of the next ten days. Hidden from search engines until `PITCHSIDE_ADDRESS` is set |
+| `/soccer`, `/futbol`, `/fr/soccer`, `/sitemap.xml`, `/robots.txt` (`/api/game?as=…`) | Pages a search engine can read: one for every game and one for each of the next ten days. Hidden from search engines until `PITCHSIDE_ADDRESS` is set |
 | `/api/ahead` | Everything a fan has ahead, for "My soccer bill" |
 | `/api/news`, `/api/career`, `/api/ics` | Headlines, career totals from Wikipedia, calendar files |
 
@@ -121,15 +122,17 @@ Every day and time goes through `src/lib/time.ts`, which follows the phone, or t
 
 ## Words
 
-The app speaks English and Spanish: whichever comes first on the phone's own list, or the one picked in Settings. Choosing the other one starts the page again.
+The app speaks English, Spanish and French: whichever comes first on the phone's own list, or the one picked in Settings. Choosing another one starts the page again.
 
-- English is written where it is used, `t('Hide scores')`, and doubles as the name its Spanish is kept under in `src/words/es.ts`. A phrase without Spanish does not build.
+- English is written where it is used, `t('Hide scores')`, and doubles as the name its Spanish and its French are kept under, in `src/words/es.ts` and `fr.ts`. A phrase missing in either does not build.
 - `{blanks}` are filled in by the caller. `tn()` is for phrases that change with a number, `count()` for "3 teams", `<Rich>` for a link inside a sentence. A bar tells two meanings of the same English apart: `'Watch|tab'` reads "Watch" and has a Spanish of its own.
-- Names from the data source (countries, clubs, competitions, injuries, time zones) are in `src/words/es-names.ts` and read through `src/lib/names.ts`. One that is missing shows in English instead of breaking anything. Search takes both languages.
+- Names from the data source (countries, clubs, competitions, injuries, time zones) are in `src/words/es-names.ts` and `fr-names.ts` and read through `src/lib/names.ts`. One that is missing shows in English instead of breaking anything. Search takes the fan's language and English.
 - Dates, times and numbers follow the language too, in `src/lib/time.ts`.
 - With both to choose from, a broadcast in Spanish comes first for someone reading in Spanish.
-- The server writes calendars, alerts and headlines in the language the address asks for (`&lang=es`).
+- The server writes calendars, alerts and headlines in the language the address asks for (`&lang=es`, `&lang=fr`).
 - The Spanish is for Mexico and for Spanish speakers in the U.S. and Canada: "tú", and the words of Mexican soccer. Computers are not fans; have someone who grew up with it read new phrases.
+- The French is for Quebec and the rest of French-speaking Canada: "vous", "soccer", the 24-hour clock ("19 h 30") and the words of Quebec's sports pages. `src/lib/words.ts` ties small words to the name after them ("au Canada", "d'Arsenal") and keeps a colon on its line, so `fr.ts` can be written plainly.
+- A fourth language needs: its two files in `src/words/`, one line each in `src/lib/words.ts`, `language.ts`, `names.ts` and `src/server/calendar.ts` and `guide.ts` (the type check names them all), its papers in `api/news.js`, and its folder of `.strings` beside `es.lproj` in `ios/App/App` and `ios/App/Widget`.
 
 ## Hidden scores
 
@@ -145,11 +148,26 @@ There is no account. Teams, players, apps and settings are saved on the phone. T
 
 Pushing to a branch named `iphone/…` builds the iPhone app on a cloud Mac and walks a new fan through it on a simulated iPhone (`.github/workflows/iphone.yml`, `.github/iphone/Walk.swift`). The pictures land on the branches `iphone-pictures` and `iphone-pictures-small`. `walk.sh` also turns the phone dark and lets a kickoff alert ring and a game move while the app is closed. No Apple account needed.
 
-Shorter runs exist for a branch with one of these in its name: `only-widget` tries the widget, `only-new` the widget, the newest screens and the largest letters, `only-siri` the evening note and Siri (on iOS 26.2, because later simulated iPhones run no app's question), `only-old` the oldest iOS that can install the app (16.4, the one Vite builds for), and `only-first` opens the app for the first time again and again, also with its first load spoiled on purpose. On an older Mac the whole walk needs two runs, `first` and `second`. A run is cancelled when no Mac is free within 15 minutes: start it again from the Actions page, or add `intel` to the branch's name for an older, slower Mac that is usually free (its pictures land on `iphone-pictures-intel`).
+Shorter runs exist for a branch with one of these in its name: `only-widget` tries the widget, `only-new` the widget, the newest screens and the largest letters, `only-goals` a goal alert and the score on the lock screen, `only-siri` the evening note and Siri (on iOS 26.2, because later simulated iPhones run no app's question), `only-old` the oldest iOS that can install the app (16.4, the one Vite builds for), and `only-first` opens the app for the first time again and again, also with its first load spoiled on purpose. On an older Mac the whole walk needs two runs, `first` and `second`. A run is cancelled when no Mac is free within 15 minutes: start it again from the Actions page, or add `intel` to the branch's name for an older, slower Mac that is usually free (its pictures land on `iphone-pictures-intel`).
 
 `ios/App/Widget/` is the Home Screen widget. The app leaves it a plan of the week (`src/lib/widgetPlan.ts`), and between visits it asks `/api/kickoffs` for the next two weeks.
 
 `src/native/` holds what only happens there: kickoff alerts, the share sheet, links and files. `ios/App/App/PageViewController.swift` starts the page again when its first screen does not come: Capacitor alone would leave the app empty. `ios/App/App/KickoffRefresh.swift` keeps the alerts right between visits, at moments iOS chooses. Everything the fan chose is kept twice, because iPhones sometimes clear a web view's storage (`src/lib/storage.ts`). `ios/App/App/PrivacyInfo.xcprivacy` is the privacy file Apple requires; review it when accounts, payments or crash reports arrive.
+
+## Goal alerts, and the score on the lock screen
+
+Built, tried on simulated iPhones, and switched off. With them on, a fan can ask for goals, red cards, half-time and full time, and lineups of the teams they follow (Settings), and put one game's running score on the lock screen (the game's page). Neither shows in the app before our server says that they are on.
+
+`/api/goals?about=watch` runs every minute and looks at the live games four times (`api/_watch.js`). `src/server/goalWatch.ts` decides what is news: it waits a few seconds for the scorer's name, takes back a goal the video review refuses, and never repeats itself. `src/server/goalNotes.ts` writes the words in each fan's language. `api/_push.js` hands them to Apple, and to nobody else. A fan who hides scores gets the lineups only, and a game saved for later stays quiet. `api/_phones.js` keeps the address Apple gave a phone and the teams it follows, forgets a phone that has not been heard of for 45 days, and forgets it at once when the fan switches the alerts off.
+
+To switch them on:
+
+1. Vercel Pro ($20 a month): the free plan runs a clock only once a day.
+2. In Vercel, Storage, add Upstash for Redis to the project. It puts its two addresses into the settings by itself.
+3. In the Apple Developer account, make a key for Apple Push Notifications. Put it into Vercel's settings as `APNS_KEY`, with `APNS_KEY_ID` and `APNS_TEAM_ID`. Add a long random word as `CRON_SECRET`.
+4. In `vercel.json`: `"crons": [{ "path": "/api/goals?about=watch", "schedule": "* * * * *" }]`. Not before step 1: on the free plan it stops every release.
+5. In `ios/App/App/App.entitlements`, `aps-environment` becomes `production` for the store (Xcode does it by itself when it signs for the store).
+6. The phone's address and the teams it follows are now kept on our server: say so in the privacy policy, in `PrivacyInfo.xcprivacy` and in Apple's privacy questions. Settings says it already.
 
 ## Design
 

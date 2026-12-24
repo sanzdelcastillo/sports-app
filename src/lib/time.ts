@@ -22,12 +22,16 @@ export function setZone(picked: string | null): void {
   zone = picked ?? phoneZone()
 }
 
-/** "EST" where a zone has letters people know it by. In Spanish only the U.S. and Canada: Mexico does not say "CST". */
+/** "EST" where a zone has letters people know it by. Outside English only the U.S. and Canada: Mexico does not say "CST". */
 function letters(at: Date, timeZone: string): string {
   const parts = formatter(timeZone, 'letters', { timeZoneName: 'short' }, 'en-US').formatToParts(at)
   const short = parts.find((p) => p.type === 'timeZoneName')?.value ?? ''
-  return /^(GMT|UTC)[+-]/.test(short) || (language() === 'es' && !hasShortName(timeZone)) ? '' : short
+  return /^(GMT|UTC)[+-]/.test(short) || (language() !== 'en' && !hasShortName(timeZone)) ? '' : short
 }
+
+/** The same in French Canada, summer and winter: "HE", heure de l'Est. The other zones have no letters a fan would know. */
+const FRENCH_LETTERS: Record<string, string> = { E: 'HE', C: 'HC', M: 'HR', P: 'HP', A: 'HA', N: 'HT' }
+const lettersShown = (short: string) => (language() === 'fr' ? (FRENCH_LETTERS[/^([ECMPAN])[SD]T$/.exec(short)?.[1] ?? ''] ?? '') : short)
 
 /** Whose clock the times follow, for a sentence: "EST" or "Madrid time", "hora del Este" or "hora de Madrid". */
 export function zoneName(now = new Date(), timeZone = zone): string {
@@ -54,9 +58,18 @@ function formatter(timeZone: string, kind: string, options: Intl.DateTimeFormatO
   return made
 }
 
-/** Phones differ in small things: a space that does not break, "a. m.", a full stop after "sáb". One way everywhere. */
+/**
+ * Phones differ in small things: a space that does not break, "a. m.", a full stop after "sáb". One way everywhere.
+ * French keeps its full stops ("sam. 26 déc.") and says "1er janvier".
+ */
 const tidy = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ').replace(/([ap])\. ?m\./, '$1.m.')
-const bare = (text: string) => tidy(text).replace(/\./g, '')
+const bare = (text: string) => (language() === 'fr' ? tidy(text).replace(/^1 /, '1er ') : tidy(text).replace(/\./g, ''))
+
+/** "19 h 30" and "20 h", on one line. Put together here, because phones write it in several ways. */
+const frenchClock = (time24: string) => {
+  const [hour, minute] = time24.split(':')
+  return `${Number(hour)}\u00a0h${minute === '00' ? '' : `\u00a0${minute}`}`
+}
 
 export function formatKickoff(
   iso: string,
@@ -65,19 +78,20 @@ export function formatKickoff(
   const date = parseUtc(iso)
   const weekday = bare(formatter(timeZone, 'weekday', { weekday: 'short' }).format(date))
   const monthDay = bare(formatter(timeZone, 'monthDay', { month: 'short', day: 'numeric' }).format(date))
-  const clock = tidy(formatter(timeZone, 'clock', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date))
+  const time24 = formatter(timeZone, 'time24', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'en-GB').format(date)
+  const clock = language() === 'fr' ? frenchClock(time24) : tidy(formatter(timeZone, 'clock', { hour: 'numeric', minute: '2-digit', hour12: true }).format(date))
   return {
-    /** "7:30 AM EST". */
+    /** "7:30 AM EST", "19 h 30 HE". */
     time:
-      language() === 'es'
-        ? [clock, letters(date, timeZone)].filter(Boolean).join(' ')
-        : tidy(formatter(timeZone, 'time', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date)),
+      language() === 'en'
+        ? tidy(formatter(timeZone, 'time', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date))
+        : [clock, lettersShown(letters(date, timeZone))].filter(Boolean).join(' '),
     /** The same without the time zone, for tight spots. */
     clock,
     /** "19:30", for sorting and for the parts of a day. */
-    time24: formatter(timeZone, 'time24', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'en-GB').format(date),
+    time24,
     /** "Sat, Dec 26", or "sáb 26 dic", small so it fits inside a sentence. */
-    day: language() === 'es' ? `${weekday} ${monthDay}` : `${weekday}, ${monthDay}`,
+    day: language() === 'en' ? `${weekday}, ${monthDay}` : `${weekday} ${monthDay}`,
     monthDay,
     dateKey: formatter(timeZone, 'dateKey', { year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA').format(date),
     weekday,
@@ -94,8 +108,11 @@ export function dayLabel(iso: string, now = new Date(), timeZone = zone): string
 
 /** A calendar day (YYYY-MM-DD) in words: "December 21, 2026". */
 export function longDay(day: string): string {
-  return formatter('UTC', 'longDay', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${day}T12:00:00Z`))
+  return firstOf(formatter('UTC', 'longDay', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(`${day}T12:00:00Z`)))
 }
+
+/** "1 janvier" is "1er janvier". */
+const firstOf = (text: string) => (language() === 'fr' ? text.replace(/^1 /, '1er ') : text)
 
 /** The day out of Wikipedia's own note, "19:42, 20 December 2026 (UTC)" or "match played 20 December 2026", as the app writes days. */
 export function wikiDay(note: string | null | undefined): string {
@@ -106,13 +123,13 @@ export function wikiDay(note: string | null | undefined): string {
 
 /** The same without the year: "December 21". */
 export function monthAndDay(day: string): string {
-  return formatter('UTC', 'monthAndDay', { month: 'long', day: 'numeric' }).format(new Date(`${day}T12:00:00Z`))
+  return firstOf(formatter('UTC', 'monthAndDay', { month: 'long', day: 'numeric' }).format(new Date(`${day}T12:00:00Z`)))
 }
 
 /** "Saturday, Dec 26", "Sábado 26 dic": the heading of a day. */
 export function longWeekday(day: string): string {
   const { monthDay } = formatKickoff(`${day}T12:00:00Z`, 'UTC')
-  return language() === 'es' ? `${weekdayOf(day, 'long')} ${monthDay}` : `${weekdayOf(day, 'long')}, ${monthDay}`
+  return language() === 'en' ? `${weekdayOf(day, 'long')}, ${monthDay}` : `${weekdayOf(day, 'long')} ${monthDay}`
 }
 
 /** The name of a calendar day: "Saturday", or "Sat" for a small button. */

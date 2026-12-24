@@ -88,6 +88,7 @@ const phrases = {
   Home: 'Local',
   Away: 'Visitante',
   v: 'vs',
+  vs: 'vs',
   Moved: 'Nueva hora',
   'Moved, was {time}': 'Nueva hora, antes {time}',
   'Was {day} {time}': 'Antes: {day}, {time}',
@@ -376,9 +377,16 @@ const phrases = {
   '{competition} qualifying': 'Fase previa de la {competition}',
   'European qualifying': 'Fase previa europea',
   'European playoff': 'Playoff por Europa',
+  'Champions League': 'Champions League',
+  'Europa League': 'Europa League',
+  'Conference League': 'Conference League',
+  'Champions Cup': 'Copa de Campeones',
+  'AFC Champions League': 'Champions League de la AFC',
+  'AFC Champions League Two': 'Champions League Two de la AFC',
 
   /* ---------- Following ---------- */
   Follow: 'Seguir',
+  'Following|state': 'Siguiendo',
   'Follow all': 'Seguir toda',
   'Unfollow {name}': 'Dejar de seguir a {name}',
   'Tap to unfollow': 'Toca para dejar de seguir',
@@ -697,6 +705,8 @@ const phrases = {
   'Add it once. Every game of the {things} you follow shows up for the rest of the season, with where to watch. When a kickoff moves or a channel is announced, your calendar changes by itself.':
     'Agrégalo una vez. Todos los partidos de lo que sigues ({things}) aparecen por el resto de la temporada, con dónde verlos. Si un partido cambia de hora o se anuncia su canal, tu calendario se corrige solo.',
   'Add to {calendar}': 'Agregar a {calendar}',
+  'Apple Calendar': 'Calendario de Apple',
+  'Google Calendar': 'Google Calendar',
   'Copy the address (Outlook and others)': 'Copiar la dirección (Outlook y otros)',
   'Copied. In your calendar, look for “add by URL” or “subscribe from web”, and paste it there.': 'Copiada. En tu calendario busca “agregar desde URL” o “suscribirse desde la web” y pégala ahí.',
   'Copying did not work. Press and hold the address below to select it.': 'No se pudo copiar. Mantén presionada la dirección de abajo para seleccionarla.',
@@ -855,6 +865,7 @@ const phrases = {
 
   /* ---------- Services: names ---------- */
   'Cable or satellite TV': 'TV por cable o satélite',
+  Cable: 'Cable',
   'DAZN+ (with Fubo Sports)': 'DAZN+ (con Fubo Sports)',
   'Sky Sports (Sky or izzi)': 'Sky Sports (Sky o izzi)',
   'Pay TV (izzi, Totalplay, Megacable…)': 'TV de paga (izzi, Totalplay, Megacable…)',
@@ -1084,8 +1095,8 @@ const phrases = {
   'Kickoffs, scores, lineups, statistics, injuries, tables and top scorers come from API-Football. A game that moves is moved here within minutes of their list.':
     'Los horarios, marcadores, alineaciones, estadísticas, lesionados, tablas y goleadores vienen de API-Football. Si un partido cambia de hora, aquí cambia minutos después que en su lista.',
   'News and players': 'Noticias y jugadores',
-  'Headlines come from BBC Sport, Sky Sports, AS and ESPN Deportes. Tap one to read the story on their own site.':
-    'Los titulares vienen de BBC Sport, Sky Sports, AS y ESPN Deportes. Toca uno para leer la nota en su propio sitio.',
+  'Headlines come from BBC Sport and Sky Sports, in Spanish from AS and ESPN Deportes, and in French from La Presse, RDS and RMC Sport. Tap one to read the story on their own site.':
+    'Los titulares vienen de AS y ESPN Deportes; en inglés, de BBC Sport y Sky Sports; en francés, de La Presse, RDS y RMC Sport. Toca uno para leer la nota en su propio sitio.',
   'Career totals come from Wikipedia, whose readers keep them up to date.': 'Los totales de carrera vienen de Wikipedia, donde los propios lectores los actualizan.',
   'Crests, pictures and letters': 'Escudos, fotos y letras',
   'Club crests and player pictures belong to their owners and are shown only to tell teams and players apart. Pitchside is not connected with any league, club or broadcaster.':
@@ -1107,6 +1118,7 @@ const phrases = {
   /* ---------- Pages for search engines (src/server/guide.ts). In Spanish the clocks are Mexico City's and New York's ---------- */
   'Eastern: New York, Toronto': 'Este: Nueva York, Miami',
   'Pacific: Los Angeles, Vancouver': 'Pacífico: Los Ángeles, Tijuana',
+  'Atlantic: Halifax, Moncton': 'Atlántico: Halifax, Moncton',
   'Central: Chicago, Winnipeg': 'Centro de EE. UU.: Chicago, Houston',
   'Mountain: Denver, Calgary': 'Montaña: Denver',
   'Mexico City': 'Ciudad de México',

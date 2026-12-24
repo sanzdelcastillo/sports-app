@@ -90,7 +90,10 @@
 		8E8827448A25562ADE8CD07F /* PitchsideWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PitchsideWidget.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		9DA4CE71AC7DDC640A103C80 /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A1B2C3D42FED79650016851F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		ACA04B66658A37E149DC335A /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		B227EFFDF90CB35CC3894926 /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		C84383A78FF40C9BAC1E1F28 /* BarlowCondensed-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "BarlowCondensed-Bold.ttf"; sourceTree = "<group>"; };
 		C9DA3018F3256CFBEF58123E /* LiveScorePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveScorePlugin.swift; sourceTree = "<group>"; };
 		CABEFC4C718F6EB3A98996BA /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -284,6 +287,7 @@
 				en,
 				Base,
 				es,
+				fr,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -376,6 +380,7 @@
 			children = (
 				71EAAFA0A97ACF2892C7CF0D /* en */,
 				0495FECA009467855886681C /* es */,
+				B227EFFDF90CB35CC3894926 /* fr */,
 			);
 			name = AppShortcuts.strings;
 			sourceTree = "<group>";
@@ -401,6 +406,7 @@
 			children = (
 				FA96BD25E765F9BAFB1801B3 /* en */,
 				6F22EB938E0F240DCD9FF7C4 /* es */,
+				9DA4CE71AC7DDC640A103C80 /* fr */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -410,6 +416,7 @@
 			children = (
 				6FA39B83AB30EEE0528C1F33 /* en */,
 				CABEFC4C718F6EB3A98996BA /* es */,
+				ACA04B66658A37E149DC335A /* fr */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -431,7 +438,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.18.10;
+				MARKETING_VERSION = 1.19.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pitchside.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -563,7 +570,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.18.10;
+				MARKETING_VERSION = 1.19.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pitchside.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -586,7 +593,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.18.10;
+				MARKETING_VERSION = 1.19.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pitchside.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -609,7 +616,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.18.10;
+				MARKETING_VERSION = 1.19.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.pitchside.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

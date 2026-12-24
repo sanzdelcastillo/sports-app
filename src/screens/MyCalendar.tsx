@@ -48,7 +48,7 @@ export function MyCalendar() {
 
   const apple = (
     <a key="apple" className={`cta wide${appleFirst() ? '' : ' secondary'}`} href={link.webcal} onClick={done}>
-      {t('Add to {calendar}', { calendar: 'Apple Calendar' })}
+      {t('Add to {calendar}', { calendar: t('Apple Calendar') })}
     </a>
   )
   const google = (
@@ -63,7 +63,7 @@ export function MyCalendar() {
         openService(event, link.google)
       }}
     >
-      {t('Add to {calendar}', { calendar: 'Google Calendar' })}
+      {t('Add to {calendar}', { calendar: t('Google Calendar') })}
     </a>
   )
   const coming = week.fixtures.filter((f) => f.status !== 'final' && f.status !== 'postponed')

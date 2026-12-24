@@ -22,6 +22,9 @@
     { "source": "/futbol", "destination": "/api/game?as=day&l=es" },
     { "source": "/futbol/:day", "destination": "/api/game?as=day&l=es&day=:day" },
     { "source": "/futbol/:day/:slug", "destination": "/api/game?as=page&l=es&day=:day&slug=:slug" },
+    { "source": "/fr/soccer", "destination": "/api/game?as=day&l=fr" },
+    { "source": "/fr/soccer/:day", "destination": "/api/game?as=day&l=fr&day=:day" },
+    { "source": "/fr/soccer/:day/:slug", "destination": "/api/game?as=page&l=fr&day=:day&slug=:slug" },
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
   ]
 }

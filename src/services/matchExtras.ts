@@ -247,13 +247,13 @@ export function placeOf(note: string | undefined): { kind: PlaceKind; label: str
   const early = /qualif|play-? ?offs?/.test(n)
   if (/libertadores|libc/.test(n)) return early ? { kind: 'second', label: t('{competition} qualifying', { competition: 'Copa Libertadores' }) } : { kind: 'top', label: 'Copa Libertadores' }
   if (/gulf club/.test(n)) return { kind: 'third', label: 'Gulf Club Champions League' }
-  if (/afc champions league 2/.test(n)) return { kind: 'third', label: 'AFC Champions League Two' }
+  if (/afc champions league 2/.test(n)) return { kind: 'third', label: said('AFC Champions League Two') }
   if (/champions league|champions cup/.test(n)) {
     const name = /afc/.test(n) ? 'AFC Champions League' : /champions cup/.test(n) ? 'Champions Cup' : 'Champions League'
-    return early ? { kind: 'second', label: t('{competition} qualifying', { competition: name }) } : { kind: 'top', label: name }
+    return early ? { kind: 'second', label: t('{competition} qualifying', { competition: said(name) }) } : { kind: 'top', label: said(name) }
   }
-  if (/europa league/.test(n)) return { kind: 'second', label: early ? t('{competition} qualifying', { competition: 'Europa League' }) : 'Europa League' }
-  if (/conference league/.test(n)) return { kind: 'third', label: 'Conference League' }
+  if (/europa league/.test(n)) return { kind: 'second', label: early ? t('{competition} qualifying', { competition: said('Europa League') }) : said('Europa League') }
+  if (/conference league/.test(n)) return { kind: 'third', label: said('Conference League') }
   if (/promotion/.test(n)) return early ? { kind: 'playoff', label: t('Promotion playoff') } : { kind: 'up', label: t('Promotion') }
   if (/^qualifying$/.test(n)) return { kind: 'second', label: t('European qualifying') }
   if (/^play-?offs?$/.test(n)) return { kind: 'third', label: t('European playoff') }

@@ -48,7 +48,7 @@ function draw(game: Fixture, zone: string, where: string): string {
   const kick = formatKickoff(game.kickoffUtc, zone)
   const noTime = game.statusDetail === 'Time TBD'
   const off = game.status === 'postponed'
-  const middle = off ? said(game.statusDetail ?? 'Postponed') : noTime ? 'vs' : kick.clock
+  const middle = off ? said(game.statusDetail ?? 'Postponed') : noTime ? t('vs') : kick.clock
   const under = off || noTime ? '' : zoneName(new Date(game.kickoffUtc), zone)
   const league = leagueName(game.leagueId).toUpperCase()
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">

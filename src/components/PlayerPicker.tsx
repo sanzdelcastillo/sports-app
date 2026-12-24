@@ -25,7 +25,7 @@ function FollowButton({ player }: { player: FollowedPlayer }) {
       disabled={full}
       onClick={() => (on ? unfollowPlayer(player.id) : followPlayer(player))}
     >
-      {on ? t('Following') : full ? t('Full') : t('Follow')}
+      {on ? t('Following|state') : full ? t('Full') : t('Follow')}
     </button>
   )
 }

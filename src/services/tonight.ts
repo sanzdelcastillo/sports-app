@@ -43,10 +43,10 @@ export function whenWord(offset: number, now = new Date()): string {
   return offset === 1 ? t('tomorrow') : t('on {weekday}', { weekday: dayName(offset, now) })
 }
 
-/** The day alone, as it is written inside a sentence: "Saturday", "sábado". */
+/** The day alone, as it is written inside a sentence: "Saturday", "sábado", "samedi". */
 export function dayName(offset: number, now = new Date()): string {
   const day = weekdayOf(dayFromNow(offset, now), 'long')
-  return language() === 'es' ? day.toLowerCase() : day
+  return language() === 'en' ? day : day.toLowerCase()
 }
 
 /** Every competition somebody shows in the fan's country, by the data source's number. */

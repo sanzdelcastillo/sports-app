@@ -26,6 +26,14 @@ const FEEDS = {
     // Mostly the women's game; each story says so itself.
     { source: 'AS', url: 'https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/subsection/femenino/' },
   ],
+  // /api/news?lang=fr
+  fr: [
+    { source: 'La Presse', url: 'https://www.lapresse.ca/sports/soccer/rss' },
+    // Its hours are in universal time, whatever they say behind them ("20:45:57 -0400" was 3:45 in the afternoon in Montreal).
+    { source: 'RDS', url: 'https://www.rds.ca/arc/outboundfeeds/rss/category/soccer/?outputType=xml', universal: true },
+    // Among its stories are pages about a club or a player ("_DN-"), which are no news.
+    { source: 'RMC Sport', url: 'https://rmcsport.bfmtv.com/rss/football/', only: /_A[NV]-/ },
+  ],
 }
 const UA = 'Pitchside/1.0 (news headlines; contact via app settings)'
 const MAX_ITEMS = 80
@@ -74,7 +82,7 @@ export function pictureOf(block) {
 
 /**
  * Phone-sized versions of a publisher's picture: a small one for list rows and a wide one for the top story.
- * BBC feeds point at a 240px file (sometimes a heavy PNG), Sky at a 1920px one and AS at the original. These picture
+ * BBC feeds point at a 240px file (sometimes a heavy PNG), Sky at a 1920px one, RDS at a 1400px one and AS at the original. These picture
  * servers accept other sizes in the address, and the BBC's also serves the lighter WebP format when ".webp" is added.
  * Anything else is passed through unchanged.
  */
@@ -88,21 +96,26 @@ export function sizedPictures(url) {
   m = url.match(/^(https:\/\/e\d*\.365dm\.com\/\d+\/\d+\/)\d+x\d+(\/.+)$/)
   if (m) return { image: `${m[1]}384x216${m[2]}`, imageLarge: `${m[1]}768x432${m[2]}` }
   if (/^https:\/\/img\.asmedia\.epimg\.net\/resizer\/v2\/[^?#]+\?auth=[0-9a-f]+$/.test(url)) return { image: `${url}&width=360`, imageLarge: `${url}&width=768` }
+  m = url.match(/^(https:\/\/www\.rds\.ca\/resizer\/v2\/[^?#]+\?auth=[0-9a-f]+&smart=true)&width=\d+&height=\d+$/)
+  if (m) return { image: `${m[1]}&width=360`, imageLarge: `${m[1]}&width=768` }
+  // La Presse makes a few widths only, and WebP of each.
+  m = url.match(/^(https:\/\/mobile-img\.lpcdn\.ca\/v2\/)924x(\/.+)\.jpg$/)
+  if (m) return { image: `${m[1]}357x${m[2]}.webp`, imageLarge: `${m[1]}924x${m[2]}.webp` }
   return { image: url, imageLarge: url }
 }
 
 /** Spanish papers file a story under its subjects: "Fútbol femenino", "Real Madrid femenino". */
 const WOMENS_SUBJECT = /<category>[^<]*\bfemen(in|il)/i
 
-/** Parse an RSS 2.0 document into plain headline records. Exported for the validation script. */
-export function parseRss(xml, source) {
+/** Parse an RSS 2.0 document into plain headline records. `universal`: the feed's hours are UTC, not what they claim. Exported for the validation script. */
+export function parseRss(xml, source, universal = false) {
   const items = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) ?? []
   return items
     .map((block) => {
       const title = tag(block, 'title')
       const link = tag(block, 'link') || (block.match(/<link[^>]*href="([^"]+)"/i)?.[1] ?? '')
       const published = tag(block, 'pubDate') || tag(block, 'dc:date')
-      const ts = published ? Date.parse(published) : NaN
+      const ts = published ? Date.parse(universal ? published.replace(/[+-]\d{4}$/, '+0000') : published) : NaN
       return {
         title,
         link,
@@ -139,12 +152,13 @@ export function mergeFeeds(lists) {
 
 export default async function handler(req, res) {
   if (!admit(req, res, 'news', LIMITS)) return
-  const feeds = new URL(req.url, 'http://localhost').searchParams.get('lang') === 'es' ? FEEDS.es : FEEDS.en
+  const asked = new URL(req.url, 'http://localhost').searchParams.get('lang') ?? ''
+  const feeds = Object.hasOwn(FEEDS, asked) ? FEEDS[asked] : FEEDS.en
   const results = await Promise.allSettled(
     feeds.map(async (feed) => {
       const r = await fetch(feed.url, { headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' }, signal: AbortSignal.timeout(10_000) })
       if (!r.ok) throw new Error(`${feed.source} ${r.status}`)
-      return { womens: feed.womens, items: parseRss(await r.text(), feed.source).filter((it) => !feed.only || feed.only.test(it.link)) }
+      return { womens: feed.womens, items: parseRss(await r.text(), feed.source, feed.universal).filter((it) => !feed.only || feed.only.test(it.link)) }
     }),
   )
   const items = mergeFeeds(results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))).slice(0, MAX_ITEMS)

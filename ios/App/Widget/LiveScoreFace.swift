@@ -103,7 +103,7 @@ struct LockScore: View {
 
     /// "Hull City 1, Liverpool 0. Half-time. McBurnie 23'"
     private var spoken: String {
-        let score = state.h.flatMap { h in state.a.map { "\(game.home) \(h), \(game.away) \($0)" } } ?? "\(game.home) vs \(game.away)"
+        let score = state.h.flatMap { h in state.a.map { "\(game.home) \(h), \(game.away) \($0)" } } ?? "\(game.home), \(game.away)"
         return [score, state.label, isOld ? game.old : state.last].compactMap { $0 }.joined(separator: ". ")
     }
 }

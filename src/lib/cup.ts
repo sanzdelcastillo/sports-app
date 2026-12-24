@@ -3,7 +3,7 @@ import { CUP_GAMES, CUP_GROUPS, CUP_SIDES, type CupGame } from '../data/womensWo
 import { teamByProviderId } from '../data/teams'
 import type { Fixture, Team } from '../domain/types'
 import { teamFromProvider } from '../services/apiFootball'
-import { countryLabel, teamName } from './names'
+import { countryLabel, plainName } from './names'
 import { orList, t } from './words'
 
 export interface CupRow {
@@ -50,7 +50,7 @@ const fixtureTeam = (teamId: string) => /^t(\d+)$/.exec(teamId)?.[1] ?? teamId
 export function rowSides({ game, fixture }: CupRow, team: (id: string) => Team | undefined): { label: string; team?: Team }[] {
   const planned = [game.home, game.away].map((code) => ({ label: sideLabel(code), team: cupTeam(code) }))
   if (!fixture || game.stage.length === 1) return planned
-  return [fixture.homeTeamId, fixture.awayTeamId].map((id) => ({ label: teamName(team(id)).replace(/ (Women|Femenil)$/, ''), team: team(id) }))
+  return [fixture.homeTeamId, fixture.awayTeamId].map((id) => ({ label: plainName(team(id)), team: team(id) }))
 }
 
 export const groupOf = (code: string): string => Object.keys(CUP_GROUPS).find((g) => CUP_GROUPS[g].includes(code)) ?? ''

@@ -81,7 +81,7 @@ export function Sources() {
 
       <h2 className="date-head">{shows.news ? t('News and players') : t('Players')}</h2>
       <div className="card about">
-        {shows.news ? <p>{t('Headlines come from BBC Sport, Sky Sports, AS and ESPN Deportes. Tap one to read the story on their own site.')}</p> : null}
+        {shows.news ? <p>{t('Headlines come from BBC Sport and Sky Sports, in Spanish from AS and ESPN Deportes, and in French from La Presse, RDS and RMC Sport. Tap one to read the story on their own site.')}</p> : null}
         <p>{t('Career totals come from Wikipedia, whose readers keep them up to date.')}</p>
       </div>
 

@@ -609,6 +609,13 @@ h3 {
   color: var(--ink);
 }
 
+/* "12 h 30" is wider than "12:30". */
+.when-clock:lang(fr) {
+  font-size: 22px;
+  word-spacing: -0.05em;
+  white-space: nowrap;
+}
+
 .when-rest {
   font-family: var(--mono);
   font-size: 12px;
@@ -741,6 +748,12 @@ h3 {
   font-size: 44px;
   line-height: 0.9;
   letter-spacing: -0.01em;
+}
+
+.featured-clock:lang(fr) {
+  font-size: 38px;
+  word-spacing: -0.05em;
+  white-space: nowrap;
 }
 
 .featured-rest {
@@ -1684,6 +1697,14 @@ h3 {
   text-transform: uppercase;
 }
 
+/* Longer words: "Ma semaine", "Classements", "Nouvelles". */
+@media (max-width: 359px) {
+  .nav-item:lang(fr) {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+}
+
 .nav-item::before {
   content: '';
   position: absolute;
@@ -2417,6 +2438,13 @@ h3 {
 
 .welcome {
   padding-bottom: 96px;
+}
+
+.welcome-languages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 14px;
 }
 
 .welcome-foot {
@@ -3485,6 +3513,17 @@ html {
   min-width: 0;
 }
 
+/* No room for the button beside a long club name. */
+@media (max-width: 359px) {
+  .player-hero-top {
+    flex-wrap: wrap;
+  }
+
+  .player-hero-meta {
+    flex: 1 1 60%;
+  }
+}
+
 .player-hero-name {
   margin: 0 0 4px;
   font-family: var(--display);
@@ -3527,8 +3566,10 @@ html {
   opacity: 0.6;
 }
 
+/* Where a label takes two lines, the numbers still stand in one row. */
 .player-stats-strip {
   display: grid;
+  align-items: end;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin: 16px 0 0;
@@ -3540,6 +3581,12 @@ html {
   font-family: var(--mono);
   font-size: 12px;
   color: rgba(251, 248, 240, 0.7);
+}
+
+/* "Passes déc." on one line, beside the others. */
+.player-stats-strip dt:lang(fr) {
+  font-size: 11px;
+  letter-spacing: -0.03em;
 }
 
 .player-stats-strip dd {
@@ -3943,6 +3990,10 @@ html {
 .view-toggle.theme-toggle {
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
+}
+
+.view-toggle.theme-toggle.four {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 .view-toggle.theme-toggle .view-tab {

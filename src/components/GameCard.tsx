@@ -6,7 +6,7 @@ import { leagueShort, matchupOf, teamName } from '../lib/names'
 import { spokenGame } from '../lib/spoken'
 import { scoreLabel } from '../lib/status'
 import { dayLabel, formatKickoff, untilLabel } from '../lib/time'
-import { said, t } from '../lib/words'
+import { labelled, said, t } from '../lib/words'
 import { useAppState } from '../stores/AppState'
 import { BookmarkIcon } from './icons'
 import { LiveClock, liveClockLabel } from './LiveClock'
@@ -66,7 +66,7 @@ export function SaveLaterButton({ fixture, compact = false }: { fixture: Fixture
     <button
       type="button"
       className={`icon-btn${compact ? ' compact' : ''}`}
-      aria-label={`${saved ? t('Remove from catch up later') : t('Save to catch up later')}: ${game}`}
+      aria-label={labelled(saved ? t('Remove from catch up later') : t('Save to catch up later'), game)}
       aria-pressed={saved}
       title={saved ? t('Saved. The score stays hidden until you mark it watched') : t('Save for later and hide the score')}
       onClick={(event) => {

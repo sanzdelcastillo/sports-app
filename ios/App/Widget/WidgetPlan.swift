@@ -40,6 +40,8 @@ struct WidgetPlan: Codable {
         let unset: String
         let none: String
         let pick: String
+        /// Between two clubs: "vs", in French "c.". Missing in a plan an older app wrote down.
+        var versus: String?
     }
 
     /// For the dates: "es-MX".
@@ -68,7 +70,8 @@ struct Moment: TimelineEntry {
 
     // MARK: - Days and hours, the way the app writes them
 
-    private var spanish: Bool { plan.locale.hasPrefix("es") }
+    private var english: Bool { plan.locale.hasPrefix("en") }
+    private var french: Bool { plan.locale.hasPrefix("fr") }
 
     private func written(_ format: String, _ game: WidgetPlan.Game) -> String {
         let dates = DateFormatter()
@@ -78,10 +81,13 @@ struct Moment: TimelineEntry {
         return dates.string(from: game.starts)
     }
 
-    /// "9:00"
-    func hour(_ game: WidgetPlan.Game) -> String { written("h:mm", game) }
-    /// "AM", "a.m."
-    func half(_ game: WidgetPlan.Game) -> String { written("a", game).replacingOccurrences(of: "\u{a0}", with: "") }
+    /// "9:00". French counts to twenty-four: "19 h 30", "20 h".
+    func hour(_ game: WidgetPlan.Game) -> String {
+        guard french else { return written("h:mm", game) }
+        return written("H'\u{a0}h\u{a0}'mm", game).replacingOccurrences(of: "\u{a0}h\u{a0}00", with: "\u{a0}h")
+    }
+    /// "AM", "a.m.". Nothing in French.
+    func half(_ game: WidgetPlan.Game) -> String { french ? "" : written("a", game).replacingOccurrences(of: "\u{a0}", with: "") }
 
     /// "Today", "Tomorrow", "Sun, Dec 27". Short: "Sun".
     func day(_ game: WidgetPlan.Game, short: Bool = false) -> String {
@@ -90,13 +96,22 @@ struct Moment: TimelineEntry {
         if away <= 0 { return plan.words.today }
         if away == 1 { return plan.words.tomorrow }
         let near = short && away < 7
-        let text = written(spanish ? (near ? "EEE" : "EEE d MMM") : (near ? "EEE" : "EEE, MMM d"), game).replacingOccurrences(of: ".", with: "")
+        let whole = written(near ? "EEE" : english ? "EEE, MMM d" : "EEE d MMM", game)
+        // French keeps its full stops ("Sam. 26 déc.") and says "1er janvier".
+        let text = french ? whole.replacingOccurrences(of: " 1 ", with: " 1er ") : whole.replacingOccurrences(of: ".", with: "")
         return text.prefix(1).uppercased() + text.dropFirst()
     }
 
+    /// "Sun 9:00 AM", "Dim. 19 h 30"
+    func when(_ game: WidgetPlan.Game, short: Bool = false) -> String {
+        isOn(game) ? plan.words.live : [day(game, short: short), hour(game), half(game)].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// "Arsenal vs Chelsea"
+    func sides(_ game: WidgetPlan.Game) -> String { "\(game.home) \(plan.words.versus ?? "vs") \(game.away)" }
+
     func spoken(_ game: WidgetPlan.Game) -> String {
-        let when = isOn(game) ? plan.words.live : "\(day(game)) \(hour(game)) \(half(game))"
-        return "\(game.home) vs \(game.away), \(when), \(game.channel.isEmpty ? plan.words.unset : game.channel)"
+        "\(sides(game)), \(when(game)), \(game.channel.isEmpty ? plan.words.unset : game.channel)"
     }
 }
 

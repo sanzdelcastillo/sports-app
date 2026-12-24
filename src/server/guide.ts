@@ -3,8 +3,8 @@
  * in three countries and its kickoff on five clocks, and one for every day with all of its games. The answer is in the
  * page itself, so nobody waits for an app to start. There is never a score on one.
  *
- * English pages live under /soccer and Spanish ones under /futbol. A day is the U.S. Eastern calendar day, as in the TV
- * listings.
+ * English pages live under /soccer, Spanish ones under /futbol and French ones under /fr/soccer. A day is the U.S.
+ * Eastern calendar day, as in the TV listings.
  */
 import { getLeague, isMappedProviderId, LEAGUES } from '../data/leagues'
 import { PRICES } from '../data/prices'
@@ -23,10 +23,15 @@ import { setFan } from './calendar'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const EASTERN = 'America/New_York'
-const ROOT: Record<Language, string> = { en: '/soccer', es: '/futbol' }
-const LANGUAGES: Language[] = ['en', 'es']
+const ROOT: Record<Language, string> = { en: '/soccer', es: '/futbol', fr: '/fr/soccer' }
+export const guideRoot = (tongue: Language): string => ROOT[tongue]
+/** Each under its own name, at the top of the other pages. */
+const TONGUES: Record<Language, string> = { en: 'English', es: 'Español', fr: 'Français' }
+const LANGUAGES = Object.keys(ROOT) as Language[]
+/** One address of each page for each language. */
+const inEach = (path: (tongue: Language) => string) => Object.fromEntries(LANGUAGES.map((l) => [l, path(l)])) as Record<Language, string>
 /** Whose channels come first on a page, by its language. */
-const ORDER: Record<Language, Country[]> = { en: ['us', 'ca', 'mx'], es: ['mx', 'us', 'ca'] }
+const ORDER: Record<Language, Country[]> = { en: ['us', 'ca', 'mx'], es: ['mx', 'us', 'ca'], fr: ['ca', 'us', 'mx'] }
 /** The clocks of a page, the two its readers use most first. */
 const CLOCKS: Record<Language, [zone: string, label: Phrase][]> = {
   en: [
@@ -39,6 +44,13 @@ const CLOCKS: Record<Language, [zone: string, label: Phrase][]> = {
   es: [
     ['America/Mexico_City', 'Mexico City'],
     [EASTERN, 'Eastern: New York, Toronto'],
+    ['America/Chicago', 'Central: Chicago, Winnipeg'],
+    ['America/Denver', 'Mountain: Denver, Calgary'],
+    ['America/Los_Angeles', 'Pacific: Los Angeles, Vancouver'],
+  ],
+  fr: [
+    [EASTERN, 'Eastern: New York, Toronto'],
+    ['America/Halifax', 'Atlantic: Halifax, Moncton'],
     ['America/Chicago', 'Central: Chicago, Winnipeg'],
     ['America/Denver', 'Mountain: Denver, Calgary'],
     ['America/Los_Angeles', 'Pacific: Los Angeles, Vancouver'],
@@ -133,7 +145,8 @@ h1,h2,h3,.brand,.cta{font-family:'Barlow Condensed','Arial Narrow',sans-serif;fo
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:4px}
 .brand{display:flex;align-items:center;gap:8px;min-height:44px;font-size:28px;letter-spacing:.01em;text-transform:uppercase;text-decoration:none;color:var(--green)}
 .brand b{color:var(--mark)}
-.tongue{display:inline-flex;align-items:center;min-height:44px}
+.tongues{display:flex;gap:16px}
+.tongues a{display:inline-flex;align-items:center;min-height:44px}
 .trail{margin:8px 0 0;font-size:15px}
 .trail a{display:inline-flex;align-items:center;min-height:44px}
 h1{margin:6px 0 0;font-size:clamp(34px,9vw,48px);text-transform:uppercase;overflow-wrap:anywhere}
@@ -172,8 +185,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:16p
 @media(max-width:380px){td{padding-left:8px}}
 `.replace(/\n/g, '')
 
-/** The reader's own clock, when it is none of those on the page. Without a script the row simply is not there. */
-const OWN_CLOCK = `(function(){try{var r=document.getElementById('own'),t=r.querySelector('time'),p=function(s){return s.toLowerCase().replace(/[\\s.,]/g,'')},m=new Date(t.dateTime).toLocaleString(document.documentElement.lang==='es'?'es-MX':'en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).replace(/ de /g,' ');if([].some.call(r.parentNode.querySelectorAll('td'),function(d){return p(d.textContent)===p(m)}))return;t.textContent=m.charAt(0).toUpperCase()+m.slice(1);r.hidden=false}catch(e){}})()`
+/** The reader's own clock, when it is none of those on the page. Without a script the row simply is not there. French has its own way with "20 h" and "1er". */
+const OWN_CLOCK = `(function(){try{var r=document.getElementById('own'),t=r.querySelector('time'),l=document.documentElement.lang,f=l==='fr',p=function(s){return s.toLowerCase().replace(/[\\s.,]/g,'')},m=new Date(t.dateTime).toLocaleString({es:'es-MX',fr:'fr-CA'}[l]||'en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',hour12:!f}).replace(/ de /g,' ');if(f)m=m.replace(/(\\s)1(?=\\s[a-zéû])/,'$11er').replace(/(\\sh)\\s00$/,'$1');if([].some.call(r.parentNode.querySelectorAll('td'),function(d){return p(d.textContent)===p(m)}))return;t.textContent=m.charAt(0).toUpperCase()+m.slice(1);r.hidden=false}catch(e){}})()`
 
 /** On a phone the row of days is wider than the screen: start at the day the page is about. */
 const DAY_IN_SIGHT = `(function(){var d=document.querySelector('.days [aria-current]'),l=d&&d.closest('ul');if(l)l.scrollLeft=d.offsetLeft-(l.clientWidth-d.offsetWidth)/2})()`
@@ -194,7 +207,7 @@ interface Sheet {
 function sheet({ title, description, paths, useful, body, data = [], picture, script }: Sheet, site: Site): string {
   const tongue = language()
   const [name, line, link] = [escape(title), escape(description), escape(site.address + paths[tongue])]
-  const other: Language = tongue === 'en' ? 'es' : 'en'
+  const others = LANGUAGES.filter((l) => l !== tongue)
   return `<!doctype html>
 <html lang="${tongue}">
 <head>
@@ -223,7 +236,7 @@ ${LANGUAGES.map((l) => `<link rel="alternate" hreflang="${l}" href="${escape(sit
 ${data.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': data }).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body>
 <div class="page">
-<header class="top"><a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>Pitch<b>side</b></span></a><a class="tongue" href="${escape(paths[other])}" hreflang="${other}" lang="${other}">${other === 'es' ? 'En español' : 'In English'}</a></header>
+<header class="top"><a class="brand" href="/"><img src="/favicon.svg" width="30" height="30" alt=""><span>Pitch<b>side</b></span></a><nav class="tongues" aria-label="${escape(t('Language'))}">${others.map((l) => `<a href="${escape(paths[l])}" hreflang="${l}" lang="${l}">${TONGUES[l]}</a>`).join('')}</nav></header>
 <main>
 ${body}
 </main>
@@ -234,9 +247,13 @@ ${script ? `<script>${script}</script>\n` : ''}</body>
 `
 }
 
-/** "Saturday, December 26", "sábado 26 de diciembre". */
-const wholeDay = (day: string) =>
-  new Intl.DateTimeFormat(locale(), { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`)).replace(language() === 'es' ? ',' : '\u0000', '')
+/** "Saturday, December 26", "sábado 26 de diciembre", "samedi 26 décembre". */
+const wholeDay = (day: string) => {
+  const text = new Intl.DateTimeFormat(locale(), { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+  if (language() === 'en') return text
+  const plain = text.replace(',', '')
+  return language() === 'fr' ? plain.replace(' 1 ', ' 1er ') : plain
+}
 
 /** "Sat, Dec 26", for headings and buttons. */
 const shortDay = (day: string) => formatKickoff(`${day}T12:00:00Z`, 'UTC').day
@@ -312,7 +329,7 @@ ${games
         {
           title: isToday ? t('Soccer on TV today, {day}', { day: shortDay(day) }) : heading,
           description,
-          paths: { en: dayPath(day, today, 'en'), es: dayPath(day, today, 'es') },
+          paths: inEach((l) => dayPath(day, today, l)),
           useful: games.length > 0,
           body,
           script: DAY_IN_SIGHT,
@@ -399,7 +416,7 @@ export function planGame(rows: AfFixture[], id: string, tongue: Language, now = 
   const [game] = gamesOf(rows.filter((r) => String(r.fixture.id) === id))
   if (!game) return null
   const { listings, seenFrom } = plan([game], tongue)
-  const paths = { en: pathOf(game, 'en'), es: pathOf(game, 'es') }
+  const paths = inEach((l) => pathOf(game, l))
   const day = guideDay(game.kickoffUtc)
   return {
     path: paths[tongue],
@@ -512,11 +529,11 @@ export function sitemap(rows: AfFixture[], today: string, days: number, site: Si
       speakFor(country, 'en')
       return accessFor(game, []).state !== 'unknown'
     })
-  const pages: Record<Language, string>[] = Array.from({ length: days }, (_, i) => later(today, i)).map((day) => ({ en: dayPath(day, today, 'en'), es: dayPath(day, today, 'es') }))
+  const pages: Record<Language, string>[] = Array.from({ length: days }, (_, i) => later(today, i)).map((day) => inEach((l) => dayPath(day, today, l)))
   for (const game of gamesOf(rows)) {
     const day = guideDay(game.kickoffUtc)
     if (day < today || day > last || isOver(game, now) || game.status === 'postponed' || !shown(game)) continue
-    pages.push({ en: pathOf(game, 'en'), es: pathOf(game, 'es') })
+    pages.push(inEach((l) => pathOf(game, l)))
   }
   const link = (path: string) => escape(site.address + path)
   const entry = (paths: Record<Language, string>, tongue: Language) =>
