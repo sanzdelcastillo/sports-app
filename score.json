@@ -1,0 +1,35 @@
+{
+ "about": "Made by scripts/channel-test.ts: the channels in the app against what the broadcasters publish themselves. Newest first.",
+ "weeks": [
+  {
+   "at": "2026-12-23T01:15:05.181Z",
+   "site": "https://pitchside-multibrands1.vercel.app",
+   "asked": 40,
+   "right": 40,
+   "waiting": 0,
+   "wrong": 0,
+   "absent": 0,
+   "by": [
+    {
+     "by": "NBC Sports",
+     "country": "us",
+     "league": "epl",
+     "asked": 30,
+     "right": 30
+    },
+    {
+     "by": "TSN",
+     "country": "ca",
+     "league": "laliga",
+     "asked": 10,
+     "right": 10
+    }
+   ],
+   "notes": [],
+   "feed": {
+    "asked": 0,
+    "same": 0
+   }
+  }
+ ]
+}
