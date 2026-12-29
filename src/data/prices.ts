@@ -1,7 +1,7 @@
 /**
  * What the services cost, for "My soccer bill". Each is the cheapest plan that has the service's live soccer, paid month
- * to month, before tax and without introductory offers. A service that sells no price of its own (cable, Sky, beIN in
- * the U.S.) is left out, and the app says so instead of guessing.
+ * to month, before tax and without introductory offers. A service that sells no price of its own (cable, Sky, the beIN
+ * channel in the U.S.) is left out, and the app says so instead of guessing.
  *
  * Checked against the services' own pages and announcements, and price guides from December 2026 where those do not
  * open: change `reviewedOn` with every new reading. The morning check asks for one when it is two months old.
@@ -35,6 +35,7 @@ export const PRICES: Record<Country, PriceList> = {
       'hbo-max': { monthly: 18.49, plan: 'Standard' },
       univision: { monthly: 6.99, plan: 'ViX Premium' },
       dazn: { monthly: 34.99 },
+      'bein-connect': { monthly: 5.99 },
       fanatiz: { monthly: 9.99 },
       'prime-video': { monthly: 8.99 },
       netflix: { monthly: 8.99 },

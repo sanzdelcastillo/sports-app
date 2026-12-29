@@ -44,10 +44,11 @@ export interface Route {
    * "one or the other", unless the fan has all of them.
    */
   split?: boolean
-  /** Has every game, whatever else a listing names: listings often give the TV channel and leave the app out. */
+  /** Has every game, by contract, whatever else a listing names: listings often give the TV channel and leave the app out. */
   every?: boolean
 }
 
+/** The usual home of a competition. Nobody promises every game of it, so a game that no listing names reads "usually". */
 export const one = (id: DestinationId): Route => ({ id })
 export const some = (id: DestinationId): Route => ({ id, some: true })
 export const split = (id: DestinationId): Route => ({ id, split: true })
@@ -99,4 +100,15 @@ export interface RightsBook {
   friendlies: Friendlies[]
   /** Competitions shown here whose home depends on the game. */
   alsoShown: LeagueId[]
+  /**
+   * The last day of a contract, where it is known. After that day the list claims nothing about the competition by
+   * itself, and two weeks before it the morning check asks who has it next.
+   */
+  ends: Partial<Record<LeagueId, string>>
+  /**
+   * Where a claim was read, and when, for competitions whose games no listing names. Nothing else would ever contradict
+   * a mistake there: until December 29, 2026 this list had Portugal's league on Paramount+, and nobody noticed before a
+   * fan did. The morning check reports a claim that has neither a listing nor a fresh line here.
+   */
+  vouched: Partial<Record<LeagueId, { on: string; by: string }>>
 }

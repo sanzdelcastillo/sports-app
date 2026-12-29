@@ -6,6 +6,7 @@ import { one, some, split, type Provider, type RightsBook, type Route } from './
  * each game (scripts/read-schedules.mjs). Checked December 21 and 22, 2026 against DAZN's own Canadian list, TSN's
  * schedules, Concacaf and Canada Soccer announcements, FIFA and Netflix (Women's World Cup), and Canadian rights
  * guides from the autumn of 2026. Competitions nobody could be named for (the Women's Champions League, Copa del Rey, Coppa Italia, Liga MX, Copa Libertadores) are left out.
+ * Read over on December 29, 2026 against DAZN's own Canadian pages and two guides: nothing had to change.
  */
 const PROVIDERS: Provider[] = [
   {
@@ -164,7 +165,7 @@ export const CA: RightsBook = {
   name: 'Canada',
   place: 'Canada',
   season: '2026-27',
-  reviewedOn: '2026-12-22',
+  reviewedOn: '2026-12-29',
   voices: ['en', 'fr'],
   perGame: false,
   named: ['laliga', 'mls', 'nwsl', 'nsl', 'canpl'],
@@ -177,4 +178,7 @@ export const CA: RightsBook = {
   byClub: {},
   friendlies: [{ label: 'Canada friendlies at home', covers: (home) => home.startsWith('canada'), routes: [one('onesoccer'), some('tsn')] }],
   alsoShown: ['l10', 'l41', 'l42', 'l79'],
+  // DAZN has UEFA's competitions in Canada until the summer of 2027. Paramount+ follows with the club cups.
+  ends: { ucl: '2027-06-30', uel: '2027-06-30', uecl: '2027-06-30', uefanations: '2027-06-30' },
+  vouched: {},
 }

@@ -358,7 +358,7 @@ function readPlace(game: Fixture, country: Country) {
   const known = access.state !== 'unknown'
   const outlets = !known ? [] : access.state === 'pending' ? destinationsForFixture(game, []).filter((d) => !d.some) : sureDestinations(game)
   const rows = outlets.map((d) => `<li><strong>${escape(d.name + tongueOf(d))}</strong>${escape(outletNote(d, country))}</li>`).join('')
-  const intro = !known ? said(currentBook().noListing) : access.state === 'pending' ? t('One of these. The broadcaster has not said which yet.') : ''
+  const intro = !known ? said(currentBook().noListing) : access.usual ? t('Usually here. Not confirmed for this game.') : access.state === 'pending' ? t('One of these. The broadcaster has not said which yet.') : ''
   const note = listingNote(game)
   return {
     known,

@@ -2,6 +2,7 @@ import type { AccessState, DestinationId, Fixture, FixtureBroadcast, LeagueId, W
 import { monthAndDay } from '../lib/time'
 import { andList, language, orList, said, t } from '../lib/words'
 import { BOOKS, COUNTRIES, type Country, type Provider, type RightsBook, type Route, type Voice, type VoiceChoice } from './rights'
+import { some } from './rights/types'
 import { getTeam } from './teams'
 
 export type { Country, Provider } from './rights'
@@ -88,7 +89,10 @@ function usualRoutes(fixture: Fixture): Route[] {
   if (/^friendl/i.test(fixture.leagueName)) return book.friendlies.find((f) => f.covers(plainName(fixture.homeTeamId), plainName(fixture.awayTeamId)))?.routes ?? []
   const clubs = book.byClub[fixture.leagueId]
   if (clubs) return clubs.find((c) => c.match.test(plainName(fixture.homeTeamId)))?.routes ?? clubs[clubs.length - 1].routes
-  return book.map[fixture.leagueId] ?? []
+  const routes = book.map[fixture.leagueId] ?? []
+  // Once a contract is over it promises nothing: the list then only says where the games used to be.
+  const last = book.ends[fixture.leagueId]
+  return last && fixture.kickoffUtc.slice(0, 10) > last ? routes.map(({ id }) => some(id)) : routes
 }
 
 /* ---------- listings ---------- */
@@ -130,6 +134,9 @@ const LISTING_NAMES: Record<string, DestinationId> = {
   'mls season pass': 'apple-tv-mls',
   'bein sports': 'bein',
   bein: 'bein',
+  'bein sports en español': 'bein',
+  'bein sports connect': 'bein-connect',
+  'bein connect': 'bein-connect',
   fandango: 'fandango',
   tnt: 'tnt',
   tbs: 'tbs',
@@ -233,8 +240,11 @@ export function isMine(id: DestinationId, subscribed: DestinationId[]): boolean 
 }
 
 function noteFor(d: WatchDestination): string {
-  const lead = d.both ? `${t('Commentary in English or Spanish.')} ` : d.es ? `${t('Spanish-language.')} ` : d.fr ? `${t('French-language.')} ` : ''
-  return lead + whatItTakes(d)
+  return (d.usual ? `${t('Usually here. Not confirmed for this game.')} ` : '') + tongueNote(d) + whatItTakes(d)
+}
+
+function tongueNote(d: WatchDestination): string {
+  return d.both ? `${t('Commentary in English or Spanish.')} ` : d.es ? `${t('Spanish-language.')} ` : d.fr ? `${t('French-language.')} ` : ''
 }
 
 /** What a fan needs to watch there, as far as we can know. */
@@ -281,6 +291,9 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
     routes = usualRoutes(fixture)
   }
 
+  // Where every game gets named (the U.S.), a usual home says nothing certain about one that has not been. Elsewhere the
+  // list is all anyone has, and the game's page says so.
+  const unsure = !listed && book.perGame
   const availability = routes.length ? availabilityFor(fixture.status) : 'unknown'
   const seen = new Set<string>()
   const destinations: WatchDestination[] = []
@@ -311,6 +324,7 @@ function plan(fixture: Fixture, subscribed: DestinationId[]): Plan {
       both: provider?.both?.includes(fixture.leagueId),
       antenna: provider?.antenna,
       some: route.some,
+      usual: (unsure && !route.some && !route.split && !route.every) || undefined,
       listed: listed && !route.some && !route.every,
     }
     dest.note = noteFor(dest)
@@ -361,10 +375,10 @@ export function needsFor(fixture: Fixture): { certain: DestinationId[]; options:
   return { certain: certain.map((d) => d.id), options: pool.filter((d) => splitIds.includes(d.id)).map((d) => d.id), free: certain.some((d) => d.kind === 'free') }
 }
 
-/** The outlets that have this game for certain. Those a broadcaster still has to choose between are not among them. */
+/** The outlets that have this game for certain: not those a broadcaster still has to choose between, nor a usual home. */
 export function sureDestinations(fixture: Fixture): WatchDestination[] {
   const { destinations, splitIds } = plan(fixture, [])
-  return destinations.filter((d) => !d.some && !splitIds.includes(d.id))
+  return destinations.filter((d) => !d.some && !d.usual && !splitIds.includes(d.id))
 }
 
 /**
@@ -393,6 +407,8 @@ export interface Access {
   where: string
   /** True when `where` names several outlets and only one of them will have the game. */
   either: boolean
+  /** True when this is only where the competition usually is: nobody has said that this game is there. */
+  usual: boolean
 }
 
 /**
@@ -407,7 +423,7 @@ function doorOf(d: WatchDestination, mine: boolean): { shortName: string; url: s
 
 function access(state: AccessState, destination: WatchDestination, label: string, where = destination.shortName, either = false): Access {
   const door = doorOf(destination, state === 'owned' || state === 'free')
-  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where, either }
+  return { state, destination, label, openName: door.shortName, openUrl: door.url, gameUrl: door.page, where, either, usual: false }
 }
 
 /** One outlet by itself, for a list that is about that outlet: the free games name the free one, whatever else a fan has. */
@@ -421,8 +437,9 @@ const freeLabel = (service: string) => t('Free on {service}', { service })
 /**
  * What the user's own service list says about this fixture.
  * Self-reported: "owned" means the user ticked the service (or a TV package carrying it), nothing more.
+ * `trusting` takes a competition's usual home at its word, for sums about the weeks ahead ("My soccer bill").
  */
-export function accessFor(fixture: Fixture, subscribed: DestinationId[]): Access {
+export function accessFor(fixture: Fixture, subscribed: DestinationId[], { trusting = false } = {}): Access {
   const { destinations, splitIds } = plan(fixture, subscribed)
   if (destinations.length === 0) {
     return access('unknown', UNKNOWN(fixture), said(book.noListing), t('not confirmed yet'))
@@ -453,23 +470,33 @@ export function accessFor(fixture: Fixture, subscribed: DestinationId[]): Access
     return access('pending', first, t('{either} · not set yet', { either: two }), t('{either} (channel not set yet)', { either }), true)
   }
 
+  // Only the usual home is known, and nobody has said that this game is there: say so. A service with every game settles
+  // it for a fan who has that one, and so does one in their language, unless the usual home is free.
+  const usual = trusting ? [] : full.filter((d) => d.usual)
+  const firm = trusting ? full : full.filter((d) => !d.usual)
+  if (usual.length && !firm.some((d) => (d.owned || d.kind === 'free') && !foreign(d)) && (usual.some((d) => d.kind === 'free') || !firm.some((d) => !foreign(d)))) {
+    const home = usual.find((d) => d.owned) ?? usual[0]
+    const service = home.shortName + tongue(home)
+    return { ...access('pending', home, t('Usually on {service}', { service }), t('{service} (not confirmed)', { service })), usual: true }
+  }
+
   const whereOf = (d: WatchDestination) => {
     const blanks = { channel: d.shortName, package: d.via?.shortName ?? '' }
     return (d.via ? (inOwnApp(d.id) ? t('{channel} (with {package})', blanks) : t('{channel} (on {package})', blanks)) : d.shortName) + tongue(d)
   }
 
   // The list is in order of what suits this fan best, so the first of each kind is the one to name.
-  const mine = full.find((d) => d.owned && !foreign(d)) ?? null
+  const mine = firm.find((d) => d.owned && !foreign(d)) ?? null
   if (mine) return access('owned', mine, mineLabel(mine.shortName + tongue(mine)), whereOf(mine))
-  const free = full.find((d) => d.kind === 'free' && !foreign(d))
+  const free = firm.find((d) => d.kind === 'free' && !foreign(d))
   if (free) return access('free', free, freeLabel(free.shortName + tongue(free)), free.shortName + tongue(free))
-  const mineOther = full.find((d) => d.owned)
+  const mineOther = firm.find((d) => d.owned)
   if (mineOther) return access('owned', mineOther, mineLabel(mineOther.shortName + tongue(mineOther)), whereOf(mineOther))
-  const freeOther = full.find((d) => d.kind === 'free')
+  const freeOther = firm.find((d) => d.kind === 'free')
   if (freeOther) return access('free', freeOther, freeLabel(freeOther.shortName + tongue(freeOther)), whereOf(freeOther))
 
   // Nothing of theirs: name what they'd need. In their own language first, then a streaming app, then a channel.
-  const need = full.find((d) => inTheirs(d) && d.kind !== 'linear') ?? full.find(inTheirs) ?? full.find((d) => !foreign(d) && d.kind !== 'linear') ?? full.find((d) => !foreign(d)) ?? full[0]
+  const need = firm.find((d) => inTheirs(d) && d.kind !== 'linear') ?? firm.find(inTheirs) ?? firm.find((d) => !foreign(d) && d.kind !== 'linear') ?? firm.find((d) => !foreign(d)) ?? firm[0]
   if (!need) {
     // Only "selected games" outlets are known and none is listed for this game.
     return access('unknown', UNKNOWN(fixture), said(book.noListing), t('not confirmed yet'))
@@ -508,6 +535,8 @@ export function listingNote(fixture: Fixture): string {
     return t('The broadcaster has not said which of these gets this game yet. That usually comes about a week ahead.')
   }
   if (routes.every((r) => r.some)) return t('Only some games of this competition are shown in {place}, and this one is not listed yet.', { place })
+  const whole = routes.every((r) => r.every || r.some) ? routes.find((r) => r.every) : undefined
+  if (whole) return t('{app} has every game of this competition.', { app: said(providerOf(whole.id)?.name ?? whole.id) })
   return `${usual} ${fixture.status === 'scheduled' ? t('The listing for this game is not out yet.') : t('No listing named a channel for this game.')}`
 }
 

@@ -29,6 +29,7 @@ export function weekendPlan(fixtures: Fixture[], now = new Date()): WeekendPlan 
 function channelOf(fixture: Fixture, subscribed: DestinationId[]): { name: string; mine: boolean } {
   const access = accessFor(fixture, subscribed)
   if (access.state === 'unknown') return { name: '', mine: false }
+  if (access.usual) return { name: t('Usually on {service}', { service: access.destination.shortName }), mine: false }
   return { name: access.either ? access.where.replace(/ \(.*\)$/, '') : access.destination.shortName, mine: access.state === 'owned' || access.state === 'free' }
 }
 

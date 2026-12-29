@@ -91,6 +91,9 @@ const SLUGS: Partial<Record<LeagueId, string>> = {
 /** Only in the lists we keep ourselves, for Canada. The feed does not know them. */
 const OURS: Partial<Record<LeagueId, string>> = { nsl: 'can.nsl', canpl: 'can.cpl' }
 
+/** The feed's code for one of our competitions, where it has one. */
+export const feedCodeOf = (id: LeagueId): string | undefined => SLUGS[id]
+
 /** Every competition the listings feed covers. */
 export function listedCompetitions(): LeagueId[] {
   return Object.keys(SLUGS)
@@ -146,6 +149,9 @@ const ALIAS: Record<string, string> = {
   lafc: 'los',
   nycfc: 'york',
   usa: 'united',
+  lyonnais: 'lyon',
+  rennais: 'rennes',
+  brestois: 'brest',
 }
 
 /** Club name → comparable words: no accents, punctuation, or filler like "FC". */
@@ -154,6 +160,7 @@ export function nameWords(name: string): string[] {
     .normalize('NFD')
     .replace(/\p{Mn}/gu, '')
     .toLowerCase()
+    .replace(/ı/g, 'i')
     .replace(/[^a-z0-9]+/g, ' ')
     .split(' ')
     // The feed files women's games under a women's league and leaves the word out of the club's name.

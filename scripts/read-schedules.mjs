@@ -115,6 +115,64 @@ export function readTsn(html, league, now = new Date()) {
   return unique(games)
 }
 
+/* ---------- beIN: Portugal, France and Turkey in the United States ---------- */
+
+/**
+ * The list behind the TV guide on beIN's own site, for its U.S. channels: the programs marked live, from yesterday on.
+ * It reaches about a week ahead.
+ */
+const BEIN = 'https://www.beinsports.com/api/opta/tv-event'
+/** beIN SPORTS and beIN SPORTS en Español are on TV; 3 to 8 are only in its app, beIN SPORTS CONNECT. */
+const BEIN_CHANNELS = [
+  'C244C48D-3B54-406A-94C9-D63B16318267',
+  '4083661E-F588-4700-943C-8FDF65F1B5EB',
+  '90E69FC7-AA8C-40F2-B35F-EBD174495F76',
+  'D0546ED7-9DB2-4924-9E32-C4F077E7BFC7',
+  'A5A48DB1-C00B-4DB9-9FC6-5E5F25C18830',
+  'E56B0905-F99F-4DB1-931E-E6002B530867',
+  '831591C8-DA65-4528-B837-0E5A147887FB',
+  '9A424246-EC89-43C3-9239-AA3A40540F94',
+]
+const beinGuide = (now) =>
+  `${BEIN}?${new URLSearchParams([['isLive', 'true'], ['endAfter', new Date(now.getTime() - 86_400_000).toISOString()], ['startBefore', new Date(now.getTime() + 14 * 86_400_000).toISOString()], ['limit', '3000'], ...BEIN_CHANNELS.map((id) => ['channelIds', id])])}`
+
+/** The guide has a name of its own for each league, on each channel and in two languages. Cups are left out. */
+const BEIN_LEAGUES = [
+  [/portugu[eé]s|primeira liga|liga portugal|zon sagres/i, 'por.1'],
+  [/\bligue 1\b/i, 'fra.1'],
+  [/\bs[uü]per lig\b/i, 'tur.1'],
+]
+const QUARTER_MS = 15 * 60_000
+const easternDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })
+const longWords = (name) => new Set(name.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase().match(/[a-z]{4,}/g))
+const alike = (a, b) => [...longWords(a)].some((w) => longWords(b).has(w))
+
+/**
+ * "Fútbol Portugués Primeira Liga", "Benfica vs. Sporting CP", 3:40 to 5:45 pm on beIN SPORTS. A game goes on air five or
+ * ten minutes before it kicks off, which is on the next quarter of an hour. Previews and other short programs are left out.
+ */
+export function readBein(text) {
+  const { rows } = JSON.parse(text)
+  if (!Array.isArray(rows) || !rows.length) throw new Error('its guide came back empty')
+  const games = []
+  // In English first: the club names there are closer to everybody else's.
+  const order = (row) => (/espa/i.test(row.channel?.name ?? '') ? 1 : 0)
+  for (const row of [...rows].sort((a, b) => order(a) - order(b))) {
+    const channel = row.channel?.name ?? ''
+    const names = /^bein sports( espa[nñ]ol| en espa[nñ]ol)?$/i.test(channel) ? ['beIN SPORTS'] : /^bein sports \d$/i.test(channel) ? ['beIN SPORTS CONNECT'] : null
+    const league = /\b(cup|copa|coupe|ta[cç]a)\b/i.test(row.title ?? '') ? null : BEIN_LEAGUES.find(([sign]) => sign.test(row.title ?? ''))?.[1]
+    const [home, away] = (row.data?.subTitle ?? '').split(/\s+vs\.?\s+/i)
+    const [from, to] = [Date.parse(row.startDate), Date.parse(row.endDate)]
+    if (!names || !league || !home || !away || !(to - from >= 100 * 60_000) || row.replay) continue
+    const at = new Date(Math.ceil(from / QUARTER_MS) * QUARTER_MS).toISOString()
+    // The same game on two channels, sometimes under another name: "AS Monaco" in English, "Monaco FC" in Spanish.
+    const same = games.find((g) => g.league === league && g.at === at && alike(g.home, home) && alike(g.away, away))
+    if (!same) games.push({ league, day: easternDay.format(new Date(at)).replaceAll('-', ''), at, home: home.trim(), away: away.trim(), names })
+    else if (names[0] === 'beIN SPORTS') same.names = names
+  }
+  return games
+}
+
 /** The same game twice is one game; the last mention wins. */
 const unique = (games) => [...new Map(games.map((g) => [`${g.league}|${g.day}|${g.home}|${g.away}`, g])).values()]
 
@@ -127,6 +185,15 @@ export const SOURCES = [
     /** What NBC decides about, under every name the listings feed has for it. */
     family: ['NBC', 'USA', 'USA Net', 'USA Network', 'Peacock', 'NBCSN', 'CNBC', 'SYFY'],
     pages: [{ url: 'https://www.nbcsports.com/soccer/news/premier-league-schedule-for-2026-27-season-released', read: readNbc }],
+  },
+  {
+    id: 'bein',
+    by: 'beIN SPORTS',
+    country: 'us',
+    family: ['beIN SPORTS', 'beIN SPORTS CONNECT'],
+    /** Its leagues stop for two weeks now and then. A guide without a game of theirs has been read all the same. */
+    quiet: true,
+    pages: [{ url: beinGuide, read: readBein }],
   },
   {
     id: 'tsn',
@@ -147,7 +214,7 @@ const pause = (ms) => new Promise((go) => setTimeout(go, ms))
 const PLAYED_DAYS = 10
 
 async function page(url) {
-  const r = await fetch(url, { headers: { 'user-agent': AGENT, accept: 'text/html' }, signal: AbortSignal.timeout(30_000) })
+  const r = await fetch(url, { headers: { 'user-agent': AGENT, accept: 'text/html, application/json' }, signal: AbortSignal.timeout(30_000) })
   if (!r.ok) throw new Error(`it answered ${r.status}`)
   return r.text()
 }
@@ -157,26 +224,27 @@ export async function readAll({ before = [], now = new Date(), get = page, wait 
   const out = []
   const trouble = []
   let first = true
-  for (const { pages, ...source } of SOURCES) {
+  for (const { pages, quiet = false, ...source } of SOURCES) {
     const games = []
     let whole = true
     for (const { url, read } of pages) {
+      const address = typeof url === 'function' ? url(now) : url
       if (!first) await pause(wait)
       first = false
       try {
-        games.push(...read(await get(url), now))
+        games.push(...read(await get(address), now))
       } catch (error) {
         whole = false
-        trouble.push(`${source.by}, ${url}: ${error instanceof Error ? error.message : error}`)
+        trouble.push(`${source.by}, ${address.split('?')[0]}: ${error instanceof Error ? error.message : error}`)
       }
     }
     const old = before.find((s) => s.id === source.id)
     // Not a single game on any page means that the page is written differently now, not that nobody plays.
-    if (whole && games.length === 0) trouble.push(`${source.by}: no games could be read, so its pages have probably changed`)
+    if (whole && games.length === 0 && !quiet) trouble.push(`${source.by}: no games could be read, so its pages have probably changed`)
     const since = new Date(now.getTime() - PLAYED_DAYS * 86_400_000).toISOString()
     const played = (old?.games ?? []).filter((g) => g.at < now.toISOString())
     const all = unique([...played, ...games]).filter((g) => g.at > since)
-    if (whole && games.length) out.push({ ...source, readAt: now.toISOString(), games: all.sort((a, b) => a.at.localeCompare(b.at) || a.home.localeCompare(b.home)) })
+    if (whole && (games.length || quiet)) out.push({ ...source, readAt: now.toISOString(), games: all.sort((a, b) => a.at.localeCompare(b.at) || a.home.localeCompare(b.home)) })
     else if (old) out.push(old)
   }
   return { sources: out, trouble }

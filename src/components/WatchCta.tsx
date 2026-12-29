@@ -34,7 +34,9 @@ export function WatchCta({
         : access.state === 'missing'
           ? t('Check {service}', { service: access.openName })
           : access.state === 'pending'
-            ? t('See the options')
+            ? access.usual
+              ? t('Check {service}', { service: access.openName })
+              : t('See the options')
             : t('Open in {service}', { service: access.openName })
 
   const size = wide ? ' wide' : compact ? ' compact' : ''

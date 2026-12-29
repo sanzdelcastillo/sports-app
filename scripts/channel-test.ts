@@ -26,7 +26,7 @@ const DAY_MS = 86_400_000
 const KEEP_WEEKS = 30
 
 /** The broadcasters' names for a competition → ours. */
-const LEAGUES: Record<string, LeagueId> = { 'eng.1': 'epl', 'esp.1': 'laliga', 'usa.1': 'mls', 'usa.nwsl': 'nwsl', 'can.nsl': 'nsl', 'can.cpl': 'canpl' }
+const LEAGUES: Record<string, LeagueId> = { 'eng.1': 'epl', 'por.1': 'primeira', 'fra.1': 'ligue1', 'tur.1': 'superlig', 'esp.1': 'laliga', 'usa.1': 'mls', 'usa.nwsl': 'nwsl', 'can.nsl': 'nsl', 'can.cpl': 'canpl' }
 
 export interface Said {
   league: string

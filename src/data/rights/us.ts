@@ -56,7 +56,7 @@ const PROVIDERS: Provider[] = [
     shortName: 'FOX One',
     url: 'https://www.fox.com/sports/',
     kind: 'subscription',
-    blurb: 'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers and the Concacaf Nations League.',
+    blurb: 'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers, the Concacaf Nations League and selected Saudi Pro League games.',
   },
   {
     id: 'hbo-max',
@@ -74,7 +74,7 @@ const PROVIDERS: Provider[] = [
     app: 'https://vix.com/deportes',
     kind: 'subscription',
     es: true,
-    blurb: 'In Spanish: most Liga MX games of fourteen clubs, and games shown on Univision and UniMás. Some are only on the TUDN channel.',
+    blurb: 'In Spanish: most Liga MX games of fourteen clubs, Copa Libertadores from 2027, and games shown on Univision and UniMás. Some are only on the TUDN channel.',
   },
   {
     id: 'dazn',
@@ -88,9 +88,19 @@ const PROVIDERS: Provider[] = [
     id: 'bein',
     name: 'beIN SPORTS',
     shortName: 'beIN',
-    url: 'https://www.beinsports.com/us/',
+    url: 'https://www.beinsports.com/en-us',
     kind: 'subscription',
-    blurb: 'Ligue 1, Copa Libertadores and the Turkish Süper Lig. Also inside Fubo and Fanatiz.',
+    blurb: "The TV channel, in English and in Spanish: the big games of Ligue 1, Portugal's league and the Turkish Süper Lig. Also inside Fubo and Fanatiz.",
+  },
+  {
+    // Its own app. It has the TV channel too, and every game that finds no room there. Anyone whose TV package has the
+    // channel signs in with that (beIN's help pages, October 1, 2026).
+    id: 'bein-connect',
+    name: 'beIN SPORTS CONNECT',
+    shortName: 'beIN CONNECT',
+    url: 'https://connect.beinsports.com/',
+    kind: 'subscription',
+    blurb: "beIN's app: every game of Ligue 1, Portugal's league and the Turkish Süper Lig, also those that are not on TV. Included with the beIN SPORTS channel.",
   },
   {
     id: 'fanatiz',
@@ -98,7 +108,7 @@ const PROVIDERS: Provider[] = [
     shortName: 'Fanatiz',
     url: 'https://www.fanatiz.com/',
     kind: 'subscription',
-    blurb: "The beIN SPORTS channels and Argentina's league, mostly in Spanish.",
+    blurb: "Argentina's and Brazil's leagues, and the beIN SPORTS channels.",
   },
   {
     id: 'prime-video',
@@ -282,54 +292,77 @@ const CARRIED_BY: Partial<Record<DestinationId, DestinationId[]>> = {
   // Services that sit inside other services.
   'espn-plus': ['espn-unlimited', 'hulu-live', 'fubo', 'directv'],
   bein: ['fubo', 'fanatiz'],
+  'bein-connect': ['bein', 'fubo', 'fanatiz'],
 }
 
 /** FOX Sports spreads these competitions across FOX, FS1 and FS2 (all of them inside FOX One). */
 const FOX_SPLIT: Route[] = [split('fs1'), split('fs2'), split('fox-tv'), some('univision')]
 
 /**
+ * TelevisaUnivision has South America's cups in Spanish from 2027 to 2030, and beIN's rights ended with 2026 (TUDN's own
+ * announcement of the draw, December 14, 2026). Nobody has been named for them in English yet.
+ */
+const CONMEBOL_CUPS: Route[] = [one('univision'), some('tudn'), some('univision-tv'), some('unimas')]
+
+/**
+ * beIN shows the big games on its TV channel and all of them in its app. Its own TV guide says which are which
+ * (scripts/read-schedules.mjs), about a week ahead.
+ */
+const ON_BEIN: Route[] = [every('bein-connect'), some('bein')]
+
+/**
  * U.S. rights map for the season above — used only when the game itself has no listing yet.
- * First entry is the usual home. Rights change — treat as guidance, not a guarantee.
+ *
+ * `every` is a promise, and needs a contract for every game or a listing that bears it out week after week. `one` is the
+ * usual home: a game that no listing names then reads "usually", because nobody has said that it is there. When in
+ * doubt, `some`: it claims nothing. Read over on December 29, 2026 against what the listings named for each competition
+ * since November.
  */
 const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
-  mls: [one('apple-tv-mls'), some('fs1')],
+  mls: [every('apple-tv-mls'), some('fs1')],
   // NBC splits every round: roughly half on Peacock, half on USA Network, a few on NBC (which Peacock also streams).
   epl: [split('peacock'), split('usa-network'), some('nbc'), some('telemundo'), some('universo')],
-  laliga: [one('espn-plus'), some('espn-deportes')],
+  laliga: [every('espn-plus'), some('espn-deportes')],
   // Telemundo has Italy and Germany in Spanish through 2029, and Peacock streams every one of those league games.
-  seriea: [one('paramount-plus'), every('peacock'), some('cbs-sports'), some('telemundo'), some('universo')],
-  ligue1: [one('bein'), some('tubi')],
-  ucl: [one('paramount-plus'), some('cbs-sports'), some('dazn'), some('univision')],
+  seriea: [every('paramount-plus'), every('peacock'), some('cbs-sports'), some('telemundo'), some('universo')],
+  ligue1: [...ON_BEIN, some('tubi')],
+  ucl: [every('paramount-plus'), some('cbs-sports'), some('dazn'), some('univision')],
+  // Nearly all of them, but USA Network has some to itself.
   bundesliga: [one('fandango'), every('peacock'), some('usa-network'), some('telemundo'), some('universo')],
   eredivisie: [one('espn-plus')],
-  primeira: [one('paramount-plus')],
+  // Every game, from the 2026-27 season (beIN's announcement of July 23, 2026).
+  primeira: ON_BEIN,
   // Cups and continental competitions
   eflcup: [one('paramount-plus')],
   facup: [one('espn-plus')],
-  communityshield: [one('espn-plus')],
-  uel: [one('paramount-plus'), some('cbs-sports'), some('univision')],
-  uecl: [one('paramount-plus'), some('univision')],
-  uefasupercup: [one('paramount-plus')],
+  communityshield: [every('espn-plus')],
+  uel: [every('paramount-plus'), some('cbs-sports'), some('univision')],
+  uecl: [every('paramount-plus'), some('univision')],
+  uefasupercup: [every('paramount-plus')],
   copadelrey: [one('espn-plus'), some('espn-deportes')],
   supercopa: [one('espn-plus')],
   coppaitalia: [one('paramount-plus'), some('peacock'), some('telemundo')],
   supercoppa: [one('paramount-plus'), some('peacock'), some('telemundo')],
-  dfbpokal: [one('espn-plus')],
-  leaguescup: [one('apple-tv-mls'), some('univision')],
-  usopencup: [one('paramount-plus')],
-  brasileirao: [one('paramount-plus')],
-  spfl: [one('paramount-plus')],
-  superlig: [one('bein')],
-  argprimera: [one('paramount-plus'), some('fanatiz')],
-  saudipro: [one('fubo')],
+  // Germany's cup: ESPN's contract ended with 2025-26 and no U.S. service has all of it since.
+  dfbpokal: [],
+  leaguescup: [every('apple-tv-mls'), some('univision')],
+  // CBS had it through 2026. Nobody has been named for 2027.
+  usopencup: [some('paramount-plus'), some('cbs-sports')],
+  brasileirao: [one('fanatiz')],
+  // CBS shows a game or two a round, not all six.
+  spfl: [some('paramount-plus'), some('cbs-sports')],
+  superlig: ON_BEIN,
+  argprimera: [one('fanatiz'), some('paramount-plus'), some('univision'), some('tudn'), some('fox-deportes')],
+  // FOX shows about three games a round. Fubo only carries FOX's channels.
+  saudipro: [some('fox'), some('fs2'), some('fox-deportes')],
   // MLS NEXT Pro.
   l909: [one('onefootball')],
   // England's second division: selected games only, so nothing is claimed until a game is listed.
   championship: [some('paramount-plus'), some('cbs-sports')],
   // Women's competitions
-  wsl: [one('paramount-plus'), some('cbs-sports')],
-  wwc: [one('netflix')],
-  uwcl: [one('paramount-plus'), some('cbs-sports'), some('espn-plus')],
+  wsl: [every('paramount-plus'), some('cbs-sports')],
+  wwc: [every('netflix')],
+  uwcl: [every('paramount-plus'), some('cbs-sports'), some('espn-plus')],
   // National-team competitions
   worldcup: [split('fox-tv'), split('fs1'), some('telemundo')],
   euros: FOX_SPLIT,
@@ -343,7 +376,28 @@ const LEAGUE_ROUTES: Partial<Record<LeagueId, Route[]>> = {
   wcqconcacaf: [one('paramount-plus')],
   wcqconmebol: [],
   clubworldcup: [one('dazn')],
-  libertadores: [one('bein')],
+  libertadores: CONMEBOL_CUPS,
+  sudamericana: CONMEBOL_CUPS,
+}
+
+/** Contracts whose last season is known. MLS, La Liga, UEFA's cups and the rest run beyond 2027. */
+const ENDS: Partial<Record<LeagueId, string>> = {
+  seriea: '2027-06-30',
+  coppaitalia: '2027-06-30',
+  supercoppa: '2027-06-30',
+  copadelrey: '2027-06-30',
+  supercopa: '2027-06-30',
+}
+
+/** The listings name nobody for these, so somebody has to read it up now and then. */
+const VOUCHED: RightsBook['vouched'] = {
+  argprimera: { on: '2026-12-29', by: 'https://www.clarosports.com/us/cuanto-cuesta-ver-futbol-internacional-desde-ee-uu-en-espanol/' },
+  brasileirao: { on: '2026-12-29', by: 'https://www.goal.com/en-us/news/watch-live-stream-brasileirao-soccer/blt3b329dda1f01d285' },
+  libertadores: { on: '2026-12-29', by: 'https://www.tudn.com/futbol/copa-libertadores/copa-libertadores-2027-cuando-es-y-donde-ver-el-sorteo-de-fases-preliminares' },
+  sudamericana: { on: '2026-12-29', by: 'https://www.tudn.com/futbol/copa-libertadores/copa-libertadores-2027-cuando-es-y-donde-ver-el-sorteo-de-fases-preliminares' },
+  superlig: { on: '2026-12-29', by: 'https://www.fubo.tv/news/soccer/turkish-super-lig/what-channel-is-turkish-super-lig-on/' },
+  primeira: { on: '2026-12-29', by: 'https://news.agencymargot.com/465994-bein-sports-acquires-exclusive-us-media-rights-to-liga-portugal-strengthening-its-position-as-the-home-of-global-soccer' },
+  l909: { on: '2026-12-29', by: 'https://www.revolutionsoccer.net/news/onefootball-becomes-the-new-home-of-mls-next-pro-matches-in-2026' },
 }
 
 export const US: RightsBook = {
@@ -351,7 +405,7 @@ export const US: RightsBook = {
   name: 'United States',
   place: 'the U.S.',
   season: '2026-27',
-  reviewedOn: '2026-12-22',
+  reviewedOn: '2026-12-29',
   voices: ['en', 'es'],
   perGame: true,
   named: [],
@@ -361,14 +415,14 @@ export const US: RightsBook = {
   carriedBy: CARRIED_BY,
   // A streaming service that comes included with a package (ESPN+ with Hulu + Live TV, Fubo or DIRECTV) is still
   // watched in its own app, signed in with that package, so the button keeps pointing at the service.
-  ownApp: ['espn-plus'],
+  ownApp: ['espn-plus', 'bein-connect'],
   map: LEAGUE_ROUTES,
   // Liga MX sells its U.S. rights club by club. Checked December 22, 2026 for the Clausura 2027 against Telemundo's own
   // calendar (December 13), TelevisaUnivision's list of fourteen clubs and its weekly schedules, and FOX One's games.
   byClub: {
     ligamx: [
       { clubs: ['Chivas', 'Tigres', 'Juárez'], match: /guadalajara|chivas|tigres|juarez/, routes: [every('peacock'), split('telemundo'), split('universo')] },
-      { clubs: ['Necaxa'], match: /necaxa/, routes: [one('fox-deportes')] },
+      { clubs: ['Necaxa'], match: /necaxa/, routes: [every('fox-deportes')] },
       // TelevisaUnivision has the other fourteen, and puts each game on ViX, on TUDN, or on both. CBS adds some in English.
       { clubs: [], match: /./, routes: [split('univision'), split('tudn'), some('univision-tv'), some('unimas'), some('golazo'), some('cbs-sports')] },
     ],
@@ -378,5 +432,7 @@ export const US: RightsBook = {
     { label: "Mexico's friendlies", covers: (home, away) => home === 'mexico' || away === 'mexico', routes: [one('univision'), some('tudn')] },
   ],
   // Homes that the listings name game by game.
-  alsoShown: ['ligamx', 'nwsl', 'wusl', 'femenil', 'sudamericana', 'l10', 'l667'],
+  alsoShown: ['ligamx', 'nwsl', 'wusl', 'femenil', 'l10', 'l667'],
+  ends: ENDS,
+  vouched: VOUCHED,
 }

@@ -46,7 +46,7 @@ export function lockGame(fixture: Fixture, subscribed: DestinationId[]): LockGam
     awayShort: away?.shortName ?? '',
     colors: [home?.color ?? '', away?.color ?? ''],
     league: leagueShort(fixture.leagueId),
-    channel: access.state === 'unknown' || access.either ? '' : access.destination.shortName,
+    channel: access.state === 'unknown' || access.either || access.usual ? '' : access.destination.shortName,
     old: t('May be out of date'),
     hidden: t('Score hidden'),
   }

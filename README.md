@@ -94,10 +94,19 @@ GitHub does not promise that a timetable is kept: a round can come late or not a
 
 Each country has a book of its own in `src/data/rights`: its services, which TV packages carry them, and who shows each competition. `src/data/watch.ts` reads the book of the country the fan chose and decides, from the best source to the weakest:
 
-1. **The broadcaster's own schedule, read by a robot** (`scripts/read-schedules.mjs`, `api/_schedules.js`): NBC's Premier League page, and TSN's pages for Canada. A broadcaster has the last word on its own channels. `.github/workflows/channels.yml` reads them twice a day and leaves them on the branch `channels`; `/api/broadcasts?about=schedules` is the server's own reading for when that robot is late.
+1. **The broadcaster's own schedule, read by a robot** (`scripts/read-schedules.mjs`, `api/_schedules.js`): NBC's Premier League page, beIN's TV guide (Portugal, Ligue 1 and Turkey in the U.S., with the games that are on TV apart from those only in its app), and TSN's pages for Canada. A broadcaster has the last word on its own channels. `.github/workflows/channels.yml` reads them twice a day and leaves them on the branch `channels`; `/api/broadcasts?about=schedules` is the server's own reading for when that robot is late.
 2. **The listing for that game**, from ESPN's public feed (`api/_tv.js`). U.S. only. It is free but unofficial, and NBC's games often appear only days ahead.
 3. **A schedule read by hand** (`api/_listings.js`): Telemundo, Liga MX, Mexico, and NBC as a spare. It lives on the server, so adding a week reaches every phone without an app update.
-4. **The competition's usual home** (`map` and `routes` in the book). Where a broadcaster splits a competition over several channels, the game reads "not set yet" until one is named. Channels marked `some` show only selected games and never claim one.
+4. **The competition's usual home** (`map` and `routes` in the book). Where a broadcaster splits a competition over several channels, the game reads "not set yet" until one is named.
+
+**The last of these is a list kept by hand, and nothing contradicts it by itself.** Until December 29, 2026 it had Portugal's league on Paramount+, and a fan found out before we did. So:
+
+- `every` is a promise that a service has all of a competition's games. It needs a contract, or listings that bear it out week after week. In the U.S. nothing else claims a game that has no listing.
+- `one` is the usual home. In the U.S., where every game gets a listing, a game without one reads "Usually on ESPN+" and counts as nobody's until it is named. "My soccer bill" is a sum about weeks ahead and takes it at its word.
+- `some` shows selected games and claims none. When in doubt, use this one.
+- `ends` holds the last day of a contract, where it is known. After that day the list stops claiming the competition by itself.
+- `vouched` says where and when a claim was read, for competitions no listing ever names.
+- Every morning the daily check lays the list beside the listings of the last seven days. It reports a claim they contradict, one that nobody bears out, and a contract about to end.
 
 `carriedBy` says which TV packages carry which channels, so a USA Network game counts as yours with YouTube TV.
 
@@ -109,12 +118,13 @@ Each country has a book of its own in `src/data/rights`: its services, which TV 
 | Free on Fandango | No subscription needed |
 | Needs USA Network | Known channel, and nothing the fan has carries it |
 | Peacock or USA Network · not set yet | The broadcaster has not chosen |
+| Usually on ESPN+ | Nobody has named this game's channel. Most of the competition is there |
 | No U.S. listing yet | Nobody has named a U.S. channel |
 | HBO Max or FOX One | Mexico: two services share the competition, and no list says which has this game |
 
 `voices` in a book says which channels speak Spanish, or both languages. A fan who asked for one language gets it first, and a channel in the other is named as such. `guide.ts` puts the three books side by side for "Who shows what".
 
-Raise `reviewedOn` in a book whenever it is checked. Canada and Mexico have no list of channels game by game (`perGame: false`), so there the app says who shows the competition and never claims more. Competitions nobody could be named for are left out rather than guessed.
+Raise `reviewedOn` in a book whenever it is checked, and the days in `vouched` with it. Canada and Mexico have no list of channels game by game (`perGame: false`), so there the app says who shows the competition and never claims more. Competitions nobody could be named for are left out rather than guessed.
 
 ## Whose clock
 
@@ -187,4 +197,4 @@ Matchday Editorial: paper for planning, deep green for live games, amber for pri
 
 ## Rights to settle before the store
 
-The ESPN feed is unofficial, the news feeds are for personal use, and club crests and player photos belong to their owners. See `ROADMAP.md`.
+The ESPN feed is unofficial, beIN's TV guide and the news feeds are for personal use, and club crests and player photos belong to their owners. See `ROADMAP.md`.

@@ -6,7 +6,8 @@ import { one, some, split, type Provider, type RightsBook, type Route } from './
  * the broadcasters' announcements each week (api/_listings.js). Checked December 21 and 22, 2026 against FOX, Claro Sports and Concacaf announcements and Mexican rights guides from
  * August to December 2026. Liga MX clubs sell their home games one by one: Récord (August 21), Informador (October 22)
  * and the guides for the Clausura 2027 (December 22) agree on who has whom. Competitions nobody could be named for
- * (Copa del Rey, Liga Portugal, the Women's World Cup) are left out.
+ * (Copa del Rey, the Women's World Cup) are left out. Read over on December 29, 2026 against Récord, Publimetro, Selectra
+ * and Playbook.
  */
 const PROVIDERS: Provider[] = [
   {
@@ -108,7 +109,7 @@ const PROVIDERS: Provider[] = [
     shortName: 'Claro Sports',
     url: 'https://www.clarosports.com/',
     kind: 'free',
-    blurb: 'Half of the Europa League and Conference League, free on its YouTube channel.',
+    blurb: "Half of the Europa League and Conference League, and three games a round of Portugal's league, free on its YouTube channel.",
   },
   {
     id: 'tubi',
@@ -135,6 +136,8 @@ const MAP: Partial<Record<LeagueId, Route[]>> = {
   bundesliga: [one('fox')],
   ligue1: [one('fox')],
   eredivisie: [one('disney-plus')],
+  // Three games a round, free (Posta, August 14, 2026).
+  primeira: [some('claro-sports')],
   mls: [one('apple-tv-mls')],
   leaguescup: [one('apple-tv-mls')],
   // Cups and continental competitions
@@ -160,7 +163,7 @@ export const MX: RightsBook = {
   name: 'Mexico',
   place: 'Mexico',
   season: '2026-27',
-  reviewedOn: '2026-12-22',
+  reviewedOn: '2026-12-29',
   voices: [],
   perGame: false,
   named: ['ligamx'],
@@ -185,4 +188,7 @@ export const MX: RightsBook = {
   },
   friendlies: [{ label: "Mexico's friendlies", covers: (home, away) => home === 'mexico' || away === 'mexico', routes: [one('canal5'), one('azteca7'), some('univision'), some('prime-video')] }],
   alsoShown: ['ligamx', 'l10'],
+  // From 2027-28 ESPN with Disney+, and Paramount+, share the Champions League.
+  ends: { ucl: '2027-06-30' },
+  vouched: {},
 }

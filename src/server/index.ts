@@ -3,6 +3,7 @@
  */
 export * from './calendar'
 export * from './card'
+export * from './claims'
 export * from './goalNotes'
 export * from './goalWatch'
 export * from './guide'

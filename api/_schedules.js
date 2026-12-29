@@ -7,7 +7,7 @@
    there are.
    A schedule that nobody has renewed for a week is left out, and the app falls back to the other lists. */
 
-import { readAll } from '../scripts/read-schedules.mjs'
+import { readAll, SOURCES } from '../scripts/read-schedules.mjs'
 import { nameScore } from './_app.js'
 
 const WHERE = process.env.PITCHSIDE_SCHEDULES || 'https://raw.githubusercontent.com/sanzdelcastillo/sports-app/channels/schedules.json'
@@ -66,7 +66,9 @@ async function read() {
     wait = RETRY_MS
     complain(error)
   }
-  if (OWN && (!sources.length || sources.some((s) => Date.now() - Date.parse(s.readAt) > LATE_MS))) {
+  // Late, or not there at all: a broadcaster that was added today waits for nobody's next round.
+  const inTime = (id) => sources.some((s) => s.id === id && Date.now() - Date.parse(s.readAt) <= LATE_MS)
+  if (OWN && !SOURCES.every((s) => inTime(s.id))) {
     const own = await Promise.race([ownReading(), new Promise((go) => setTimeout(go, PATIENCE_MS))])
     if (own) sources = newest(sources, own)
     else wait = RETRY_MS

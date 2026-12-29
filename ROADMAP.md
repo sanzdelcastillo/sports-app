@@ -6,12 +6,13 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
-- [ ] Channels in Spanish and in Mexico are still copied by hand into `api/_listings.js` every week (Telemundo, TelevisaUnivision, Mexico's TV guides). NBC's and TSN's schedules are read by a robot. Filled in through: Telemundo and Universo January 3 (January 1 is still open); Liga MX in the U.S. nothing yet; Liga MX in Mexico nothing yet (the Clausura starts on January 8)
+- [ ] Channels in Spanish and in Mexico are still copied by hand into `api/_listings.js` every week (Telemundo, TelevisaUnivision, Mexico's TV guides). NBC's, beIN's and TSN's schedules are read by a robot. Filled in through: Telemundo and Universo January 3 (January 1 is still open); Liga MX in the U.S. nothing yet; Liga MX in Mexico nothing yet (the Clausura starts on January 8)
 - [ ] The daily check writes to the owner when scores or channels stop: make sure its email arrives
 - [ ] Clear out the oldest deployments in Vercel (Julio)
 - [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV packages (`carriedBy` in src/data/rights) every couple of months
 - [ ] Canada and Mexico: read Liga MX's list again when the Clausura starts (January 8), and check both lists with a fan in each country. No page we may read by robot names the channels of Liga MX, or of DAZN, Sportsnet and OneSoccer in Canada
-- [ ] Listings source: ESPN's feed is unofficial. Try a licensed one before the store launch
+- [ ] Listings source: ESPN's feed is unofficial, and beIN's site offers its TV guide for personal use. Try a licensed source, or ask, before the store launch
+- [ ] Who shows FOX's Saudi games and Fanatiz's games of Argentina and Brazil, game by game: their own sites say, the listings do not. Until a robot reads them, those games read "usually" or "no listing yet"
 - [ ] Name clearance for "Pitchside": App Store, Google Play, USPTO, .app/.com, Instagram/X handles — keep a second name ready
 
 ## Before store submission
@@ -46,6 +47,11 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2026-12-29 — Version 1.19.3, no more guesses told as facts. Benfica v Sporting read "Needs Paramount+" and was on beIN SPORTS, which Fubo carries. No listing names Portugal's league, so the app fell back on the list of who shows what, and that had been wrong since the first version:
+  - The U.S. list read over against two months of listings and the broadcasters' own pages. Portugal is on beIN, Brazil and Argentina on Fanatiz, some Saudi games on FOX, some Scottish ones on Paramount+, and Germany's cup on nothing we know of. Copa Libertadores moves to ViX with the 2027 edition. In Mexico, Claro Sports has three games a round of Portugal's league. Nothing wrong was found in Canada's list
+  - beIN's own TV guide is read by the robot, game by game, and beIN SPORTS CONNECT stands beside beIN SPORTS: many games are only in that app, which a Fubo customer can sign in to
+  - A game nobody has named a channel for reads "Usually on ESPN+", unless a service has every game of the competition by contract
+  - The morning check lays the list beside the listings of the last week, and the list stops claiming a competition the day its contract ends
 - 2026-12-24 — Version 1.19.2: a press on the switch of an alert always shows something. When the phone says no, the app says so right under the switch and leads to the phone's settings; when the phone takes its time to ask, the app says what it is waiting for. On a game's page the button for the lock screen steps back behind the button to the channel. A calendar app may first ask whether the calendar is there (HEAD). The app was walked with Apple's iOS 27 kit on simulated iPhones with iOS 27.2, the folding one included
 - 2026-12-24 — Version 1.19.1: goal alerts and the lock screen are told to our server by the phone itself, so they also work for a fan who locks the phone at once; no blurred stripe across the top on iOS 27; the App Store pictures in French
 - 2026-12-24 — Version 1.19:

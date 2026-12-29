@@ -57,7 +57,7 @@ import { CHECKED, fillFromChecked } from '../api/_listings.js'
 // @ts-expect-error plain JS function module
 import { addSchedule } from '../api/_schedules.js'
 // @ts-expect-error plain JS function module
-import { eastern, hourOf, readAll, readNbc, readTsn, tsnChannel } from './read-schedules.mjs'
+import { eastern, hourOf, readAll, readBein, readNbc, readTsn, tsnChannel } from './read-schedules.mjs'
 // @ts-expect-error plain JS function module
 import { ask as askSource, bodyIsClean, forgetAnswers, freshness, isAppQuestion } from '../api/_source.js'
 // @ts-expect-error plain JS function module
@@ -76,11 +76,13 @@ import { countryName } from '../src/lib/text'
 import { count, speak } from '../src/lib/words'
 import { currentZone, dayLabel, formatKickoff, phoneZone, setZone, weekWindow, zoneName } from '../src/lib/time'
 import { cityOf, isZone, zoneGroups } from '../src/lib/zones'
+import { leagueName } from '../src/lib/names'
 import { decodeSetup, encodeSetup } from '../src/lib/setupCode'
 import { gameChatUrl, gameShareText } from '../src/lib/shareGame'
 import { MOST_IN_PICTURE, weekendPlan } from '../src/lib/shareWeekend'
 import { page } from '../api/game.js'
-import { channelsTrouble, gamesTrouble, listsTrouble, report, schedulesTrouble, scoresTrouble, testTrouble } from './daily-check.mjs'
+import { channelsTrouble, claimsTrouble, gamesTrouble, listsTrouble, report, schedulesTrouble, scoresTrouble, testTrouble } from './daily-check.mjs'
+import { claims, outletsIn } from '../src/server/claims'
 import { judge } from './channel-test'
 import { planCard } from '../src/server/card'
 import { ageFrom, injuryLine, isCountrySide, mapPlayerSeason, sumCareer, totals, wikiNameCandidates, type PlayerCompetitionStats } from '../src/services/players'
@@ -125,8 +127,9 @@ expect(accessFor(epl, ['peacock']).state === 'pending', 'Premier League, not lis
 expect(accessFor(epl, []).label === 'Peacock or USA Network · not set yet', 'pending label names both outlets')
 expect(accessFor(epl, ['peacock', 'youtube-tv']).state === 'owned', 'Peacock + a package with USA Network → yours whichever it lands on')
 expect(accessFor(epl, ['peacock', 'fubo']).state === 'pending', 'Fubo has no USA Network, so Peacock + Fubo still waits for the listing')
-expect(accessFor(buli, []).state === 'free', 'Bundesliga → free even with nothing ticked')
-expect(accessFor(buli, []).destination.shortName === 'Fandango', 'Bundesliga free destination is Fandango')
+const freeBuli = listed(buli, 'Fandango')
+expect(accessFor(freeBuli, []).state === 'free', 'Bundesliga on Fandango → free even with nothing ticked')
+expect(accessFor(freeBuli, []).destination.shortName === 'Fandango', 'Bundesliga free destination is Fandango')
 expect(accessFor(other, ['peacock', 'espn-plus']).state === 'unknown', 'unmapped competition → unknown regardless of apps')
 expect(accessFor(ucl, ['paramount-plus']).state === 'owned', 'UCL + Paramount+ ticked → owned')
 expect(accessFor(ucl, []).label === 'Needs Paramount+', 'missing label names the service')
@@ -136,8 +139,52 @@ expect(viaHulu.state === 'owned' && viaHulu.openName === 'ESPN+' && viaHulu.labe
 
 console.log('A selected-games outlet never claims a game')
 const someBuli = accessFor(buli, ['usa-network'])
-expect(someBuli.state === 'free' && someBuli.destination.id === 'fandango', 'ticking USA Network does not mark every Bundesliga game as yours')
+expect(someBuli.state === 'pending' && someBuli.destination.id === 'fandango', 'ticking USA Network does not mark every Bundesliga game as yours')
 expect(destinationsForFixture(buli, []).some((d) => d.id === 'usa-network' && d.some), 'USA Network is still shown as a selected-games option')
+
+console.log('A guess is never told as a fact')
+{
+  const facup = fixture('cup-1', 'facup', 'FA Cup')
+  const derby: Fixture = { ...fixture('por-1', 'primeira', 'Primeira Liga', 'live'), kickoffUtc: '2026-12-29T20:45:00Z' }
+  // December 29, 2026: the app had Benfica v Sporting on Paramount+. It was on beIN SPORTS, which Fubo carries.
+  const outlets = (f: Fixture) => destinationsForFixture(f, []).map((d) => d.id)
+  expect(!outlets(derby).includes('paramount-plus') && !outlets(listed(derby, 'beIN SPORTS')).includes('paramount-plus'), "Portugal's league is not on Paramount+")
+  const onTv = accessFor(listed(derby, 'beIN SPORTS'), ['fubo'])
+  expect(onTv.label === 'In your apps · beIN' && onTv.openName === 'Fubo' && onTv.where === 'beIN (on Fubo)', 'a beIN game on TV is yours with Fubo, and the button opens Fubo')
+  const inApp = accessFor(listed(derby, 'beIN SPORTS CONNECT'), ['fubo'])
+  expect(inApp.label === 'In your apps · beIN CONNECT' && inApp.openName === 'beIN CONNECT' && /signed in with Fubo/.test(inApp.destination.note), "one that is only in beIN's own app opens that app, signed in with Fubo")
+  expect(accessFor(derby, []).label === 'Needs beIN CONNECT' && accessFor(derby, ['bein']).state === 'owned' && accessFor(derby, ['bein-connect']).state === 'owned', 'with no listing at all it is still in that app, which has every game')
+  expect(outlets(listed(derby, 'beIN SPORTS')).join() === 'bein,bein-connect', 'and both are named when it is on TV')
+
+  const guess = accessFor(facup, [])
+  expect(guess.state === 'pending' && guess.usual && guess.label === 'Usually on ESPN+' && guess.where === 'ESPN+ (not confirmed)', 'a usual home reads "usually" while nobody has named the game')
+  expect(accessFor(facup, ['espn-plus']).label === guess.label && accessFor(facup, ['espn-plus']).state === 'pending', 'also for a fan who has it: it is not in their apps before somebody says so')
+  expect(/^Usually here\. Not confirmed for this game\./.test(accessFor(facup, ['espn-plus']).destination.note) && /usual U\.S\. home/.test(listingNote(facup)), "and the game's page says why")
+  const told = accessFor(listed(facup, 'ESPN+'), ['espn-plus'])
+  expect(told.label === 'In your apps · ESPN+' && !told.usual && accessFor(listed(facup, 'ESPN+'), []).label === 'Needs ESPN+', 'once it is listed there, it says so plainly')
+  expect(accessFor(ucl, []).label === 'Needs Paramount+' && listingNote(ucl) === 'Paramount+ has every game of this competition.' && /usual U\.S\. home/.test(listingNote(buli)), 'a service that has every game by contract needs no listing')
+  expect(accessFor(buli, []).label === 'Usually on Fandango' && accessFor(buli, ['peacock']).label === 'Usually on Fandango', 'the Bundesliga: usually free, and a commentary in Spanish does not settle it for a fan who wants English')
+  setVoice('es')
+  expect(accessFor(buli, ['peacock']).label === 'In your apps · Peacock' && accessFor(buli, []).usual, 'but it does for one who wants Spanish and has Peacock')
+  setVoice(null)
+
+  expect(evening([facup], ['espn-plus']).yours.length === 0 && evening([facup], ['espn-plus']).elsewhere.length === 1, '"on your apps tonight" leaves a guess out')
+  const { sure, maybe } = shownOn([facup, listed({ ...facup, id: 'cup-2' }, 'ESPN+')], 'espn-plus')
+  expect(sure.map((f) => f.id).join() === 'cup-2' && maybe.map((f) => f.id).join() === 'cup-1', 'and what one app shows keeps the two apart')
+  expect(buildWeekText([facup], [], { includeAccess: false }, new Date('2026-09-18T12:00:00Z')).includes('Watch: ESPN+ (not confirmed)'), 'a shared week says that it is not confirmed')
+  expect(buildIcs([facup], null, 'My Week', new Date('2026-09-14T00:00:00Z')).includes('ESPN+ (not confirmed)'), 'and so does a calendar')
+  const bill = buildBill([{ ...facup, kickoffUtc: '2027-01-09T15:00:00Z' }], ['espn-plus'], [], new Date('2026-12-29T12:00:00Z'))
+  expect(bill.lines[0].games.length === 1 && bill.lines[0].advice === 'keep', 'the soccer bill is a sum about weeks ahead, so there a usual home counts')
+
+  const seriea = (day: string): Fixture => ({ ...fixture('ita-1', 'seriea', 'Serie A'), kickoffUtc: `${day}T18:45:00Z` })
+  expect(accessFor(seriea('2027-05-30'), []).label === 'Needs Paramount+' && accessFor(seriea('2027-08-21'), []).label === 'No U.S. listing yet', 'the day a contract is over, the list stops claiming that competition by itself')
+  expect(['dfbpokal', 'saudipro', 'spfl', 'usopencup'].every((id) => accessFor(fixture('x', id as LeagueId, 'x'), ['espn-plus', 'fubo', 'paramount-plus']).state === 'unknown'), 'nothing is claimed where only some games are shown, or nobody has them')
+  setCountry('ca')
+  expect(accessFor(buli, ['dazn']).label === 'In your apps · DAZN' && !accessFor(buli, []).usual, 'in Canada, where no list names every game, the list of who shows what stays all there is')
+  setCountry('us')
+  const days = COUNTRIES.flatMap((c) => [...Object.entries(BOOKS[c].ends), ...Object.entries(BOOKS[c].vouched).map(([id, v]) => [id, v!.on] as const)].map(([id, day]) => [c, id, day] as const))
+  expect(days.length > 10 && days.every(([c, id, day]) => /^20\d\d-\d\d-\d\d$/.test(day!) && BOOKS[c].map[id]?.length), 'every contract and every look-up on record is about a competition on the list')
+}
 
 console.log('Access states: listed for this game')
 const onUsa = listed(epl, 'USA Net')
@@ -187,13 +234,13 @@ const listingRows = compactListings({ events: [{ date: '2026-12-13T19:00Z', comp
 expect(listingRows.length === 1 && listingRows[0].home === 'Crystal Palace' && listingRows[0].names.join() === 'USA Net', 'the listings endpoint keeps teams, kickoff and de-duplicated outlets')
 
 console.log('Coverage roll-up')
-const cov = coverageFor([epl, ucl, buli, other, listed(epl, 'Peacock')], ['peacock'])
+const cov = coverageFor([epl, ucl, freeBuli, other, listed(epl, 'Peacock')], ['peacock'])
 expect(cov.total === 5, 'total counts every fixture')
 expect(cov.owned === 1 && cov.free === 1 && cov.missing === 1 && cov.pending === 1 && cov.unknown === 1, 'one of each state')
 expect(cov.gaps.length === 1 && cov.gaps[0].shortName === 'Paramount+' && cov.gaps[0].games === 1, 'gap names Paramount+ once')
 
 console.log('Share text')
-const text = buildWeekText([listed(epl, 'Peacock'), buli, fixture('done', 'epl', 'Premier League', 'final')], ['peacock'], { includeAccess: true })
+const text = buildWeekText([listed(epl, 'Peacock'), freeBuli, fixture('done', 'epl', 'Premier League', 'final')], ['peacock'], { includeAccess: true })
 expect(text.includes('Peacock (in your apps)'), 'share text marks owned games')
 expect(text.includes('Fandango (free)'), 'share text marks free games')
 expect(!text.includes('done'), 'share text skips finished games')
@@ -405,8 +452,9 @@ console.log('Free games, one app, and who shows what')
   const onNbc = listed({ ...epl, id: 'n1' }, 'NBC')
   const onUsa = listed({ ...epl, id: 'n2' }, 'USA Net')
   const open = { ...epl, id: 'n3' }
-  const all = [onNbc, onUsa, open, buli, listed({ ...laliga, id: 'n4' }, 'ESPN+')]
-  expect(freeOn(buli)?.id === 'fandango' && freeOn(onNbc)?.id === 'nbc' && freeOn(onNbc)?.antenna === true, 'free on an app, or on broadcast TV with an antenna')
+  const all = [onNbc, onUsa, open, freeBuli, listed({ ...laliga, id: 'n4' }, 'ESPN+')]
+  expect(freeOn(freeBuli)?.id === 'fandango' && freeOn(buli) === null, 'free on an app once it is listed there, and no promise before')
+  expect(freeOn(onNbc)?.id === 'nbc' && freeOn(onNbc)?.antenna === true, 'or on broadcast TV with an antenna')
   expect(freeOn(onUsa) === null && freeOn(open) === null, 'a cable game is not free, nor is one whose channel is not set')
   const peacock = shownOn(all, 'peacock')
   expect(peacock.sure.map((f) => f.id).join() === 'n1' && peacock.maybe.map((f) => f.id).join() === 'n3', 'Peacock: what it has for certain, and what it may still get')
@@ -424,6 +472,7 @@ console.log('Free games, one app, and who shows what')
   const rowsOf = (c: 'us' | 'ca' | 'mx') => GUIDE.flatMap((g) => guideRows(BOOKS[c], g))
   const row = (c: 'us' | 'ca' | 'mx', id: string) => rowsOf(c).find((r) => r.league === id)?.lines
   expect(row('us', 'epl')![0].either.join() === 'peacock,usa-network' && row('ca', 'ucl')![0].all.join() === 'dazn' && row('mx', 'laliga')![0].all.join() === 'sky-mx', 'the Premier League in the U.S., the Champions League in Canada, La Liga in Mexico')
+  expect(GUIDE.every((g) => g.ids.every((id) => leagueName(id) !== 'Soccer')), 'every competition on the list has its name')
   expect(row('mx', 'ligamx')!.length === 9 && row('mx', 'ligamx')!.at(-1)!.clubs!.length === 0 && row('us', 'nwsl')![0].varies, 'Liga MX club by club, and the NWSL game by game')
   const known = (c: 'us' | 'ca' | 'mx') => new Set(BOOKS[c].providers.map((p) => p.id))
   expect((['us', 'ca', 'mx'] as const).every((c) => rowsOf(c).every((r) => r.lines.every((l) => [...l.all, ...l.either, ...l.some].every((id) => known(c).has(id))))), 'every outlet on the list is one the app can name')
@@ -491,6 +540,18 @@ console.log('The daily check')
   const events = (named: number, all: number) => Array.from({ length: all }, (_, i) => ({ names: i < named ? ['Peacock'] : [] }))
   expect(channelsTrouble(events(9, 10)) === '' && channelsTrouble(events(0, 3)) === '' && /only 1 of the 10/.test(channelsTrouble(events(1, 10))), 'channels: most games should name one, and a quiet midweek proves nothing')
   expect(listsTrouble("reviewedOn: '2026-12-21'", now) === '' && /for 92 days/.test(listsTrouble("reviewedOn: '2026-12-21' reviewedOn: '2026-09-21'", now)), 'the oldest list of who shows what decides when to read them again')
+  // The mistake of December 29, 2026, and how it would have been found the next morning.
+  const wrong = [{ number: '94', name: 'Primeira Liga', on: ['paramount-plus'], said: 'Paramount+' }]
+  const portugal = (...names: string[][]) => names.map((n) => ({ league: '94', on: outletsIn(n) }))
+  expect(/nobody bears out that Primeira Liga is on Paramount\+: none of its last 5 games/.test(claimsTrouble(wrong, portugal([], [], [], [], []), now)), 'a claim that no listing ever bears out is reported')
+  expect(claimsTrouble([{ ...wrong[0], vouched: '2026-12-20' }], portugal([], [], [], [], []), now) === '' && claimsTrouble([{ ...wrong[0], vouched: '2026-09-20' }], portugal([], [], [], [], []), now) !== '', 'unless somebody has looked it up in the last two months')
+  expect(/listings name that for only 0 of its last 3 games, and mostly say "bein"/.test(claimsTrouble(wrong, portugal(['beIn Sports'], ['beIn Sports'], ['beIn Sports'], []), now)), 'so is one that the listings contradict')
+  expect(claimsTrouble(wrong, portugal([], [], []), now) === '' && claimsTrouble(wrong, portugal(['Paramount+'], ['Paramount+'], ['Golazo'], []), now) === '', 'a few games prove nothing, and neither does one on another channel')
+  const ending = { ...wrong[0], vouched: '2026-12-20', ends: '2027-01-02' }
+  expect(/contract that puts Primeira Liga on Paramount\+ ends on 2027-01-02/.test(claimsTrouble([ending], [], now)) && claimsTrouble([{ ...ending, ends: '2027-06-30' }], [], now) === '', 'and a contract is mentioned two weeks before it ends')
+  const list = claims()
+  const claimed = (code: string) => list.find((c) => c.code === code)
+  expect(list.length > 25 && claimed('por.1')?.said === 'beIN CONNECT' && claimed('por.1')!.on.includes('bein') && claimed('sco.1') === undefined && claimed('ger.dfb_pokal') === undefined, 'the check reads the real list, and leaves out what the list does not claim')
   const text = report([{ name: 'Channels', trouble: 'none' }, { name: 'Scores', trouble: '' }], 'someone')
   expect(/Good morning @someone/.test(text) && /\*\*Channels:\*\* none\./.test(text) && /Working as usual: Scores/.test(text), 'the message says what is wrong, what is not, and what to do')
 }
@@ -904,7 +965,7 @@ console.log('Tonight on your apps')
     at('on', 'ucl', 'UEFA Champions League', '2026-12-26T17:30:00Z', { status: 'live' }),
     at('done', 'epl', 'Premier League', '2026-12-26T12:30:00Z', { status: 'final', broadcasts: broadcastsFromNames(['Peacock']) }),
     at('usa', 'epl', 'Premier League', '2026-12-26T15:00:00Z', { broadcasts: broadcastsFromNames(['USA Network']) }),
-    at('free', 'bundesliga', 'Bundesliga', '2026-12-26T14:30:00Z'),
+    at('free', 'bundesliga', 'Bundesliga', '2026-12-26T14:30:00Z', { broadcasts: broadcastsFromNames(['Fandango']) }),
     at('nowhere', 'copaamerica', 'Copa América', '2026-12-26T14:30:00Z'),
   ]
   const plan = evening(night, ['peacock', 'espn-plus', 'paramount-plus'])
@@ -1107,9 +1168,50 @@ console.log("The broadcasters' schedules, read by a robot")
   expect(addSchedule(feed, rows)[0].names.join() === 'USA Network,Tele' && addSchedule(feed, rows)[0].id === '7', "a broadcaster's word about its own channels beats the feed, and other people's channels stay")
   expect(addSchedule([], rows).length === 1 && accessFor({ ...epl, kickoffUtc: '2026-12-26T12:30:00Z', broadcasts: broadcastsFromNames(addSchedule([], rows)[0].names) }, []).label === 'Needs USA Network', 'where there is no feed, the schedule is the list')
   const before = [{ id: 'tsn', by: 'TSN', country: 'ca', readAt: '2026-12-20T00:00:00Z', games: [{ league: 'esp.1', day: '20261220', at: '2026-12-20T15:00:00.000Z', home: 'Celta', away: 'Atletico Madrid', names: ['TSN4'] }, { league: 'esp.1', day: '20261201', at: '2026-12-01T15:00:00.000Z', home: 'Old', away: 'Game', names: ['TSN4'] }] }]
-  const get = async (url: string) => (/nbcsports/.test(url) ? '<p>Nothing here any more</p>' : table(['Date', 'Time (ET)', 'Home', 'Away', 'Network'], ['Sunday, January 3, 2027', '10:15am', 'Real Madrid', 'Getafe', 'TSN4']))
+  const get = async (url: string) => (/nbcsports/.test(url) ? '<p>Nothing here any more</p>' : /beinsports/.test(url) ? '{"rows":[{"title":"Club de Soccer"}]}' : table(['Date', 'Time (ET)', 'Home', 'Away', 'Network'], ['Sunday, January 3, 2027', '10:15am', 'Real Madrid', 'Getafe', 'TSN4']))
   const { sources, trouble } = await readAll({ before, now, get, wait: 0 })
-  expect(sources.length === 1 && sources[0].games.length === 6 && sources[0].games[0].home === 'Celta' && trouble.length === 1 && /NBC/.test(trouble[0]), 'games just played are kept a few days, and a page nobody can read any more is reported')
+  const read = (id: string) => sources.find((s: { id: string }) => s.id === id)
+  expect(sources.length === 2 && read('tsn').games.length === 6 && read('tsn').games[0].home === 'Celta' && trouble.length === 1 && /NBC/.test(trouble[0]), 'games just played are kept a few days, and a page nobody can read any more is reported')
+  expect(read('bein').games.length === 0 && read('bein').readAt === now.toISOString(), "a week without a game of beIN's leagues has been read all the same")
+}
+
+console.log("beIN's own TV guide")
+{
+  const show = (channel: string, title: string, subTitle: string, from: string, minutes = 125) => ({ title, startDate: from, endDate: new Date(Date.parse(from) + minutes * 60_000).toISOString(), live: true, replay: false, channel: { name: channel }, data: { subTitle } })
+  const guide = JSON.stringify({
+    rows: [
+      show('beIN SPORTS Español', 'Fútbol Portugués Primeira Liga', 'Benfica vs. Sporting CP', '2026-12-29T20:40:00.000Z'),
+      show('beIN SPORTS', 'Liga Zon Sagres', 'Benfica vs. Sporting CP', '2026-12-29T20:40:00.000Z'),
+      show('beIN SPORTS 3', 'Liga Zon Sagres', 'Benfica vs. Sporting CP', '2026-12-29T20:40:00.000Z'),
+      show('beIN SPORTS', 'The Express Preview', '', '2026-12-29T20:30:00.000Z', 10),
+      show('beIN SPORTS 4', 'Fútbol Ligue 1', 'FC Lorient vs. AJ Auxerre', '2027-01-02T19:50:00.000Z'),
+      show('beIN SPORTS XTRA ñ', 'Fútbol Ligue 1', 'FC Lorient vs. AJ Auxerre', '2027-01-02T19:50:00.000Z', 10),
+      show('beIN SPORTS 5', 'Fútbol Ligue 1', 'AS Monaco vs. OGC Nice', '2027-01-02T19:50:00.000Z'),
+      show('beIN SPORTS Español', 'Fútbol Ligue 1', 'Monaco FC vs. OGC Nice', '2027-01-02T19:50:00.000Z'),
+      show('beIN SPORTS 6', 'Taça de Portugal', 'Gil Vicente FC vs. SC Braga', '2027-01-03T17:55:00.000Z'),
+      show('beIN SPORTS 7', 'French Ligue 2 Soccer', 'FC Annecy vs. AS Saint-Etienne', '2027-01-04T19:35:00.000Z'),
+      show('beIN SPORTS', 'Turkish Süper Lig Soccer', 'Fenerbahçe SK vs. Kasımpaşa', '2027-01-16T16:50:00.000Z'),
+    ],
+  })
+  const games: { league: string; day: string; at: string; home: string; away: string; names: string[] }[] = readBein(guide)
+  expect(
+    games.map((g) => `${g.league} ${g.day} ${g.at.slice(11, 16)} ${g.home}: ${g.names.join('+')}`).join(' | ') ===
+      'por.1 20261229 20:45 Benfica: beIN SPORTS | fra.1 20270102 20:00 FC Lorient: beIN SPORTS CONNECT | fra.1 20270102 20:00 AS Monaco: beIN SPORTS | tur.1 20270116 17:00 Fenerbahçe SK: beIN SPORTS',
+    'each league game once, at its kickoff, on TV or only in the app; no previews, cups or second divisions',
+  )
+  let refused = ''
+  try {
+    readBein('{"rows":[]}')
+  } catch (error) {
+    refused = String(error)
+  }
+  expect(/came back empty/.test(refused), 'a guide without any program at all is a fault, and not a quiet week')
+  const feed = [{ id: '9', date: '2026-12-29T20:45Z', home: 'Benfica', homeShort: 'Benfica', away: 'Sporting CP', awayShort: 'Sporting', names: [] as string[] }]
+  const told = addSchedule(feed, [{ ...games[0], by: 'beIN SPORTS', checked: '2026-12-29', family: ['beIN SPORTS', 'beIN SPORTS CONNECT'] }])
+  expect(told.length === 1 && told[0].names.join() === 'beIN SPORTS' && told[0].by === 'beIN SPORTS', 'it names the channel where the listings named nobody')
+  const french = addSchedule([{ ...feed[0], date: '2027-01-02T20:00Z', home: 'Lorient', homeShort: '', away: 'AJ Auxerre', awayShort: '', names: ['beIn Sports'] }], [{ ...games[1], by: 'beIN SPORTS', checked: '2026-12-29', family: ['beIN SPORTS', 'beIN SPORTS CONNECT'] }])
+  expect(french[0].names.join() === 'beIN SPORTS CONNECT', "and has the last word about beIN's own channels")
+  expect(nameScore('Lyon', 'Olympique Lyonnais') === 1 && nameScore('Stade Brestois 29', 'Brest') >= 0.5 && nameScore('Rennes', 'Stade Rennais') === 1 && nameScore('Kasimpasa', 'Kasımpaşa') === 1, 'French and Turkish clubs under the names both sides use')
 }
 
 console.log('The weekly test of the channels, and what the morning check says about it')
@@ -1127,6 +1229,7 @@ console.log('The weekly test of the channels, and what the morning check says ab
   const now = Date.parse('2026-12-29T10:23:00Z')
   const read = (day: string) => ({ schedules: [{ by: 'TSN', readAt: `${day}T09:07:00Z` }], tests: [{ at: '2026-12-28T09:41:00Z', asked: 40, right: 40, wrong: 0, waiting: 0, absent: 0, notes: [] as string[] }] })
   expect(schedulesTrouble(read('2026-12-29'), now) === '' && /TSN has not been read for 4 days/.test(schedulesTrouble(read('2026-12-25'), now)) && schedulesTrouble({}, now) !== '', 'a schedule nobody has read for three days is reported')
+  expect(/schedule of beIN SPORTS cannot be read at all/.test(schedulesTrouble(read('2026-12-29'), now, ['TSN', 'beIN SPORTS'])) && schedulesTrouble(read('2026-12-29'), now, ['TSN']) === '', 'and so is a broadcaster whose schedule never arrives')
   const tested = (last: object) => testTrouble({ tests: [{ ...read('2026-12-29').tests[0], ...last }] }, now)
   expect(tested({}) === '' && tested({ right: 38, waiting: 2 }) === '' && /38 of 40/.test(tested({ right: 38, wrong: 2, notes: ['one', 'two'] })) && /30 of 40/.test(tested({ right: 30, waiting: 10 })), 'so are wrong channels, and too many that are missing')
   expect(/has not run for 10 days/.test(tested({ at: '2026-12-19T09:41:00Z' })) && testTrouble({}, now) !== '', 'and a test that does not run any more')
@@ -1137,7 +1240,7 @@ console.log('When the channel robot is late')
   const { checks, readNow, setSchedules } = await import('../api/_schedules.js')
   const realFetch = globalThis.fetch
   const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
-  const said = (id: string, h: number) => ({ id, by: id, country: 'us', readAt: hoursAgo(h), games: [] })
+  const said = (by: string, h: number) => ({ id: by === 'nbc' ? 'nbc-premier-league' : by, by, country: 'us', readAt: hoursAgo(h), games: [] })
   let questions: string[] = []
   /** The robot's file, what our own server would read, and how long that takes. */
   const world = (robot: ReturnType<typeof said>[] | null, own: ReturnType<typeof said>[] | null, takes = 0) => {
@@ -1157,8 +1260,10 @@ console.log('When the channel robot is late')
   const ages = async () => (await checks()).schedules.map((s) => `${s.by} ${Math.round((Date.now() - Date.parse(s.readAt)) / 3_600_000)}`).join()
   const askedOurselves = () => questions.some((url) => url.includes('about=schedules'))
 
-  world([said('nbc', 3), said('tsn', 3)], [said('nbc', 0)])
-  expect((await ages()) === 'nbc 3,tsn 3' && !askedOurselves(), 'a robot that came this morning is believed, and nobody else is asked')
+  world([said('nbc', 3), said('tsn', 3), said('bein', 3)], [said('nbc', 0)])
+  expect((await ages()) === 'nbc 3,tsn 3,bein 3' && !askedOurselves(), 'a robot that came this morning is believed, and nobody else is asked')
+  world([said('nbc', 3), said('tsn', 3)], [said('bein', 0)])
+  expect((await ages()) === 'nbc 3,tsn 3,bein 0', 'a broadcaster that was added since is read at once, without waiting for the next round')
   world([said('nbc', 30), said('tsn', 30)], [said('nbc', 0), said('tsn', 40)])
   expect((await ages()) === 'nbc 0,tsn 30', 'when it is late the server reads the pages itself, and each broadcaster keeps its newest reading')
   world([said('nbc', 3), said('tsn', 30)], [said('nbc', 5), said('tsn', 0)])

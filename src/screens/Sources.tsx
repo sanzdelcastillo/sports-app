@@ -58,7 +58,7 @@ export function Sources() {
       <h2 className="date-head">{t('Channels')}</h2>
       <div className="card about">
         <p>
-          <strong>{t('United States')}.</strong> {t("The channels ESPN lists for each game, NBC Sports' own schedule for the Premier League, and what Telemundo and TelevisaUnivision announce.")}
+          <strong>{t('United States')}.</strong> {t("The channels ESPN lists for each game, NBC Sports' own schedule for the Premier League, beIN SPORTS' own TV guide, and what Telemundo and TelevisaUnivision announce.")}
         </p>
         <p>
           <strong>{t('Canada')}.</strong> {t("TSN's own schedules, and what the other broadcasters announce.")}

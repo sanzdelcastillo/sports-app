@@ -26,7 +26,7 @@ export interface WidgetGame {
   home: string
   away: string
   league: string
-  /** "Peacock", "Peacock or USA Network", or nothing while nobody has said. */
+  /** "Peacock", "Peacock or USA Network", "Usually on ESPN+", or nothing while nobody has said. */
   channel: string
   /** On something the fan has, or free. */
   mine: boolean
@@ -40,7 +40,7 @@ export function widgetGame(fixture: Fixture, subscribed: DestinationId[]): Widge
   const away = getTeam(fixture.awayTeamId)
   const access = accessFor(fixture, subscribed)
   // "FS1 or FS2 (on Fubo)" is too long for a widget: the outlets are enough.
-  const channel = access.state === 'unknown' ? '' : access.either ? access.where.replace(/ \(.*\)$/, '') : access.destination.shortName
+  const channel = access.state === 'unknown' ? '' : access.usual ? t('Usually on {service}', { service: access.destination.shortName }) : access.either ? access.where.replace(/ \(.*\)$/, '') : access.destination.shortName
   return {
     id: fixture.id,
     kickoff: fixture.kickoffUtc,

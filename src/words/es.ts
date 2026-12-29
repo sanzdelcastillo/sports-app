@@ -186,6 +186,10 @@ const phrases = {
   '{channel} (with {package})': '{channel} (con {package})',
   '{either} · not set yet': '{either} · por definir',
   '{either} (channel not set yet)': '{either} (canal por definir)',
+  'Usually on {service}': 'Suele ir en {service}',
+  '{service} (not confirmed)': '{service} (sin confirmar)',
+  'Usually here. Not confirmed for this game.': 'Suele ir aquí. Este partido no está confirmado.',
+  '{app} has every game of this competition.': '{app} tiene todos los partidos de esta competencia.',
   'not confirmed yet': 'por confirmar',
   'No U.S. listing yet': 'Sin canal en EE. UU. todavía',
   'Not listed for Canada yet': 'Sin confirmar en Canadá',
@@ -1088,8 +1092,8 @@ const phrases = {
     'Cada semana le preguntamos a la app dónde se ven los partidos que vienen y comparamos sus respuestas con lo que publican {broadcasters}.',
   '{competition} in {place}': '{competition} en {place}',
   'Channels': 'Canales',
-  "The channels ESPN lists for each game, NBC Sports' own schedule for the Premier League, and what Telemundo and TelevisaUnivision announce.":
-    'Los canales que ESPN publica para cada partido, el calendario de NBC Sports para la Premier League, y lo que anuncian Telemundo y TelevisaUnivision.',
+  "The channels ESPN lists for each game, NBC Sports' own schedule for the Premier League, beIN SPORTS' own TV guide, and what Telemundo and TelevisaUnivision announce.":
+    'Los canales que ESPN publica para cada partido, el calendario de NBC Sports para la Premier League, la guía de TV de beIN SPORTS, y lo que anuncian Telemundo y TelevisaUnivision.',
   "TSN's own schedules, and what the other broadcasters announce.": 'Los calendarios de TSN, y lo que anuncian las demás televisoras.',
   'What the clubs and broadcasters announce. Each Liga MX club sells its own home games.':
     'Lo que anuncian los clubes y las televisoras. Cada club de la Liga MX vende por su cuenta sus partidos en casa.',
@@ -1167,14 +1171,17 @@ const phrases = {
   'La Liga, Eredivisie, the FA Cup and Copa del Rey, in the ESPN app.': 'La Liga, Eredivisie, FA Cup y Copa del Rey, en la app de ESPN.',
   'Everything in ESPN+, plus games on ESPN, ESPN2, ESPN Deportes and ABC, in the ESPN app.': 'Todo lo de ESPN+, más los partidos de ESPN, ESPN2, ESPN Deportes y ABC, en la app de ESPN.',
   'Every MLS game and the Leagues Cup, included with a standard Apple TV subscription.': 'Todos los partidos de la MLS y la Leagues Cup, incluidos con la suscripción normal de Apple TV.',
-  'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers and the Concacaf Nations League.':
-    'Todos los partidos de FOX, FS1, FS2 y FOX Deportes: torneos de selecciones, eliminatorias europeas y la Liga de Naciones de Concacaf.',
+  'Every game on FOX, FS1, FS2 and FOX Deportes: national-team tournaments, European qualifiers, the Concacaf Nations League and selected Saudi Pro League games.':
+    'Todos los partidos de FOX, FS1, FS2 y FOX Deportes: torneos de selecciones, eliminatorias europeas, la Liga de Naciones de Concacaf y algunos partidos de la Liga Saudí.',
   'U.S. national team games shown on TNT, TBS and truTV.': 'Los partidos de la selección de Estados Unidos que pasan TNT, TBS y truTV.',
-  'In Spanish: most Liga MX games of fourteen clubs, and games shown on Univision and UniMás. Some are only on the TUDN channel.':
-    'En español: la mayoría de los partidos de catorce clubes de la Liga MX, y los de Univision y UniMás. Algunos van solo por el canal TUDN.',
+  'In Spanish: most Liga MX games of fourteen clubs, Copa Libertadores from 2027, and games shown on Univision and UniMás. Some are only on the TUDN channel.':
+    'En español: la mayoría de los partidos de catorce clubes de la Liga MX, la Copa Libertadores desde 2027, y los de Univision y UniMás. Algunos van solo por el canal TUDN.',
   'FIFA Club World Cup and selected Champions League games.': 'Mundial de Clubes y algunos partidos de la Champions League.',
-  'Ligue 1, Copa Libertadores and the Turkish Süper Lig. Also inside Fubo and Fanatiz.': 'Ligue 1, Copa Libertadores y la Süper Lig de Turquía. También viene en Fubo y Fanatiz.',
-  "The beIN SPORTS channels and Argentina's league, mostly in Spanish.": 'Los canales de beIN SPORTS y la liga argentina, casi todo en español.',
+  "The TV channel, in English and in Spanish: the big games of Ligue 1, Portugal's league and the Turkish Süper Lig. Also inside Fubo and Fanatiz.":
+    'El canal de TV, en inglés y en español: los partidos grandes de la Ligue 1, la liga de Portugal y la Süper Lig de Turquía. También viene en Fubo y Fanatiz.',
+  "beIN's app: every game of Ligue 1, Portugal's league and the Turkish Süper Lig, also those that are not on TV. Included with the beIN SPORTS channel.":
+    'La app de beIN: todos los partidos de la Ligue 1, la liga de Portugal y la Süper Lig de Turquía, también los que no van por TV. Viene incluida con el canal beIN SPORTS.',
+  "Argentina's and Brazil's leagues, and the beIN SPORTS channels.": 'Las ligas de Argentina y Brasil, y los canales de beIN SPORTS.',
   'Friday NWSL games, and a few others a season. Shown on a game when it is listed there.': 'Los partidos de los viernes de la NWSL y unos cuantos más por temporada. Aparece en un partido cuando la guía lo confirma.',
   "The Women's World Cup, June 24 to July 25, 2027.": 'El Mundial Femenil, del 24 de junio al 25 de julio de 2027.',
   'Carries NBC, USA Network, CBS, FOX, FS1, the ESPN channels, TNT, Telemundo and Univision.': 'Trae NBC, USA Network, CBS, FOX, FS1, los canales de ESPN, TNT, Telemundo y Univision.',
@@ -1242,7 +1249,8 @@ const phrases = {
   'Mexico national team games, and selected Liga MX and La Liga games. Free on open TV.': 'Los partidos de la Selección Mexicana y algunos de la Liga MX y de La Liga. Gratis en TV abierta.',
   'Home games of Tigres, Puebla, Juárez and Atlante, and Mexico national team games. Free on open TV.':
     'Los partidos de local de Tigres, Puebla, Juárez y Atlante, y los de la Selección Mexicana. Gratis en TV abierta.',
-  'Half of the Europa League and Conference League, free on its YouTube channel.': 'La mitad de la Europa League y de la Conference League, gratis en su canal de YouTube.',
+  "Half of the Europa League and Conference League, and three games a round of Portugal's league, free on its YouTube channel.":
+    'La mitad de la Europa League y de la Conference League, y tres partidos por jornada de la liga de Portugal, gratis en su canal de YouTube.',
   'Selected Liga MX Femenil games.': 'Algunos partidos de la Liga MX Femenil.',
   'Pay-TV channel. Its Liga MX games are also on ViX Premium.': 'Canal de TV de paga. Sus partidos de la Liga MX también están en ViX Premium.',
   "Pay-TV channel with some of HBO Max's games.": 'Canal de TV de paga con algunos de los partidos de HBO Max.',

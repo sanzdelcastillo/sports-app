@@ -81,6 +81,7 @@ export type DestinationId =
   | 'univision'
   | 'dazn'
   | 'bein'
+  | 'bein-connect'
   | 'fanatiz'
   | 'prime-video'
   | 'netflix'
@@ -216,6 +217,8 @@ export interface WatchDestination {
   antenna?: boolean
   /** Carries only selected games of this competition, and we have no listing for this one. */
   some?: boolean
+  /** The competition's usual home, in a country where every game gets named and nobody has named this one. */
+  usual?: boolean
   /** True when this came from the listing for this exact game rather than the competition's usual home. */
   listed?: boolean
 }

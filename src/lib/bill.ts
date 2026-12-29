@@ -114,7 +114,8 @@ export function buildBill(ahead: Fixture[], subscribed: DestinationId[], follows
   const here = servicesHere(subscribed)
   const mine = here.filter(isPaid)
 
-  const state = (f: Fixture, services: DestinationId[]) => accessFor(f, services).state
+  // These are sums about weeks for which few channels are named yet, so a competition's usual home counts as its home.
+  const state = (f: Fixture, services: DestinationId[]) => accessFor(f, services, { trusting: true }).state
   const has = (f: Fixture, id: DestinationId) => state(f, [id]) === 'owned'
   /** Its channel is not set, and one of the candidates is on this service. */
   const mayHave = (f: Fixture, id: DestinationId) => state(f, [id]) === 'pending' && needsFor(f).options.some((o) => waysTo(o).includes(id))

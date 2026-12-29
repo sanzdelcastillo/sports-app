@@ -262,6 +262,9 @@ export function registerLeagues(leagues: League[]): void {
   }
 }
 
+// On our own list of who shows what, so it needs its name before the first game of it comes by.
+registerLeagues([{ id: 'l909', name: 'MLS NEXT Pro', shortName: 'MLS NEXT Pro', accent: ACCENTS[909 % ACCENTS.length], providerId: '909', country: 'USA', kind: 'League' }])
+
 function persistLeagues(): void {
   if (!leaguesRestored || typeof localStorage === 'undefined') return
   try {

@@ -4,6 +4,8 @@
    mails to the owner, and closes it once everything works again. */
 import { appendFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { claims, outletsIn } from '../api/_app.js'
+import { SOURCES } from './read-schedules.mjs'
 
 const SITE = process.env.PITCHSIDE_SITE || 'https://pitchside-multibrands1.vercel.app'
 const DAY = 86_400_000
@@ -18,8 +20,13 @@ const SCHEDULES_GO_STALE = 3
 const TEST_GOES_STALE = 9
 /** How many days the lists of who shows what may go unread before someone should look at them again. */
 const LISTS_GO_STALE = 60
+/** How many days of games are laid beside those lists, and how long before a contract ends the check asks who is next. */
+const GAMES_BESIDE_LISTS = 7
+const CONTRACT_NOTICE = 14
 
 const ymd = (at) => new Date(at).toISOString().slice(0, 10)
+/** The listing files a game under its day on the U.S. East Coast. */
+const easternDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(iso)).replaceAll('-', '')
 const pause = (ms) => new Promise((go) => setTimeout(go, ms))
 
 async function get(path, read = (r) => r.json()) {
@@ -70,12 +77,41 @@ export function listsTrouble(source, now = Date.now()) {
   return oldest > LISTS_GO_STALE ? `nobody has read one of the lists of who shows what, or of prices, for ${oldest} days, and both change` : ''
 }
 
-/** `about` is what /api/broadcasts?about=checks answers. */
-export function schedulesTrouble(about, now = Date.now()) {
+/**
+ * Does our list of who shows what hold? `list` is what it claims, `games` the games of the last days: the number of
+ * their competition, and the outlets that the listings name for them. Three things are wrong: a claim the listings
+ * contradict; one that nobody bears out, because no listing ever names a game of that competition and nobody has read
+ * it up lately (that is how Portugal's league stood on the wrong service for months); and a contract about to end.
+ */
+export function claimsTrouble(list, games, now = Date.now()) {
+  return list
+    .flatMap((claim) => {
+      const theirs = games.filter((g) => g.league === claim.number)
+      const named = theirs.filter((g) => g.on.length)
+      const borneOut = named.filter((g) => g.on.some((id) => claim.on.includes(id))).length
+      const notes = []
+      if (named.length >= 3 && borneOut < named.length / 2) {
+        const others = named.flatMap((g) => g.on)
+        const most = [...new Set(others)].sort((a, b) => others.filter((x) => x === b).length - others.filter((x) => x === a).length)[0]
+        notes.push(`our list has ${claim.name} on ${claim.said}, but the listings name that for only ${borneOut} of its last ${named.length} games, and mostly say "${most}"`)
+      } else if (!named.length && theirs.length >= 4 && !(claim.vouched && now - Date.parse(claim.vouched) < LISTS_GO_STALE * DAY)) {
+        notes.push(`nobody bears out that ${claim.name} is on ${claim.said}: none of its last ${theirs.length} games is in the listings, and nobody has looked it up lately`)
+      }
+      if (claim.ends && now > Date.parse(claim.ends) - CONTRACT_NOTICE * DAY) notes.push(`the contract that puts ${claim.name} on ${claim.said} ends on ${claim.ends}, and our list does not say who has it next`)
+      return notes
+    })
+    .join('; ')
+}
+
+/** `about` is what /api/broadcasts?about=checks answers. `expected` are the broadcasters whose schedules the robot knows. */
+export function schedulesTrouble(about, now = Date.now(), expected = []) {
   const list = about?.schedules ?? []
   if (!list.length) return "the live app cannot read the broadcasters' schedules"
   const old = list.map((s) => ({ ...s, days: Math.floor((now - Date.parse(s.readAt)) / DAY) })).filter((s) => s.days >= SCHEDULES_GO_STALE)
-  return old.length ? old.map((s) => `the schedule of ${s.by} has not been read for ${s.days} days, so its new channels are missing`).join('; ') : ''
+  return [
+    ...old.map((s) => `the schedule of ${s.by} has not been read for ${s.days} days, so its new channels are missing`),
+    ...expected.filter((by) => !list.some((s) => s.by === by)).map((by) => `the schedule of ${by} cannot be read at all, so its channels are missing`),
+  ].join('; ')
 }
 
 export function testTrouble(about, now = Date.now()) {
@@ -85,6 +121,26 @@ export function testTrouble(about, now = Date.now()) {
   if (days >= TEST_GOES_STALE) return `the weekly test of the channels has not run for ${days} days`
   if (!last.wrong && last.right >= last.asked * 0.9) return ''
   return `the last weekly test found ${last.right} of ${last.asked} channels right. ${last.notes.slice(0, 5).join('. ')}`.replace(/\.$/, '')
+}
+
+/** The games of the last days in the competitions on our list, with the outlets the live app has for each of them. */
+async function channelsLately(list, now) {
+  const codes = new Map(list.map((c) => [c.number, c.code]))
+  const { response } = await get(`/api/week?from=${ymd(now - GAMES_BESIDE_LISTS * DAY)}&to=${ymd(now)}&leagues=${[...codes.keys()].join(',')}`)
+  const days = new Map()
+  for (const g of response) {
+    if (Date.parse(g.fixture.date) > now || ['PST', 'CANC', 'ABD', 'AWD', 'WO', 'TBD'].includes(g.fixture.status.short)) continue
+    const day = easternDay(g.fixture.date)
+    days.set(day, new Set([...(days.get(day) ?? []), codes.get(String(g.league.id))]))
+  }
+  const numbers = new Map(list.map((c) => [c.code, c.number]))
+  const games = []
+  // One day after the other: the free feed behind it is asked for a few competitions at a time.
+  for (const [day, wanted] of days) {
+    const { leagues } = await get(`/api/broadcasts?leagues=${[...wanted].sort().join(',')}&date=${day}`)
+    for (const [code, events] of Object.entries(leagues ?? {})) games.push(...events.map((e) => ({ league: numbers.get(code), on: outletsIn(e.names) })))
+  }
+  return games
 }
 
 export async function check(now = Date.now()) {
@@ -110,8 +166,7 @@ export async function check(now = Date.now()) {
     const soon = (week?.response ?? []).filter((g) => LISTED[g.league.id] && Date.parse(g.fixture.date) > now && Date.parse(g.fixture.date) < now + 4 * DAY)
     const days = new Map()
     for (const g of soon) {
-      // The listing files a game under its day on the U.S. East Coast.
-      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(g.fixture.date)).replaceAll('-', '')
+      const day = easternDay(g.fixture.date)
       days.set(day, new Set([...(days.get(day) ?? []), LISTED[g.league.id]]))
     }
     const events = []
@@ -123,7 +178,7 @@ export async function check(now = Date.now()) {
     return channelsTrouble(events)
   })
   let about = null
-  await run("Broadcasters' own schedules", async () => schedulesTrouble((about = await get('/api/broadcasts?about=checks')), now))
+  await run("Broadcasters' own schedules", async () => schedulesTrouble((about = await get('/api/broadcasts?about=checks')), now, SOURCES.map((s) => s.by)))
   await run('Weekly test of the channels', async () => (about ? testTrouble(about, now) : ''))
   await run('Tables', async () => {
     const { seasons } = await get('/api/seasons')
@@ -148,7 +203,9 @@ export async function check(now = Date.now()) {
   })
   await run('Lists of who shows what', async () => {
     const { readFileSync } = await import('node:fs')
-    return listsTrouble(['rights/us', 'rights/ca', 'rights/mx', 'prices'].map((name) => readFileSync(new URL(`../src/data/${name}.ts`, import.meta.url), 'utf8')).join('\n'), now)
+    const unread = listsTrouble(['rights/us', 'rights/ca', 'rights/mx', 'prices'].map((name) => readFileSync(new URL(`../src/data/${name}.ts`, import.meta.url), 'utf8')).join('\n'), now)
+    const list = claims()
+    return [unread, claimsTrouble(list, await channelsLately(list, now), now)].filter(Boolean).join('; ')
   })
   return results
 }
