@@ -86,6 +86,25 @@ export const CHECKED = [
       20261230: [['Aston Villa', 'Liverpool', UNIVERSO]],
     },
   },
+  {
+    // Telemundo's own list ends on December 30. For these games two TV guides, written independently, say the same.
+    league: 'eng.1',
+    adds: true,
+    by: 'Live Soccer TV and Fútbol en vivo USA',
+    source: 'https://www.livesoccertv.com/schedules/2027-01-02/ and https://www.livesoccertv.com/schedules/2027-01-03/, https://www.futbolenvivousa.com/',
+    checked: '2026-12-28',
+    days: {
+      20270102: [
+        ['Brighton & Hove Albion', 'Manchester United', TELEMUNDO],
+        ['Liverpool', 'Coventry City', TELEMUNDO],
+        ['AFC Bournemouth', 'Aston Villa', UNIVERSO],
+      ],
+      20270103: [
+        ['Chelsea', 'Newcastle United', UNIVERSO],
+        ['Manchester City', 'Tottenham Hotspur', TELEMUNDO],
+      ],
+    },
+  },
 ]
 
 const plain = (name) =>

@@ -6,7 +6,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 
 ## Now (web test period)
 - [ ] Julio tests the web app daily; collect the "hm" list (confusing moments, unused features, missing features, data gaps by club + date)
-- [ ] Channels in Spanish and in Mexico are still copied by hand into `api/_listings.js` every week (Telemundo, TelevisaUnivision, Mexico's TV guides). NBC's and TSN's schedules are read by a robot
+- [ ] Channels in Spanish and in Mexico are still copied by hand into `api/_listings.js` every week (Telemundo, TelevisaUnivision, Mexico's TV guides). NBC's and TSN's schedules are read by a robot. Filled in through: Telemundo and Universo January 3 (January 1 is still open); Liga MX in the U.S. nothing yet; Liga MX in Mexico nothing yet (the Clausura starts on January 8)
 - [ ] The daily check writes to the owner when scores or channels stop: make sure its email arrives
 - [ ] Clear out the oldest deployments in Vercel (Julio)
 - [ ] Rights map: fill U.S. channels for the popular non-European leagues as they're confirmed; recheck the TV packages (`carriedBy` in src/data/rights) every couple of months
