@@ -37,7 +37,7 @@ export function WeekendPicture({ includeAccess }: { includeAccess: boolean }) {
     const result = await shareGame({ title, text: `${title}\n${t('Make your own list: {link}', { link: SITE_URL })}`, url: SITE_URL, image: picture.blob, filename: 'pitchside-weekend.png' })
     setBusy(false)
     if (result === 'copied') setNote(t('Copied. Paste it into any chat.'))
-    else if (result === 'failed') setNote(t('Sharing was cancelled.'))
+    else if (result !== 'shared') setNote(t('Sharing was cancelled.'))
   }
 
   return (

@@ -4,6 +4,7 @@
  * so it cannot come back unnoticed.
  * Run: npm test
  */
+import { shareGame } from '../src/native/external'
 import { tabsFor } from '../src/lib/gameTabs'
 import { readdirSync, readFileSync } from 'node:fs'
 import { BOOKS, COUNTRIES, guessCountry } from '../src/data/rights'
@@ -186,6 +187,29 @@ expect(matchListings([fxA], [feed[2]]).size === 0, 'a game at another time is no
 expect(matchListings([fxA], [{ date: '2026-12-13T14:00Z', home: 'Liverpool', away: 'Chelsea', names: ['NBC'] }, feed[0]]).size === 0, 'one right club and one wrong club is not a match')
 const listingRows = compactListings({ events: [{ date: '2026-12-13T19:00Z', competitions: [{ competitors: [{ homeAway: 'home', team: { displayName: 'Crystal Palace' } }, { homeAway: 'away', team: { displayName: 'Manchester United' } }], broadcasts: [{ market: 'national', names: ['USA Net'] }], geoBroadcasts: [{ media: { shortName: 'USA Net' }, region: 'us' }] }] }, { date: 'x' }] })
 expect(listingRows.length === 1 && listingRows[0].home === 'Crystal Palace' && listingRows[0].names.join() === 'USA Net', 'the listings endpoint keeps teams, kickoff and de-duplicated outlets')
+
+console.log('Sharing a game')
+{
+  const real = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  const pretend = (share: (() => Promise<void>) | undefined, copies = true) =>
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share, canShare: () => true, clipboard: { writeText: () => (copies ? Promise.resolve() : Promise.reject(new Error('no'))) } } })
+  const send = () => shareGame({ title: 'Arsenal vs Chelsea', text: 'On Peacock', url: 'https://example.com', image: new Blob(['x']) })
+  const refuse = (name: string) => () => Promise.reject(new DOMException('no', name))
+  let asked = 0
+  pretend(async () => void (asked += 1))
+  const going = send()
+  expect(asked === 1, 'the share sheet is asked for within the tap itself, or a browser would refuse it')
+  expect((await going) === 'shared', 'and the game is shared')
+  pretend(refuse('AbortError'))
+  const closed = await send()
+  pretend(refuse('InvalidStateError'))
+  expect(closed === 'cancelled' && (await send()) === 'cancelled', 'closing the sheet, or tapping twice, is no fault')
+  pretend(undefined)
+  expect((await send()) === 'copied', 'without a share sheet the message is copied')
+  pretend(refuse('NotAllowedError'), false)
+  expect((await send()) === 'failed', 'and when neither works the app says so')
+  if (real) Object.defineProperty(globalThis, 'navigator', real)
+}
 
 console.log('Coverage roll-up')
 const cov = coverageFor([epl, ucl, buli, other, listed(epl, 'Peacock')], ['peacock'])

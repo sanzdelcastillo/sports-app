@@ -912,6 +912,10 @@ h3 {
   text-align: center;
 }
 
+.match-head [role='status']:empty {
+  position: absolute;
+}
+
 .share-corner {
   position: absolute;
   top: 3px;
@@ -927,7 +931,7 @@ h3 {
   color: var(--on-pitch);
 }
 
-.share-corner[aria-pressed='true'] {
+.share-corner:active {
   color: var(--amber);
 }
 
@@ -1929,7 +1933,6 @@ h3 {
 
 .tabs.five {
   grid-template-columns: repeat(5, 1fr);
-  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 8px);
 }
 
 .tabs.five .tab {
@@ -3140,10 +3143,10 @@ h3 {
   margin-top: 3px;
 }
 
-/* ---------- Share panel ---------- */
+/* ---------- My call, and the picture of the weekend ---------- */
 
 .call-block {
-  margin: 4px 0 12px;
+  margin: 4px 0 20px;
 }
 
 .option-row.inline {

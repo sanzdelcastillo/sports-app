@@ -91,9 +91,10 @@ export async function shareFile(filename: string, content: string, mime: string)
 
 /**
  * Share a game: picture + text where the platform allows both (WhatsApp, iMessage, Instagram accept files),
- * text + link otherwise, clipboard as the last resort. Returns how it was delivered.
+ * text + link otherwise, clipboard as the last resort. Returns how it was delivered; "cancelled" is the fan's own
+ * choice, or a second tap while the share sheet is open.
  */
-export async function shareGame(opts: { title: string; text: string; url: string; image?: Blob | null; filename?: string }): Promise<'shared' | 'copied' | 'failed'> {
+export async function shareGame(opts: { title: string; text: string; url: string; image?: Blob | null; filename?: string }): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   const filename = opts.filename ?? 'pitchside-game.png'
   if (isNative()) {
     try {
@@ -105,8 +106,8 @@ export async function shareGame(opts: { title: string; text: string; url: string
       }
       await Share.share({ title: opts.title, text: `${opts.text}`, dialogTitle: opts.title, ...(files.length ? { files } : { url: opts.url }) })
       return 'shared'
-    } catch {
-      return 'failed'
+    } catch (error) {
+      return /cancel|in progress/i.test(String(error)) ? 'cancelled' : 'failed'
     }
   }
   const nav = typeof navigator !== 'undefined' ? navigator : undefined
@@ -122,7 +123,7 @@ export async function shareGame(opts: { title: string; text: string; url: string
       await nav.share({ title: opts.title, text: opts.text, url: opts.url })
       return 'shared'
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return 'failed'
+      if (error instanceof Error && ['AbortError', 'InvalidStateError'].includes(error.name)) return 'cancelled'
     }
   }
   try {

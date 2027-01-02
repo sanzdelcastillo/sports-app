@@ -46,6 +46,7 @@ Decided on December 21, 2026: fans test from February 19 (MLS opening night), Ap
 - [ ] xG momentum, text commentary — same paid data tier
 
 ## Done
+- 2027-01-02 — Version 1.20.1: the share icon on a game's page shares at one tap (Julio). It used to open a section with a second Share button. The picture is drawn beforehand, because a browser opens its share sheet only straight from a tap. "My call" lived in that section and is now under Preview; a call goes on the card by itself
 - 2027-01-02 — Version 1.20, a game's page (Julio's idea): past meetings have a tab of their own, History, in the same place before, during and after a game. Until now they moved from Preview to the foot of Table at kickoff. Sharing is an icon in the corner of the card instead of a tab, so there are never more than five
 - 2026-12-24 — Version 1.19.2: a press on the switch of an alert always shows something. When the phone says no, the app says so right under the switch and leads to the phone's settings; when the phone takes its time to ask, the app says what it is waiting for. On a game's page the button for the lock screen steps back behind the button to the channel. A calendar app may first ask whether the calendar is there (HEAD). The app was walked with Apple's iOS 27 kit on simulated iPhones with iOS 27.2, the folding one included
 - 2026-12-24 — Version 1.19.1: goal alerts and the lock screen are told to our server by the phone itself, so they also work for a fan who locks the phone at once; no blurred stripe across the top on iOS 27; the App Store pictures in French

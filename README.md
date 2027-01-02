@@ -46,7 +46,7 @@ npm run check:doors   # which "Open in…" buttons open the service's own iPhone
 | My soccer bill | What each of the fan's apps has of theirs next month, what it costs, and which could be paused |
 | Women's World Cup | The 2027 groups, the 64 games on the fan's clock, the bracket and one team's road |
 | Tables | Every league table, its top scorers and its assists: yours first, any other by league, country or club |
-| Game | Before: who is out, table and form, calendar. During and after: running score, table and form. Always: where to watch, History (past meetings, the third tab at every moment), lineups, and the share icon in the corner of the card |
+| Game | Before: who is out, my call (the fan's score prediction), table and form, calendar. During and after: running score, table and form. Always: where to watch, History (past meetings, the third tab at every moment), lineups, and the share icon in the corner of the card, which opens the phone's share sheet at one tap |
 | Following | Search or browse any club, country, competition or player. Men's and women's |
 | My apps | The country the fan watches in, the language of the commentary, and the streaming apps and TV packages they pay for |
 | News | Headlines about your teams: BBC Sport and Sky Sports; in Spanish AS México, AS and ESPN Deportes; in French La Presse, RDS and RMC Sport |

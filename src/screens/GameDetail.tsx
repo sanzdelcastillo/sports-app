@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
+import { CardTop } from '../components/CardTop'
 import { EmptyState } from '../components/EmptyState'
 import { ChangeBadge, SaveLaterButton, Scoreboard, type CameFrom } from '../components/GameCard'
-import { CalendarPlusIcon, ShareIcon } from '../components/icons'
+import { CalendarPlusIcon } from '../components/icons'
 import { LockScreenButton } from '../components/LockScreenButton'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
+import { MyCall } from '../components/MyCall'
 import { PastMeetings, WhoIsOut } from '../components/Preview'
 import { AccessChip, AvailabilityBadge, OutletLink, RouteChips, WatchCta } from '../components/WatchCta'
 import { WhyItMatters } from '../components/WhyItMatters'
@@ -14,13 +16,12 @@ import { getTeam } from '../data/teams'
 import { accessFor, currentBook, destinationsForFixture, listingNote, placeName } from '../data/watch'
 import { tabsFor, type GameTab } from '../lib/gameTabs'
 import { downloadGames } from '../lib/ics'
-import { leagueName, matchupOf } from '../lib/names'
+import { matchupOf } from '../lib/names'
 import { formatKickoff, longDay } from '../lib/time'
 import { useGame } from '../lib/useGame'
 import { t } from '../lib/words'
 import { Rich } from '../components/Rich'
 import { Sign } from '../components/Sign'
-import { SharePanel } from '../components/SharePanel'
 import { useAppState } from '../stores/AppState'
 
 export function GameDetail() {
@@ -29,8 +30,6 @@ export function GameDetail() {
   const from = (useLocation().state as { from?: CameFrom } | null)?.from ?? { to: '/', name: t('My Week') }
   const { fixture, state, retry } = useGame(id)
   const [tab, setTab] = useState<GameTab | null>(null)
-  const [sharing, setSharing] = useState(false)
-  const tabRow = useRef<HTMLDivElement>(null)
 
   const home = fixture ? getTeam(fixture.homeTeamId) : undefined
   const away = fixture ? getTeam(fixture.awayTeamId) : undefined
@@ -40,9 +39,7 @@ export function GameDetail() {
 
   const visibleTabs = fixture ? tabsFor(fixture) : []
   const defaultTab: GameTab = fixture && fixture.status !== 'scheduled' ? 'match' : 'watch'
-  const chosenTab: GameTab = tab && visibleTabs.some((one) => one.id === tab) ? tab : defaultTab
-  // Sharing takes the place of the open tab until the fan taps the icon again, or any tab.
-  const activeTab = sharing ? null : chosenTab
+  const activeTab: GameTab = tab && visibleTabs.some((one) => one.id === tab) ? tab : defaultTab
 
   if (!fixture || !home || !away || !primary) {
     return (
@@ -89,22 +86,7 @@ export function GameDetail() {
 
       <article className="card card-featured">
         <h1 className="sr-only">{matchupOf(home, away)}</h1>
-        <div className="match-head">
-          {leagueName(fixture.leagueId)}
-        </div>
-        <button
-          type="button"
-          className="share-corner"
-          aria-label={t('Share this game')}
-          aria-pressed={sharing}
-          title={t('Share this game')}
-          onClick={() => {
-            setSharing(!sharing)
-            if (!sharing) tabRow.current?.scrollIntoView({ block: 'start' })
-          }}
-        >
-          <ShareIcon width={22} height={22} aria-hidden="true" />
-        </button>
+        <CardTop fixture={fixture} />
         <Scoreboard fixture={fixture} size="lg" names="full" />
         <p className="venue">
           {fixture.venue ? `${fixture.venue} · ` : null}
@@ -125,7 +107,7 @@ export function GameDetail() {
         <WhyItMatters fixture={fixture} />
       </article>
 
-      <div ref={tabRow} className="tabs five" role="tablist" aria-label={t('Game details')}>
+      <div className="tabs five" role="tablist" aria-label={t('Game details')}>
         {visibleTabs.map((one) => (
           <button
             key={one.id}
@@ -133,10 +115,7 @@ export function GameDetail() {
             className="tab"
             role="tab"
             aria-selected={activeTab === one.id}
-            onClick={() => {
-              setTab(one.id)
-              setSharing(false)
-            }}
+            onClick={() => setTab(one.id)}
           >
             {t(one.label)}
           </button>
@@ -146,6 +125,7 @@ export function GameDetail() {
       {activeTab === 'match' ? (
         <section>
           <MatchPanel fixture={fixture} />
+          <MyCall fixture={fixture} />
         </section>
       ) : null}
 
@@ -189,6 +169,8 @@ export function GameDetail() {
         <section>
           <h2 className="display-head">{t('Who is out')}</h2>
           <WhoIsOut fixture={fixture} />
+          <h2 className="display-head">{t('My call')}</h2>
+          <MyCall fixture={fixture} />
           <h2 className="display-head">{t('Table and form')}</h2>
           <TablePanel fixture={fixture} />
         </section>
@@ -207,8 +189,6 @@ export function GameDetail() {
           <TablePanel fixture={fixture} />
         </section>
       ) : null}
-
-      {sharing ? <SharePanel fixture={fixture} /> : null}
 
       {activeTab === 'calendar' ? (
         <section className="card">

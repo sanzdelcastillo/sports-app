@@ -51,9 +51,13 @@ extension Walk {
         press(find("Preview"), "Preview")
         sleep(6)
         shot("94-preview")
-        press(find("Share"), "Share")
+        // One tap opens the phone's own share sheet, which covers the page until it is closed.
+        press(find("Share this game"), "Share")
         sleep(5)
         shot("95-share-a-game")
+        let close = app.buttons["Close"].firstMatch
+        if close.exists { close.tap() } else { app.swipeDown(velocity: .fast) }
+        sleep(2)
         press(bar("My Week"), "My Week")
         press(find("Share my week", .link), "Share my week")
         sleep(6)

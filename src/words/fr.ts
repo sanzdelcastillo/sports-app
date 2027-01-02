@@ -663,19 +663,14 @@ const phrases: Same<typeof SPANISH.phrases> = {
 
   /* ---------- Sharing ---------- */
   'Share this game': 'Partager ce match',
-  "Sends a card with kickoff, where to watch and your call to any chat. The link shows the game in your friend's time zone, no app needed.":
-    "Envoie une carte avec l'heure, où regarder et votre pronostic dans n'importe quelle conversation. Le lien montre le match à l'heure de votre ami, sans appli.",
   'Add my call': 'Ajouter mon pronostic',
-  'Your score prediction, kept on this phone.': 'Votre pronostic, gardé sur ce téléphone.',
+  'Your score prediction, kept on this phone. It goes on the card when you share this game.': 'Votre pronostic, gardé sur ce téléphone. Il apparaît sur la carte quand vous partagez ce match.',
+  "Sharing didn't work. Try again.": "Le partage n'a pas fonctionné. Réessayez.",
   'Your call was {score}.': 'Votre pronostic était {score}.',
   'My call': 'Mon pronostic',
   'My call: {score}': 'Mon pronostic : {score}',
-  'Lock it': 'Confirmer',
-  Update: 'Modifier',
-  'Locked: {score}.': 'Confirmé : {score}.',
   '{team}: one goal less': '{team} : un but de moins',
   '{team}: one goal more': '{team} : un but de plus',
-  'Preview of the card you will share': 'Aperçu de la carte que vous partagerez',
   'Preparing…': 'Préparation…',
   'Copied. Paste it into any chat.': "Copié. Collez-le dans n'importe quelle conversation.",
   'Sharing was cancelled.': 'Le partage a été annulé.',

@@ -665,19 +665,14 @@ const phrases = {
 
   /* ---------- Sharing ---------- */
   'Share this game': 'Compartir este partido',
-  "Sends a card with kickoff, where to watch and your call to any chat. The link shows the game in your friend's time zone, no app needed.":
-    'Manda a cualquier chat una tarjeta con la hora, dónde ver y tu pronóstico. El enlace muestra el partido en la hora de tu amigo, sin instalar nada.',
   'Add my call': 'Agregar mi pronóstico',
-  'Your score prediction, kept on this phone.': 'El marcador que crees que habrá. Se queda en este teléfono.',
+  'Your score prediction, kept on this phone. It goes on the card when you share this game.': 'El marcador que crees que habrá. Se queda en este teléfono y va en la tarjeta cuando compartes este partido.',
+  "Sharing didn't work. Try again.": 'No se pudo compartir. Intenta de nuevo.',
   'Your call was {score}.': 'Tu pronóstico fue {score}.',
   'My call': 'Mi pronóstico',
   'My call: {score}': 'Mi pronóstico: {score}',
-  'Lock it': 'Guardar',
-  Update: 'Cambiar',
-  'Locked: {score}.': 'Guardado: {score}.',
   '{team}: one goal less': '{team}: un gol menos',
   '{team}: one goal more': '{team}: un gol más',
-  'Preview of the card you will share': 'Así se verá la tarjeta que vas a compartir',
   'Preparing…': 'Preparando…',
   'Copied. Paste it into any chat.': 'Copiado. Pégalo en cualquier chat.',
   'Sharing was cancelled.': 'No se compartió.',
