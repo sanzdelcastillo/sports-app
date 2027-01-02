@@ -4,6 +4,7 @@
  * so it cannot come back unnoticed.
  * Run: npm test
  */
+import { tabsFor } from '../src/lib/gameTabs'
 import { readdirSync, readFileSync } from 'node:fs'
 import { BOOKS, COUNTRIES, guessCountry } from '../src/data/rights'
 import { accessFor, broadcastFromListing, coverageFor, destinationsForFixture, isKnownService, listingNote, mappedRouteIds, providerOf, setCountry, setVoice, voiceNow } from '../src/data/watch'
@@ -450,6 +451,7 @@ console.log('Before a game, and top scorers')
     { id: '4', kickoffUtc: '2026-09-19T14:00:00Z' },
   )
   expect(past.map((m) => m.game.id).join() === '3,2,1', 'past meetings: newest first, without the game itself and without one that was never played')
+  expect((['scheduled', 'live', 'final', 'postponed'] as const).every((status) => tabsFor({ status })[2].id === 'history' && tabsFor({ status }).length === 5), 'History is the third of five tabs before, during and after a game')
   expect(past[1].onPens === 'away' && past[0].onPens === undefined, 'a shootout says who came through')
   expect(JSON.stringify(tally(past, 'ars')) === '{"home":1,"draws":1,"away":1}' && JSON.stringify(tally(past.slice(0, 1), 'che')) === '{"home":1,"draws":0,"away":0}', 'wins counted for the clubs, wherever each game was played')
   const out = (id: number, name: string, team: number, type: string, reason: string): RawAbsence => ({ player: { id, name, type, reason }, team: { id: team } })

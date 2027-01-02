@@ -1,46 +1,36 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { BackLink } from '../components/BackLink'
 import { EmptyState } from '../components/EmptyState'
 import { ChangeBadge, SaveLaterButton, Scoreboard, type CameFrom } from '../components/GameCard'
-import { CalendarPlusIcon } from '../components/icons'
+import { CalendarPlusIcon, ShareIcon } from '../components/icons'
 import { LockScreenButton } from '../components/LockScreenButton'
 import { HighlightLink, LineupsPanel, MatchPanel, TablePanel } from '../components/MatchExtras'
 import { PastMeetings, WhoIsOut } from '../components/Preview'
 import { AccessChip, AvailabilityBadge, OutletLink, RouteChips, WatchCta } from '../components/WatchCta'
 import { WhyItMatters } from '../components/WhyItMatters'
 import { getTeam } from '../data/teams'
-import type { Fixture } from '../domain/types'
 import { accessFor, currentBook, destinationsForFixture, listingNote, placeName } from '../data/watch'
+import { tabsFor, type GameTab } from '../lib/gameTabs'
 import { downloadGames } from '../lib/ics'
 import { leagueName, matchupOf } from '../lib/names'
 import { formatKickoff, longDay } from '../lib/time'
 import { useGame } from '../lib/useGame'
-import { t, type Phrase } from '../lib/words'
+import { t } from '../lib/words'
 import { Rich } from '../components/Rich'
 import { Sign } from '../components/Sign'
 import { SharePanel } from '../components/SharePanel'
 import { useAppState } from '../stores/AppState'
-
-type Tab = 'match' | 'watch' | 'preview' | 'lineups' | 'table' | 'share' | 'calendar'
-
-const TABS: { id: Tab; label: Phrase; when?: (f: Fixture) => boolean }[] = [
-  { id: 'match', label: 'Match|tab', when: (f) => f.status !== 'scheduled' },
-  { id: 'watch', label: 'Watch|tab' },
-  { id: 'preview', label: 'Preview|tab', when: (f) => f.status === 'scheduled' },
-  { id: 'lineups', label: 'Lineups|tab' },
-  { id: 'table', label: 'Table|tab', when: (f) => f.status !== 'scheduled' },
-  { id: 'share', label: 'Share' },
-  { id: 'calendar', label: 'Calendar', when: (f) => f.status === 'scheduled' },
-]
 
 export function GameDetail() {
   const { id = '' } = useParams()
   const { subscribed, onboarded } = useAppState()
   const from = (useLocation().state as { from?: CameFrom } | null)?.from ?? { to: '/', name: t('My Week') }
   const { fixture, state, retry } = useGame(id)
-  const [tab, setTab] = useState<Tab | null>(null)
+  const [tab, setTab] = useState<GameTab | null>(null)
+  const [sharing, setSharing] = useState(false)
+  const tabRow = useRef<HTMLDivElement>(null)
 
   const home = fixture ? getTeam(fixture.homeTeamId) : undefined
   const away = fixture ? getTeam(fixture.awayTeamId) : undefined
@@ -48,9 +38,11 @@ export function GameDetail() {
   const primary = fixture ? accessFor(fixture, subscribed).destination : null
   const sureness = fixture ? listingNote(fixture) : ''
 
-  const visibleTabs = fixture ? TABS.filter((one) => !one.when || one.when(fixture)) : TABS
-  const defaultTab: Tab = fixture && fixture.status !== 'scheduled' ? 'match' : 'watch'
-  const activeTab: Tab = tab && visibleTabs.some((one) => one.id === tab) ? tab : defaultTab
+  const visibleTabs = fixture ? tabsFor(fixture) : []
+  const defaultTab: GameTab = fixture && fixture.status !== 'scheduled' ? 'match' : 'watch'
+  const chosenTab: GameTab = tab && visibleTabs.some((one) => one.id === tab) ? tab : defaultTab
+  // Sharing takes the place of the open tab until the fan taps the icon again, or any tab.
+  const activeTab = sharing ? null : chosenTab
 
   if (!fixture || !home || !away || !primary) {
     return (
@@ -100,6 +92,19 @@ export function GameDetail() {
         <div className="match-head">
           {leagueName(fixture.leagueId)}
         </div>
+        <button
+          type="button"
+          className="share-corner"
+          aria-label={t('Share this game')}
+          aria-pressed={sharing}
+          title={t('Share this game')}
+          onClick={() => {
+            setSharing(!sharing)
+            if (!sharing) tabRow.current?.scrollIntoView({ block: 'start' })
+          }}
+        >
+          <ShareIcon width={22} height={22} aria-hidden="true" />
+        </button>
         <Scoreboard fixture={fixture} size="lg" names="full" />
         <p className="venue">
           {fixture.venue ? `${fixture.venue} · ` : null}
@@ -120,7 +125,7 @@ export function GameDetail() {
         <WhyItMatters fixture={fixture} />
       </article>
 
-      <div className={`tabs ${visibleTabs.length >= 6 ? 'six' : visibleTabs.length === 5 ? 'five' : 'four'}`} role="tablist" aria-label={t('Game details')}>
+      <div ref={tabRow} className="tabs five" role="tablist" aria-label={t('Game details')}>
         {visibleTabs.map((one) => (
           <button
             key={one.id}
@@ -128,7 +133,10 @@ export function GameDetail() {
             className="tab"
             role="tab"
             aria-selected={activeTab === one.id}
-            onClick={() => setTab(one.id)}
+            onClick={() => {
+              setTab(one.id)
+              setSharing(false)
+            }}
           >
             {t(one.label)}
           </button>
@@ -181,10 +189,15 @@ export function GameDetail() {
         <section>
           <h2 className="display-head">{t('Who is out')}</h2>
           <WhoIsOut fixture={fixture} />
-          <h2 className="display-head">{t('Past meetings')}</h2>
-          <PastMeetings fixture={fixture} />
           <h2 className="display-head">{t('Table and form')}</h2>
           <TablePanel fixture={fixture} />
+        </section>
+      ) : null}
+
+      {activeTab === 'history' ? (
+        <section>
+          <h2 className="display-head">{t('Past meetings')}</h2>
+          <PastMeetings fixture={fixture} />
         </section>
       ) : null}
 
@@ -192,12 +205,10 @@ export function GameDetail() {
         <section>
           <h2 className="display-head">{t('Table and form')}</h2>
           <TablePanel fixture={fixture} />
-          <h2 className="display-head">{t('Past meetings')}</h2>
-          <PastMeetings fixture={fixture} />
         </section>
       ) : null}
 
-      {activeTab === 'share' ? <SharePanel fixture={fixture} /> : null}
+      {sharing ? <SharePanel fixture={fixture} /> : null}
 
       {activeTab === 'calendar' ? (
         <section className="card">

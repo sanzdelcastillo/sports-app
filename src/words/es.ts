@@ -561,6 +561,7 @@ const phrases = {
 
   /* ---------- Before a game ---------- */
   'Preview|tab': 'Previa',
+  'History|tab': 'Historial',
   'Who is out': 'Quién no juega',
   'Past meetings': 'Enfrentamientos anteriores',
   'Checking who is out…': 'Revisando quién no juega…',

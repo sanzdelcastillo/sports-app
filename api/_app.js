@@ -6250,6 +6250,7 @@ var phrases = {
   "Games anyone can watch": "Partidos que cualquiera puede ver",
   /* ---------- Before a game ---------- */
   "Preview|tab": "Previa",
+  "History|tab": "Historial",
   "Who is out": "Qui\xE9n no juega",
   "Past meetings": "Enfrentamientos anteriores",
   "Checking who is out\u2026": "Revisando qui\xE9n no juega\u2026",
@@ -8260,6 +8261,7 @@ var phrases2 = {
   "Games anyone can watch": "Des matchs que tout le monde peut voir",
   /* ---------- Before a game ---------- */
   "Preview|tab": "Aper\xE7u",
+  "History|tab": "Historique",
   "Who is out": "Les absents",
   "Past meetings": "Duels pass\xE9s",
   "Checking who is out\u2026": "V\xE9rification des absents\u2026",

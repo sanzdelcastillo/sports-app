@@ -561,6 +561,7 @@ const phrases: Same<typeof SPANISH.phrases> = {
 
   /* ---------- Before a game ---------- */
   'Preview|tab': 'Aperçu',
+  'History|tab': 'Historique',
   'Who is out': 'Les absents',
   'Past meetings': 'Duels passés',
   'Checking who is out…': 'Vérification des absents…',

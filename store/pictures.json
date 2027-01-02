@@ -53,9 +53,9 @@
     },
     {
       "name": "6-before-kickoff", "look": "paper",
-      "en": { "title": ["*WHO’S OUT,*", "BEFORE KICKOFF"], "line": "Injuries and past meetings", "path": "/game/1557535", "tab": "Preview" },
-      "es": { "title": ["*QUIÉN NO JUEGA,*", "ANTES DEL PARTIDO"], "line": "Lesionados y enfrentamientos anteriores", "path": "/game/1557535", "tab": "Previa" },
-      "fr": { "title": ["*LES ABSENTS,*", "AVANT LE COUP D’ENVOI"], "line": "Les blessés et les derniers duels", "path": "/game/1557535", "tab": "Aperçu" }
+      "en": { "title": ["*WHO’S OUT,*", "BEFORE KICKOFF"], "line": "Injuries, table and form", "path": "/game/1557535", "tab": "Preview" },
+      "es": { "title": ["*QUIÉN NO JUEGA,*", "ANTES DEL PARTIDO"], "line": "Lesionados, tabla y racha", "path": "/game/1557535", "tab": "Previa" },
+      "fr": { "title": ["*LES ABSENTS,*", "AVANT LE COUP D’ENVOI"], "line": "Les blessés, le classement et la forme", "path": "/game/1557535", "tab": "Aperçu" }
     },
     {
       "name": "7-tables", "look": "pitch",
